@@ -71,13 +71,13 @@ const rand=()=>RNG.next();
    触らない: mkSpecies(表の行を可変値V付きの形にする部品。スカウトで増える新種族も同じ部品で作る) */
 /* キャラ表: HP・攻撃力・防御力と、持ちカードの枚数(すべて可変値)。総HPは4体のHPの合計 */
 /* 種族の表: 名前・ラベル・持ちカード・基本ステータス(必殺技はSP表)。個体差は入らない */
-const SPECIES_DEF={big:['試作'],rank:1,plus:[],minus:[],hp:100,atk:15,def:15};   // 行で省略した項目の既定値(スカウトで増える新種族もこの値)
-const mkSpecies=r=>{const c={...SPECIES_DEF,...r};return {...c,big:[...c.big],plus:[...c.plus],minus:[...c.minus],rank:V(c.rank),hp:V(c.hp),atk:V(c.atk),def:V(c.def),cards:c.cards.map(([id,n])=>[id,V(n)])}};
+const SPECIES_DEF={big:['試作'],rank:1,plus:[],minus:[],blv:{},hp:100,atk:15,def:15};   // 行で省略した項目の既定値(スカウトで増える新種族もこの値)
+const mkSpecies=r=>{const c={...SPECIES_DEF,...r};return {...c,big:[...c.big],blv:{...c.blv},plus:[...c.plus],minus:[...c.minus],rank:V(c.rank),hp:V(c.hp),atk:V(c.atk),def:V(c.def),cards:c.cards.map(([id,n])=>[id,V(n)])}};
 const SPECIES=[
- {n:'A',hp:100,atk:15,def:15,cards:[['poke',5],['brace',3],['dfS',5],['dfL',1],['inspire',1],['crash',0]]},
- {n:'B',hp:100,atk:15,def:15,cards:[['poke',5],['dfS',5],['dfL',1],['tackle',2],['taunt',0]]},
- {n:'C',hp:100,atk:15,def:15,cards:[['poke',2],['inspire',2],['dfS',2],['thunderUp',3]]},
- {n:'D',hp:100,atk:15,def:15,cards:[['poke',2],['dfS',3],['dfL',1],['bilaster',2]]},
+ {n:'レイヨー',big:['炎熱全般','電気全般','水全般','インパルスショット','重攻撃術','時空','体術'],blv:{'炎熱全般':2,'電気全般':2,'水全般':2,'インパルスショット':2,'重攻撃術':2,'時空':1,'体術':2},hp:100,atk:15,def:15,cards:[['poke',5],['brace',3],['dfS',5],['dfL',1],['inspire',1],['crash',0]]},
+ {n:'コーデンス',big:['炎熱全般','電気全般','水全般','インパルスショット','電位理術','理能五科','応用動作術'],blv:{'炎熱全般':2,'電気全般':2,'水全般':2,'インパルスショット':2},plus:['thunderUp'],hp:100,atk:15,def:15,cards:[['poke',5],['dfS',5],['dfL',1],['tackle',2],['taunt',0]]},
+ {n:'ニワギョ',big:['炎熱全般','電気全般','水全般','インパルスショット','棘','尾力','生命力','ソード','微小面積','慧眼'],blv:{'炎熱全般':2,'電気全般':2,'水全般':2,'インパルスショット':2},hp:100,atk:15,def:15,cards:[['poke',2],['inspire',2],['dfS',2],['thunderUp',3]]},
+ {n:'タイヤレス',big:['炎熱全般','電気全般','水全般','インパルスショット','物的ふるまい','スマッシュ','トリック','賢者'],blv:{'炎熱全般':2,'電気全般':2,'水全般':2,'インパルスショット':2},hp:100,atk:15,def:15,cards:[['poke',2],['dfS',3],['dfL',1],['bilaster',2]]},
  {n:'E',hp:100,atk:15,def:15,cards:[['poke',3],['dfS',2],['dfL',1]]},
  {n:'F',hp:100,atk:15,def:15,cards:[['poke',2],['brace',2],['dfS',3],['dfL',1]]},
  {n:'A’',hp:100,atk:15,def:15,cards:[['poke',6],['dfS',6],['focus',2],['flip',3]]}
@@ -114,7 +114,7 @@ const T={
  tackle:{n:'タックル',k:'sm',lab:['コモン','試作','体術'],lv:{'体術':2},co:1,t:'s',pw:[],blm:.4,ops:[['tgt'],['hit']]},   // 今のバリア値×blmで単体攻撃(バリアは減らない)
  crash:{n:'クラッシュ',k:'sm',lab:['コモン','試作','重攻撃術'],lv:{'重攻撃術':1},co:1,t:'s',pw:[160],ops:[['tgt'],['hit'],['add','junk']]},   // 単体攻撃+捨て札にデブリ1枚
  taunt:{n:'挑発',k:'sm',lab:['レア','試作','トリック'],co:2,pw:[],req:'first',en:['keep'],ops:[['tgt'],['repeat']]},   // 敵の直前行動をもう一度(最初のターンは不可、維持付き)
- thunderUp:{n:'電荷分離',k:'sm',lab:['コモン','試作','電位理術'],co:1,pw:[],ops:[['spPt',2,1]]},   // かみなり(C)のptを1増やすだけ
+ thunderUp:{n:'電荷分離',k:'sm',lab:['コモン'],co:1,pw:[],ops:[['spPt',2,1]]},   // かみなり(C)のptを1増やすだけ
  junk:{n:'デブリ',k:'jk',co:1,pw:[],ops:[],lab:['妨害'],en:['vanish']},   // 妨害カード: 効果なし・コスト1・消滅付き(k:'jk'は色だけで、ルールには使わない)
  brace:{n:'身構え',k:'sm',lab:['コモン','試作','体術'],lv:{'体術':1},co:1,t:'b',pw:[30],ops:[['mv'],['block']]},
  inspire:{n:'ひらめき',k:'sm',lab:['コモン','試作','理能五科'],co:0,pw:[],req:'ins1',ops:[['st','disc',2]]},   // 1ターン1回(全キャラ合計)
@@ -138,7 +138,7 @@ const T={
  thorn:{n:'飛来棘',k:'sm',co:0,t:'s',pw:[25],lab:['コモン','棘'],noRew:1,ops:[['tgt'],['hit']]},
  antis:{n:'アンチセプト',k:'sm',co:1,pw:[],lab:['コモン','試作','CHON'],ops:[['ench','keepT','全']]},
  lbolt:{n:'ライトニングボルト',k:'sm',co:2,t:'a',pw:[60],lab:['コモン','試作','ライトニング'],ops:[['hit','敵全体'],['lv','down',2,1,'敵全体']]},
- h2:{n:'水素爆鳴',k:'sm',co:3,t:'s',pw:[495],lab:['コモン','試作','CHON'],ops:[['tgt'],['halve'],['hit']]},
+ h2:{n:'水素爆鳴',k:'sm',co:3,t:'s',pw:[495],lab:['コモン','試作','CHON','燃焼'],ops:[['tgt'],['halve'],['hit']]},
  meteor:{n:'常温メテオ',k:'sm',co:8,t:'a',pw:[2300],lab:['レア'],en:['exhaust'],ops:[['hit','敵全体']]},
  rocket:{n:'ロケットパンチ',k:'sm',co:2,t:'s',pw:[320],lab:['コモン','試作','物的ふるまい'],ops:[['tgt'],['hit'],['ench','exhaust',1]]},
  moon:{n:'月月火月水木月',k:'sm',co:0,pw:[],lab:['コモン','試作','生命力'],ops:[['hpCost',6],['gainEn',2]]},
@@ -147,11 +147,11 @@ const T={
  hardCrash:{n:'ハードクラッシュ',k:'sm',co:2,t:'s',pw:[400],lab:['コモン','試作','重攻撃術'],lv:{'重攻撃術':2},ops:[['tgt'],['hit'],['add','junk',3]]},
  tail:{n:'テールストライク',k:'sm',co:1,t:'s',pw:[80],lab:['コモン','試作','尾力'],ops:[['tgt'],['hit'],['block']]},
  rend:{n:'引き裂き',k:'sm',co:1,t:'s',pw:[70],lab:['コモン','試作','ソード'],ops:[['tgt'],['hit','敵',2]]},
-  bilaster:{n:'ビラスター',k:'sm',lab:['コモン','インパルスショット'],co:2,t:'a',pw:[80],en:['bomb'],ops:[['hit','敵ランダム',2]]},   // 初期カード(キャラDが2枚)。試作ラベルなし=報酬に出ない
+  bilaster:{n:'ビラスター',k:'sm',noRew:1,lab:['コモン','インパルスショット'],co:2,t:'a',pw:[80],en:['bomb'],ops:[['hit','敵ランダム',2]]},   // 初期カード(キャラDが2枚)。試作ラベルなし=報酬に出ない
   boomgun:{n:'ブームガン',k:'sm',lab:['コモン','試作','インパルスショット'],co:1,t:'a',pw:[120],ops:[['mv'],['hit','敵全体']]},
   oneMag:{n:'ワン・マガジン',k:'sm',lab:['コモン','試作','インパルスショット'],allE:1,co:0,t:'s',pw:[],ops:[['tgt'],['staMul',180],['hit']]},   // allE=コストALL(スタミナを全部払う)。技威力=180%×払う前のスタミナ
   aqua:{n:'王水',k:'sm',lab:['コモン','試作','止水'],lv:{'止水':2},co:4,t:'a',pw:[],ops:[['lv','ddown',1,1,'敵全体'],['lv','ddown',2,1,'敵全体'],['lv','ddown',3,1,'敵全体'],['lv','ddown',4,1,'敵全体']]},
-  nitro:{n:'硝炎',k:'sm',lab:['コモン','試作','CHON'],co:3,t:'s',pw:[100],ops:[['tgt'],['dot',5]]},   // dot=プレイ時と、以降の敵ターン開始時に1回ずつ(計5回)の非アタック性ダメージ
+  nitro:{n:'硝炎',k:'sm',lab:['コモン','試作','CHON','燃焼'],co:3,t:'s',pw:[100],ops:[['tgt'],['dot',5]]},   // dot=プレイ時と、以降の敵ターン開始時に1回ずつ(計5回)の非アタック性ダメージ
   eruption:{n:'イラプション',k:'sm',lab:['コモン','試作','ヒート'],lv:{'ヒート':2},co:5,t:'a',pw:[250],ops:[['hit','敵全体'],['block'],['lv','bup',1,3]]},
   hook:{n:'星座の鉤',k:'sm',lab:['コモン','試作','時空'],lv:{'時空':1},co:1,t:'s',pw:[120],ops:[['tgt'],['hitD']]},   // hitD=非アタック性・バリア無視
   jump:{n:'ジャンプ‼︎',k:'df',lab:['コモン','試作','アクロバット'],co:1,t:'b',pw:[100],ops:[['block'],['later']]},   // later=次の自ターン開始時にも同じバリア
@@ -174,7 +174,7 @@ T.biri={...T.junk,n:'ビリビリ'};   // 妨害カード: 名前以外はデブ
 T.sticky={...T.junk,n:'ねばねば'};   // 妨害カード: 名前以外はデブリと同じ(サイボート系が山札に混ぜる)
 /* ===== 【カード系 2/3】ラベル表 LAB =====
    細ラベル→大ラベルの紐付け(1行ずつ)。出現の判定は 03_labels.js の appear。キャラの大ラベルは 1_chara/11_species.js の big。 */
-const LAB={'試作':'試作'};
+const LAB={'試作':'試作','ヒート':'炎熱全般','燃焼':'炎熱全般','ライトニング':'電気全般','電位理術':'電気全般','止水':'水全般','流水':'水全般'};   // 小ラベル→全般(大ラベル)。ここに無いラベルは、そのラベル自身をキャラが持つ時だけ出る
 /* ===== 【カード系 3/3】カード報酬のレアプール RPOOL とレア率 RARE =====
    調整: RPOOL=レアの出るセット(カードID×枚数)。コモンは、出るカード(レア以外)×1から自動で作る。RARE=レア率の基礎・上乗せ・上限。 */
 /* カード報酬: 3択の各選択肢は「カード×枚数」のセット。選択肢ごとにレア判定し、当たればレアプール、外れればコモンプールから、セットごとに均等に選ぶ(同じセットは重ねない) */
@@ -322,7 +322,7 @@ const CH=UNITS.map(mkCH);
 let PARTY=[...START_PARTY],SEL=[];   // 編成(CHの番号4つ)
 /* ラベル表: 細ラベル→大ラベル(1行ずつ)。キャラは大ラベル(big)とランク(rank)と例外(plus=必ず出る/minus=出ない)を持つ。カードは細ラベル(lab)と任意のランク(rk、省略=1)。
    出現(報酬・ボタマーチャ共通): 例外 → 細ラベルの紐付け先をキャラが持つ → カードのランクがキャラのランク以下。紐付けのあるラベルが無いカード(初期カード・強化後)は出ない。「試作」は仮の細ラベル/大ラベル */
-const appear=(id,o)=>{const t=T[id],c=CH[o];if(t.tut||t.noRew)return false;if(c.minus.includes(id))return false;if(t.all)return true;if(c.plus.includes(id))return true;return (t.lab||[]).some(l=>LAB[l]&&c.big.includes(LAB[l]))&&(t.rk||1)<=val(c.rank)};
+const appear=(id,o)=>{const t=T[id],c=CH[o];if(t.tut||t.noRew)return false;if(c.minus.includes(id))return false;if(t.all)return true;if(c.plus.includes(id))return true;return (t.lab||[]).some(l=>{const b=LAB[l]||l;return c.big.includes(b)&&(c.blv[b]||1)>=labLv(t,l)})&&(t.rk||1)<=val(c.rank)};   // カードのラベルl(小ラベルならLABで全般に読み替え)をキャラが持ち、キャラのレベル(書いていなければLv1)がカードのレベル以上なら出る
 /* ナチュリファクト表NRは src/data/1_chara/14_naturifact.js */
 const hasNR=id=>!!CRS&&(CRS.nr||[]).includes(id),nrv=id=>hasNR(id)?val(NR.find(r=>r.id==id).v):0;
 const statv=(o,k)=>Math.round((val(CH[o][k])+((CRS&&CRS.sb&&CRS.sb[o]&&CRS.sb[o][k])||0))*frM(k));   // 果実の倍率は最後にかける

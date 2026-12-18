@@ -111,12 +111,30 @@ RNG.seed(99);PARTY=[0,1,2,3];expStart();{const e=CRS.ex,M=e.M;
  ok(['dfS','dfL'].every(i=>isLab(mk(i,0),'通常防御'))&&['poke','pokeP'].every(i=>isLab(mk(i,0),'通常攻撃')),'通常防御=防御・防御大 / 通常攻撃=通常攻撃・通常攻撃＋');
  ok(['fade','escape','jump'].every(i=>isLab(mk(i,0),'アクロバット')),'アクロバット3枚');
  ok(['ライトニング:lbolt,chain','CHON:nitro,h2,antis','ソード:polish,rend','インパルスショット:bilaster,boomgun,oneMag','物的ふるまい:flock,rocket','多勢:worm,raid','トリック:strings,taunt','応用動作術:centi,uturn','棘:thornTail,thorn'].every(x=>{const[n,l]=x.split(':');return l.split(',').every(i=>isLab(mk(i,0),n))}),'同じラベルを持つカードの組');
- ok([['fall','スマッシュ'],['thunderUp','電位理術'],['inspire','理能五科'],['pulp','微小面積'],['wing','元素金属'],['tail','尾力'],['moon','生命力'],['wit','賢者'],['beam','アルティメット']].every(([i,n])=>isLab(mk(i,0),n)),'1枚ずつのラベル');
+ ok([['fall','スマッシュ'],['inspire','理能五科'],['pulp','微小面積'],['wing','元素金属'],['tail','尾力'],['moon','生命力'],['wit','賢者'],['beam','アルティメット']].every(([i,n])=>isLab(mk(i,0),n)),'1枚ずつのラベル');
  ok(isLab(mk('junk',0),'妨害')&&isLab(mk('biri',0),'妨害')&&isLab(mk('sticky',0),'妨害'),'ねばねば・ビリビリ・デブリは妨害');
  ok(T.flameEdge.lab.join()=='コモン'&&T.momo.lab.join()=='コモン','炎の刃角・桃鎧ビームは新しいラベルなし');
  ok(CH.every((_,o)=>!appear('thorn',o)),'飛来棘は報酬に出ない(棘ラベルがあっても)');
  ok(T.brace.en===undefined||!JSON.stringify(T.brace.en).includes('体術'),'ラベルは付与(en)に入っていない');
  ok(Object.keys(T).filter(i=>T[i].lv).every(i=>Object.keys(T[i].lv).every(l=>T[i].lab.includes(l))),'lv に書いたラベルは必ず lab にもある')}
+
+// --- キャラのラベル(A〜D)
+{const nm=i=>CH[i].n,has=(o,id)=>appear(id,o);
+ ok(nm(0)=='レイヨー'&&nm(1)=='コーデンス'&&nm(2)=='ニワギョ'&&nm(3)=='タイヤレス','名前: レイヨー・コーデンス・ニワギョ・タイヤレス');
+ ok([0,1,2,3].every(o=>['炎熱全般','電気全般','水全般','インパルスショット'].every(b=>CH[o].big.includes(b)&&CH[o].blv[b]==2)),'4人とも 炎熱全般・電気全般・水全般・インパルスショット がLv2');
+ ok(JSON.stringify([0,1,2,3].map(o=>[val(CH[o].hp),val(CH[o].atk),val(CH[o].def)]))==JSON.stringify([[100,15,15],[100,15,15],[100,15,15],[100,15,15]]),'HP・攻撃力・防御力は今と同じ');
+ ok(CH[0].blv['重攻撃術']==2&&CH[0].blv['時空']==1&&CH[0].blv['体術']==2,'レイヨー: 重攻撃術Lv2・時空Lv1・体術Lv2');
+ ok(['電位理術','理能五科','応用動作術'].every(b=>CH[1].big.includes(b)),'コーデンス: 電位理術・理能五科・応用動作術');
+ ok(['棘','尾力','生命力','ソード','微小面積','慧眼'].every(b=>CH[2].big.includes(b)),'ニワギョ: 棘・尾力・生命力・ソード・微小面積・慧眼');
+ ok(['物的ふるまい','スマッシュ','トリック','賢者'].every(b=>CH[3].big.includes(b)),'タイヤレス: 物的ふるまい・スマッシュ・トリック・賢者');
+ ok([0,1,2,3].every(o=>has(o,'eruption')&&has(o,'aqua')&&has(o,'river')&&has(o,'lbolt')&&has(o,'chain')&&has(o,'nitro')&&has(o,'h2')&&has(o,'boomgun')&&has(o,'oneMag')&&has(o,'dam')),'全員に 炎熱全般・電気全般・水全般・インパルスショット のカードが出る');
+ ok(isLab(mk('nitro',0),'燃焼')&&isLab(mk('h2',0),'燃焼')&&isLab(mk('nitro',0),'CHON'),'硝炎・水素爆鳴は燃焼とCHONの両方');
+ ok(has(0,'hardCrash')&&has(0,'crash')&&has(0,'tackle')&&has(0,'brace')&&has(0,'jab')&&has(0,'hook')&&!has(1,'hardCrash')&&!has(3,'tackle'),'レイヨーだけに 重攻撃術・体術・時空のカード');
+ ok(!isLab(T.thunderUp,'電位理術')&&has(1,'thunderUp')&&!has(0,'thunderUp')&&!has(2,'thunderUp')&&!has(3,'thunderUp')&&!has(4,'thunderUp'),'電荷分離は専用カード(電位理術ラベルなし・コーデンスだけ)');
+ ok(has(2,'thornTail')&&has(2,'tail')&&has(2,'moon')&&has(2,'polish')&&has(2,'rend')&&has(2,'pulp')&&has(2,'flip')&&!has(2,'thorn')&&!has(0,'thornTail'),'ニワギョのカード(飛来棘は出ない)');
+ ok(has(3,'flock')&&has(3,'rocket')&&has(3,'fall')&&has(3,'strings')&&has(3,'taunt')&&has(3,'wit'),'タイヤレスのカード');
+ ok(has(1,'inspire')&&has(1,'centi')&&has(1,'uturn'),'コーデンスのカード(理能五科・応用動作術)');
+ ok([0,1,2,3].every(o=>!has(o,'bilaster')),'ビラスターは報酬に出ない')}
 
 }catch(e){out.push('NG  ERR '+e.stack)}return out})()`,ctx);
 P_.then(out=>{console.log(out.join('\n'));const ng=out.filter(x=>x.startsWith('NG')).length;console.log(out.length-ng+' 件OK / '+ng+' 件NG');if(ng)process.exitCode=1});
