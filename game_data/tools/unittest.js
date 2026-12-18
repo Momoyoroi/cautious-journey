@@ -100,5 +100,23 @@ RNG.seed(99);PARTY=[0,1,2,3];expStart();{const e=CRS.ex,M=e.M;
 {const M=[[{t:'sw',nx:[0],es:['party']}],[{t:'b',nx:[]}]];CRS={ex:{L:2,M,f:-1,i:-1}};exEnter(0);const sn=CRS.ex.seen;ok(sn.sw.party==1&&Object.keys(sn.b).length==0,'敵パーティは強敵の袋だけに数える');}
 {G={scv:1};RNG.seed(5);CRS={ex:{L:1,M:genMapEs(1),f:-1,i:-1,seen:{b:{B:3},sw:{},boss:{}}}};exNext();ok(!CRS.ex.seen||Object.values(CRS.ex.seen.b).every(v=>v==0),'層が変わると出現回数はリセット');}
 
+// --- カードのラベル(レベルあり・なし・複数持ち・付与とは別)
+{const L=(id)=>T[id].lab.filter(l=>l!='コモン'&&l!='レア'&&l!='試作'),lv=(id,l)=>labLv(mk(id,0),l);
+ ok(JSON.stringify(L('brace'))=='["体術"]'&&lv('brace','体術')==1&&lv('tackle','体術')==2,'身構え=体術Lv1・タックル=体術Lv2');
+ ok(lv('crash','重攻撃術')==1&&lv('hardCrash','重攻撃術')==2&&lv('flip','慧眼')==1&&lv('focus','星団祈祷')==1,'重攻撃術・慧眼・星団祈祷のLv');
+ ok(lv('dam','止水')==1&&lv('aqua','止水')==2&&lv('eruption','ヒート')==2&&lv('river','流水')==2&&lv('force','エンド')==1&&lv('jab','時空')==1&&lv('hook','時空')==1,'止水・ヒート・流水・エンド・時空のLv');
+ ok(lv('dfS','通常防御')==1&&!T.dfS.lv&&labTxt(mk('dfS',0)).join()=='通常防御','レベル未記載のラベルはLv1扱い・表示は名前だけ');
+ ok(labTxt(mk('brace',0)).join()=='試作,体術 Lv1'&&labTxt(mk('aqua',0)).join()=='試作,止水 Lv2','レベルを書いたラベルは「名前 Lvn」と表示');
+ ok(labLv(mk('dfS',0),'体術')==0,'持たないラベルは0');
+ ok(['dfS','dfL'].every(i=>isLab(mk(i,0),'通常防御'))&&['poke','pokeP'].every(i=>isLab(mk(i,0),'通常攻撃')),'通常防御=防御・防御大 / 通常攻撃=通常攻撃・通常攻撃＋');
+ ok(['fade','escape','jump'].every(i=>isLab(mk(i,0),'アクロバット')),'アクロバット3枚');
+ ok(['ライトニング:lbolt,chain','CHON:nitro,h2,antis','ソード:polish,rend','インパルスショット:bilaster,boomgun,oneMag','物的ふるまい:flock,rocket','多勢:worm,raid','トリック:strings,taunt','応用動作術:centi,uturn','棘:thornTail,thorn'].every(x=>{const[n,l]=x.split(':');return l.split(',').every(i=>isLab(mk(i,0),n))}),'同じラベルを持つカードの組');
+ ok([['fall','スマッシュ'],['thunderUp','電位理術'],['inspire','理能五科'],['pulp','微小面積'],['wing','元素金属'],['tail','尾力'],['moon','生命力'],['wit','賢者'],['beam','アルティメット']].every(([i,n])=>isLab(mk(i,0),n)),'1枚ずつのラベル');
+ ok(isLab(mk('junk',0),'妨害')&&isLab(mk('biri',0),'妨害')&&isLab(mk('sticky',0),'妨害'),'ねばねば・ビリビリ・デブリは妨害');
+ ok(T.flameEdge.lab.join()=='コモン'&&T.momo.lab.join()=='コモン','炎の刃角・桃鎧ビームは新しいラベルなし');
+ ok(CH.every((_,o)=>!appear('thorn',o)),'飛来棘は報酬に出ない(棘ラベルがあっても)');
+ ok(T.brace.en===undefined||!JSON.stringify(T.brace.en).includes('体術'),'ラベルは付与(en)に入っていない');
+ ok(Object.keys(T).filter(i=>T[i].lv).every(i=>Object.keys(T[i].lv).every(l=>T[i].lab.includes(l))),'lv に書いたラベルは必ず lab にもある')}
+
 }catch(e){out.push('NG  ERR '+e.stack)}return out})()`,ctx);
 P_.then(out=>{console.log(out.join('\n'));const ng=out.filter(x=>x.startsWith('NG')).length;console.log(out.length-ng+' 件OK / '+ng+' 件NG');if(ng)process.exitCode=1});

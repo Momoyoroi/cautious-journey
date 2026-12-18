@@ -28,7 +28,7 @@ const cdBuild=c=>{staSync(c);const ops=lvGroup(c.ops||[]),basic=[],sp=[],kw=[],a
  (c.en||[]).forEach(k=>add(ENN[k]||ENCH[k].n));labShow(c).forEach(l=>{if(KWD[l])add(l)});if(c.id=='junk')add('デブリ');
  return {basic,sp,req:c.req&&NEED[c.req]?NEED[c.req].msg:'',kw:kw.filter(k=>KWD[k])}};
 const cdHtml=(c,full)=>withP(()=>{const d=cdBuild(c),co=cost('take',c),lab=labShow(c),sub=x=>x?'<div class="lg">'+x+'</div>':'',h4=t=>'<h4 style="margin:10px 0 2px">'+t+'</h4>';
- const head='<div><b style="font-size:17px">'+c.n+'</b>'+(c.o!=null?'('+CH[c.o].n+')':'')+'</div><div class="lg">コスト '+(c.allE?'ALL':co+'E'+(co!=val(c.co)?'(基準 '+val(c.co)+')':''))+(lab.length?' ／ '+lab.join('・'):'')+((c.en||[]).length?' ／ '+c.en.map(k=>ENN[k]||ENCH[k].n).join('・'):'')+(c.up&&T[c.up]?' ／ 強化後: '+T[c.up].n:'')+'</div>';
+ const head='<div><b style="font-size:17px">'+c.n+'</b>'+(c.o!=null?'('+CH[c.o].n+')':'')+'</div><div class="lg">コスト '+(c.allE?'ALL':co+'E'+(co!=val(c.co)?'(基準 '+val(c.co)+')':''))+(lab.length?' ／ '+labTxt(c).join('・'):'')+((c.en||[]).length?' ／ '+c.en.map(k=>ENN[k]||ENCH[k].n).join('・'):'')+(c.up&&T[c.up]?' ／ 強化後: '+T[c.up].n:'')+'</div>';
  const bas=d.basic.map(b=>'<div style="margin:3px 0"><b>'+b.m+'</b>'+(full?sub(b.c)+sub(b.t):'')+'</div>').join('')||'<div class="lg">なし</div>';
  const spl=d.sp.map(t=>'<div style="margin:3px 0">・'+t+'</div>').join('')||'<div class="lg">なし</div>';
  const req=d.req?'<div style="margin:3px 0">使用条件: '+d.req+'</div>':'';

@@ -2,6 +2,7 @@ const loc=c=>c.z=='lane'?Z.lane[c.col]:c.z=='up'?Z.up[c.col]:Z[c.z];   // up=レ
 function move(c,to,col){const a=c.z&&loc(c);if(a)a.splice(a.indexOf(c),1);c.z=to;c.col=col;loc(c).push(c);emit('moved',{c,to})}
 const hasE=(c,f)=>(c.en||[]).some(k=>ENCH[k][f]),cd=c=>(c.en||[]).reduce((a,k)=>a+(ENCH[k].cd||0),0);
 const fillLane=j=>{const L=Z.lane[j];while(L.length<val(CFG.rows)){if(Z.up[j].length)move(Z.up[j][0],'lane',j);else if(Z.deck.length)move(Z.deck[Z.deck.length-1],'lane',j);else break}};   // 補充: 隠れ列が先、なければ山札
+const labLv=(c,l)=>isLab(c,l)?((c.lv||{})[l]||1):0,labTxt=c=>labShow(c).map(l=>c.lv&&c.lv[l]?l+' Lv'+c.lv[l]:l);   // ラベルのレベル(lv に書いていないラベルは Lv1 として扱う。0=そのラベルを持たない) / 表示用(lv に書いたものだけ「名前 Lvn」)
 const isLab=(c,l)=>(c.lab||[]).includes(l);   // カードが指定のラベルを持つか(例: '妨害')
 const toDisc=c=>move(c,hasE(c,'dv')?'gone':'disc');   // スライド・身構えで捨てる(消滅付きは消える)
 const toUsed=c=>move(c,hasE(c,'ex')?'gone':'disc');   // 使ったあと(使い捨て付きは消滅)

@@ -111,65 +111,65 @@ const T={
  heal:{n:'いやしの光',k:'big',o:3,co:0,t:'b',pw:[],base:300,mul:[1,2.4],need:[5,7],heal:8,ops:[['block'],['heal']]},   // base=バリアのLv1バリア出力%, heal=最大HPに対する回復%の基準(同じmulを掛ける)
  poke:{n:'通常攻撃',k:'sm',lab:['コモン','通常攻撃'],co:1,t:'s',pw:[100],up:'pokeP',ops:[['tgt'],['hit']]},   // up=強化後のカードID(強化後は別カード。同じラベルを付ける)
  pokeP:{n:'通常攻撃＋',k:'sm',lab:['コモン','通常攻撃'],co:1,t:'s',pw:[130],ops:[['tgt'],['hit']]},   // 威力130は仮
- tackle:{n:'タックル',k:'sm',lab:['コモン','試作'],co:1,t:'s',pw:[],blm:.4,ops:[['tgt'],['hit']]},   // 今のバリア値×blmで単体攻撃(バリアは減らない)
- crash:{n:'クラッシュ',k:'sm',lab:['コモン','試作'],co:1,t:'s',pw:[160],ops:[['tgt'],['hit'],['add','junk']]},   // 単体攻撃+捨て札にデブリ1枚
- taunt:{n:'挑発',k:'sm',lab:['レア','試作'],co:2,pw:[],req:'first',en:['keep'],ops:[['tgt'],['repeat']]},   // 敵の直前行動をもう一度(最初のターンは不可、維持付き)
- thunderUp:{n:'電荷分離',k:'sm',lab:['コモン','試作'],co:1,pw:[],ops:[['spPt',2,1]]},   // かみなり(C)のptを1増やすだけ
+ tackle:{n:'タックル',k:'sm',lab:['コモン','試作','体術'],lv:{'体術':2},co:1,t:'s',pw:[],blm:.4,ops:[['tgt'],['hit']]},   // 今のバリア値×blmで単体攻撃(バリアは減らない)
+ crash:{n:'クラッシュ',k:'sm',lab:['コモン','試作','重攻撃術'],lv:{'重攻撃術':1},co:1,t:'s',pw:[160],ops:[['tgt'],['hit'],['add','junk']]},   // 単体攻撃+捨て札にデブリ1枚
+ taunt:{n:'挑発',k:'sm',lab:['レア','試作','トリック'],co:2,pw:[],req:'first',en:['keep'],ops:[['tgt'],['repeat']]},   // 敵の直前行動をもう一度(最初のターンは不可、維持付き)
+ thunderUp:{n:'電荷分離',k:'sm',lab:['コモン','試作','電位理術'],co:1,pw:[],ops:[['spPt',2,1]]},   // かみなり(C)のptを1増やすだけ
  junk:{n:'デブリ',k:'jk',co:1,pw:[],ops:[],lab:['妨害'],en:['vanish']},   // 妨害カード: 効果なし・コスト1・消滅付き(k:'jk'は色だけで、ルールには使わない)
- brace:{n:'身構え',k:'sm',lab:['コモン','試作'],co:1,t:'b',pw:[30],ops:[['mv'],['block']]},
- inspire:{n:'ひらめき',k:'sm',lab:['コモン','試作'],co:0,pw:[],req:'ins1',ops:[['st','disc',2]]},   // 1ターン1回(全キャラ合計)
- dfS:{n:'防御',k:'df',lab:['コモン'],co:1,t:'b',pw:[100],ops:[['block']]},
+ brace:{n:'身構え',k:'sm',lab:['コモン','試作','体術'],lv:{'体術':1},co:1,t:'b',pw:[30],ops:[['mv'],['block']]},
+ inspire:{n:'ひらめき',k:'sm',lab:['コモン','試作','理能五科'],co:0,pw:[],req:'ins1',ops:[['st','disc',2]]},   // 1ターン1回(全キャラ合計)
+ dfS:{n:'防御',k:'df',lab:['コモン','通常防御'],co:1,t:'b',pw:[100],ops:[['block']]},
  /* 新カード(all:1=全員共通で報酬・商人の候補に出る) */
- dam:{n:'止水壁',k:'df',lab:['コモン','試作'],co:4,t:'b',pw:[400],ops:[['blockKeep',0]]},
- pulp:{n:'パルプフォビア',k:'sm',lab:['コモン','試作'],co:2,t:'s',pw:[500],ops:[['tgt'],['hit'],['lv','ddown',2,2,'パーティ']]},
- chain:{n:'チェーンライトニング',k:'sm',lab:['コモン','試作'],co:3,pas:1,pw:[],en:['vanish'],ops:[['pass','chain',10]]},
- wing:{n:'寧起性錬金の翼',k:'df',lab:['コモン','試作'],co:1,t:'b',pw:[500],ops:[['block'],['enNext',4]]},
+ dam:{n:'止水壁',k:'df',lab:['コモン','試作','止水'],lv:{'止水':1},co:4,t:'b',pw:[400],ops:[['blockKeep',0]]},
+ pulp:{n:'パルプフォビア',k:'sm',lab:['コモン','試作','微小面積'],co:2,t:'s',pw:[500],ops:[['tgt'],['hit'],['lv','ddown',2,2,'パーティ']]},
+ chain:{n:'チェーンライトニング',k:'sm',lab:['コモン','試作','ライトニング'],co:3,pas:1,pw:[],en:['vanish'],ops:[['pass','chain',10]]},
+ wing:{n:'寧起性錬金の翼',k:'df',lab:['コモン','試作','元素金属'],co:1,t:'b',pw:[500],ops:[['block'],['enNext',4]]},
  discard:{n:'自己連続性の破棄',k:'sm',lab:['レア','試作'],co:1,pw:[],en:['vanish'],ops:[['shuf']]},
- dfL:{n:'防御大',k:'df',lab:['コモン'],co:2,t:'b',pw:[240],ops:[['block']]},
+ dfL:{n:'防御大',k:'df',lab:['コモン','通常防御'],co:2,t:'b',pw:[240],ops:[['block']]},
  flameEdge:{n:'炎の刃角',k:'sm',lab:['コモン'],tut:1,co:2,t:'s',pw:[250],ops:[['tgt'],['staPw',500],['hit']]},   // チュートリアル専用(tut:1は報酬・ショップに出ない)。技威力%=500÷払う前のスタミナ(最低1)。pw[0]=250は初期値で、カード面を描くたびに、今のスタミナでの値に更新される
  axe:{n:'呻る大斧',k:'big',o:4,co:0,t:'r',pw:[],base:900,mul:[1],need:[3],auto:1,ops:[['hit','敵ランダム']]},   // E専用の必殺技: Lv0/1、3ptで自動発動。t:'r'=単体ランダム(敵を選べない)
  rev:{n:'逆罰',k:'big',lab:['コモン'],co:3,t:'s',pw:[200,220,280],need:[1,2],rev:40},   // rev=防御を使った枚数nごとの攻撃力加算
- focus:{n:'盟約',k:'sm',lab:['コモン','試作'],co:1,pw:[],ops:[['nx','focus',1]]},   // 盟約: 次の攻撃1回に+50%(NEXT表のfocus)
- flip:{n:'スルースキル',k:'sm',lab:['コモン','試作'],co:0,pw:[],ops:[['mv']]},   // スルースキル: 選んだ列の一番下を捨てる
+ focus:{n:'盟約',k:'sm',lab:['コモン','試作','星団祈祷'],lv:{'星団祈祷':1},co:1,pw:[],ops:[['nx','focus',1]]},   // 盟約: 次の攻撃1回に+50%(NEXT表のfocus)
+ flip:{n:'スルースキル',k:'sm',lab:['コモン','試作','慧眼'],lv:{'慧眼':1},co:0,pw:[],ops:[['mv']]},   // スルースキル: 選んだ列の一番下を捨てる
   upT:{n:'増強Lv1(試)',k:'sm',co:0,pw:[],lab:['コモン'],ops:[['lv','up',1,3]]},
  upT2:{n:'増強Lv2(試)',k:'sm',co:0,pw:[],lab:['コモン'],ops:[['lv','up',2,2]]},
  downT:{n:'弱化Lv1(試)',k:'sm',co:0,pw:[],lab:['コモン'],ops:[['tgt'],['lv','down',1,3,'敵']]},
- thornTail:{n:'風棘の尾',k:'sm',co:1,pw:[],lab:['コモン','試作'],ops:[['put','thorn',5,2]]},
- thorn:{n:'飛来棘',k:'sm',co:0,t:'s',pw:[25],lab:['コモン'],ops:[['tgt'],['hit']]},
- antis:{n:'アンチセプト',k:'sm',co:1,pw:[],lab:['コモン','試作'],ops:[['ench','keepT','全']]},
- lbolt:{n:'ライトニングボルト',k:'sm',co:2,t:'a',pw:[60],lab:['コモン','試作'],ops:[['hit','敵全体'],['lv','down',2,1,'敵全体']]},
- h2:{n:'水素爆鳴',k:'sm',co:3,t:'s',pw:[495],lab:['コモン','試作'],ops:[['tgt'],['halve'],['hit']]},
+ thornTail:{n:'風棘の尾',k:'sm',co:1,pw:[],lab:['コモン','試作','棘'],ops:[['put','thorn',5,2]]},
+ thorn:{n:'飛来棘',k:'sm',co:0,t:'s',pw:[25],lab:['コモン','棘'],noRew:1,ops:[['tgt'],['hit']]},
+ antis:{n:'アンチセプト',k:'sm',co:1,pw:[],lab:['コモン','試作','CHON'],ops:[['ench','keepT','全']]},
+ lbolt:{n:'ライトニングボルト',k:'sm',co:2,t:'a',pw:[60],lab:['コモン','試作','ライトニング'],ops:[['hit','敵全体'],['lv','down',2,1,'敵全体']]},
+ h2:{n:'水素爆鳴',k:'sm',co:3,t:'s',pw:[495],lab:['コモン','試作','CHON'],ops:[['tgt'],['halve'],['hit']]},
  meteor:{n:'常温メテオ',k:'sm',co:8,t:'a',pw:[2300],lab:['レア'],en:['exhaust'],ops:[['hit','敵全体']]},
- rocket:{n:'ロケットパンチ',k:'sm',co:2,t:'s',pw:[320],lab:['コモン','試作'],ops:[['tgt'],['hit'],['ench','exhaust',1]]},
- moon:{n:'月月火月水木月',k:'sm',co:0,pw:[],lab:['コモン','試作'],ops:[['hpCost',6],['gainEn',2]]},
+ rocket:{n:'ロケットパンチ',k:'sm',co:2,t:'s',pw:[320],lab:['コモン','試作','物的ふるまい'],ops:[['tgt'],['hit'],['ench','exhaust',1]]},
+ moon:{n:'月月火月水木月',k:'sm',co:0,pw:[],lab:['コモン','試作','生命力'],ops:[['hpCost',6],['gainEn',2]]},
  /* 以下は開発専用画面で足して試す技(すべてコモン) */
- jab:{n:'ジャブ',k:'sm',co:0,t:'s',pw:[60],lab:['コモン','試作'],ops:[['tgt'],['hit']]},
- hardCrash:{n:'ハードクラッシュ',k:'sm',co:2,t:'s',pw:[400],lab:['コモン','試作'],ops:[['tgt'],['hit'],['add','junk',3]]},
- tail:{n:'テールストライク',k:'sm',co:1,t:'s',pw:[80],lab:['コモン','試作'],ops:[['tgt'],['hit'],['block']]},
- rend:{n:'引き裂き',k:'sm',co:1,t:'s',pw:[70],lab:['コモン','試作'],ops:[['tgt'],['hit','敵',2]]},
-  bilaster:{n:'ビラスター',k:'sm',lab:['コモン'],co:2,t:'a',pw:[80],en:['bomb'],ops:[['hit','敵ランダム',2]]},   // 初期カード(キャラDが2枚)。試作ラベルなし=報酬に出ない
-  boomgun:{n:'ブームガン',k:'sm',lab:['コモン','試作'],co:1,t:'a',pw:[120],ops:[['mv'],['hit','敵全体']]},
-  oneMag:{n:'ワン・マガジン',k:'sm',lab:['コモン','試作'],allE:1,co:0,t:'s',pw:[],ops:[['tgt'],['staMul',180],['hit']]},   // allE=コストALL(スタミナを全部払う)。技威力=180%×払う前のスタミナ
-  aqua:{n:'王水',k:'sm',lab:['コモン','試作'],co:4,t:'a',pw:[],ops:[['lv','ddown',1,1,'敵全体'],['lv','ddown',2,1,'敵全体'],['lv','ddown',3,1,'敵全体'],['lv','ddown',4,1,'敵全体']]},
-  nitro:{n:'硝炎',k:'sm',lab:['コモン','試作'],co:3,t:'s',pw:[100],ops:[['tgt'],['dot',5]]},   // dot=プレイ時と、以降の敵ターン開始時に1回ずつ(計5回)の非アタック性ダメージ
-  eruption:{n:'イラプション',k:'sm',lab:['コモン','試作'],co:5,t:'a',pw:[250],ops:[['hit','敵全体'],['block'],['lv','bup',1,3]]},
-  hook:{n:'星座の鉤',k:'sm',lab:['コモン','試作'],co:1,t:'s',pw:[120],ops:[['tgt'],['hitD']]},   // hitD=非アタック性・バリア無視
-  jump:{n:'ジャンプ‼︎',k:'df',lab:['コモン','試作'],co:1,t:'b',pw:[100],ops:[['block'],['later']]},   // later=次の自ターン開始時にも同じバリア
-  river:{n:'川の流れのように',k:'df',lab:['コモン','試作'],co:2,t:'b',pw:[200],en:['bomb'],ops:[['block']]},
-  worm:{n:'虫食い',k:'sm',lab:['コモン','試作'],co:2,pw:[],ops:[['purge','妨害']]},
-  wit:{n:'機転',k:'sm',lab:['コモン','試作'],co:3,pw:[],en:['bomb'],ops:[['gainEn',1]]},
-  escape:{n:'世紀の逃避行',k:'df',lab:['コモン','試作'],co:0,t:'b',pw:[],en:['vanish'],ops:[['blockPlayed',200]]},   // このターンにプレイしたコスト3以上のカード数×200
-  flock:{n:'未の群れ',k:'sm',lab:['コモン','試作'],co:3,pw:[],en:['bomb'],ops:[['pick','*',2,'sel',0,['discOne']]]},
-  raid:{n:'カチコミ',k:'sm',lab:['コモン','試作'],co:4,t:'a',pw:[],ops:[['tgt'],['playAll','通常攻撃']]},
-  force:{n:'実力行使',k:'sm',lab:['レア','試作'],co:7,pw:[],ops:[['playRow1']]},
-  fade:{n:'フェイダウェイ',k:'df',lab:['コモン','試作'],co:3,pas:1,pw:[],en:['vanish'],ops:[['pass','fade',20]]},
-  polish:{n:'恒久研磨',k:'sm',lab:['レア','試作'],co:7,pas:1,pw:[],en:['vanish'],ops:[['pass','polish',1.5]]},
-  centi:{n:'ムカデ足',k:'sm',lab:['レア','試作'],co:4,pas:1,pw:[],en:['vanish'],ops:[['pass','centi',1]]},
-  strings:{n:'吊り糸',k:'sm',lab:['コモン','試作'],co:3,pas:1,pw:[],en:['vanish'],ops:[['pass','strings',1]]},
+ jab:{n:'ジャブ',k:'sm',co:0,t:'s',pw:[60],lab:['コモン','試作','時空'],lv:{'時空':1},ops:[['tgt'],['hit']]},
+ hardCrash:{n:'ハードクラッシュ',k:'sm',co:2,t:'s',pw:[400],lab:['コモン','試作','重攻撃術'],lv:{'重攻撃術':2},ops:[['tgt'],['hit'],['add','junk',3]]},
+ tail:{n:'テールストライク',k:'sm',co:1,t:'s',pw:[80],lab:['コモン','試作','尾力'],ops:[['tgt'],['hit'],['block']]},
+ rend:{n:'引き裂き',k:'sm',co:1,t:'s',pw:[70],lab:['コモン','試作','ソード'],ops:[['tgt'],['hit','敵',2]]},
+  bilaster:{n:'ビラスター',k:'sm',lab:['コモン','インパルスショット'],co:2,t:'a',pw:[80],en:['bomb'],ops:[['hit','敵ランダム',2]]},   // 初期カード(キャラDが2枚)。試作ラベルなし=報酬に出ない
+  boomgun:{n:'ブームガン',k:'sm',lab:['コモン','試作','インパルスショット'],co:1,t:'a',pw:[120],ops:[['mv'],['hit','敵全体']]},
+  oneMag:{n:'ワン・マガジン',k:'sm',lab:['コモン','試作','インパルスショット'],allE:1,co:0,t:'s',pw:[],ops:[['tgt'],['staMul',180],['hit']]},   // allE=コストALL(スタミナを全部払う)。技威力=180%×払う前のスタミナ
+  aqua:{n:'王水',k:'sm',lab:['コモン','試作','止水'],lv:{'止水':2},co:4,t:'a',pw:[],ops:[['lv','ddown',1,1,'敵全体'],['lv','ddown',2,1,'敵全体'],['lv','ddown',3,1,'敵全体'],['lv','ddown',4,1,'敵全体']]},
+  nitro:{n:'硝炎',k:'sm',lab:['コモン','試作','CHON'],co:3,t:'s',pw:[100],ops:[['tgt'],['dot',5]]},   // dot=プレイ時と、以降の敵ターン開始時に1回ずつ(計5回)の非アタック性ダメージ
+  eruption:{n:'イラプション',k:'sm',lab:['コモン','試作','ヒート'],lv:{'ヒート':2},co:5,t:'a',pw:[250],ops:[['hit','敵全体'],['block'],['lv','bup',1,3]]},
+  hook:{n:'星座の鉤',k:'sm',lab:['コモン','試作','時空'],lv:{'時空':1},co:1,t:'s',pw:[120],ops:[['tgt'],['hitD']]},   // hitD=非アタック性・バリア無視
+  jump:{n:'ジャンプ‼︎',k:'df',lab:['コモン','試作','アクロバット'],co:1,t:'b',pw:[100],ops:[['block'],['later']]},   // later=次の自ターン開始時にも同じバリア
+  river:{n:'川の流れのように',k:'df',lab:['コモン','試作','流水'],lv:{'流水':2},co:2,t:'b',pw:[200],en:['bomb'],ops:[['block']]},
+  worm:{n:'虫食い',k:'sm',lab:['コモン','試作','多勢'],co:2,pw:[],ops:[['purge','妨害']]},
+  wit:{n:'機転',k:'sm',lab:['コモン','試作','賢者'],co:3,pw:[],en:['bomb'],ops:[['gainEn',1]]},
+  escape:{n:'世紀の逃避行',k:'df',lab:['コモン','試作','アクロバット'],co:0,t:'b',pw:[],en:['vanish'],ops:[['blockPlayed',200]]},   // このターンにプレイしたコスト3以上のカード数×200
+  flock:{n:'未の群れ',k:'sm',lab:['コモン','試作','物的ふるまい'],co:3,pw:[],en:['bomb'],ops:[['pick','*',2,'sel',0,['discOne']]]},
+  raid:{n:'カチコミ',k:'sm',lab:['コモン','試作','多勢'],co:4,t:'a',pw:[],ops:[['tgt'],['playAll','通常攻撃']]},
+  force:{n:'実力行使',k:'sm',lab:['レア','試作','エンド'],lv:{'エンド':1},co:7,pw:[],ops:[['playRow1']]},
+  fade:{n:'フェイダウェイ',k:'df',lab:['コモン','試作','アクロバット'],co:3,pas:1,pw:[],en:['vanish'],ops:[['pass','fade',20]]},
+  polish:{n:'恒久研磨',k:'sm',lab:['レア','試作','ソード'],co:7,pas:1,pw:[],en:['vanish'],ops:[['pass','polish',1.5]]},
+  centi:{n:'ムカデ足',k:'sm',lab:['レア','試作','応用動作術'],co:4,pas:1,pw:[],en:['vanish'],ops:[['pass','centi',1]]},
+  strings:{n:'吊り糸',k:'sm',lab:['コモン','試作','トリック'],co:3,pas:1,pw:[],en:['vanish'],ops:[['pass','strings',1]]},
   momo:{n:'桃鎧ビーム',k:'sm',lab:['コモン'],co:0,t:'a',pw:[10000],ops:[['hit','敵全体']]},   // 開発専用(試作ラベルなし=報酬・ショップ・遠征に出ない)
- beam:{n:'万事解決ビーム',k:'sm',co:3,t:'s',pw:[200],lab:['コモン','試作'],ops:[['tgt'],['ifTurn',20,['pwRate1',400]],['hit']]},
- uturn:{n:'回れ右',k:'sm',co:1,pw:[],lab:['コモン','試作'],ops:[['pick','コモン',1,'sel',1,['toDeck'],'捨て札']]},
- fall:{n:'墜落',k:'sm',co:2,t:'s',pw:[375],lab:['コモン','試作'],ops:[['tgt'],['hit'],['endSt','バフ']]}};
+ beam:{n:'万事解決ビーム',k:'sm',co:3,t:'s',pw:[200],lab:['コモン','試作','アルティメット'],ops:[['tgt'],['ifTurn',20,['pwRate1',400]],['hit']]},
+ uturn:{n:'回れ右',k:'sm',co:1,pw:[],lab:['コモン','試作','応用動作術'],ops:[['pick','コモン',1,'sel',1,['toDeck'],'捨て札']]},
+ fall:{n:'墜落',k:'sm',co:2,t:'s',pw:[375],lab:['コモン','試作','スマッシュ'],ops:[['tgt'],['hit'],['endSt','バフ']]}};
 T.biri={...T.junk,n:'ビリビリ'};   // 妨害カード: 名前以外はデブリと同じ
 T.sticky={...T.junk,n:'ねばねば'};   // 妨害カード: 名前以外はデブリと同じ(サイボート系が山札に混ぜる)
 /* ===== 【カード系 2/3】ラベル表 LAB =====
@@ -322,7 +322,7 @@ const CH=UNITS.map(mkCH);
 let PARTY=[...START_PARTY],SEL=[];   // 編成(CHの番号4つ)
 /* ラベル表: 細ラベル→大ラベル(1行ずつ)。キャラは大ラベル(big)とランク(rank)と例外(plus=必ず出る/minus=出ない)を持つ。カードは細ラベル(lab)と任意のランク(rk、省略=1)。
    出現(報酬・ボタマーチャ共通): 例外 → 細ラベルの紐付け先をキャラが持つ → カードのランクがキャラのランク以下。紐付けのあるラベルが無いカード(初期カード・強化後)は出ない。「試作」は仮の細ラベル/大ラベル */
-const appear=(id,o)=>{const t=T[id],c=CH[o];if(t.tut)return false;if(c.minus.includes(id))return false;if(t.all)return true;if(c.plus.includes(id))return true;return (t.lab||[]).some(l=>LAB[l]&&c.big.includes(LAB[l]))&&(t.rk||1)<=val(c.rank)};
+const appear=(id,o)=>{const t=T[id],c=CH[o];if(t.tut||t.noRew)return false;if(c.minus.includes(id))return false;if(t.all)return true;if(c.plus.includes(id))return true;return (t.lab||[]).some(l=>LAB[l]&&c.big.includes(LAB[l]))&&(t.rk||1)<=val(c.rank)};
 /* ナチュリファクト表NRは src/data/1_chara/14_naturifact.js */
 const hasNR=id=>!!CRS&&(CRS.nr||[]).includes(id),nrv=id=>hasNR(id)?val(NR.find(r=>r.id==id).v):0;
 const statv=(o,k)=>Math.round((val(CH[o][k])+((CRS&&CRS.sb&&CRS.sb[o]&&CRS.sb[o][k])||0))*frM(k));   // 果実の倍率は最後にかける
@@ -387,6 +387,7 @@ const loc=c=>c.z=='lane'?Z.lane[c.col]:c.z=='up'?Z.up[c.col]:Z[c.z];   // up=レ
 function move(c,to,col){const a=c.z&&loc(c);if(a)a.splice(a.indexOf(c),1);c.z=to;c.col=col;loc(c).push(c);emit('moved',{c,to})}
 const hasE=(c,f)=>(c.en||[]).some(k=>ENCH[k][f]),cd=c=>(c.en||[]).reduce((a,k)=>a+(ENCH[k].cd||0),0);
 const fillLane=j=>{const L=Z.lane[j];while(L.length<val(CFG.rows)){if(Z.up[j].length)move(Z.up[j][0],'lane',j);else if(Z.deck.length)move(Z.deck[Z.deck.length-1],'lane',j);else break}};   // 補充: 隠れ列が先、なければ山札
+const labLv=(c,l)=>isLab(c,l)?((c.lv||{})[l]||1):0,labTxt=c=>labShow(c).map(l=>c.lv&&c.lv[l]?l+' Lv'+c.lv[l]:l);   // ラベルのレベル(lv に書いていないラベルは Lv1 として扱う。0=そのラベルを持たない) / 表示用(lv に書いたものだけ「名前 Lvn」)
 const isLab=(c,l)=>(c.lab||[]).includes(l);   // カードが指定のラベルを持つか(例: '妨害')
 const toDisc=c=>move(c,hasE(c,'dv')?'gone':'disc');   // スライド・身構えで捨てる(消滅付きは消える)
 const toUsed=c=>move(c,hasE(c,'ex')?'gone':'disc');   // 使ったあと(使い捨て付きは消滅)
@@ -482,7 +483,7 @@ const dLb=(n,h)=>'<label style="flex:1;min-width:70px">'+n+h+'</label>';
 const statStr=o=>CH[o].n+' HP'+val(CH[o].hp)+' 攻'+val(CH[o].atk)+' 防'+val(CH[o].def)+' / '+ctot(o)+'枚';
 function dev(){document.getElementById('app').innerHTML=bar('home()','開発専用')+dB('カード一覧','devCards()')+dB('必殺技一覧','devSp()')+dB('キャラ一覧','devChars()')+dB('育成(XP・設定)','devGr()')+dB('ジェム','devGem()')+dB('演出速度: '+FXN[FX.speed]+'(押すと切替)','fxSpeed()')+'<div class="lg" style="margin-top:10px"><b>開発者モード</b></div><div class="lg">レーン数(枠 '+val(CFG.cols)*val(CFG.rows)+')</div><div class="g3">'+[3,4,5].map(n=>'<button class="p" style="text-align:center;'+(val(CFG.cols)==n?'border:2px solid var(--fg);font-weight:700':'')+'" onclick="CFG.cols.b='+n+';dev()">'+n+'レーン</button>').join('')+'</div><div class="lg">スタミナ(毎ターン): <b id="enV">'+val(CFG.en)+'</b></div><input type="range" min="1" max="15" value="'+val(CFG.en)+'" style="width:100%" oninput="CFG.en.b=+this.value;document.getElementById(\'enV\').textContent=this.value">'+devShuf()+'<div class="lg">編成: '+PARTY.map(i=>CH[i].n).join('・')+'</div>'}
 /* カード一覧(必殺技は除く): マス→詳細画面 */
-const lbl=t=>[...labShow(t),...(t.en||[]).map(e=>ENCH[e]?ENCH[e].n:e)].join('・')||'なし';
+const lbl=t=>[...labTxt(t),...(t.en||[]).map(e=>ENCH[e]?ENCH[e].n:e)].join('・')||'なし';
 const fxT=id=>{const t=T[id];if(!t.ops)return '効果未定義';if(!t.ops.length)return '効果なし';
  return withP(()=>fx(mk(id,0)))};
 function devCards(){const ids=devIds();document.getElementById('app').innerHTML=bar('dev()','カード一覧('+ids.length+'種)')+'<div class="gr">'+ids.map(id=>{const t=T[id];return '<button class="sq '+t.k+'" onclick="devCard(\''+id+'\')"><b>'+t.n+'</b>コスト'+t.co+'</button>'}).join('')+'</div>'}
@@ -675,7 +676,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
  return a.n+(p.length?' '+p.join('・'):'')};
 const labShow=c=>(c.lab||[]).filter(l=>l!='コモン'&&l!='レア');   // 表示するラベル(コモン・レアは出さない。中身の判定にはそのまま使う)
-const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+(labShow(c).length?'<i>'+labShow(c).join('・')+'</i> ':'')+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
+const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+(labShow(c).length?'<i>'+labTxt(c).join('・')+'</i> ':'')+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
 const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entries(m).map(([k,v])=>k+'×'+v).join(' ')||'なし'};
 const spVal=o=>{const id=SP[o],s=RUN.sp[o],c=mk(id,o),m=val(c.mul[Math.max(s.lv,1)-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;   // 今のLvの威力(useSpと同じ計算)。Lv0はLv1になったときの値
  return (s.lv<1?'(Lv1)':'')+(c.t=='b'?'バリア'+amt(c)+'・回復'+rd(maxHp()*c.hl/100):'ダメージ'+amt(c))};
@@ -1146,7 +1147,7 @@ const cdBuild=c=>{staSync(c);const ops=lvGroup(c.ops||[]),basic=[],sp=[],kw=[],a
  (c.en||[]).forEach(k=>add(ENN[k]||ENCH[k].n));labShow(c).forEach(l=>{if(KWD[l])add(l)});if(c.id=='junk')add('デブリ');
  return {basic,sp,req:c.req&&NEED[c.req]?NEED[c.req].msg:'',kw:kw.filter(k=>KWD[k])}};
 const cdHtml=(c,full)=>withP(()=>{const d=cdBuild(c),co=cost('take',c),lab=labShow(c),sub=x=>x?'<div class="lg">'+x+'</div>':'',h4=t=>'<h4 style="margin:10px 0 2px">'+t+'</h4>';
- const head='<div><b style="font-size:17px">'+c.n+'</b>'+(c.o!=null?'('+CH[c.o].n+')':'')+'</div><div class="lg">コスト '+(c.allE?'ALL':co+'E'+(co!=val(c.co)?'(基準 '+val(c.co)+')':''))+(lab.length?' ／ '+lab.join('・'):'')+((c.en||[]).length?' ／ '+c.en.map(k=>ENN[k]||ENCH[k].n).join('・'):'')+(c.up&&T[c.up]?' ／ 強化後: '+T[c.up].n:'')+'</div>';
+ const head='<div><b style="font-size:17px">'+c.n+'</b>'+(c.o!=null?'('+CH[c.o].n+')':'')+'</div><div class="lg">コスト '+(c.allE?'ALL':co+'E'+(co!=val(c.co)?'(基準 '+val(c.co)+')':''))+(lab.length?' ／ '+labTxt(c).join('・'):'')+((c.en||[]).length?' ／ '+c.en.map(k=>ENN[k]||ENCH[k].n).join('・'):'')+(c.up&&T[c.up]?' ／ 強化後: '+T[c.up].n:'')+'</div>';
  const bas=d.basic.map(b=>'<div style="margin:3px 0"><b>'+b.m+'</b>'+(full?sub(b.c)+sub(b.t):'')+'</div>').join('')||'<div class="lg">なし</div>';
  const spl=d.sp.map(t=>'<div style="margin:3px 0">・'+t+'</div>').join('')||'<div class="lg">なし</div>';
  const req=d.req?'<div style="margin:3px 0">使用条件: '+d.req+'</div>':'';
