@@ -22,7 +22,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
  return a.n+(p.length?' '+p.join('・'):'')};
 const labShow=c=>(c.lab||[]).filter(l=>l!='コモン'&&l!='レア');   // 表示するラベル(コモン・レアは出さない。中身の判定にはそのまま使う)
-const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+(labShow(c).length?'<i>'+labTxt(c).join('・')+'</i> ':'')+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
+const cl=c=>'<b>'+c.n+'</b><br>'+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
 const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entries(m).map(([k,v])=>k+'×'+v).join(' ')||'なし'};
 const spVal=o=>{const id=SP[o],s=RUN.sp[o],c=mk(id,o),m=val(c.mul[Math.max(s.lv,1)-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;   // 今のLvの威力(useSpと同じ計算)。Lv0はLv1になったときの値
  return (s.lv<1?'(Lv1)':'')+(c.t=='b'?'バリア'+amt(c)+'・回復'+rd(maxHp()*c.hl/100):'ダメージ'+amt(c))};

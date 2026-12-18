@@ -676,7 +676,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
  return a.n+(p.length?' '+p.join('・'):'')};
 const labShow=c=>(c.lab||[]).filter(l=>l!='コモン'&&l!='レア');   // 表示するラベル(コモン・レアは出さない。中身の判定にはそのまま使う)
-const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+(labShow(c).length?'<i>'+labTxt(c).join('・')+'</i> ':'')+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
+const cl=c=>'<b>'+c.n+'</b><br>'+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
 const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entries(m).map(([k,v])=>k+'×'+v).join(' ')||'なし'};
 const spVal=o=>{const id=SP[o],s=RUN.sp[o],c=mk(id,o),m=val(c.mul[Math.max(s.lv,1)-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;   // 今のLvの威力(useSpと同じ計算)。Lv0はLv1になったときの値
  return (s.lv<1?'(Lv1)':'')+(c.t=='b'?'バリア'+amt(c)+'・回復'+rd(maxHp()*c.hl/100):'ダメージ'+amt(c))};
@@ -1077,7 +1077,8 @@ const centiOn=c=>!!(G&&G.pas&&c&&isLab(c,'通常攻撃')&&G.pas.some(p=>p.id=='c
 const blkPlayed=(c,k)=>pow(V(statv(c.o,'def')),V(k*((G&&G.p3)||0)),val(CFG.bmul)*barBox(P)*polF(c));   // 世紀の逃避行
 const hitTg=(q,c)=>effTg({c},q[1])||'敵';
 const tgPre=g=>g=='敵全体'?'敵全体に':g=='敵ランダム'?'ランダムな敵に':'';
-const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1;return c.blm?['バリアの'+val(c.blm)+'倍(今は'+amt(c)+')のダメージを','与える']:[tgPre(hitTg(q,c))+amt(c)+'ダメージを'+(n>1?n+'回':''),'与える']};
+const hitEx=c=>{const a=(c.ops||[]).find(q=>q[0]=='staPw'),b=(c.ops||[]).find(q=>q[0]=='staMul');return c.blm?'現在のバリア値の'+rd(val(c.blm)*100)+'%分':a?'技威力'+a[1]+'%÷払う前のスタミナ分':b?'技威力'+b[1]+'%×払う前のスタミナ分':''};   // 面の「〇〇ダメージ+短い式説明」の式(威力が式で決まるカードだけ)
+const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,ex=hitEx(c);return ex?[tgPre(hitTg(q,c))+amt(c)+'ダメージ '+ex+'のダメージを'+(n>1?n+'回':''),'与える']:[tgPre(hitTg(q,c))+amt(c)+'ダメージを'+(n>1?n+'回':''),'与える']};
 const balP=(k,c)=>[(k=='blockKeep'?'ターンをまたいで持続するバリア':'バリア')+amt(c,true)+'を','得る'];
 const healP=c=>c.hl!=null?['HPを'+rd(maxHp()*c.hl/100)+'回復','する']:['HPを最大HPの'+val(c.healB)+'%回復','する'];
 const lvP=(q,prev)=>{const tg=q[4]||'パーティ',Ls=[].concat(q[2]),nm=(Ls.length>1?'Lv'+Ls.join('・'):'Lv'+Ls[0])+LVN[q[1]]+'を'+(Ls.length>1?'それぞれ':'')+q[3]+'ターン分';

@@ -66,7 +66,7 @@ ck(D('flameEdge').basic[0].m==F('flameEdge'),'炎の刃角: 面と詳細が同�
  {e0.hp=e0.mhp;e0.bl=0;G.dots=[];const k=mk('nitro',0);await useCard(k);const h1=e0.hp;ck(h1<e0.mhp&&G.dots.length==1,'硝炎: プレイした瞬間に1回');
   await dotsTick();ck(e0.hp==h1,'硝炎: プレイしたターンの敵ターン開始時は当たらない');
   for(let i=0;i<4;i++)await dotsTick();const per=e0.mhp-h1;ck(e0.mhp-e0.hp==per*5&&G.dots.length==0,'硝炎: 合計5回で終わる')}
- {G.en=5;G.pc=0;const k=mk('oneMag',0);G.en=4;ck(cost('take',k)==4,'ワン・マガジン: コストALL=持っているスタミナ全部');ck(fx(k)==amt(k)+'ダメージを与える'&&val(k.pw[0])==720,'ワン・マガジン: 技威力180%×スタミナ4=720%')}
+ {G.en=5;G.pc=0;const k=mk('oneMag',0);G.en=4;ck(cost('take',k)==4,'ワン・マガジン: コストALL=持っているスタミナ全部');ck(fx(k)==amt(k)+'ダメージ 技威力180%×払う前のスタミナ分のダメージを与える'&&val(k.pw[0])==720,'ワン・マガジン: 技威力180%×スタミナ4=720%')}
  {G.pas=[];const k=mk('centi',0);await useCard(k);const p=mk('poke',0);ck(/^敵全体に/.test(fx(p)),'ムカデ足: 通常攻撃が全体攻撃になる('+fx(p)+')');G.pas=[]}
  {G.pas=[];G.polDone=0;await useCard(mk('polish',0));const a=mk('poke',0);const base=amt(a)/1.5;G.polDone=1;ck(Math.abs(amt(a)-base)<=1,'恒久研磨: 最初のカードを使うと消費される');G.polDone=0;G.pas=[]}
  {G.pas=[];G.p3=0;const a=mk('wit',0);await useCard(a);ck(G.p3==1,'世紀の逃避行: コスト3以上のカードを数える');ck(blkPlayed(mk('escape',0),200)>0,'世紀の逃避行: バリア出力200×枚数');G.p3=0}
@@ -82,5 +82,11 @@ ck(D('flameEdge').basic[0].m==F('flameEdge'),'炎の刃角: 面と詳細が同�
  ids.forEach(id=>{const o=T[id].ops;devCard(id);const a=app.innerHTML;devCard(id,'detail');const d=app.innerHTML;
   if(!a.includes('>カード面<')||!a.includes('>詳細<')||(o&&!a.includes(fx(mk(id,0))))||!d.includes('基本効果')&&o)miss.push(id)});
  ck(ids.length>=60&&miss.length==0,'カード一覧→各カード: まずカード面(拡大)、切り替えで詳細('+ids.length+'枚) '+miss.join(','))}
+// --- カード面: ラベル・所持キャラを書かない / 式で決まる威力は「〇〇ダメージ+短い式」
+{G.en=5;G.pc=0;P.bl=50;const tk=mk('tackle',0),h=cl(tk);
+ ck(fx(tk)==amt(tk)+'ダメージ 現在のバリア値の40%分のダメージを与える','カード面: タックル=「〇〇ダメージ 現在のバリア値の40%分のダメージを与える」('+fx(tk)+')');
+ ck(!h.includes('体術')&&!h.includes('試作')&&!h.includes('('+CH[0].n+')')&&h.includes('タックル'),'カード面(cl): ラベルも所持キャラも書かない('+h+')');
+ ck(!/倍/.test(fx(tk)),'カード面: 「〇倍(今は〇)」のような威力表記は出ない');
+ ck(Object.keys(T).filter(id=>T[id].ops&&T[id].k!='big').every(id=>{const c=mk(id,0),h=cl(c);return !labShow(c).some(l=>h.includes(l))||c.n.includes(labShow(c).find(l=>h.includes(l)))}),'全カード: 面にラベル名が出ない')}
 }catch(e){__ck(false,'例外 '+e.stack.split('\\n').slice(0,5).join(' / '))}})()`,ctx);
 setTimeout(()=>{console.log(out.join('\n'));console.log(ng?ng+' 件NG':'全部OK');process.exit(ng?1:0)},2500);
