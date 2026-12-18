@@ -4,10 +4,14 @@
    本編の編成・列数・スタミナ・シャッフル上限は、tutStart で保存し、home() から呼ぶ tutOff で元に戻す。必殺技は出さない(spBar・spAdd・状態画面)。
    CRS(コースの状態)を借りて戦闘を動かす(山札=CRS.deck、ナチュリファクト=CRS.nr)。CRS.tut=今の戦闘の番号。 */
 Object.entries(TUTD.enemies).forEach(([id,e])=>{ENEMY[id]={...e,noScout:1,tut:1,pt:V(e.pt)}});   // チュートリアル専用の敵を敵表に登録(スカウト・図鑑には出さない)
+let TUTP=null;   // チュートリアル3戦のあとの流れ: null=なし / {b=編成に入れさせる個体の番号, gr=育成を開いたか, set=編成をAだけにしたか}。遠征(コース)を終えるとnull(全部開放)
+const tutPh=()=>!TUTP?null:PARTY.includes(TUTP.b)?'exp':'team';   // team=Bを編成に入れるまで(出撃は押せない) / exp=出撃→遠征→コースへ
+const tutGr=()=>{if(TUTP)TUTP.gr=1};
 let TUT=null;   // null=チュートリアル中ではない / 中は、始める前の本編の値 {party,cols,en,shufN}
 const tutSet=s=>{PARTY=[...s.party];CFG.cols.b=val(s.cols);CFG.en.b=val(s.en);CFG.shufN.b=val(s.shufN)};
-const tutOff=()=>{if(!TUT)return;PARTY=TUT.party;CFG.cols.b=TUT.cols;CFG.en.b=TUT.en;CFG.shufN.b=TUT.shufN;TUT=null;runEnd()};
-const tutStart=()=>{tutOff();runEnd();TUT={party:[...PARTY],cols:CFG.cols.b,en:CFG.en.b,shufN:CFG.shufN.b};
+const tutOff=()=>{if(!TUT)return;PARTY=TUT.party;CFG.cols.b=TUT.cols;CFG.en.b=TUT.en;CFG.shufN.b=TUT.shufN;TUT=null;runEnd();
+ if(TUTP&&!TUTP.set){TUTP.set=1;PARTY=[0]}};   // 3戦のあとホームに戻る時: 編成をAだけにして、Bを入れさせる
+const tutStart=()=>{TUTP=null;tutOff();runEnd();TUT={party:[...PARTY],cols:CFG.cols.b,en:CFG.en.b,shufN:CFG.shufN.b};
  CRS={seed0:RNG.s,st:0,hp:0,coin:0,miss:0,deck:[],nr:[],tut:0};tutBattle()};
 const tutBattle=()=>{const s=TUTD.stages[CRS.tut];tutSet(s);
  if(s.deck)CRS.deck=s.deck.flatMap(([id,o,n])=>Array.from({length:n},()=>mk(id,o)));   // deck=nullなら、前の戦闘の山札をそのまま使う
@@ -26,6 +30,7 @@ const tutPick=i=>{if(!G.tp)return;G.tp[i].forEach(r=>{for(let j=0;j<r.n;j++)CRS.
 const tutPickNr=i=>{if(!G.tq)return;CRS.nr.push(G.tq[i]);G.tq=null;tutNext()};
 const tutScout=()=>{if(!G.ts)return;const t=G.ts;G.ts=null;
  const si=SPECIES.findIndex(x=>x.src==t.d.id);if(si<0||!UNITS.some(u=>u.sp==si)){G.got=[gainInd(t.d)];GR.xp+=t.xp}   // 同じ種類をすでに持っていたら、仲間もXPも増やさない(やり直しで増え続けないように)
+ TUTP={b:UNITS.findIndex(u=>u.sp==SPECIES.findIndex(x=>x.src==t.d.id))};   // このあと、ホームで 育成 → 編成(Bを入れる) → 遠征 の順に青枠で案内する
  render()};
 const tutBtn='style="width:80%;margin:3px 0;padding:10px"';
 const tutRewUI=()=>{

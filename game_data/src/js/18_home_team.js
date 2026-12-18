@@ -17,7 +17,7 @@ const g4='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;m
 function teamUI(){if(CHI>=0)return charaUI(CHI);
  const nat=NATU.map(n=>iCard(n!=null?NDUM[n]:'','',{f:'natuOpen()'})).join('');
  const slots=[0,1,2,3].map(k=>{const c=SEL[k]!=null?CH[SEL[k]]:null;return iCard(c?esc(c.n):'',c?starT(c.star||0):'',{f:'slotTap('+k+')',sw:SWAP>=0})}).join('');
- const grid=CH.map((c,i)=>{const s=SEL.includes(i);return iCard(esc(c.n),starT(c.star||0),{f:'charaTap('+i+')',dim:s,chk:s,sw:SWAP==i})}).join('');
+ const grid=CH.map((c,i)=>{const s=SEL.includes(i);return iCard(esc(c.n),starT(c.star||0),{f:'charaTap('+i+')',dim:s,chk:s,sw:SWAP==i||(tutPh()=='team'&&i==TUTP.b&&SWAP<0)})}).join('');
  document.getElementById('app').innerHTML=bar('home()','編成')+
   '<div style="position:sticky;top:0;background:var(--pn);z-index:5;padding:6px 0;border-bottom:1px solid var(--fg)">'+g4+nat+'</div>'+g4+slots+'</div></div>'+
   g4+grid+'</div>'}

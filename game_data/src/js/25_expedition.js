@@ -5,7 +5,7 @@ const exEnc=(r,L,h,use=()=>0)=>{const l=L||CRS.ex.L,pk=EXP.pick&&EXP.pick[l];   
  if(pk)return sh([...pk.pool]).sort((a,b)=>use(a)-use(b)).slice(0,pk.n).flatMap(id=>Array((EXP.cnt||{})[id]||1).fill(id));   // 枠方式: 出現回数が少ない種からn種(同数ならランダム)
  const t=EXP.enc[l],a=t&&t[h];if(a){const sc=g=>[...new Set(g)].reduce((s,id)=>s+use(id),0),m=Math.min(...a.map(sc)),c=a.filter(g=>sc(g)==m);return [...c[rand()*c.length|0]]}   // 組み合わせ表: 含まれる種の出現回数の合計が最小のパターンからランダム
  return Array.from({length:COURSE_N},()=>r())};   // 層ごとの通常戦闘の敵。pick(枠方式)の層は、候補から違う種類をn枠ぶん(1枠の体数はEXP.cnt)。それ以外は前半f/後半bごとの組み合わせ表EXP.enc。指定がなければ敵COURSE_N体のランダム
-const stT=()=>CRS.ex?CRS.ex.t:MAP[CRS.st];   // 今のスポットの種類
+const stT=()=>CRS.ex?CRS.ex.t:(CRS.map||MAP)[CRS.st];   // 今のスポットの種類(CRS.map=チュートリアルの短いコース)
 const adv=()=>{if(CRS.ex)mapUI();else{CRS.st++;nextStage()}};   // スポットを終えたあと: 遠征はマップへ、コースは次へ
 const rnd=(a,b)=>a+Math.floor(rand()*(b-a+1));
 const halfN=()=>Math.floor((EXP.floors-1)/2),exHalf=f=>f<halfN()?'f':'b';   // 前半の段数(道を引く段の半分。奇数なら後半が1段多い)と、f段目(0始まり)が前半'f'か後半'b'か
@@ -57,4 +57,4 @@ function mapUI(){const e=CRS.ex;e.scr='map';exDraw();const M=e.M,nf=e.f+1,ok=e.f
  panel(h+'<div style="position:relative;height:'+R*H+'px;margin:8px 0"><svg style="position:absolute;left:0;top:0;width:100%;height:100%" stroke="currentColor" fill="none">'+ln+'</svg>'+bt+'</div><div class="lg">⚔敵 💀強敵 🛒ボタマーチャ 🔥休憩所 👑ボス</div>'+exSheet())}
 const exGo=i=>{exEnter(i);nextStage()};
 const exNext=()=>{G.scv=null;const e=CRS.ex;e.L++;e.sel=null;e.M=genMapEs(e.L);e.f=-1;e.i=-1;e.t=null;e.path=[];e.seen=null;mapUI()};   // 進む: HP・養貨・山札・ボックスはそのまま次の層へ
-const courseFin=()=>{G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;G.over=(x?(x.L<EXP.layers?'帰還しました':'遠征クリア!')+'<div class="lg">養貨 '+CRS.coin+'(ガチャ実装まで消費なし)</div>':'コースクリア!')+'<div class="lg">遠征XP +'+xg+' を持ち帰り(所持XP '+GR.xp+')</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};
+const courseFin=()=>{if(TUTP&&!(CRS&&CRS.ex))TUTP=null;G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;G.over=(x?(x.L<EXP.layers?'帰還しました':'遠征クリア!')+'<div class="lg">養貨 '+CRS.coin+'(ガチャ実装まで消費なし)</div>':'コースクリア!')+'<div class="lg">遠征XP +'+xg+' を持ち帰り(所持XP '+GR.xp+')</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};

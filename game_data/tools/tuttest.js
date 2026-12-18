@@ -71,9 +71,39 @@ ck(!DEX.enemy.tutCult,'3戦目の敵は図鑑に記録しない');
 // 2回目のチュートリアル: 増えない
 {tutStart();CRS.tut=2;tutBattle();G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();const n1=UNITS.length,x1=GR.xp;tutScout();
  ck(UNITS.length==n1&&GR.xp==x1,'2回目: 同じ仲間・XPは増えない')}
-// --- ホームに戻ると元に戻る
+// 画面のHTMLを読めるように、app だけ同じ入れ物を返す\nconst APPEL=document.getElementById('app'),oldGet=document.getElementById;document.getElementById=id=>id=='app'?APPEL:oldGet(id);\n// --- ホームに戻る: 編成はAだけ・列/スタミナは元に戻る・Bを入れるまで出撃は押せない
 home();
-ck(TUT==null&&CRS==null&&JSON.stringify(PARTY)==JSON.stringify(base.party)&&val(CFG.cols)==base.cols&&val(CFG.en)==base.en&&val(CFG.shufN)==base.shufN,'ホーム: 編成・列・スタミナ・シャッフル上限が元に戻る');
+ck(TUT==null&&CRS==null&&JSON.stringify(PARTY)=='[0]'&&val(CFG.cols)==base.cols&&val(CFG.en)==base.en&&val(CFG.shufN)==base.shufN,'ホーム: 編成はAだけ・列・スタミナ・シャッフルは本編の値に戻る');
+const btn=(h,fn)=>h.split('<button').find(x=>x.includes('onclick="'+fn+'"'))||'',BL='#2f8cff',DS=' disabled ';
+const hm=()=>{home();return document.getElementById('app').innerHTML};
+{let h=hm();ck(tutPh()=='team'&&TUTP.b>=1,'Bを入れるまで: team の段階');
+ ck(btn(h,'sortie()').includes(DS)&&h.includes('チーム')&&!h.includes('ガチャ')&&!h.includes('アイテム')&&!h.includes('ミッション')&&!h.includes('開発専用')&&h.includes('チュートリアル'),'ホーム: 出撃は押せない・ガチャ/アイテム/ミッション/開発専用は出ない・チュートリアルは残る');
+ ck(btn(h,'teamHub()').includes(BL),'ホーム: チームに青枠');
+ teamHub();h=document.getElementById('app').innerHTML;
+ ck(btn(h,'tutGr();growHome()').includes(BL)&&!btn(h,'team()').includes(BL),'チーム: 育成に青枠(編成にはまだ付かない)');
+ tutGr();teamHub();h=document.getElementById('app').innerHTML;
+ ck(btn(h,'team()').includes(BL),'育成を開いたあと: 編成に青枠');
+ team();h=document.getElementById('app').innerHTML;ck(h.includes('border:3px solid #2f8cff'),'編成: Bに青枠');
+ // Bを編成に入れる(Bをタップ→空き枠をタップ)
+ charaTap(TUTP.b);slotTap(1);ck(JSON.stringify(PARTY)=='[0,'+TUTP.b+']'&&tutPh()=='exp','Bを編成に入れる → exp の段階');
+ h=hm();ck(!h.includes(DS)&&btn(h,'sortie()').includes(BL),'ホーム: 出撃が押せて青枠');
+ sortie();h=document.getElementById('app').innerHTML;ck(btn(h,'expeditionList()').includes(BL)&&!h.includes('ステージ')&&!h.includes('アヴェンジ'),'出撃: 遠征に青枠(ステージ・アヴェンジは出ない)');
+ expeditionList();h=document.getElementById('app').innerHTML;ck(btn(h,'courseStart()').includes(BL)&&!h.includes('遠征(試作)'),'遠征: コースに青枠(試作は出ない)');
+}
+// --- 短縮版のコース: 通常2戦 → ボス1戦 → 全開放
+courseStart();
+ck(JSON.stringify(CRS.map)=='["b","b","boss"]'&&PARTY.length==2&&val(CFG.cols)==base.cols&&G.en==val(CFG.en)&&Z.lane.length==val(CFG.cols),'コース: 3スポット・編成2人・列とスタミナは本編の値');
+G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();adv();
+ck(CRS.st==1&&stT()=='b','コース: 2戦目は通常戦闘');
+nextStage();G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();adv();
+ck(CRS.st==2&&stT()=='boss'&&G.es[0].id=='boss','コース: 3戦目はボス');
+G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();ck(G.scv&&G.boss==1,'ボスに勝つ: スカウト画面');
+scDone();ck(TUTP==null&&tutPh()==null,'コースを終える: チュートリアル終了(全開放)');
+{const h=hm();ck(h.includes('ガチャ')&&h.includes('アイテム')&&h.includes('ミッション')&&h.includes('開発専用')&&!h.includes(DS)&&!h.includes(BL),'全開放: ホームにすべて出る・青枠なし')}
+// 負けたらホームに戻り、また出撃できる
+tutStart();CRS.tut=2;tutBattle();G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();tutScout();home();team();charaTap(TUTP.b);slotTap(1);courseStart();P.hp=0;G.over='敗北…';courseEnd();home();
+ck(TUTP&&tutPh()=='exp'&&!btn(document.getElementById('app').innerHTML,'sortie()').includes(DS),'コースで負ける: ホームに戻る・また出撃できる');
+TUTP=null;PARTY=[...base.party];
 // --- 本編に混ざらない
 ck(CH.every((_,o)=>!appear('flameEdge',o)),'炎の刃角は報酬・ショップに出ない');
 CRS={deck:[],nr:[],miss:0,st:0};let bad=0;for(let i=0;i<300;i++){if(mkRew2().some(x=>x.t=='nr'&&x.id=='tutDummy'))bad++}

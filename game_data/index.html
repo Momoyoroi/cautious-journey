@@ -531,7 +531,7 @@ const g4='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;m
 function teamUI(){if(CHI>=0)return charaUI(CHI);
  const nat=NATU.map(n=>iCard(n!=null?NDUM[n]:'','',{f:'natuOpen()'})).join('');
  const slots=[0,1,2,3].map(k=>{const c=SEL[k]!=null?CH[SEL[k]]:null;return iCard(c?esc(c.n):'',c?starT(c.star||0):'',{f:'slotTap('+k+')',sw:SWAP>=0})}).join('');
- const grid=CH.map((c,i)=>{const s=SEL.includes(i);return iCard(esc(c.n),starT(c.star||0),{f:'charaTap('+i+')',dim:s,chk:s,sw:SWAP==i})}).join('');
+ const grid=CH.map((c,i)=>{const s=SEL.includes(i);return iCard(esc(c.n),starT(c.star||0),{f:'charaTap('+i+')',dim:s,chk:s,sw:SWAP==i||(tutPh()=='team'&&i==TUTP.b&&SWAP<0)})}).join('');
  document.getElementById('app').innerHTML=bar('home()','編成')+
   '<div style="position:sticky;top:0;background:var(--pn);z-index:5;padding:6px 0;border-bottom:1px solid var(--fg)">'+g4+nat+'</div>'+g4+slots+'</div></div>'+
   g4+grid+'</div>'}
@@ -729,7 +729,7 @@ function mkParty(){const ms=Array.from({length:EPT.n},()=>{const id=EPT.pool[ran
 /* ===== コース(旧版の流れ。ボタマーチャ・養貨・ナチュリファクトは次の回) ===== */
 let CRS=null;   // コースの状態: st=進行位置, hp=持ち越しHP, deck=山札(報酬で増える)
 const panel=h=>{G=null;const sb=document.getElementById('stBtn');if(sb)sb.style.display='none';document.getElementById('ch').innerHTML='';document.getElementById('app').innerHTML=h};
-const courseStart=()=>{runEnd();CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:0,miss:0,deck:buildDeck()};dexRun();nextStage()};
+const courseStart=()=>{runEnd();CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:0,miss:0,deck:buildDeck(),map:TUTP?['b','b','boss']:null};dexRun();nextStage()};
 const fight=es=>{FIGHT.c={n:'コース',es};init('c')};
 function nextStage(){const t=stT(),r=()=>POOL[rand()*POOL.length|0];
  const n=CRS.ex&&CRS.ex.M[CRS.ex.f]&&CRS.ex.M[CRS.ex.f][CRS.ex.i],pre=n&&n.es;   // pre=マップを作る時に決めておいた敵(なければ、その場で決める)
@@ -742,10 +742,14 @@ const doRest=()=>{CRS.hp=Math.min(maxHp(),CRS.hp+Math.round(maxHp()*REST_RATE));
    本編の編成・列数・スタミナ・シャッフル上限は、tutStart で保存し、home() から呼ぶ tutOff で元に戻す。必殺技は出さない(spBar・spAdd・状態画面)。
    CRS(コースの状態)を借りて戦闘を動かす(山札=CRS.deck、ナチュリファクト=CRS.nr)。CRS.tut=今の戦闘の番号。 */
 Object.entries(TUTD.enemies).forEach(([id,e])=>{ENEMY[id]={...e,noScout:1,tut:1,pt:V(e.pt)}});   // チュートリアル専用の敵を敵表に登録(スカウト・図鑑には出さない)
+let TUTP=null;   // チュートリアル3戦のあとの流れ: null=なし / {b=編成に入れさせる個体の番号, gr=育成を開いたか, set=編成をAだけにしたか}。遠征(コース)を終えるとnull(全部開放)
+const tutPh=()=>!TUTP?null:PARTY.includes(TUTP.b)?'exp':'team';   // team=Bを編成に入れるまで(出撃は押せない) / exp=出撃→遠征→コースへ
+const tutGr=()=>{if(TUTP)TUTP.gr=1};
 let TUT=null;   // null=チュートリアル中ではない / 中は、始める前の本編の値 {party,cols,en,shufN}
 const tutSet=s=>{PARTY=[...s.party];CFG.cols.b=val(s.cols);CFG.en.b=val(s.en);CFG.shufN.b=val(s.shufN)};
-const tutOff=()=>{if(!TUT)return;PARTY=TUT.party;CFG.cols.b=TUT.cols;CFG.en.b=TUT.en;CFG.shufN.b=TUT.shufN;TUT=null;runEnd()};
-const tutStart=()=>{tutOff();runEnd();TUT={party:[...PARTY],cols:CFG.cols.b,en:CFG.en.b,shufN:CFG.shufN.b};
+const tutOff=()=>{if(!TUT)return;PARTY=TUT.party;CFG.cols.b=TUT.cols;CFG.en.b=TUT.en;CFG.shufN.b=TUT.shufN;TUT=null;runEnd();
+ if(TUTP&&!TUTP.set){TUTP.set=1;PARTY=[0]}};   // 3戦のあとホームに戻る時: 編成をAだけにして、Bを入れさせる
+const tutStart=()=>{TUTP=null;tutOff();runEnd();TUT={party:[...PARTY],cols:CFG.cols.b,en:CFG.en.b,shufN:CFG.shufN.b};
  CRS={seed0:RNG.s,st:0,hp:0,coin:0,miss:0,deck:[],nr:[],tut:0};tutBattle()};
 const tutBattle=()=>{const s=TUTD.stages[CRS.tut];tutSet(s);
  if(s.deck)CRS.deck=s.deck.flatMap(([id,o,n])=>Array.from({length:n},()=>mk(id,o)));   // deck=nullなら、前の戦闘の山札をそのまま使う
@@ -764,6 +768,7 @@ const tutPick=i=>{if(!G.tp)return;G.tp[i].forEach(r=>{for(let j=0;j<r.n;j++)CRS.
 const tutPickNr=i=>{if(!G.tq)return;CRS.nr.push(G.tq[i]);G.tq=null;tutNext()};
 const tutScout=()=>{if(!G.ts)return;const t=G.ts;G.ts=null;
  const si=SPECIES.findIndex(x=>x.src==t.d.id);if(si<0||!UNITS.some(u=>u.sp==si)){G.got=[gainInd(t.d)];GR.xp+=t.xp}   // 同じ種類をすでに持っていたら、仲間もXPも増やさない(やり直しで増え続けないように)
+ TUTP={b:UNITS.findIndex(u=>u.sp==SPECIES.findIndex(x=>x.src==t.d.id))};   // このあと、ホームで 育成 → 編成(Bを入れる) → 遠征 の順に青枠で案内する
  render()};
 const tutBtn='style="width:80%;margin:3px 0;padding:10px"';
 const tutRewUI=()=>{
@@ -778,7 +783,7 @@ const exEnc=(r,L,h,use=()=>0)=>{const l=L||CRS.ex.L,pk=EXP.pick&&EXP.pick[l];   
  if(pk)return sh([...pk.pool]).sort((a,b)=>use(a)-use(b)).slice(0,pk.n).flatMap(id=>Array((EXP.cnt||{})[id]||1).fill(id));   // 枠方式: 出現回数が少ない種からn種(同数ならランダム)
  const t=EXP.enc[l],a=t&&t[h];if(a){const sc=g=>[...new Set(g)].reduce((s,id)=>s+use(id),0),m=Math.min(...a.map(sc)),c=a.filter(g=>sc(g)==m);return [...c[rand()*c.length|0]]}   // 組み合わせ表: 含まれる種の出現回数の合計が最小のパターンからランダム
  return Array.from({length:COURSE_N},()=>r())};   // 層ごとの通常戦闘の敵。pick(枠方式)の層は、候補から違う種類をn枠ぶん(1枠の体数はEXP.cnt)。それ以外は前半f/後半bごとの組み合わせ表EXP.enc。指定がなければ敵COURSE_N体のランダム
-const stT=()=>CRS.ex?CRS.ex.t:MAP[CRS.st];   // 今のスポットの種類
+const stT=()=>CRS.ex?CRS.ex.t:(CRS.map||MAP)[CRS.st];   // 今のスポットの種類(CRS.map=チュートリアルの短いコース)
 const adv=()=>{if(CRS.ex)mapUI();else{CRS.st++;nextStage()}};   // スポットを終えたあと: 遠征はマップへ、コースは次へ
 const rnd=(a,b)=>a+Math.floor(rand()*(b-a+1));
 const halfN=()=>Math.floor((EXP.floors-1)/2),exHalf=f=>f<halfN()?'f':'b';   // 前半の段数(道を引く段の半分。奇数なら後半が1段多い)と、f段目(0始まり)が前半'f'か後半'b'か
@@ -830,7 +835,7 @@ function mapUI(){const e=CRS.ex;e.scr='map';exDraw();const M=e.M,nf=e.f+1,ok=e.f
  panel(h+'<div style="position:relative;height:'+R*H+'px;margin:8px 0"><svg style="position:absolute;left:0;top:0;width:100%;height:100%" stroke="currentColor" fill="none">'+ln+'</svg>'+bt+'</div><div class="lg">⚔敵 💀強敵 🛒ボタマーチャ 🔥休憩所 👑ボス</div>'+exSheet())}
 const exGo=i=>{exEnter(i);nextStage()};
 const exNext=()=>{G.scv=null;const e=CRS.ex;e.L++;e.sel=null;e.M=genMapEs(e.L);e.f=-1;e.i=-1;e.t=null;e.path=[];e.seen=null;mapUI()};   // 進む: HP・養貨・山札・ボックスはそのまま次の層へ
-const courseFin=()=>{G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;G.over=(x?(x.L<EXP.layers?'帰還しました':'遠征クリア!')+'<div class="lg">養貨 '+CRS.coin+'(ガチャ実装まで消費なし)</div>':'コースクリア!')+'<div class="lg">遠征XP +'+xg+' を持ち帰り(所持XP '+GR.xp+')</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};
+const courseFin=()=>{if(TUTP&&!(CRS&&CRS.ex))TUTP=null;G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;G.over=(x?(x.L<EXP.layers?'帰還しました':'遠征クリア!')+'<div class="lg">養貨 '+CRS.coin+'(ガチャ実装まで消費なし)</div>':'コースクリア!')+'<div class="lg">遠征XP +'+xg+' を持ち帰り(所持XP '+GR.xp+')</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};
 /* ボタマーチャの設定SHOPは src/data/4_system/47_shop.js */
 const shopPrice=b=>Math.max(1,Math.round(val(b)*(1+(rand()*2-1)*val(SHOP.spread))));
 const mkShop=()=>{const out=[],used=new Set(),pools={common:()=>rewSets(false),uncommon:()=>rewSets(false).map(s=>({id:s.id,n:V(val(SHOP.uncN))})),rare:()=>rewSets(true)};   // アンコモン=コモンカードの枚数多めのセット(仮)
@@ -1154,15 +1159,17 @@ const cdClose=()=>{document.getElementById('cdPanel').style.display='none'};
 /* ===== 本格版の画面構成: タイトル → ホーム → 出撃/チーム/ガチャ/アイテム/ミッション。画面切替は put() を通す(演出・SEの差し込み口は NAV) ===== */
 const NAV={before(name){},after(name){}};   // 画面を出す前後に演出・SEを入れる場所(今は空)
 const put=(name,html)=>{NAV.before(name);document.getElementById('app').innerHTML=html;const sb=document.getElementById('stBtn');if(sb)sb.style.display='none';NAV.after(name)};
-const hbtn=(t,f)=>'<button class="p" style="width:100%;margin:4px 0;font-size:15px" onclick="'+f+'"><b>'+t+'</b></button>';
+const hbtn=(t,f,o={})=>'<button class="p" style="width:100%;margin:4px 0;font-size:15px'+(o.g?';border:3px solid #2f8cff':'')+(o.d?';opacity:.5':'')+'" '+(o.d?'disabled ':'')+'onclick="'+f+'"><b>'+t+'</b></button>';   // o.g=青枠(次に押すボタンの案内) / o.d=押せない
 function titleStart(){G=null;CRS=null;document.getElementById('ch').innerHTML='';
  put('title','<div style="text-align:center;padding-top:30vh" onclick="home()"><p>Tap to Start</p></div>')}
 function home(){tutOff();G=null;CRS=null;document.getElementById('ch').innerHTML='';
+ const ph=tutPh();   // チュートリアルの途中は、ガチャ・アイテム・ミッション・開発専用を出さない
+ if(ph)return put('home',hbtn('出撃','sortie()',{d:ph=='team',g:ph=='exp'})+hbtn('チーム','teamHub()',{g:ph=='team'})+hbtn('チュートリアル','tutStart()'));
  put('home',hbtn('出撃','sortie()')+hbtn('チーム','teamHub()')+hbtn('ガチャ','gachaStart()')+hbtn('アイテム','itemsUI()')+hbtn('ミッション','missionUI()')+hbtn('チュートリアル','tutStart()')+'<div style="margin-top:24px;text-align:right"><button class="p" style="font-size:12px" onclick="dev()">開発専用</button></div>')}
-function sortie(){put('sortie',bar('home()','出撃')+hbtn('遠征','expeditionList()')+hbtn('ステージ','menu()')+hbtn('アヴェンジ','avenge()'))}
-function expeditionList(){put('expList',bar('sortie()','遠征ステージ')+hbtn('コース','courseStart()')+hbtn('遠征(試作)','expStart()'))}
+function sortie(){put('sortie',bar('home()','出撃')+hbtn('遠征','expeditionList()',{g:!!TUTP})+(TUTP?'':hbtn('ステージ','menu()')+hbtn('アヴェンジ','avenge()')))}
+function expeditionList(){put('expList',bar('sortie()','遠征ステージ')+hbtn('コース','courseStart()',{g:!!TUTP})+(TUTP?'':hbtn('遠征(試作)','expStart()')))}
 function avenge(){put('avenge',bar('sortie()','アヴェンジ'))}
-function teamHub(){put('teamHub',bar('home()','チーム')+hbtn('編成','team()')+hbtn('育成','growHome()'))}
+function teamHub(){put('teamHub',bar('home()','チーム')+hbtn('編成','team()',{g:tutPh()=='team'&&TUTP.gr})+hbtn('育成',(TUTP?'tutGr();':'')+'growHome()',{g:!!TUTP&&!TUTP.gr}))}
 function itemsUI(){const ks=Object.keys(OWN).filter(k=>OWN[k]>0);put('items',bar('home()','アイテム')+ks.map(k=>'<div class="lg">'+k+' × '+OWN[k]+'</div>').join(''))}
 function missionUI(){put('mission',bar('home()','ミッション'))}
 const uiDeck=()=>{const d=deckCards();return '<div>合計 '+d.length+'枚'+(inBt()?'(山札 '+Z.deck.length+' / 捨て札 '+Z.disc.length+')':'')+' <span class="lg">カード名をタップで詳細</span></div>'+PARTY.map(o=>{const m={};d.filter(c=>c.o===o).forEach(c=>{(m[c.n]=m[c.n]||{c,n:0}).n++});
