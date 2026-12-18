@@ -43,5 +43,5 @@ function render(){
  if(SHUF.mode=='btn')h+='<button class="end" '+(shufOK()?'onclick="A(\'x\')"':'disabled')+'>'+shufLabel()+'</button>';
  h+='<details><summary>山札 '+Z.deck.length+' / 捨て札 '+Z.disc.length+(G.pend?' (補充待ち)':'')+(Z.up.some(a=>a.length)?' / 隠れ '+Z.up.map(a=>a.length).join('・')+'枚':'')+'</summary>山札: '+cnt(Z.deck)+'<br>捨て札: '+cnt(Z.disc)+'</details>';
  if(G.fx)h+='<div style="position:fixed;top:30%;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 18px;border-radius:8px;font-weight:bold;z-index:5">'+G.fx+'</div>';
- if(G.over&&!G.hold)h+='<div class="ov">'+G.over+(G.got&&G.got.length?'<div class="lg">スカウト成功: '+G.got.map(o=>CH[o].n+starT(CH[o].star)).join('、')+'</div>':'')+(G.tr?tutRewUI():G.rew?rewUI():G.rew2?rewUI2():G.scv?scoutScr():'')+'<button onclick="home()" style="font-size:18px;padding:10px 20px">ホームへ</button></div>';
+ if(G.over&&!G.hold)h+='<div class="ov">'+G.over+(G.got&&G.got.length?'<div class="lg">スカウト成功: '+G.got.map(o=>CH[o].n+starT(CH[o].star)).join('、')+'</div>':'')+((G.tr||G.tp||G.tq||G.ts)?tutRewUI():G.rew?rewUI():G.rew2?rewUI2():G.scv?scoutScr():'')+'<button onclick="home()" style="font-size:18px;padding:10px 20px">ホームへ</button></div>';
  document.getElementById('app').innerHTML=h;afterRender()}

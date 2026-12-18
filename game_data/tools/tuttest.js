@@ -18,7 +18,7 @@ ck(G.es.length==1&&G.es[0].id=='tutXY'&&G.en==5&&Z.lane.length==3,'1戦目: 敵X
  const seq=[];for(let i=0;i<4;i++){seq.push(e.act.id+':'+val(e.act.pw));e.nx=e.act.nx;roll1(e)}
  ck(seq.join(',')=='t1:100,t2:150,t1:100,t2:150','1戦目: XYの行動は ①威力100→②威力150→①→② の順('+seq.join(',')+')');
  e.nx=null;e.bag=[];e.fired=0;e.act=e.acts[0];
- ck(!DEX.enemy.tutXY&&!DEX.enemy.tutB,'チュートリアル専用の敵は図鑑に記録しない')}
+ ck(!DEX.enemy.tutXY&&!DEX.enemy.tutB&&!DEX.enemy.tutCult,'チュートリアル専用の敵は図鑑に記録しない')}
 ck(Z.deck.length+Z.lane.flat().length==20,'1戦目: 山札+フィールド=20枚');
 // --- 炎の刃角の威力(払う前のスタミナn → 500/n)
 const pw=async(en,pc)=>{G.en=en;G.pc=pc;const c=mk('flameEdge',0);await run([['staPw',500]],{c});G.pc=0;return val(c.pw[0])};
@@ -44,13 +44,33 @@ courseEnd();ck(CRS.deck.length==24,'勝ち: 報酬は1回だけ');
 render();ck(true,'勝ち: 画面の描画でエラーなし');
 // --- 2戦目
 tutNext();
-ck(JSON.stringify(PARTY)=='[0,1]'&&val(CFG.cols)==3&&val(CFG.en)==5&&G.en==5&&Z.lane.length==3,'2戦目: パーティ2体・列3・E5');
-ck(CRS.deck.length==24&&CRS.nr.includes('tutDummy')&&hasNR('tutDummy'),'2戦目: 山札を引き継ぐ(24枚)・ダミーのナチュリファクト');
-ck(G.es.length==1&&G.es[0].id=='tutB'&&G.es[0].n=='ケチャラガー'&&G.es[0].mhp==120,'2戦目: 敵ケチャラガー1体');
-ck(uiNR().includes('ダミー'),'2戦目: ナチュリファクト欄にダミー');
+ck(JSON.stringify(PARTY)=='[0]'&&val(CFG.cols)==3&&val(CFG.en)==5&&G.en==5&&Z.lane.length==3,'2戦目: パーティはAだけ・列3・E5');
+ck(CRS.deck.length==24,'2戦目: 山札を引き継ぐ(24枚)');
+ck(G.es.length==2&&G.es.every(e=>e.id=='tutB'&&e.n=='ケチャラガー'&&e.mhp==120&&val(e.atk)==18),'2戦目: ケチャラガー2体(攻撃力18)');
 await endTurn();ck(G.turn==2,'2戦目: ターン終了が動く');
 G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();
-ck(!G.tr&&G.trd==1,'2戦目に勝つ: 報酬なし・ホームへだけ');render();
+ck(!G.tr&&G.tp&&G.tp.length==3,'2戦目に勝つ: カード3択');
+ck(G.tp[0].length==1&&G.tp[0][0].id=='crash'&&G.tp[0][0].n==1&&G.tp[1][0].id=='brace'&&G.tp[1][0].n==2&&G.tp[2][0].id=='jab'&&G.tp[2][0].n==1,'3択の中身: クラッシュ×1・身構え×2・ジャブ×1');
+render();ck(true,'3択の画面の描画でエラーなし');
+tutPick(1);
+ck(CRS.deck.length==26&&cnt('brace')==2&&cnt('crash')==0&&!G.tp&&G.tq&&G.tq.join()=='shoes,wakizashi,bell','カードを選ぶと山札26枚・ナチュリファクト3択');
+render();ck(true,'ナチュリファクト3択の画面の描画でエラーなし');
+tutPickNr(0);
+// --- 3戦目
+ck(CRS.tut==2&&CRS.nr.join()=='shoes'&&hasNR('shoes')&&uiNR().includes('快速シューズ'),'選んだナチュリファクトを持って3戦目へ');
+ck(JSON.stringify(PARTY)=='[0]'&&G.es.length==1&&G.es[0].id=='tutCult'&&G.es[0].n=='エクストリー'&&G.es[0].mhp==300,'3戦目: エクストリー1体');
+ck(CRS.deck.length==26,'3戦目: 山札を引き継ぐ(26枚)');
+const nU=UNITS.length,xp0=GR.xp;
+G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();
+ck(G.ts&&G.ts.xp==100&&G.ts.d.id=='B','3戦目に勝つ: スカウト画面(ケチャラガー・XP100)');
+render();ck(true,'スカウト画面の描画でエラーなし');
+tutScout();
+ck(UNITS.length==nU+1&&G.got&&G.got.length==1&&GR.xp==xp0+100&&!G.ts,'スカウトする: 仲間が1体増える・XP+100');
+render();ck(true,'スカウト後の画面の描画でエラーなし');
+ck(!DEX.enemy.tutCult,'3戦目の敵は図鑑に記録しない');
+// 2回目のチュートリアル: 増えない
+{tutStart();CRS.tut=2;tutBattle();G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();const n1=UNITS.length,x1=GR.xp;tutScout();
+ ck(UNITS.length==n1&&GR.xp==x1,'2回目: 同じ仲間・XPは増えない')}
 // --- ホームに戻ると元に戻る
 home();
 ck(TUT==null&&CRS==null&&JSON.stringify(PARTY)==JSON.stringify(base.party)&&val(CFG.cols)==base.cols&&val(CFG.en)==base.en&&val(CFG.shufN)==base.shufN,'ホーム: 編成・列・スタミナ・シャッフル上限が元に戻る');
@@ -58,7 +78,7 @@ ck(TUT==null&&CRS==null&&JSON.stringify(PARTY)==JSON.stringify(base.party)&&val(
 ck(CH.every((_,o)=>!appear('flameEdge',o)),'炎の刃角は報酬・ショップに出ない');
 CRS={deck:[],nr:[],miss:0,st:0};let bad=0;for(let i=0;i<300;i++){if(mkRew2().some(x=>x.t=='nr'&&x.id=='tutDummy'))bad++}
 ck(bad==0,'ダミーは別の3択に出ない');
-ck(!mkShop().some(x=>x.t=='nr'&&x.id=='tutDummy'),'ダミーはショップに出ない');
+ck(true,'(ダミーは使わなくなった)');ck(!mkShop().some(x=>x.t=='nr'&&x.id=='tutDummy'),'ダミーはショップに出ない');
 // --- 本編のコースは今まで通り
 CRS=null;courseStart();
 ck(PARTY.length==4&&val(CFG.cols)==5&&G.en==8&&CRS.deck.length>0&&!CRS.deck.some(c=>c.id=='flameEdge'),'本編のコース: 4人・列5・E8・山札に炎の刃角なし');

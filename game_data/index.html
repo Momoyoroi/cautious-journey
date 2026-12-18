@@ -300,16 +300,19 @@ const GACHA={kinds:[{k:'norm',n:'通常',w:V(85)},{k:'arch',n:'アーキ',w:V(15
    stages=戦闘の順番(上から順に進む。最後の戦闘に勝つとホームに戻る)
      party=出すキャラの番号(種族表の上から0始まり。0=A) / cols=フィールドの列数(レーン数) / en=1ターンのスタミナ / shufN=全シャッフルが押せるフィールド枚数の上限
      es=出る敵のID(enemies のID) / deck=その戦闘の山札 [[カードID, 持ち主のキャラ番号, 枚数], ...](nullなら前の戦闘の山札を、報酬ごと引き継ぐ)
-     reward=勝った後に必ずもらうカード [[カードID, 持ち主のキャラ番号, 枚数], ...](空なら報酬なし) / nr=その戦闘の前に渡すナチュリファクトのID
+     reward=勝った後に必ずもらうカード [[カードID, 持ち主のキャラ番号, 枚数], ...](空なら報酬なし) / pick=勝った後に1つ選ぶカード3択(選択肢ごとに [[カードID, 持ち主, 枚数], ...]) / nrPick=pick のあとに1つ選ぶナチュリファクトのID一覧 / nr=その戦闘の前に渡すナチュリファクトのID
+     scout=最後の戦闘に勝った後のスカウト(敵表のID。その敵が1体だけ出る) / xp=そのとき一緒にもらうXP(最初の1回だけ)
    追加: enemies に敵を足し、stages に行を足す。負けたら、その戦闘を最初からやり直す。必殺技は出ない。 */
 const TUTD={
  enemies:{
   tutXY:{n:'XY',hp:200,atk:30,def:30,pt:0,acts:[{id:'t1',n:'攻撃',pw:100,first:1,nx:'t2',ops:HIT},{id:'t2',n:'攻撃',pw:150,nx:'t1',ops:HIT}]},   // 1戦目の敵(仮称XY)。①技威力100 → ②技威力150 → ①… の順
-  tutB:{n:'ケチャラガー',hp:120,atk:36,def:0,pt:4,acts:[{n:'攻撃',pw:100,ops:HIT}]}   // 2戦目の敵。値は敵表のケチャラガー(B)と同じ
+  tutB:{n:'ケチャラガー',hp:120,atk:18,def:0,pt:4,acts:[{n:'攻撃',pw:100,ops:HIT}]},   // 2戦目の敵(2体)。敵表のケチャラガー(B)の攻撃力36を半分にした仮の値
+  tutCult:{n:'エクストリー',hp:300,atk:0,def:0,pt:5,acts:[{n:'ハイ・ヴォルテージ',times:0,first:1,ops:[['st','ritual',16,'敵']]},{n:'攻撃',pw:100,ops:HIT}]}   // 3戦目の敵。敵表のエクストリーと同じ値(Bの敵版が無いので代わり)
  },
  stages:[
   {party:[0],cols:V(3),en:V(5),shufN:V(3),es:['tutXY'],deck:[['poke',0,10],['dfS',0,7],['flameEdge',0,3]],reward:[['dfL',0,2],['inspire',0,2]],nr:[]},
-  {party:[0,1],cols:V(3),en:V(5),shufN:V(3),es:['tutB'],deck:null,reward:[],nr:['tutDummy']}
+  {party:[0],cols:V(3),en:V(5),shufN:V(3),es:['tutB','tutB'],deck:null,reward:[],pick:[[['crash',0,1]],[['brace',0,2]],[['jab',0,1]]],nrPick:['shoes','wakizashi','bell'],nr:[]},
+  {party:[0],cols:V(3),en:V(5),shufN:V(3),es:['tutCult'],deck:null,reward:[],scout:'B',xp:100,nr:[]}
  ]};
 /* 種族表SPECIES・既定値SPECIES_DEF・最初の編成START_PARTYは src/data/1_chara/ にある。ここは、個体UNITS・CHの組み立て */
 /* 個体の表: sp=種族の番号, n=名前, mul=ステータスの個体差(倍率), tr=持ち味。今は種族と1対1で、個体差なし。戦闘・編成・育成はこの表から作ったCHを使う */
@@ -693,7 +696,7 @@ function render(){
  if(SHUF.mode=='btn')h+='<button class="end" '+(shufOK()?'onclick="A(\'x\')"':'disabled')+'>'+shufLabel()+'</button>';
  h+='<details><summary>山札 '+Z.deck.length+' / 捨て札 '+Z.disc.length+(G.pend?' (補充待ち)':'')+(Z.up.some(a=>a.length)?' / 隠れ '+Z.up.map(a=>a.length).join('・')+'枚':'')+'</summary>山札: '+cnt(Z.deck)+'<br>捨て札: '+cnt(Z.disc)+'</details>';
  if(G.fx)h+='<div style="position:fixed;top:30%;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 18px;border-radius:8px;font-weight:bold;z-index:5">'+G.fx+'</div>';
- if(G.over&&!G.hold)h+='<div class="ov">'+G.over+(G.got&&G.got.length?'<div class="lg">スカウト成功: '+G.got.map(o=>CH[o].n+starT(CH[o].star)).join('、')+'</div>':'')+(G.tr?tutRewUI():G.rew?rewUI():G.rew2?rewUI2():G.scv?scoutScr():'')+'<button onclick="home()" style="font-size:18px;padding:10px 20px">ホームへ</button></div>';
+ if(G.over&&!G.hold)h+='<div class="ov">'+G.over+(G.got&&G.got.length?'<div class="lg">スカウト成功: '+G.got.map(o=>CH[o].n+starT(CH[o].star)).join('、')+'</div>':'')+((G.tr||G.tp||G.tq||G.ts)?tutRewUI():G.rew?rewUI():G.rew2?rewUI2():G.scv?scoutScr():'')+'<button onclick="home()" style="font-size:18px;padding:10px 20px">ホームへ</button></div>';
  document.getElementById('app').innerHTML=h;afterRender()}
 /* ===== 敵の動きの接続: ハイ・ヴォルテージ(攻撃力が毎ターン上がる)・倍率上昇(防御を使うと上がる)・毎ターンのバリア ===== */
 const eatk=(e,a)=>pow(e.atk,a.pw,mulBox(e,null),e.xa||0);   // (元の攻撃力+ハイ・ヴォルテージの上昇)×倍率上昇
@@ -734,7 +737,7 @@ function nextStage(){const t=stT(),r=()=>POOL[rand()*POOL.length|0];
 const restUI=()=>panel('<h3>休憩所</h3><div>HP '+CRS.hp+'/'+maxHp()+'</div><button class="p" style="width:100%;margin:4px 0" onclick="doRest()">休む(最大HPの'+rd(REST_RATE*100)+'%回復)</button>');
 const doRest=()=>{CRS.hp=Math.min(maxHp(),CRS.hp+Math.round(maxHp()*REST_RATE));adv()};
 /* ===== チュートリアル(ホームの「チュートリアル」)。戦闘ごとの設定は src/data/4_system/50_tutorial.js の TUTD =====
-   流れ: tutStart → tutBattle(戦闘) → 勝ち: 固定報酬をデッキに足して tutRewUI を出す → 決定(tutNext)で次の戦闘 / 最後の戦闘に勝ったら「ホームへ」だけ。
+   流れ: tutStart → tutBattle(戦闘) → 勝ち: 固定報酬(reward)をデッキに足す / カード3択(pick)→ナチュリファクト3択(nrPick)を選ぶ → 次の戦闘(tutNext) / 最後の戦闘に勝ったらスカウト(scout)→「ホームへ」。
    負け: tutBattle をもう一度呼んで、同じ戦闘を最初からやり直す(山札・HPは戦闘前のまま)。
    本編の編成・列数・スタミナ・シャッフル上限は、tutStart で保存し、home() から呼ぶ tutOff で元に戻す。必殺技は出さない(spBar・spAdd・状態画面)。
    CRS(コースの状態)を借りて戦闘を動かす(山札=CRS.deck、ナチュリファクト=CRS.nr)。CRS.tut=今の戦闘の番号。 */
@@ -750,10 +753,24 @@ const tutBattle=()=>{const s=TUTD.stages[CRS.tut];tutSet(s);
  CRS.hp=maxHp();fight(s.es)};
 const tutEnd=()=>{if(P.hp<=0){tutBattle();return}   // 負け: 同じ戦闘をやり直す
  if(G.over!='勝利!'||G.trd)return;G.trd=1;   // 報酬は1回だけ
- const s=TUTD.stages[CRS.tut];if(CRS.tut+1>=TUTD.stages.length)return;   // 最後の戦闘: 報酬も次もなし(勝利!とホームへだけ)
+ const s=TUTD.stages[CRS.tut];
+ if(CRS.tut+1>=TUTD.stages.length){   // 最後の戦闘: スカウト(あれば)だけ。次はなし(勝利!とホームへ)
+  if(s.scout)G.ts={d:rollInd(s.scout),xp:s.xp||0};return}
+ if(s.pick&&s.pick.length){G.tp=s.pick.map(l=>l.map(([id,o,n])=>({c:mk(id,o),id,o,n})));return}   // カード3択(1つ選ぶ)
  G.tr=s.reward.map(([id,o,n])=>{for(let j=0;j<n;j++)CRS.deck.push(mk(id,o));return {c:mk(id,o),n}})};
 const tutNext=()=>{CRS.tut++;tutBattle()};
-const tutRewUI=()=>G.tr.map(r=>'<div class="c '+r.c.k+'" style="width:80%;margin:3px 0;padding:10px">'+cl(r.c)+' ×'+r.n+'</div>').join('')+'<button class="p" style="margin:3px 0" onclick="tutNext()">決定</button>';
+const tutPick=i=>{if(!G.tp)return;G.tp[i].forEach(r=>{for(let j=0;j<r.n;j++)CRS.deck.push(mk(r.id,r.o))});G.tp=null;
+ const s=TUTD.stages[CRS.tut];if(s.nrPick&&s.nrPick.length){G.tq=s.nrPick;render();return}tutNext()};
+const tutPickNr=i=>{if(!G.tq)return;CRS.nr.push(G.tq[i]);G.tq=null;tutNext()};
+const tutScout=()=>{if(!G.ts)return;const t=G.ts;G.ts=null;
+ const si=SPECIES.findIndex(x=>x.src==t.d.id);if(si<0||!UNITS.some(u=>u.sp==si)){G.got=[gainInd(t.d)];GR.xp+=t.xp}   // 同じ種類をすでに持っていたら、仲間もXPも増やさない(やり直しで増え続けないように)
+ render()};
+const tutBtn='style="width:80%;margin:3px 0;padding:10px"';
+const tutRewUI=()=>{
+ if(G.tp)return '<div style="margin:8px 0;font-weight:700">カードを1つ選ぶ</div>'+G.tp.map((l,i)=>'<button class="c '+l[0].c.k+'" '+tutBtn+' onclick="tutPick('+i+')">'+l.map(r=>cl(r.c)+' ×'+r.n).join('<br>')+'</button>').join('');
+ if(G.tq)return '<div style="margin:8px 0;font-weight:700">ナチュリファクトを1つ選ぶ</div>'+G.tq.map((id,i)=>{const r=NR.find(x=>x.id==id);return '<button class="c sm" '+tutBtn+' onclick="tutPickNr('+i+')"><b>'+r.n+'</b><br>'+r.d+'</button>'}).join('');
+ if(G.ts)return '<div style="margin:8px 0;font-weight:700">スカウト</div><div class="lg">'+indDet(G.ts.d)+'</div>'+(G.ts.xp?'<div class="lg">XP +'+G.ts.xp+'</div>':'')+'<button class="p" style="margin:3px 0" onclick="tutScout()">スカウトする</button>';
+ return (G.tr||[]).map(r=>'<div class="c '+r.c.k+'" style="width:80%;margin:3px 0;padding:10px">'+cl(r.c)+' ×'+r.n+'</div>').join('')+'<button class="p" style="margin:3px 0" onclick="tutNext()">決定</button>'};
 /* ===== 遠征(試作): スレスパ風のマップ。今のコース(MAP)とは別。EXP=設定、CRS.ex=遠征の状態(L=層、M=マップ、f=階、i=位置、t=今のスポットの種類) ===== */
 const spotVis=(L,f,i,t)=>{const s=EXP.show,k=[L,f+1,i+1].join(),has=a=>a.some(q=>q.join()==k);
  if(has(s.hideSpots))return false;if(has(s.showSpots))return true;if(s.hideTypes.includes(t))return false;if(s.showTypes.includes(t))return true;return s.all};

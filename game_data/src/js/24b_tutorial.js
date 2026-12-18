@@ -1,5 +1,5 @@
 /* ===== チュートリアル(ホームの「チュートリアル」)。戦闘ごとの設定は src/data/4_system/50_tutorial.js の TUTD =====
-   流れ: tutStart → tutBattle(戦闘) → 勝ち: 固定報酬をデッキに足して tutRewUI を出す → 決定(tutNext)で次の戦闘 / 最後の戦闘に勝ったら「ホームへ」だけ。
+   流れ: tutStart → tutBattle(戦闘) → 勝ち: 固定報酬(reward)をデッキに足す / カード3択(pick)→ナチュリファクト3択(nrPick)を選ぶ → 次の戦闘(tutNext) / 最後の戦闘に勝ったらスカウト(scout)→「ホームへ」。
    負け: tutBattle をもう一度呼んで、同じ戦闘を最初からやり直す(山札・HPは戦闘前のまま)。
    本編の編成・列数・スタミナ・シャッフル上限は、tutStart で保存し、home() から呼ぶ tutOff で元に戻す。必殺技は出さない(spBar・spAdd・状態画面)。
    CRS(コースの状態)を借りて戦闘を動かす(山札=CRS.deck、ナチュリファクト=CRS.nr)。CRS.tut=今の戦闘の番号。 */
@@ -15,7 +15,21 @@ const tutBattle=()=>{const s=TUTD.stages[CRS.tut];tutSet(s);
  CRS.hp=maxHp();fight(s.es)};
 const tutEnd=()=>{if(P.hp<=0){tutBattle();return}   // 負け: 同じ戦闘をやり直す
  if(G.over!='勝利!'||G.trd)return;G.trd=1;   // 報酬は1回だけ
- const s=TUTD.stages[CRS.tut];if(CRS.tut+1>=TUTD.stages.length)return;   // 最後の戦闘: 報酬も次もなし(勝利!とホームへだけ)
+ const s=TUTD.stages[CRS.tut];
+ if(CRS.tut+1>=TUTD.stages.length){   // 最後の戦闘: スカウト(あれば)だけ。次はなし(勝利!とホームへ)
+  if(s.scout)G.ts={d:rollInd(s.scout),xp:s.xp||0};return}
+ if(s.pick&&s.pick.length){G.tp=s.pick.map(l=>l.map(([id,o,n])=>({c:mk(id,o),id,o,n})));return}   // カード3択(1つ選ぶ)
  G.tr=s.reward.map(([id,o,n])=>{for(let j=0;j<n;j++)CRS.deck.push(mk(id,o));return {c:mk(id,o),n}})};
 const tutNext=()=>{CRS.tut++;tutBattle()};
-const tutRewUI=()=>G.tr.map(r=>'<div class="c '+r.c.k+'" style="width:80%;margin:3px 0;padding:10px">'+cl(r.c)+' ×'+r.n+'</div>').join('')+'<button class="p" style="margin:3px 0" onclick="tutNext()">決定</button>';
+const tutPick=i=>{if(!G.tp)return;G.tp[i].forEach(r=>{for(let j=0;j<r.n;j++)CRS.deck.push(mk(r.id,r.o))});G.tp=null;
+ const s=TUTD.stages[CRS.tut];if(s.nrPick&&s.nrPick.length){G.tq=s.nrPick;render();return}tutNext()};
+const tutPickNr=i=>{if(!G.tq)return;CRS.nr.push(G.tq[i]);G.tq=null;tutNext()};
+const tutScout=()=>{if(!G.ts)return;const t=G.ts;G.ts=null;
+ const si=SPECIES.findIndex(x=>x.src==t.d.id);if(si<0||!UNITS.some(u=>u.sp==si)){G.got=[gainInd(t.d)];GR.xp+=t.xp}   // 同じ種類をすでに持っていたら、仲間もXPも増やさない(やり直しで増え続けないように)
+ render()};
+const tutBtn='style="width:80%;margin:3px 0;padding:10px"';
+const tutRewUI=()=>{
+ if(G.tp)return '<div style="margin:8px 0;font-weight:700">カードを1つ選ぶ</div>'+G.tp.map((l,i)=>'<button class="c '+l[0].c.k+'" '+tutBtn+' onclick="tutPick('+i+')">'+l.map(r=>cl(r.c)+' ×'+r.n).join('<br>')+'</button>').join('');
+ if(G.tq)return '<div style="margin:8px 0;font-weight:700">ナチュリファクトを1つ選ぶ</div>'+G.tq.map((id,i)=>{const r=NR.find(x=>x.id==id);return '<button class="c sm" '+tutBtn+' onclick="tutPickNr('+i+')"><b>'+r.n+'</b><br>'+r.d+'</button>'}).join('');
+ if(G.ts)return '<div style="margin:8px 0;font-weight:700">スカウト</div><div class="lg">'+indDet(G.ts.d)+'</div>'+(G.ts.xp?'<div class="lg">XP +'+G.ts.xp+'</div>':'')+'<button class="p" style="margin:3px 0" onclick="tutScout()">スカウトする</button>';
+ return (G.tr||[]).map(r=>'<div class="c '+r.c.k+'" style="width:80%;margin:3px 0;padding:10px">'+cl(r.c)+' ×'+r.n+'</div>').join('')+'<button class="p" style="margin:3px 0" onclick="tutNext()">決定</button>'};
