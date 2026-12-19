@@ -651,7 +651,7 @@ const A=(t,i,m,back)=>{if(busy||G.over)return;busy=true;(async()=>{try{G.msg='';
 /* ===== 画面 ===== */
 /* カードの効果表記(戦闘・報酬・パネルなど共通): 今の実数で「ダメージ・バリア・回復・状態異常」の順に並べ、最後に追加効果の文(36b_card_text.js の ef)を付ける */
 const lvLine=(k,L,t,tg)=>'Lv'+L+LVN[k]+'('+t+'T'+(tg&&tg!='敵'?'・'+tg:'')+')';
-const fx=c=>{if(!(c.ops&&c.ops.length))return '効果なし';staSync(c);
+const fx=c=>{if(!(c.ops&&c.ops.length))return (kwLines(c).length?kwLines(c):['効果なし']).join('<br>');staSync(c);
  const ops=lvGroup(c.ops),pw=c.pw&&c.pw[0],b=[],x=[],hi=ops.findIndex(q=>q[0]=='hit'||q[0]=='hitD');let lt='';   // b=基本効果(ダメージ・バリア・回復・状態)、x=追加効果。文の型は 36b_card_text.js。lt=直前のダメージの対象
  ops.forEach((q,qi)=>{const k=q[0];
   if((k=='hit'||k=='hitD')&&(pw||c.blm)){lt=hitTg(q,c);b.push([0,hitP(q,c)])}
@@ -659,7 +659,7 @@ const fx=c=>{if(!(c.ops&&c.ops.length))return '効果なし';staSync(c);
   else if(k=='heal'&&(c.hl!=null||c.healB))b.push([2,healP(c)]);
   else if(k=='lv')b.push([3,lvP(q,lt)]);
   else{const e=ef(q,c,qi,hi);if(e&&e.p)x.push(e.p)}});
- return join2(b.sort((a,z)=>a[0]-z[0]).map(a=>a[1]).concat(x))||'効果なし'};
+ const ls=b.sort((a,z)=>a[0]-z[0]).map(a=>a[1]).concat(x).map(ph);const a=[...ls,...kwLines(c)];return (a.length?a:['効果なし']).join('<br>')};   // スレスパ式: 効果1つにつき1行・文末「。」、付与(消滅など)は最後の行
 /* 敵の行動の表記(カードと同じ並び): 行動名 ダメージ・バリア・追加するカード・状態 */
 const eDmg=(e,q,a)=>rd(eatk(e,q[3]!=null?{pw:V(q[3])}:a)*takenBox(P));   // 敵の1回の攻撃ダメージ(敵の増強・弱化に加え、パーティの被ダメ増減も反映。バリアで防ぐ前)
 const eTotal=()=>alive().reduce((s,e)=>s+(e.st.idle?0:eviews(e).reduce((t,v)=>t+(v.sk||!v.act?0:(v.act.ops||[]).reduce((u,q)=>u+(q[0]=='hit'&&q[1]=='パーティ'&&(q[3]!=null||v.act.pw)?eDmg(v,q,v.act)*(typeof q[2]=='number'?q[2]:1):0),0)),0)),0);   // 今のターンの敵全員の総攻撃ダメージ(複数回攻撃・敵パーティの全メンバーを合算)
@@ -672,7 +672,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
  return a.n+(p.length?' '+p.join('・'):'')};
 const labShow=c=>(c.lab||[]).filter(l=>l!='コモン'&&l!='レア');   // 表示するラベル(コモン・レアは出さない。中身の判定にはそのまま使う)
-const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+(labShow(c).length?'<i>'+labShow(c).join('・')+'</i> ':'')+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
+const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+(labShow(c).length?'<i>'+labShow(c).join('・')+'</i><br>':'')+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E');   // 付与(消滅など)は fx の最後の行に出る
 const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entries(m).map(([k,v])=>k+'×'+v).join(' ')||'なし'};
 const spVal=o=>{const id=SP[o],s=RUN.sp[o],c=mk(id,o),m=val(c.mul[Math.max(s.lv,1)-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;   // 今のLvの威力(useSpと同じ計算)。Lv0はLv1になったときの値
  return (s.lv<1?'(Lv1)':'')+(c.t=='b'?'バリア'+amt(c)+'・回復'+rd(maxHp()*c.hl/100):'ダメージ'+amt(c))};
@@ -1038,14 +1038,14 @@ const uiNR=()=>CRS&&(CRS.nr||[]).length?CRS.nr.map(id=>{const r=NR.find(x=>x.id=
 const deckCards=()=>CRS&&CRS.deck?CRS.deck:buildDeck();
 /* ===== カードの説明文の部品。面=戦闘画面などの短い説明(fx・22_battle_view.js)、詳細=カード詳細(cdBuild・37_card_detail.js) =====
    手書きの文は使わない。効果の部品(ops)から、ここに書いた型だけで作る。新しい部品を足したら、ef に1つ足す。
-   決まり(絶対共通): ①文は [本文,動詞] の組で作り、複数の効果は「、」でつなぐ(前の動詞は中止形: 与え・得て・付与し・捨て…)。②良い効果は「得る」、悪い効果とカード・付与の追加は「付与する」/「加える」(「付ける」は使わない)。
+   決まり(絶対共通・スレイ・ザ・スパイアの書き方): ①文は [本文,動詞] の組で作り、効果1つにつき1文。文末は「。」。複数の効果は改行で並べる(「、」でつながない)。消滅・誘爆などの付与は、最後の行に「消滅。」の形で書く。②良い効果は「得る」、悪い効果とカード・付与の追加は「付与する」/「加える」(「付ける」は使わない)。
    ③量も枚数も回数も算用数字。④対象の言葉: 自パーティ・敵・敵全体・フィールド全体・フィールド○段目・捨て札・山札・ストックのカード。⑤「ランダム」は、ランダムな時だけ書く(選択式は書かない)。
    ⑥並び=ダメージ→バリア→回復→状態→追加効果。⑦バフ・デバフ6種は「Lv2弱化を1ターン分付与する」「Lv1増強を3ターン分得る」。前の効果と対象が同じなら対象は省く。同じ種類・同じターンが続く時は「Lv1・2・3・4被ダメージ増加をそれぞれ1ターン分」とまとめる。
    ef が返す { p=[本文,動詞], d=詳細だけで使う文(省略ならpの文), s=詳細だけに付ける補足の行 } */
 const LVE={up:['与ダメージ','+'],down:['与ダメージ','-'],ddown:['被ダメージ','+'],dred:['被ダメージ','-'],bup:['バリアを得る量','+'],bdown:['バリアを得る量','-']};
 const VC={'得る':'得て','与える':'与え','付与する':'付与し','付与できる':'付与でき','捨てる':'捨て','加える':'加え','下げる':'下げ','減らす':'減らし','増やす':'増やし','失う':'失い','行う':'行い','戻す':'戻し','なる':'なり','出る':'出て','消滅させる':'消滅させ'};
 const conj=v=>VC[v]||v.replace(/する$/,'し');   // 動詞の中止形(複数の効果をつなぐ時)
-const ph=p=>p[0]+p[1],join2=a=>a.map((p,i)=>p[0]+(i<a.length-1?conj(p[1]):p[1])).join('、');
+const ph=p=>p[0]+p[1]+'。',kuten=s=>s&&!/。$/.test(s)?s+'。':s,kwLines=c=>[...new Set((c.en||[]).map(k=>ENCH[k]?ENCH[k].n:k))].map(n=>n+'。'),join2=a=>a.map((p,i)=>p[0]+(i<a.length-1?conj(p[1]):p[1])).join('、');
 const lvGroup=ops=>{const o=[];ops.forEach(q=>{const p=o[o.length-1];if(q[0]=='lv'&&p&&p[0]=='lv'&&p[1]==q[1]&&p[3]==q[3]&&p[4]==q[4])p[2]=[].concat(p[2],q[2]);else o.push(q[0]=='lv'?[...q]:q)});return o};   // 同じ種類・同じターン・同じ対象のLv付与を、文の上でまとめる(実際の処理はそのまま)
 const staN=()=>Math.max(1,(G&&G.ovEn)||(G?G.en+(G.pc||0):1));   // 払う前のスタミナ(実力行使の中のコストALLは8)
 const staSync=c=>{if(!G||!c.ops)return;const a=c.ops.find(q=>q[0]=='staPw'),b=c.ops.find(q=>q[0]=='staMul');if(a)c.pw=[V(rd(a[1]/staN()))];else if(b)c.pw=[V(rd(b[1]*staN()))]};   // 炎の刃角・ワン・マガジンは、今のスタミナでの威力に更新してから現在ダメージを出す
@@ -1058,7 +1058,7 @@ const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1;return c.blm?[amt(c)+'�
 const balP=(k,c)=>[(k=='blockKeep'?'ターンをまたいで持続するバリア':'バリア')+amt(c,true)+'を','得る'];
 const healP=c=>c.hl!=null?['HPを'+rd(maxHp()*c.hl/100)+'回復','する']:['HPを最大HPの'+val(c.healB)+'%回復','する'];
 const lvP=(q,prev)=>{const tg=q[4]||'パーティ',Ls=[].concat(q[2]),nm=(Ls.length>1?'Lv'+Ls.join('・'):'Lv'+Ls[0])+LVN[q[1]]+'を'+(Ls.length>1?'それぞれ':'')+q[3]+'ターン分';
- if(LVGOOD[q[1]]&&tg=='パーティ')return [nm,'得る'];return [(tg==prev?'':(tg=='パーティ'?'自パーティ':tg)+'に')+nm,'付与する']};   // prev=直前のダメージの対象(同じなら省く)
+ if(LVGOOD[q[1]]&&tg=='パーティ')return [nm,'得る'];return [(tg==prev&&tg=='敵'?'':(tg=='パーティ'?'自パーティ':tg)+'に')+nm,'付与する']};   // prev=直前のダメージの対象。1文ずつ分けるので、省くのは選んだ敵1体と同じ時だけ(敵全体・ランダムは毎回書く)
 const hitTx=(q,c)=>ph(hitP(q,c)),balTx=(k,c)=>ph(balP(k,c)),healTx=c=>ph(healP(c)),lvTx=q=>ph(lvP(q));
 const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
  if(['tgt','hit','block','blockKeep','heal','lv','staPw'].includes(k))return null;   // 基本効果(ダメージ・バリア・回復・状態)と、対象・威力の部品は、ここでは文にしない
@@ -1114,13 +1114,13 @@ const cdBuild=c=>{staSync(c);const ops=lvGroup(c.ops||[]),basic=[],sp=[],kw=[],a
   if((k=='hit'||k=='hitD')&&(pw||c.blm)){lt=hitTg(q,c);const n=typeof q[2]=='number'?q[2]:1,ad=(c.rev?val(c.rev)*(P.st.defUsed||0):0)+(isLab(c,'通常攻撃')?nrv('wakizashi'):0);
    basic.push({m:hitTx(q,c),
     c:c.blm?'(現在のバリア '+(P.bl+pbSum())+') × 倍率 '+val(c.blm)+' × バフ補正 '+mb:'(攻撃力 '+statv(c.o,'atk')+(ad?' + 加算 '+ad:'')+') × 威力 '+val(pw)+'% × バフ補正 '+mb,
-    t:'対象: '+tgTxt(q[1])+(!q[1]||q[1]=='敵'?'(使う時に選ぶ)':'')});if(k=='hitD')sp.push('非アタック性ダメージ。相手のバリアを無視して直接HPに与える')}
+    t:'対象: '+tgTxt(q[1])+(!q[1]||q[1]=='敵'?'(使う時に選ぶ)':'')});if(k=='hitD')sp.push('非アタック性ダメージ。相手のバリアを無視して直接HPに与える。')}
   else if((k=='block'||k=='blockKeep')&&pw){add('バリア');if(k=='blockKeep')add('持続バリア');
    basic.push({m:balTx(k,c),c:'(防御力 '+statv(c.o,'def')+') × 威力 '+val(pw)+'% × バリア倍率 '+val(CFG.bmul),t:k=='blockKeep'?(!q[1]||q[1]>=99?'破壊されるまで残る':q[1]+'ターン残る'):'対象: パーティ'})}
   else if(k=='heal'&&c.hl!=null)basic.push({m:healTx(c),c:'最大HP '+maxHp()+' × '+(Math.round(c.hl*10)/10)+'%',t:'対象: パーティ'});
   else if(k=='lv'){const Ls=[].concat(q[2]);add(LVN[q[1]]);basic.push({m:ph(lvP(q,lt)),c:Ls.map(L=>'Lv'+L+': '+LVE[q[1]][0]+' '+LVE[q[1]][1]+pct(LVT[q[1]][L])+'%').join(' / '),t:'対象: '+(q[4]||'パーティ')})}
-  else{const e=ef(q,c,qi,hi,add);if(e){const d=e.d||(e.p?ph(e.p):'');if(d)sp.push(d);if(e.s)sp.push(e.s)}}});
- if(c.rev)sp.push('逆罰: そのターンに使った防御カード1枚ごとに、攻撃力に+'+val(c.rev));
+  else{const e=ef(q,c,qi,hi,add);if(e){const d=e.d?kuten(e.d):(e.p?ph(e.p):'');if(d)sp.push(d);if(e.s)sp.push(kuten(e.s))}}});
+ if(c.rev)sp.push('逆罰: そのターンに使った防御カード1枚ごとに、攻撃力に+'+val(c.rev)+'。');
  (c.en||[]).forEach(k=>add(ENN[k]||ENCH[k].n));labShow(c).forEach(l=>{if(KWD[l])add(l)});if(c.id=='junk')add('デブリ');
  return {basic,sp,req:c.req&&NEED[c.req]?NEED[c.req].msg:'',kw:kw.filter(k=>KWD[k])}};
 const cdHtml=(c,full)=>withP(()=>{const d=cdBuild(c),co=cost('take',c),lab=labShow(c),sub=x=>x?'<div class="lg">'+x+'</div>':'',h4=t=>'<h4 style="margin:10px 0 2px">'+t+'</h4>';
