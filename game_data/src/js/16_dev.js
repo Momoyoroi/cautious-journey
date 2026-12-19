@@ -5,7 +5,7 @@ const dIn=(v,min,f,step)=>'<input type="number" inputmode="decimal" step="'+(ste
 const dLb=(n,h)=>'<label style="flex:1;min-width:70px">'+n+h+'</label>';
 const statStr=o=>CH[o].n+' HP'+val(CH[o].hp)+' 攻'+val(CH[o].atk)+' 防'+val(CH[o].def)+' / '+ctot(o)+'枚';
 function dev(){document.getElementById('app').innerHTML=bar('home()','開発専用')+dB('カード一覧','devCards()')+dB('キャラ一覧','devChars()')+dB('育成(XP・設定)','devGr()')+dB('ジェム','devGem()')+dB('演出速度: '+FXN[FX.speed]+'(押すと切替)','fxSpeed()')+'<div class="lg" style="margin-top:10px"><b>開発者モード</b></div><div class="lg">レーン数(枠 '+val(CFG.cols)*val(CFG.rows)+')</div><div class="g3">'+[3,4,5].map(n=>'<button class="p" style="text-align:center;'+(val(CFG.cols)==n?'border:2px solid var(--fg);font-weight:700':'')+'" onclick="CFG.cols.b='+n+';dev()">'+n+'レーン</button>').join('')+'</div><div class="lg">スタミナ(毎ターン): <b id="enV">'+val(CFG.en)+'</b></div><input type="range" min="1" max="15" value="'+val(CFG.en)+'" style="width:100%" oninput="CFG.en.b=+this.value;document.getElementById(\'enV\').textContent=this.value">'+devShuf()+'<div class="lg">編成: '+PARTY.map(i=>CH[i].n).join('・')+'</div>'}
-/* カード一覧(必殺技は除く): マス→詳細画面 */
+/* カード一覧(アクティブスキルの技は除く): マス→詳細画面 */
 const chLab=o=>{const c=CH[o];return c.big.map(b=>b+(c.blv&&c.blv[b]?' Lv'+c.blv[b]:'')).join('・')||'なし'};   // キャラのラベル(レベルを書いたものだけ「名前 Lvn」)
 const lbl=t=>[...labTxt(t),...(t.en||[]).map(e=>ENCH[e]?ENCH[e].n:e)].join('・')||'なし';
 const fxT=id=>{const t=T[id];if(!t.ops)return '効果未定義';if(!t.ops.length)return '効果なし';

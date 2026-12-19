@@ -7,9 +7,9 @@ const pickRew2=i=>{if(i>=0)applyOpt(G.rew2[i]);G.rew2=null;toSc()};
 on('turnStart',()=>{if(!CRS)return;if(hasNR('shoes')&&G.turn==1)G.en+=nrv('shoes');if(hasNR('ring')&&G.turn%nrv('ring')==0)G.en+=1;if(hasNR('bell')&&G.turn>1&&G.hp0!==undefined&&P.hp>=G.hp0)P.hp=Math.min(maxHp(),P.hp+nrv('bell'))});
 on('turnEnd',()=>{G.hp0=P.hp});
 function courseEnd(){if(TUT&&CRS.tut!=null){tutEnd();return}   // チュートリアルは専用の流れ(24b_tutorial.js)
- if(P.hp<=0){runEnd();xpLose();return}   // 敗北: 必殺技のLv・ptを消す
+ if(P.hp<=0){runEnd();xpLose();return}   // 敗北: アクティブスキルのチャージを0に戻す
  if(G.over!='勝利!'||G.rew||G.scv)return;
- if(stT()=='boss'){CRS.hp=Math.min(maxHp(),P.hp+nrv('banana'));if(CRS.ex)CRS.coin=(CRS.coin||0)+rd(G.pts*val(RW.coef))+nrv('cat');G.xg=xpGain(G.pts*val(FR.coef)+val(FR.clear));G.sct=scCand();G.boss=1;G.scv={t:'list'};render();return}   // クリア: 必殺技のLv・ptを消す
+ if(stT()=='boss'){CRS.hp=Math.min(maxHp(),P.hp+nrv('banana'));if(CRS.ex)CRS.coin=(CRS.coin||0)+rd(G.pts*val(RW.coef))+nrv('cat');G.xg=xpGain(G.pts*val(FR.coef)+val(FR.clear));G.sct=scCand();G.boss=1;G.scv={t:'list'};render();return}   // コースクリア: XP・スカウトの画面へ(チャージは次のコース開始の runEnd で0に戻る)
  CRS.hp=Math.min(maxHp(),P.hp+nrv('banana'));const rt=rwRate(),n=rt<val(RW.two)?val(RW.nLow):val(RW.n),cn=rd(G.pts*val(RW.coef)*rt)+nrv('cat');CRS.coin=(CRS.coin||0)+cn;G.rt=rt;G.cn=cn;G.xg=xpGain(G.pts*val(FR.coef));
  G.rew=mkRew(n,rt);G.sct=scCand()}   // 報酬率で、養貨・レアの出やすさ・2択が変わる   // 報酬: 編成のカードからランダム3択
 const rewUI=()=>'<div class="lg">報酬率 '+rd(G.rt*100)+'% / 養貨 +'+G.cn+'(合計 '+CRS.coin+') / 遠征XP +'+G.xg+' / レア率 '+rd(G.rp*100)+'%</div>'+'<div style="margin:8px 0;font-weight:700">報酬を選ぶ</div>'+G.rew.map((r,i)=>{const c=r.c;return '<button class="c '+c.k+'" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew('+i+')">'+cl(c)+' ×'+r.n+'</button>'}).join('')+'<button class="p" style="margin:3px 0" onclick="pickRew(-1)">取らない</button>';

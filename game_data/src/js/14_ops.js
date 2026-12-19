@@ -38,7 +38,7 @@ const OPS={
  put:(x,id,n,tier,tg)=>{const m=Math.min(nv(n),Z.lane.length),r=Math.max(0,nv(tier)-1);for(let j=0;j<m;j++){const L=Z.lane[j],c=mk(id,x.c.o);c.en.push('exhaust');c.z='lane';c.col=j;L.splice(Math.min(r,L.length),0,c);if(L.length>val(CFG.rows)){const t=L.pop();t.z='up';t.col=j;Z.up[j].unshift(t)}emit('moved',{c,to:'lane'})}},   // 配置(カードID,枚数,段): 各列の指定段へ使い捨て付きで割り込ませ、上のカードを1段押し上げる。はみ出したカードは隠れ列へ
  add:(x,id,n=1)=>{for(let i=0;i<n;i++)move(mk(id,null),'disc')},   // 捨て札にカードを加える(カードID,枚数)
  addDeck:(x,id,n=1)=>{for(let i=0;i<n;i++){const c=mk(id,null);move(c,'deck');const d=Z.deck;d.splice(d.indexOf(c),1);d.splice(rand()*(d.length+1)|0,0,c)}},   // 山札のランダムな位置にカードを加える(カードID,枚数)。場に出るのは普通の補充のとき
- repeat:x=>{if(!x.e.last){G.msg='直前の行動がありません';return 0}x.e.act=x.e.last},   // 対象の敵の次の行動を、直前の行動と同じにする   // 必殺技のptを増やす(キャラ番号,pt)
+ repeat:x=>{if(!x.e.last){G.msg='直前の行動がありません';return 0}x.e.act=x.e.last},   // 対象の敵の次の行動を、直前の行動と同じにする
  block:(x,t,p)=>TG(x,t,'パーティ').forEach(o=>gain(o,x.en?pow(x.e.def,p!=null?V(p):x.c.pw,barBox(x.e)):amt(x.c,true))),   // バリア: 敵の行動は、その敵の防御力×pwで計算する
  st:(x,id,n,t)=>TG(x,t,'パーティ').forEach(o=>addSt(o,id,n)),   // 状態を付ける(ID,量,対象)
  nx:(x,id,n)=>{(P.st.nx=P.st.nx||{})[id]=n},   // 次のn回のプレイに効果(NEXT表の効果ID,回数)
@@ -54,6 +54,6 @@ const OPS={
  pw1:(x,n)=>{const c=x.k,v=c.pw[0];if(!v)return;v.m.push(n);(c.once=c.once||[]).push({v,m:n})},   // 同じく威力+n%。そのカードを次にプレイするまで(使うと元に戻る)
  pwRate:(x,n)=>{const v=x.k.pw[0];if(v)v.m.push(v.b*n/100)},   // 威力を、元の基準値×n%だけ足す。重複しても基準値から足し算(100に+20%が2つ→140)
  pwRate1:(x,n)=>{const c=x.k,v=c.pw[0];if(!v)return;const m=v.b*n/100;v.m.push(m);(c.once=c.once||[]).push({v,m})},   // 同じく一回限り(次にプレイするまで)
- staPw:(x,k)=>{const n=Math.max(1,G.en+(G.pc||0));x.c.pw=[V(rd(k/n))]},   // 技威力%=k÷n。n=カードのコストを払う前のスタミナ(G.pc=今回払ったコスト。take()が入れる。ストックから使う時は0)。最低1
+ staPw:(x,k)=>{x.c.pw=[V(rd(k/staN()))]},   // 技威力%=k÷n。n=カードのコストを払う前のスタミナ(G.pc=今回払ったコスト。take()が入れる。ストックから使う時は0)。最低1
 };
 async function run(ops,x){x.r=1;for(const [n,...a] of ops)if(await OPS[n](x,...a)===0)return 0;return x.r}   // 戻り値 0=中止, 1=成功, 2=身構えで取得札自身を捨てた

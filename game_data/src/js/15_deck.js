@@ -1,5 +1,5 @@
 /* ===== カードと敵の生成 ===== */
-const mk=(id,o)=>{const t=T[id];return {...t,id,o,uid:++UID,co:V(t.co),pw:(t.pw||[]).map(V),en:[...(t.en||[])],lab:[...(t.lab||[])],rev:t.rev&&V(t.rev),blm:t.blm&&V(t.blm),base:t.base&&V(t.base),mul:(t.mul||[]).map(V),healB:t.heal&&V(t.heal)}};
+const mk=(id,o)=>{const t=T[id];return {...t,id,o,uid:++UID,co:V(t.co),pw:(t.pw||[]).map(V),en:[...(t.en||[])],lab:[...(t.lab||[])],blm:t.blm&&V(t.blm)}};
 
 /* 枚数: 手動調整 > もとの表 */
 const dcnt=(o,id)=>{const k=o+':'+id;if(k in ADJ)return ADJ[k];const f=CH[o].cards.find(([i])=>i==id);return f?grCnt(o,id):0};   // 開発者画面の調整(ADJ)が優先。なければ育成で設定した枚数、育成なしは基準の枚数

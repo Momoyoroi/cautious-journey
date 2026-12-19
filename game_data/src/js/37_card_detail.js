@@ -14,8 +14,8 @@ const tgTxt=t=>t=='敵全体'?'敵全体':t=='敵ランダム'?'ランダムな�
 /* カード1枚の詳細データ(戦闘中は本物のP、戦闘外は仮のPで計算する=withPの中で呼ぶ) */
 const cdBuild=c=>{staSync(c);const ops=lvGroup(c.ops||[]),basic=[],sp=[],kw=[],add=k=>{if(!kw.includes(k))kw.push(k)},pw=c.pw&&c.pw[0],mb=Math.round(mulBox(P,c)*100)/100,hi=ops.findIndex(q=>q[0]=='hit'||q[0]=='hitD');let lt='';
  add('スタミナ(E)');if(pw)add('威力');
- ops.forEach((q,qi)=>{const k=q[0];if(k=='tgt'||k=='staPw')return;   // staPw(炎の刃角)は追加の文を出さない
-  if((k=='hit'||k=='hitD')&&(pw||c.blm)){lt=hitTg(q,c);const n=typeof q[2]=='number'?q[2]:1,ad=(c.rev?val(c.rev)*(P.st.defUsed||0):0)+(isLab(c,'通常攻撃')?nrv('wakizashi'):0);
+ ops.forEach((q,qi)=>{const k=q[0];if(k=='tgt')return;
+  if((k=='hit'||k=='hitD')&&(pw||c.blm)){lt=hitTg(q,c);const n=typeof q[2]=='number'?q[2]:1,ad=isLab(c,'通常攻撃')?nrv('wakizashi'):0;
    basic.push({m:hitTx(q,c),
     c:c.blm?'(現在のバリア '+(P.bl+pbSum())+') × 倍率 '+val(c.blm)+' × バフ補正 '+mb:'(攻撃力 '+statv(c.o,'atk')+(ad?' + 加算 '+ad:'')+') × 威力 '+val(pw)+'% × バフ補正 '+mb,
     t:'対象: '+tgTxt(q[1])+(!q[1]||q[1]=='敵'?'(使う時に選ぶ)':'')});if(k=='hitD')sp.push('非アタック性ダメージ。相手のバリアを無視して直接HPに与える')}
@@ -23,8 +23,7 @@ const cdBuild=c=>{staSync(c);const ops=lvGroup(c.ops||[]),basic=[],sp=[],kw=[],a
    basic.push({m:balTx(k,c),c:'(防御力 '+statv(c.o,'def')+') × 威力 '+val(pw)+'% × バリア倍率 '+val(CFG.bmul),t:k=='blockKeep'?(!q[1]||q[1]>=99?'破壊されるまで残る':q[1]+'ターン残る'):'対象: パーティ'})}
   else if(k=='heal'&&c.hl!=null)basic.push({m:healTx(c),c:'最大HP '+maxHp()+' × '+(Math.round(c.hl*10)/10)+'%',t:'対象: パーティ'});
   else if(k=='lv'){const Ls=[].concat(q[2]);add(LVN[q[1]]);basic.push({m:ph(lvP(q,lt)),c:Ls.map(L=>'Lv'+L+': '+LVE[q[1]][0]+' '+LVE[q[1]][1]+pct(LVT[q[1]][L])+'%').join(' / '),t:'対象: '+(q[4]||'パーティ')})}
-  else{const e=ef(q,c,qi,hi,add);if(e){const d=e.d||(e.p?ph(e.p):'');if(d)sp.push(d);if(e.s)sp.push(e.s)}}});
- if(c.rev)sp.push('逆罰: そのターンに使った防御カード1枚ごとに、攻撃力に+'+val(c.rev));
+  else{const e=ef(q,c,qi,hi,add);if(e){const d=e.d||(e.p?(k=='blockPlayed'?join2([e.p,fmlP(c)]):ph(e.p)):'');if(d)sp.push(d);if(e.s)sp.push(e.s)}}});
  (c.en||[]).forEach(k=>add(ENN[k]||ENCH[k].n));labShow(c).forEach(l=>{if(KWD[l])add(l)});if(c.id=='junk')add('デブリ');
  return {basic,sp,req:c.req&&NEED[c.req]?NEED[c.req].msg:'',kw:kw.filter(k=>KWD[k])}};
 const cdHtml=(c,full)=>withP(()=>{const d=cdBuild(c),co=cost('take',c),lab=labShow(c),sub=x=>x?'<div class="lg">'+x+'</div>':'',h4=t=>'<h4 style="margin:10px 0 2px">'+t+'</h4>';

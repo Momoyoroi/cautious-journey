@@ -5,32 +5,37 @@
    ⑥並び=ダメージ→バリア→回復→状態→追加効果。⑦バフ・デバフ6種は「Lv2弱化を1ターン分付与する」「Lv1増強を3ターン分得る」。前の効果と対象が同じなら対象は省く。同じ種類・同じターンが続く時は「Lv1・2・3・4被ダメージ増加をそれぞれ1ターン分」とまとめる。
    ef が返す { p=[本文,動詞], d=詳細だけで使う文(省略ならpの文), s=詳細だけに付ける補足の行 } */
 const LVE={up:['与ダメージ','+'],down:['与ダメージ','-'],ddown:['被ダメージ','+'],dred:['被ダメージ','-'],bup:['バリアを得る量','+'],bdown:['バリアを得る量','-']};
-const VC={'得る':'得て','与える':'与え','付与する':'付与し','付与できる':'付与でき','捨てる':'捨て','加える':'加え','下げる':'下げ','減らす':'減らし','増やす':'増やし','失う':'失い','行う':'行い','戻す':'戻し','なる':'なり','出る':'出て','消滅させる':'消滅させ'};
+const VC={'得る':'得て','上がる':'上がり','増える':'増え','与える':'与え','付与する':'付与し','付与できる':'付与でき','捨てる':'捨て','加える':'加え','下げる':'下げ','減らす':'減らし','増やす':'増やし','失う':'失い','行う':'行い','戻す':'戻し','なる':'なり','出る':'出て','消滅させる':'消滅させ'};
 const conj=v=>VC[v]||v.replace(/する$/,'し');   // 動詞の中止形(複数の効果をつなぐ時)
 const ph=p=>p[0]+p[1],join2=a=>a.map((p,i)=>p[0]+(i<a.length-1?conj(p[1]):p[1])).join('、');
 const lvGroup=ops=>{const o=[];ops.forEach(q=>{const p=o[o.length-1];if(q[0]=='lv'&&p&&p[0]=='lv'&&p[1]==q[1]&&p[3]==q[3]&&p[4]==q[4])p[2]=[].concat(p[2],q[2]);else o.push(q[0]=='lv'?[...q]:q)});return o};   // 同じ種類・同じターン・同じ対象のLv付与を、文の上でまとめる(実際の処理はそのまま)
 const staN=()=>Math.max(1,(G&&G.ovEn)||(G?G.en+(G.pc||0):1));   // 払う前のスタミナ(実力行使の中のコストALLは8)
 const staSync=c=>{if(!G||!c.ops)return;const a=c.ops.find(q=>q[0]=='staPw'),b=c.ops.find(q=>q[0]=='staMul');if(a)c.pw=[V(rd(a[1]/staN()))];else if(b)c.pw=[V(rd(b[1]*staN()))]};   // 炎の刃角・ワン・マガジンは、今のスタミナでの威力に更新してから現在ダメージを出す
-const polF=c=>G&&G.pas&&!G.polDone&&c&&c.k!='big'&&!c.pas?G.pas.filter(p=>p.id=='polish').reduce((a,p)=>a*p.pw,1):1;   // 恒久研磨: 毎ターン最初にプレイするカードの技威力(重ねると掛け算)
+const polF=c=>G&&G.pas&&!G.polDone&&c&&!isSp(c)&&!c.pas?G.pas.filter(p=>p.id=='polish').reduce((a,p)=>a*p.pw,1):1;   // 恒久研磨: 毎ターン最初にプレイするカードの技威力(重ねると掛け算)
 const centiOn=c=>!!(G&&G.pas&&c&&isLab(c,'通常攻撃')&&G.pas.some(p=>p.id=='centi')),effTg=(x,t)=>centiOn(x.c)&&(t||'敵')=='敵'?'敵全体':t;   // ムカデ足: 通常攻撃ラベルは全体攻撃
 const blkPlayed=(c,k)=>pow(V(statv(c.o,'def')),V(k*((G&&G.p3)||0)),val(CFG.bmul)*barBox(P)*polF(c));   // 世紀の逃避行
 const hitTg=(q,c)=>effTg({c},q[1])||'敵';
 const tgPre=g=>g=='敵全体'?'敵全体に':g=='敵ランダム'?'ランダムな敵に':'';
 let HF=0;   // 1の間は「ホームカード面」(式で決まる現在ダメージ・バリアの数字を出さない)
 const fxHome=c=>{HF=1;try{return fx(c)}finally{HF=0}};   // ホームカード面=戦闘中のフィールド・ストック以外(報酬・ショップ・一覧など)のカード面。戦闘中のカード面は fx(フィールドカード面)
-const hitNote=c=>{const o=c.ops||[];return o.some(q=>q[0]=='staPw')?'スタミナ残量が少ないほど威力が上がる':o.some(q=>q[0]=='staMul')?'使ったスタミナが多いほど威力が上がる':''};   // 式で決まるダメージの一言(威力の数式は面に書かない)
-const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,tg=tgPre(hitTg(q,c)),rep=n>1?n+'回':'';
- if(c.blm){const ex='現在のバリア値の'+rd(val(c.blm)*100)+'%分';return HF?[tg+ex+'のダメージを'+rep,'与える']:[tg+amt(c)+'ダメージ '+ex+'のダメージを'+rep,'与える']}   // タックル: 現在ダメージ+式
- const nt=hitNote(c);return [tg+(HF&&nt?'':amt(c))+'ダメージを'+rep,'与える'+(nt?'　'+nt:'')]};   // 炎の刃角・ワン・マガジン: フィールドは現在ダメージ+一言 / ホームは一言だけ
+const fmlP=c=>{const o=c.ops||[];   // 式で決まる量の一言(数式は面に書かない)。ダメージ・バリアの部品のすぐ後ろに「、」でつなぐ
+ if(c.blm)return ['現在のバリア値の'+pct(val(c.blm))+'%分が威力に','なる'];
+ if(o.some(q=>q[0]=='staPw'))return ['スタミナ残量が少ないほど威力が','上がる'];
+ if(o.some(q=>q[0]=='staMul'))return ['使ったスタミナが多いほど威力が','上がる'];
+ if(o.some(q=>q[0]=='blockPlayed'))return ['このターンにプレイしたコスト3以上のカードが多いほどバリアが','増える'];
+ return null};
+const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,tg=tgPre(hitTg(q,c)),f=fmlP(c);return [tg+(HF&&f?'':amt(c))+'ダメージを'+(n>1?n+'回':''),'与える']};   // ホームカード面では、式で決まる数字を出さない
+const hitPs=(q,c)=>[hitP(q,c),fmlP(c)].filter(Boolean);   // ダメージ+式の一言(面と詳細で同じ)
 const balP=(k,c)=>[(k=='blockKeep'?'ターンをまたいで持続するバリア':'バリア')+amt(c,true)+'を','得る'];
-const healP=c=>c.hl!=null?['HPを'+rd(maxHp()*c.hl/100)+'回復','する']:['HPを最大HPの'+val(c.healB)+'%回復','する'];
+const healP=c=>['HPを'+rd(maxHp()*c.hl/100)+'回復','する'];
 const lvP=(q,prev)=>{const tg=q[4]||'パーティ',Ls=[].concat(q[2]),nm=(Ls.length>1?'Lv'+Ls.join('・'):'Lv'+Ls[0])+LVN[q[1]]+'を'+(Ls.length>1?'それぞれ':'')+q[3]+'ターン分';
  if(LVGOOD[q[1]]&&tg=='パーティ')return [nm,'得る'];return [(tg==prev?'':(tg=='パーティ'?'自パーティ':tg)+'に')+nm,'付与する']};   // prev=直前のダメージの対象(同じなら省く)
-const hitTx=(q,c)=>ph(hitP(q,c)),balTx=(k,c)=>ph(balP(k,c)),healTx=c=>ph(healP(c)),lvTx=q=>ph(lvP(q));
+const hitTx=(q,c)=>join2(hitPs(q,c)),balTx=(k,c)=>ph(balP(k,c)),healTx=c=>ph(healP(c)),lvTx=q=>ph(lvP(q));
 const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
- if(['tgt','hit','block','blockKeep','heal','lv','staPw'].includes(k))return null;   // 基本効果(ダメージ・バリア・回復・状態)と、対象・威力の部品は、ここでは文にしない
+ if(['tgt','hit','block','blockKeep','heal','lv'].includes(k))return null;   // 基本効果(ダメージ・バリア・回復・状態)と、対象・威力の部品は、ここでは文にしない
  if(k=='hitD')return R(null,'非アタック性ダメージ。相手のバリアを無視して直接HPに与える');
- if(k=='staMul')return R(null,'持っている全てのスタミナを放つ(攻撃力の'+q[1]+'%×払う前のスタミナ分のダメージ)');
+ if(k=='staPw')return R(null,'技威力は '+q[1]+'% ÷ 払う前のスタミナ(最低1)');
+ if(k=='staMul')return R(null,'技威力は '+q[1]+'% × 払う前のスタミナ');
  if(k=='add'){if(q[1]=='junk')add('デブリ');return R(['捨て札に'+T[q[1]].n+'を'+(q[2]||1)+'枚','加える'])}
  if(k=='mv')return R(['フィールド1段目のカード1枚を','捨てる'],'消滅付きは消える');
  if(k=='repeat')return R(['敵の直前行動を','再現する'],'直前の行動が無いと不発','選んだ敵の次の行動を、直前の行動と同じにする');
@@ -42,7 +47,7 @@ const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
  if(k=='hpCost')return R(['最大HPの'+q[1]+'%('+rd(maxHp()*q[1]/100)+')を','失う']);
  if(k=='halve')return R(['自パーティのバリアを半分に','する'],(hi>=0&&qi<hi?'ダメージの前':'ダメージの後')+'に行う');
  if(k=='shuf'){add('シャッフル');return R(['全シャッフルを','行う'],'押せる条件を無視して実行')}
- if(k=='pass'){add('パッシブ');const nt='必殺技とパッシブ自身は数えない';
+ if(k=='pass'){add('パッシブ');const nt='アクティブスキルとパッシブ自身は数えない';
   if(q[1]=='chain')return R(['カードをプレイするたび、敵全体に'+pow(V(statv(c.o,'atk')),V(q[2]),mulBox(P,null))+'ダメージを','与える'],nt);
   if(q[1]=='fade')return R(['カードをプレイするたび、バリア'+pow(V(statv(c.o,'def')),V(q[2]),val(CFG.bmul)*barBox(P))+'を','得る'],nt);
   if(q[1]=='polish')return R(['毎ターン最初にプレイするカードのダメージとバリアを'+q[2]+'倍に','する'],'最初にプレイしたカードが何であっても、この効果はそれで使い切る');
@@ -55,7 +60,7 @@ const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
  if(k=='ifTurn'){const o=q[2];return o[0]=='pwRate1'?R(['ターン'+q[1]+'以降に使うと、ダメージが元の'+(1+o[1]/100)+'倍に','なる'],'次にプレイするまで'):R(['ターン'+q[1]+'以降に使うと、追加効果('+o[0]+')が','出る'])}
  if(k=='endSt')return R(['自パーティの'+q[1]+'状態をすべて','終了する']);
  if(k=='later')return R(['次の自ターン開始時にバリア'+amt(c,true)+'を','得る']);
- if(k=='blockPlayed')return R(HF?['このターンにプレイしたコスト3以上のカード1枚につき、防御力の'+q[1]+'%分のバリアを','得る']:['バリア'+blkPlayed(c,q[1])+'を','得る'],'このターンにプレイしたコスト3以上のカード1枚につき、防御力の'+q[1]+'%分のバリア');
+ if(k=='blockPlayed')return R(['バリア'+(HF?'':blkPlayed(c,q[1]))+'を','得る'],'技威力は '+q[1]+'% × このターンにプレイしたコスト3以上のカードの枚数');
  if(k=='dot')return R([amt(c)+'ダメージを'+q[1]+'ターンに渡って1回ずつ','与える'],'プレイした瞬間と、以降の自ターンごとの敵ターン開始時に1回ずつ。非アタック性ダメージ。重ねがけすると別々に与える');
  if(k=='purge')return R(['フィールド全体の'+q[1]+'カードをすべて','消滅させる']);
  if(k=='playAll')return R(['フィールドの全ての'+q[1]+'を','プレイする'],'1番レーンの1段目から3段目、2番レーン…の順に、スタミナを使わずにプレイする。対象は最初に1体だけ選ぶ');

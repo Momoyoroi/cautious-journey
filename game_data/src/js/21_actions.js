@@ -5,13 +5,13 @@ function choose(msg,opts,nc){return new Promise(r=>{const p=document.getElementB
 /* 使用条件の表: カードの req に条件IDを書く。ok=使えるか, msg=使えない理由 */
 const NEED={first:{ok:()=>G.turn>1,msg:'最初のターンは使えません'},ins1:{ok:()=>!G.insUsed,msg:'ひらめきは1ターンに1回です'}};
 const canUse=c=>!!c.ops&&(!c.req||NEED[c.req].ok());   // opsが無い(効果未定義)カードは使えない
-const chainFire=c=>{if(!G.pas||c.k=='big'||c.pas)return;G.pas.forEach(p=>{if(p.id=='fade')gain(P,pow(V(statv(p.o,'def')),V(p.pw),val(CFG.bmul)*barBox(P)));if(p.id=='chain')alive().forEach(e=>recv(e,pow(V(statv(p.o,'atk')),V(p.pw),mulBox(P,null))))})};   // チェーンライトニング: 通常のカードをプレイするたび、敵全体に持ち主の攻撃力で技威力10(必殺技とパッシブ自身は数えない)
+const chainFire=c=>{if(!G.pas||isSp(c)||c.pas)return;G.pas.forEach(p=>{if(p.id=='fade')gain(P,pow(V(statv(p.o,'def')),V(p.pw),val(CFG.bmul)*barBox(P)));if(p.id=='chain')alive().forEach(e=>recv(e,pow(V(statv(p.o,'atk')),V(p.pw),mulBox(P,null))))})};   // チェーンライトニング: 通常のカードをプレイするたび、敵全体に持ち主の攻撃力で技威力10(アクティブスキルとパッシブ自身は数えない)
 /* ===== 無料プレイ・誘爆・継続ダメージ・吊り糸 ===== */
 async function playFree(c,e,ov){if(c.z!='lane'||!canUse(c))return;const j=c.col,pc=G.pc;toUsed(c);refill(j);PRE=e&&!e.dead?e:null;G.pc=0;G.ovEn=c.allE?(ov||0):0;try{await useCard(c)}finally{G.ovEn=0;PRE=null;G.pc=pc}}   // フィールドのカードを、スタミナを使わずにプレイする(カチコミ・実力行使)。ov=コストALLを何スタミナとして扱うか
 async function bomb(c){if(!hasE(c,'bomb'))return;const pc=G.pc;G.pc=0;try{if(await useCard(c))toUsed(c)}finally{G.pc=pc}}   // 誘爆: カードの効果(スライド以外)で捨てられたら、スタミナを使わずにプレイされ、捨てられる(消滅付きは消滅)
 async function dotsTick(){const a=G.dots||[];for(const d of a){if(d.fresh){d.fresh=0;continue}if(!d.e.dead&&d.n>0){recv(d.e,d.v,'nonAtk');d.n--}}G.dots=a.filter(d=>d.n>0&&!d.e.dead)}   // 硝炎: プレイしたターンの次のターンから、敵ターン開始時に1回ずつ
 async function stringsFire(){const n=(G.pas||[]).filter(p=>p.id=='strings').length;for(let i=0;i<n;i++){const a=Z.lane.map(L=>L[0]).filter(c=>c&&!hasE(c,'keep'));if(!a.length)break;const k=await tpCard('維持を1ターン付与するカードを選ぶ(1枚まで。付与しないなら取り消し)',a,true);if(k==null)continue;a[k].en.push('keepT')}}   // 吊り糸: 自ターン終了時、フィールド1段目のカード1枚までに維持(1ターン)を付与
-async function useCard(c,tl=-1){const pv=PLAYING;PLAYING=c;try{const r=await run(c.ops,{c,tl});if(r){emit('used',c);chainFire(c);if(c.k!='big'){if(c.allE||val(c.co)>=3)G.p3=(G.p3||0)+1;if(!c.pas)G.polDone=1}await beat('card',c)}return r}finally{PLAYING=pv}}
+async function useCard(c,tl=-1){const pv=PLAYING;PLAYING=c;try{const r=await run(c.ops,{c,tl});if(r){emit('used',c);chainFire(c);if(!isSp(c)){if(c.allE||val(c.co)>=3)G.p3=(G.p3||0)+1;if(!c.pas)G.polDone=1}await beat('card',c)}return r}finally{PLAYING=pv}}
 async function take(l,mode){const c=Z.lane[l][0];if(!c)return;
  const co=cost('take',c),d=P.st.disc;
  if(c.allE?G.en<1:G.en<co){G.msg='コスト不足(必要'+(c.allE?'1以上':co)+')';return}
@@ -36,11 +36,10 @@ async function take(l,mode){const c=Z.lane[l][0];if(!c)return;
 async function useHand(i){const c=Z.hand[i];if(!c)return;
  if(!canUse(c)){G.msg=c.req?NEED[c.req].msg:'効果が未定義で使えません';return}
  if(await useCard(c))toUsed(c)}
-/* 必殺技を使う(コスト0・Lv1以上)。使うとLvとptが0に戻る */
 async function useAsk(o){const k=ASK[o];if(!k||(RUN.ask[o]||0)<val(k.need))return;
  const c=mk(k.card,o);if(await useCard(c)){RUN.ask[o]=0;emit('askUsed',o)}}   // アクティブスキル: チャージが必要量に届いている時だけ。カードと同じ方法で使い、使うとチャージは0
 async function endTurn(){await stringsFire();emit('turnEnd');
- let sl=0;Z.lane.forEach(L=>{if(L[0]&&!hasE(L[0],'keep')){sl++;emit('slide',L[0]);toDisc(L[0])}});Z.lane.forEach(L=>L.forEach(c=>{c.en=c.en.filter(k=>k!='keepT')}));   // スライドで1枚以上退場したら2pt(枚数は問わない)
+ Z.lane.forEach(L=>{if(L[0]&&!hasE(L[0],'keep')){emit('slide',L[0]);toDisc(L[0])}});Z.lane.forEach(L=>L.forEach(c=>{c.en=c.en.filter(k=>k!='keepT')}));   // スライド: 各列の1段目を捨てる(維持付きは残る)。1ターンだけの維持はここで外れる
  Z.lane.forEach((L,j)=>fillLane(j));
  if(G.pend==0&&Z.lane.some(L=>L.length<val(CFG.rows)))G.pend=2;
  await dotsTick();for(const e of alive()){if(e.st.idle)continue;emit('enemyBefore',e);e.bl=0;

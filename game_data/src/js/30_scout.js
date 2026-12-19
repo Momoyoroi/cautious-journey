@@ -1,4 +1,4 @@
-/* ===== スカウト(段階1): 倒した敵が個体値つきで報酬画面に並び、ボックス(CRS.box)に入れる。コースクリアで全員入手(仮の確定成功。ガチャは次の段階)。持ち味は枠だけ(tr=[])。新しい種類は持ちカード・必殺技なし、基準ステータスは初期キャラと同じ ===== */
+/* ===== スカウト(段階1): 倒した敵が個体値つきで報酬画面に並び、ボックス(CRS.box)に入れる。コースクリアで全員入手(仮の確定成功。ガチャは次の段階)。持ち味は枠だけ(tr=[])。新しい種類は持ちカード・アクティブスキルなし、ステータスは SCSP(無ければ SPECIES_DEF) ===== */
 const scCand=()=>G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noScout).map(m=>rollInd(m.id,EPT.strong)):ENEMY[e.id].noScout?[]:[rollInd(e.id)]);   // 敵パーティは4体それぞれがスカウト候補(星が出やすい)   // スカウト対象=倒した敵。敵表で noScout:1 の敵は除く
 const rollInd=(id,bo=1)=>{const S=SCOUT.star,W=S.map((x,k)=>val(x.w)*(k?bo:1)),tot=W.reduce((a,x)=>a+x,0),up={},st={};   // HP・攻撃力・防御力それぞれで星(0〜3)を抽選し、その星の上振れを振る
  ['hp','atk','def'].forEach(x=>{let r=rand()*tot,k=0;while(k<S.length-1&&r>=W[k]){r-=W[k];k++}st[x]=k;up[x]=Math.round((val(S[k].c)+(rand()*2-1)*val(S[k].r))*10)/10});

@@ -14,8 +14,8 @@ const ENEMY={
  sw:{n:'メイシアコウ',hp:360,atk:60,def:0,pt:12,acts:[{n:'攻撃大',pw:100,ops:HIT},{n:'攻撃小',pw:75,ops:HIT}],onDefPlayed:['mult',.1]},
  /* 2層の敵(仮称)。ops: ['block','自身',出力%]=その敵が自分にバリア、['hit','パーティ',回数,威力%]=威力%を省くと行動のpwを使う。id/nx=「この行動の次のターンは必ずnxの行動」(times:0の行動は、nxからだけ出る。first:1の行動は戦闘の1ターン目に出る)。startBl=戦闘開始時に張るバリア出力%。noScout=スカウト対象にならない(種族データがまだないため) */
  niwa:{n:'ニワギョ',hp:350,atk:30,def:30,pt:5,acts:[{id:'n1',n:'攻撃',pw:100,first:1,nx:'n2',ops:HIT},{id:'n2',n:'連撃',pw:70,cnt:2,nx:'n3',ops:[['hit','パーティ',2]]},{id:'n3',n:'防御',nx:'n1',ops:[['block','自身',100]]}]},   // ①技威力100 → ②技威力70×2 → ③バリア出力100 → ①… の順。強さ点ptは仮
- EV:{n:'敵EV(仮)',noScout:1,hp:230,atk:35,def:20,pt:10,acts:[{id:'e1',n:'攻撃',pw:100,ops:HIT},{id:'e2',n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{id:'e3',n:'防御+攻撃',pw:50,ops:[['block','自身',150],['hit','パーティ']]}]},
- LJ:{n:'敵LJ(仮)',noScout:1,hp:40,atk:21,def:10,pt:5,startBl:500,acts:[{id:'l1',n:'防御',ops:[['block','自身',500]]},{id:'l2',n:'防御+攻撃',pw:100,ops:[['block','自身',500],['hit','パーティ']]},{id:'l3',n:'防御+溜め',nx:'l4',ops:[['block','自身',350]]},{id:'l4',n:'溜め攻撃',times:0,pw:500,ops:HIT}]},
+ EV:{n:'敵EV(仮)',hp:230,atk:35,def:20,pt:10,acts:[{id:'e1',n:'攻撃',pw:100,ops:HIT},{id:'e2',n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{id:'e3',n:'防御+攻撃',pw:50,ops:[['block','自身',150],['hit','パーティ']]}]},
+ LJ:{n:'敵LJ(仮)',hp:40,atk:21,def:10,pt:5,startBl:500,acts:[{id:'l1',n:'防御',ops:[['block','自身',500]]},{id:'l2',n:'防御+攻撃',pw:100,ops:[['block','自身',500],['hit','パーティ']]},{id:'l3',n:'防御+溜め',nx:'l4',ops:[['block','自身',350]]},{id:'l4',n:'溜め攻撃',times:0,pw:500,ops:HIT}]},
  spider:{n:'先端性スパイダラス',hp:220,atk:35,def:35,pt:5,tr:[['autoCounter',20]],acts:[{id:'a1',n:'攻撃',pw:100,ops:HIT},{id:'a2',n:'なにもしない',ops:[]},{id:'a3',n:'回復',ops:[['eheal','自身',25]]},{id:'a4',n:'バフ',ops:[['st','acUp',1,'自身']]}]},
  merry:{n:'メリーバッド',hp:100,atk:10,def:5,pt:5,tr:[['regen',100]],acts:[{id:'m1',n:'攻撃',pw:100,ops:HIT},{id:'m2',n:'なにもしない',times:2,ops:[]}]},
  volta:{n:'電堆貝ボルタ',hp:80,atk:30,def:40,pt:3,tr:[['startDown',1,1],['social']],acts:[{id:'v1',n:'ビリビリ',ops:[['add','biri']]},{id:'v2',n:'攻撃',pw:100,ops:HIT},{id:'v3',n:'防御',ops:[['block','自身',1000],['skip']]}]},

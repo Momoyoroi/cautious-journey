@@ -4,11 +4,11 @@ const lvLine=(k,L,t,tg)=>'Lv'+L+LVN[k]+'('+t+'T'+(tg&&tg!='敵'?'・'+tg:'')+')'
 const fx=c=>{if(!(c.ops&&c.ops.length))return '効果なし';staSync(c);
  const ops=lvGroup(c.ops),pw=c.pw&&c.pw[0],b=[],x=[],hi=ops.findIndex(q=>q[0]=='hit'||q[0]=='hitD');let lt='';   // b=基本効果(ダメージ・バリア・回復・状態)、x=追加効果。文の型は 36b_card_text.js。lt=直前のダメージの対象
  ops.forEach((q,qi)=>{const k=q[0];
-  if((k=='hit'||k=='hitD')&&(pw||c.blm)){lt=hitTg(q,c);b.push([0,hitP(q,c)])}
+  if((k=='hit'||k=='hitD')&&(pw||c.blm)){lt=hitTg(q,c);hitPs(q,c).forEach(p=>b.push([0,p]))}
   else if((k=='block'||k=='blockKeep')&&(pw||c.blm))b.push([1,balP(k,c)]);
-  else if(k=='heal'&&(c.hl!=null||c.healB))b.push([2,healP(c)]);
+  else if(k=='heal'&&c.hl!=null)b.push([2,healP(c)]);
   else if(k=='lv')b.push([3,lvP(q,lt)]);
-  else{const e=ef(q,c,qi,hi);if(e&&e.p)x.push(e.p)}});
+  else{const e=ef(q,c,qi,hi);if(e&&e.p){x.push(e.p);if(q[0]=='blockPlayed')x.push(fmlP(c))}}});
  return join2(b.sort((a,z)=>a[0]-z[0]).map(a=>a[1]).concat(x))||'効果なし'};
 /* 敵の行動の表記(カードと同じ並び): 行動名 ダメージ・バリア・追加するカード・状態 */
 const eDmg=(e,q,a)=>rd(eatk(e,q[3]!=null?{pw:V(q[3])}:a)*takenBox(P));   // 敵の1回の攻撃ダメージ(敵の増強・弱化に加え、パーティの被ダメ増減も反映。バリアで防ぐ前)
