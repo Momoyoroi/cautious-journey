@@ -35,7 +35,7 @@ eq('uturn','捨て札のカード1枚を選んで山札に戻す');ck(D('uturn')
 eq('inspire','次のカードの取得コストを2下げる');
 ck(F('taunt')=='敵の直前行動を再現する','挑発: '+F('taunt'));
 ck(/^最大HPの6%[(][0-9]+[)]を失い、スタミナ2を得る$/.test(F('moon')),'月月火月水木月: '+F('moon'));
-ck(/^[0-9]+ダメージを与え、ターン20以降に使うと、威力が元の\\+400%になる$/.test(F('beam')),'ビーム: '+F('beam'));
+ck(/^[0-9]+ダメージを与え、ターン20以降に使うと、ダメージが元の5倍になる$/.test(F('beam')),'ビーム: '+F('beam'));
 ck(/^[0-9]+ダメージを与える$/.test(F('hook'))&&D('hook').sp.some(s=>/非アタック性/.test(s)),'星座の鉤: '+F('hook'));
 ck(/^[0-9]+ダメージを5ターンに渡って1回ずつ与える$/.test(F('nitro')),'硝炎: '+F('nitro'));
 ck(/^バリア[0-9]+を得て、次の自ターン開始時にバリア[0-9]+を得る$/.test(F('jump')),'ジャンプ: '+F('jump'));
@@ -43,7 +43,7 @@ eq('worm','フィールド全体の妨害カードをすべて消滅させる');
 eq('flock','フィールド全体からカード2枚を選んで捨てる');
 eq('raid','フィールドの全ての通常攻撃をプレイする');eq('force','フィールド1段目の全てのカードを左からプレイする');
 ck(/^カードをプレイするたび、バリア[0-9]+を得る$/.test(F('fade')),'フェイダウェイ: '+F('fade'));
-eq('polish','毎ターン最初にプレイするカードの技威力を1.5倍にする');eq('centi','通常攻撃ラベルのカードをすべて全体攻撃にする');
+eq('polish','毎ターン最初にプレイするカードのダメージとバリアを1.5倍にする');eq('centi','通常攻撃ラベルのカードをすべて全体攻撃にする');
 eq('strings','自ターン終了時、フィールド1段目のカード1枚までに維持を1ターン付与できる');
 ck(/^バリア[0-9]+を得る$/.test(F('river'))&&T.river.en.includes('bomb'),'川の流れのように');
 ck(F('chain').startsWith('カードをプレイするたび、敵全体に')&&F('chain').endsWith('ダメージを与える'),'チェーンライトニング: '+F('chain'));
@@ -66,7 +66,7 @@ ck(D('flameEdge').basic[0].m==F('flameEdge'),'炎の刃角: 面と詳細が同�
  {e0.hp=e0.mhp;e0.bl=0;G.dots=[];const k=mk('nitro',0);await useCard(k);const h1=e0.hp;ck(h1<e0.mhp&&G.dots.length==1,'硝炎: プレイした瞬間に1回');
   await dotsTick();ck(e0.hp==h1,'硝炎: プレイしたターンの敵ターン開始時は当たらない');
   for(let i=0;i<4;i++)await dotsTick();const per=e0.mhp-h1;ck(e0.mhp-e0.hp==per*5&&G.dots.length==0,'硝炎: 合計5回で終わる')}
- {G.en=5;G.pc=0;const k=mk('oneMag',0);G.en=4;ck(cost('take',k)==4,'ワン・マガジン: コストALL=持っているスタミナ全部');ck(fx(k)==amt(k)+'ダメージを与える'&&val(k.pw[0])==720,'ワン・マガジン: 技威力180%×スタミナ4=720%')}
+ {G.en=5;G.pc=0;const k=mk('oneMag',0);G.en=4;ck(cost('take',k)==4,'ワン・マガジン: コストALL=持っているスタミナ全部');ck(fx(k)==amt(k)+'ダメージを与える　使ったスタミナが多いほど威力が上がる'&&val(k.pw[0])==720,'ワン・マガジン: 技威力180%×スタミナ4=720%')}
  {G.pas=[];const k=mk('centi',0);await useCard(k);const p=mk('poke',0);ck(/^敵全体に/.test(fx(p)),'ムカデ足: 通常攻撃が全体攻撃になる('+fx(p)+')');G.pas=[]}
  {G.pas=[];G.polDone=0;await useCard(mk('polish',0));const a=mk('poke',0);const base=amt(a)/1.5;G.polDone=1;ck(Math.abs(amt(a)-base)<=1,'恒久研磨: 最初のカードを使うと消費される');G.polDone=0;G.pas=[]}
  {G.pas=[];G.p3=0;const a=mk('wit',0);await useCard(a);ck(G.p3==1,'世紀の逃避行: コスト3以上のカードを数える');ck(blkPlayed(mk('escape',0),200)>0,'世紀の逃避行: バリア出力200×枚数');G.p3=0}
@@ -92,8 +92,12 @@ ck(D('flameEdge').basic[0].m==F('flameEdge'),'炎の刃角: 面と詳細が同�
 {G.en=5;G.pc=0;P.bl=77;const H=id=>fxHome(mk(id,0)),F=id=>fx(mk(id,0));
  ck(H('tackle')=='現在のバリア値の40%分のダメージを与える','ホームカード面: タックル('+H('tackle')+')');
  ck(H('flameEdge')=='ダメージを与える　スタミナ残量が少ないほど威力が上がる','ホームカード面: 炎の刃角は数字なし('+H('flameEdge')+')');
- ck(H('oneMag')=='技威力180%×払う前のスタミナ分のダメージを与える','ホームカード面: ワン・マガジン('+H('oneMag')+')');
- ck(H('escape').startsWith('このターンにプレイしたコスト3以上のカード1枚につき、バリア出力200%分のバリアを得る'),'ホームカード面: 世紀の逃避行('+H('escape')+')');
+ ck(/^[0-9]+ダメージを与える　使ったスタミナが多いほど威力が上がる$/.test(F('oneMag')),'フィールドカード面: ワン・マガジン('+F('oneMag')+')');
+ ck(Object.keys(T).filter(id=>T[id].ops&&T[id].k!='big').every(id=>{const a=fx(mk(id,0))+'|'+fxHome(mk(id,0));return !/技威力|威力[0-9]|バリア出力|付ける|%÷|%×/.test(a)}),'全カード: 面に意味の分かりにくい威力表記・「付ける」・式(%÷・%×)が出ない');
+ ck(!/[０-９]/.test(Object.keys(T).filter(id=>T[id].ops&&T[id].k!='big').map(id=>fx(mk(id,0))).join('')),'全カード: 数字は算用数字');
+ ck(fx(mk('beam',0)).includes('ダメージが元の5倍に')&&fx(mk('polish',0)).includes('ダメージとバリアを1.5倍に'),'万事解決ビーム・恒久研磨: 威力でなくダメージ・バリアで書く')
+ ck(H('oneMag')=='ダメージを与える　使ったスタミナが多いほど威力が上がる','ホームカード面・フィールドカード面: ワン・マガジン('+H('oneMag')+')');
+ ck(H('escape').startsWith('このターンにプレイしたコスト3以上のカード1枚につき、防御力の200%分のバリアを得る'),'ホームカード面: 世紀の逃避行('+H('escape')+')');
  ck(!/[0-9]+ダメージ/.test(H('tackle'))&&!/[0-9]+ダメージ/.test(H('flameEdge'))&&!/[0-9]+ダメージ/.test(H('oneMag')),'ホームカード面: 現在ダメージの数字が出ない');
  P.bl=0;const f0=F('tackle');P.bl=200;const f1=F('tackle');ck(f0!=f1&&/^[0-9]+ダメージ 現在のバリア値の40%分のダメージを与える$/.test(f1),'フィールドカード面: タックルは今のバリア値で現在ダメージが変わる('+f0+' → '+f1+')');
  P.bl=300;const r1=cl(mk('tackle',0));P.bl=0;const r2=cl(mk('tackle',0));ck(r1==r2&&!/[0-9]+ダメージ/.test(r1),'報酬・ショップのカード面(cl)は、戦闘終わりのバリア値に左右されない');
