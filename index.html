@@ -507,7 +507,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function beat(n,d,txt){const k=FX.sc[FX.speed];if(!k||!(FX.dur[n]||(FX.h[n]||[]).length))return;if(txt)G.fx=txt;render();for(const f of FX.h[n]||[])await f(d);await sleep((FX.dur[n]||0)*k);G.fx=''}
 const fxSpeed=bk=>{const k=Object.keys(FX.sc);FX.speed=k[(k.indexOf(FX.speed)+1)%k.length];bk=='home'?home():dev()};
 const loc=c=>c.z=='lane'?Z.lane[c.col]:c.z=='up'?Z.up[c.col]:Z[c.z];   // up=レーンの上に隠れた列(スライドで下がると戻る)
-function move(c,to,col){if(to=='disc'||to=='gone'||to=='deck')c.en=(c.en||[]).filter(k=>!(ENCH[k]&&ENCH[k].tmp));   // 敵の妨害付与(tmp)は、捨てる・消す・山札へ戻すと消える
+const stripTmp=c=>{c.en=(c.en||[]).filter(k=>!(ENCH[k]&&ENCH[k].tmp));c._u=0};
+function move(c,to,col){if(to=='deck'||((to=='disc'||to=='gone')&&!c._u))stripTmp(c);   // 敵の妨害付与(tmp)は、捨てる・消す・山札へ戻すと消える。プレイ中のカード(_u)は、効果が終わる(useCard)まで残す
  const a=c.z&&loc(c);if(a)a.splice(a.indexOf(c),1);c.z=to;c.col=col;loc(c).push(c);emit('moved',{c,to})}
 /* レーン封印: G.seal={レーン番号:残りターン}。封印中のレーンは、プレイ・ストック不可、スライド・補充・全シャッフルの対象外で、「フィールドにない」扱い(フィールド対象の効果は LVL() を使う) */
 const sealed=j=>!!(G&&G.seal&&G.seal[j]>0),LVL=()=>Z.lane.map((L,j)=>sealed(j)?[]:L),lackLane=()=>Z.lane.some((L,j)=>!sealed(j)&&L.length<val(CFG.rows));
@@ -517,7 +518,8 @@ const fillLane=j=>{if(sealed(j))return;const L=Z.lane[j];while(L.length<val(CFG.
 const labLv=(c,l)=>isLab(c,l)?((c.lv||{})[l]||1):0,labTxt=c=>labShow(c).map(l=>c.lv&&c.lv[l]?l+' Lv'+c.lv[l]:l);   // ラベルのレベル(lv に書いていないラベルは Lv1 として扱う。0=そのラベルを持たない) / 表示用(lv に書いたものだけ「名前 Lvn」)
 const isLab=(c,l)=>(c.lab||[]).includes(l);   // カードが指定のラベルを持つか(例: '妨害')
 const toDisc=c=>move(c,hasE(c,'dv')?'gone':'disc');   // スライド・身構えで捨てる(消滅付きは消える)
-const toUsed=c=>move(c,hasE(c,'ex')?'gone':'disc');   // 使ったあと(使い捨て付きは消滅)
+/* 使ったあと(使い捨て付きは消滅)。_u=プレイ中: 敵の妨害付与は効果が終わるまで残す */
+const toUsed=c=>{c._u=1;move(c,hasE(c,'ex')?'gone':'disc')};
 const snap=()=>({z:Object.fromEntries(Object.entries(Z).map(([k,a])=>[k,k=='lane'||k=='up'?a.map(x=>[...x]):[...a]])),p:G.pend});
 function restore(s){Z=s.z;G.pend=s.p;Z.lane.forEach((a,i)=>a.forEach(c=>{c.z='lane';c.col=i}));Z.up.forEach((a,i)=>a.forEach(c=>{c.z='up';c.col=i}));['deck','hand','disc','gone'].forEach(k=>Z[k].forEach(c=>{c.z=k}))}
 function refill(l){if(sealed(l))return;if(Z.up[l].length)move(Z.up[l][0],'lane',l);else if(Z.deck.length)move(Z.deck[Z.deck.length-1],'lane',l);else{G.pend=1;emit('vacancy',l)}}
@@ -737,7 +739,7 @@ async function playFree(c,e,ov){if(c.z!='lane'||!canUse(c))return;const j=c.col,
 async function bomb(c){if(!hasE(c,'bomb'))return;const pc=G.pc;G.pc=0;try{if(await useCard(c))toUsed(c)}finally{G.pc=pc}}   // 誘爆: カードの効果(スライド以外)で捨てられたら、スタミナを使わずにプレイされ、捨てられる(消滅付きは消滅)
 async function dotsTick(){const a=G.dots||[];for(const d of a){if(d.fresh){d.fresh=0;continue}if(!d.e.dead&&d.n>0){recv(d.e,d.v,'nonAtk');d.n--}}G.dots=a.filter(d=>d.n>0&&!d.e.dead)}   // 硝炎: プレイしたターンの次のターンから、敵ターン開始時に1回ずつ
 async function stringsFire(){const n=(G.pas||[]).filter(p=>p.id=='strings').length;for(let i=0;i<n;i++){const a=LVL().map(L=>L[0]).filter(c=>c&&!hasE(c,'keep'));if(!a.length)break;const k=await tpCard('維持を1ターン付与するカードを選ぶ(1枚まで。付与しないなら取り消し)',a,true);if(k==null)continue;a[k].en.push('keepT')}}   // 吊り糸: 自ターン終了時、フィールド1段目のカード1枚までに維持(1ターン)を付与
-async function useCard(c,tl=-1){const pv=PLAYING;PLAYING=c;try{const r=await run(c.ops,{c,tl});if(r){emit('used',c);chainFire(c);{const rc=(c.en||[]).reduce((a,k)=>a+(ENCH[k].rc||0),0);if(rc>0)recv(P,rc,'recoil',1)}if(!isSp(c)){if(c.allE||val(c.co)>=3)G.p3=(G.p3||0)+1;if(!c.pas)G.polDone=1}await beat('card',c)}return r}finally{PLAYING=pv}}
+async function useCard(c,tl=-1){const pv=PLAYING;PLAYING=c;try{const r=await run(c.ops,{c,tl});if(r){emit('used',c);chainFire(c);{const rc=(c.en||[]).reduce((a,k)=>a+(ENCH[k].rc||0),0);if(rc>0)recv(P,rc,'recoil',1)}if(!isSp(c)){if(c.allE||val(c.co)>=3)G.p3=(G.p3||0)+1;if(!c.pas)G.polDone=1}await beat('card',c)}if(r)stripTmp(c);else c._u=0;return r}finally{PLAYING=pv}}
 async function take(l,mode){const c=Z.lane[l][0];if(!c||sealed(l))return;
  const co=cost('take',c),d=P.st.disc;
  if(c.allE?G.en<1:G.en<co){G.msg='コスト不足(必要'+(c.allE?'1以上':co)+')';return}
