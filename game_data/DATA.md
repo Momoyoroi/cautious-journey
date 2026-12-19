@@ -7,17 +7,17 @@
 ### 1_chara(キャラ系)
 | ファイル | 表 | 決めること |
 | --- | --- | --- |
-| 11_species.js | SPECIES_DEF・SPECIES | 種族のHP・攻撃力・防御力、持ちカードと基準の枚数、大ラベル・ランク。キャラ番号=上から0始まり |
+| 11_species.js | SPECIES_DEF・SPECIES | 種族の名前・HP・攻撃力・防御力、持ちカードと基準の枚数、必ず出るカード(plus)、大ラベル(big)とLv(blv)・ランク、スカウト元の敵(src)。キャラ番号=上から0始まり |
 | 12_party.js | START_PARTY | 最初の編成(キャラ番号4つ) |
-| 13_special.js | SP・SLIDE_PT | 必殺技の割り当て(キャラ番号→技ID)、スライドで入る必殺技pt |
+| 13_special.js | ASK | アクティブスキル(キャラ番号→名前・必要チャージ・使う技のID)。チャージはカードの部品 `['askPt',キャラ番号,量]` |
 | 14_naturifact.js | NR | ナチュリファクトの効果の数値と説明 |
-| 15_scout.js | SCOUT | ボックスの数、星0〜3の出やすさと上振れ% |
+| 15_scout.js | SCOUT・SCSP | ボックスの数、星0〜3の出やすさと上振れ%。スカウトで仲間になる敵の味方版ステータス(SCSP) |
 
 ### 2_card(カード系)
 | ファイル | 表 | 決めること |
 | --- | --- | --- |
-| 21_cards.js | T | 全カード(技)。コスト・威力・必殺技のLv表・効果の部品・ラベル・強化先(up)。ビリビリ(biri)もここ |
-| 22_labels.js | LAB | 細ラベル→大ラベルの紐付け(出現判定) |
+| 21_cards.js | T | 全カード(技)。コスト・威力・効果の部品・ラベル(lab)とLv(lv)・付与(en)・強化先(up)・報酬に出さない(noRew)・チュートリアル専用(tut)・アクティブスキルの技(ask)。ビリビリ(biri)もここ |
+| 22_labels.js | LAB | 小ラベル→全般(大ラベル)の読み替え(出現判定) |
 | 23_reward_pool.js | RPOOL・RARE | レアの報酬セット、レア率の基礎・上乗せ・上限 |
 
 ### 3_enemy(敵系)
@@ -35,14 +35,14 @@
 | --- | --- | --- |
 | 41_battle.js | CFG | スタミナ・ストック数・列/段の数・バリア倍率・盟約の上乗せ・全シャッフルの条件 |
 | 42_status.js | ST・ENCH | 状態の重ね方・消え方、カードの付与(消滅・維持など) |
-| 43_level.js | LVT・LVN | 増強・弱化・防御DOWNのLvごとの% |
+| 43_level.js | LVT・LVN・LVGOOD | 増強・弱化・被ダメージ増加・被ダメージ減少・バリア強化・バリア脆化のLvごとの%・名前・良い効果か |
 | 44_reward_extra.js | R2・UPG | 別の3択の確率・数・種類の重み、強化できる同名カードの最大枚数 |
 | 45_fruit.js | FR | 果実の倍率、XP係数、層クリアXP、敗北時の持ち帰り割合 |
 | 46_growth.js | GR | 育成の伸び・上限pt・必要XPの表・入るpt |
 | 47_shop.js | SHOP | 商人の枠の数・値段・ばらつき・レア/アンコモンの確率 |
 | 48_rest.js | REST_RATE | 休憩所の回復量 |
 | 49_gacha.js | GEM・GACHA | ガチャの値段・確率・ラインナップ(中身はダミー) |
-| 50_tutorial.js | TUTD | チュートリアルの戦闘ごとの設定(出すキャラ・列数・スタミナ・シャッフル上限・敵・山札・報酬・ナチュリファクト) |
+| 50_tutorial.js | TUTD | チュートリアルの戦闘ごとの設定(出すキャラ・列数・スタミナ・ストック枠・シャッフル上限・敵・山札・報酬・3択・スカウト・XP) |
 
 ## 「こうしたい」→ どの表か
 | したいこと | 書き換える所 |
@@ -52,10 +52,11 @@
 | 層・前半後半ごとの敵の出現を変える | 35_expedition の enc(`enc[層].f`=前半、`.b`=後半。1つの[...]=1パターン、全パターン同じ確率)。枠方式の層は `pick[層]={n:枠数,pool:[敵ID]}`(違う種類をn枠ぶん抽選)と `cnt={敵ID:1枠の体数}` |
 | マップの段数・前半後半・商人/強敵の数・イベントの割合 | 35_expedition の floors・rest・shop・sw・swFrom・evRate・evFrom |
 | 報酬(養貨・選択肢の数・レア率) | 32_reward_rate、23_reward_pool、44_reward_extra |
-| カードの威力・コスト | 21_cards の pw・co(必殺技は base・mul・need) |
-| カードを足す | 21_cards に1行。キャラに持たせる→11_species の cards。報酬に出す→ラベルか all:1(レアは RPOOL も) |
+| カードの威力・コスト | 21_cards の pw・co(タックルは blm) |
+| カードを足す | 21_cards に1行(説明文は ops から自動で出る。手書きしない)。キャラに持たせる→11_species の cards。報酬に出す→ラベル(キャラの big と LAB で紐付く。Lvも見る)か all:1(レアは RPOOL も) |
 | キャラの強さ・持ちカードの枚数 | 11_species |
-| 必殺技の溜まり方 | 21_cards の need、13_special の SLIDE_PT |
+| アクティブスキルの溜まり方・強さ | 13_special の ASK(need)、21_cards の askPt を持つカードと ask:1 の技 |
+| スカウトした味方のステータス | 15_scout の SCSP |
 | 回復・休憩・商人の値段 | 48_rest、47_shop、(ナチュリファクト)14_naturifact |
 | 育成の重さ | 46_growth |
 | 敵パーティの強さ | 34_enemy_party の EPT(`ease`=強化の効き。強化倍率kを 1+(k-1)×ease にする) |
@@ -63,11 +64,11 @@
 | バフ/デバフの強さ | 43_level(増強・弱化)、41_battle(盟約) |
 
 ## IDの参照関係(消す・名前を変える時は一緒に直す)
-- SPECIES.cards / RPOOL / SP / T の add・put → T のID
+- SPECIES.cards・plus / RPOOL / ASK の card / T の add・put → T のID。ASK のキー・T の askPt → キャラ番号。SCSP のキー・SPECIES の src → ENEMY のID
 - ENEMY の tr → ETR のID。EXP.enc[層].f / .b → ENEMY のID。ENEMY の add → T、summon → ENEMY
 - POOL / EPT.pool / EPT.l1ids / PSP → ENEMY のID
 - MAP → SPT のID
-- T の lab → キャラ側の大ラベル(SPECIES.big)と LAB で紐付く
+- T の lab・lv → キャラ側の大ラベル(SPECIES.big・blv)と LAB で紐付く
 
 ## 表に入っていないもの(コードの中)
 - ダメージ式の形(基礎×技威力/100×各箱)、各カード効果の中身(14_ops.js の OPS)、各特性・状態の動作
