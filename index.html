@@ -201,7 +201,12 @@ const ENEMY={
  merry:{n:'メリーバッド',hp:100,atk:10,def:5,pt:5,tr:[['regen',100]],acts:[{id:'m1',n:'攻撃',pw:100,ops:HIT},{id:'m2',n:'なにもしない',times:2,ops:[]}]},
  volta:{n:'電堆貝ボルタ',hp:80,atk:30,def:40,pt:3,tr:[['startDown',1,1],['social']],acts:[{id:'v1',n:'ビリビリ',ops:[['add','biri']]},{id:'v2',n:'攻撃',pw:100,ops:HIT},{id:'v3',n:'防御',ops:[['block','自身',1000],['skip']]}]},
  party:{n:'敵パーティ',noScout:1,hp:1,atk:0,def:0,pt:0,acts:[]},   // 強敵スポット(2層)。中身は mkParty(23_traits)で作る
- boss:{n:'ノースリーバー',hp:400,atk:108,def:0,pt:20,acts:[{n:'攻撃',pw:100,ops:HIT}],turnBlock:22}};
+ boss:{n:'ノースリーバー',hp:400,atk:108,def:0,pt:20,acts:[{n:'攻撃',pw:100,ops:HIT}],turnBlock:22},
+ /* 3層の敵(2026-12-19。ユーザーが「適当でいい」で任せた。名前・数値はClaudeが決めた仮) */
+ mole:{n:'ヨロイモグラ',hp:320,atk:45,def:50,pt:7,startBl:300,acts:[{n:'潜る',ops:[['block','自身',400]]},{n:'突進',pw:150,ops:HIT},{n:'攻撃',pw:100,ops:HIT}]},   // 硬い。開幕にバリア
+ moth:{n:'ドクガヨウ',hp:200,atk:30,def:10,pt:6,acts:[{n:'鱗粉',ops:[['lv','down',2,2,'パーティ']]},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{n:'攻撃',pw:100,ops:HIT}]},   // プレイヤーに弱化Lv2を2ターン
+ jelly:{n:'クラゲランタン',hp:260,atk:28,def:20,pt:6,acts:[{n:'放電',ops:[['add','biri',2]]},{n:'攻撃',pw:100,ops:HIT},{n:'防御+攻撃',pw:60,ops:[['block','自身',200],['hit','パーティ']]}]},   // 捨て札にビリビリを2枚
+ boss3:{n:'オーバーグロウ',hp:900,atk:70,def:30,pt:30,acts:[{id:'o1',n:'攻撃',pw:100,ops:HIT},{id:'o2',n:'薙ぎ払い',pw:50,cnt:3,ops:[['hit','パーティ',3]]},{id:'o3',n:'威圧',ops:[['lv','down',2,2,'パーティ'],['block','自身',300]]},{id:'o4',n:'溜め',nx:'o5',ops:[['block','自身',300]]},{id:'o5',n:'大技',times:0,pw:300,ops:HIT}]}};   // 3層のボス。溜めの次のターンは必ず大技
 /* ===== 【敵系 2/6】報酬量・報酬率 RW =====
    調整: step/floor/two/tiers=報酬率の下がり方。coef=養貨の入手量の倍率(強さ点×coef×報酬率。いまは3倍)。n=報酬の選択肢の数(通常3)、nLow=報酬率がtwo未満の時の選択肢の数(通常2)。
    強さ点(敵のpt)は 31_enemy.js の各行。 */
@@ -233,8 +238,9 @@ const EXP={enc:{
  1:{f:[['B','B'],['B','slime'],['B','buta','buta'],['slime','buta','buta'],['cult']],
     b:[['EV','LJ'],['EV','EV'],['LJ','LJ']]},
  },
- pick:{2:{n:2,pool:['spider','merry','volta']},3:{n:3,pool:['spider','merry','volta','EV','LJ']}},   // 3層: 2層の敵とEV・LJから、違う種類を3枠   // 枠方式の層: pool(候補の種類)から、違う種類をn枠ぶん抽選(前半・後半とも同じ)。2層は雑魚の2枠
- cnt:{volta:3},   // 1枠で出る体数(書いていない敵は1体)。ボルタは3体で1枠
+ pick:{2:{n:2,pool:['spider','merry','volta']},3:{n:2,pool:['mole','moth','jelly']}},   // 3層: 3層の敵から、違う種類を2枠   // 枠方式の層: pool(候補の種類)から、違う種類をn枠ぶん抽選(前半・後半とも同じ)。2層は雑魚の2枠
+ cnt:{volta:3},
+ boss:{3:'boss3'},   // 層ごとのボス(書いていない層は ENEMY.boss=ノースリーバー)   // 1枠で出る体数(書いていない敵は1体)。ボルタは3体で1枠
  layers:3,floors:9,width:5,paths:4,rest:1,shop:2,sw:2,swFrom:5,evRate:.2,evFrom:2,show:{all:true,hideTypes:[],showTypes:[],hideSpots:[],showSpots:[]}};   // 1層の前半=サイボート・ケチャラガー・ブタルカン(2体で1枠)・エクストリー(単独)。後半の1層はEV・LJの仮。2層は pick(枠方式)
 /* EXP.show=マップ詳細で敵を見せるか。優先順: ①hideSpots/showSpots(個別。[層,階,左から何番目]=すべて1始まり。例 [1,3,2]=1層の3階の左から2番目。同じスポットが両方にあれば隠す) → ②hideTypes/showTypes(種類 'b'通常 'sw'強敵 'boss'ボス) → ③all(遠征全体。true=見せる) */
 /* ===== 【敵系 6/6】コース・スポットの設定 SPT/MAP/POOL/COURSE_N =====
@@ -784,7 +790,7 @@ function genMapTry(){const F=EXP.floors,W=EXP.width,R=F-1,g=Array.from({length:R
  return null}
 function genMap(){for(let t=0;t<400;t++){const M=genMapTry();if(M)return M}return genMapTry()||genMapTry()}
 /* 敵の決まり方: 強敵・ボスはマップを作る時に決める(n.es)。通常戦闘スポットは、そこへ進めるようになった時(今いるスポットを終えてマップに戻った時。1階は層の最初)に exDraw が決める。戦闘はn.esの敵で始まる */
-const spotEs=(t,L)=>(t=='sw'&&(L||CRS.ex.L)>=2)?['party']:(t=='sw'||t=='boss')?[t]:null;
+const spotEs=(t,L)=>(t=='sw'&&(L||CRS.ex.L)>=2)?['party']:t=='boss'?[(EXP.boss||{})[L||CRS.ex.L]||'boss']:t=='sw'?[t]:null;
 const genMapEs=L=>{const M=genMap();M.forEach(row=>row.forEach(n=>{n.es=spotEs(n.t,L)}));return M};
 /* 出現回数(層ごとにリセット): CRS.ex.seen={b:{敵ID:回数},sw:{..},boss:{..}}。通常戦闘・強敵・ボスは別の袋。進んだスポットの敵の種類(体数でなく種類)を数える */
 const exSeen=e=>e.seen||(e.seen={b:{},sw:{},boss:{}});
