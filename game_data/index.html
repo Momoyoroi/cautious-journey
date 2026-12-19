@@ -97,8 +97,11 @@ const SLIDE_PT={o:1,n:V(2)};   // スライドで1枚以上退場したら、キ
 /* ナチュリファクト(旧レリック。遠征の間だけ持つ。重複不可)と、遠征中のステータスアップ(CRS.sb)。値は可変値 */
 const NR=[{id:'banana',n:'圧縮バナナ',d:'戦闘終了時にHPを60回復',v:V(60)},{id:'shoes',n:'快速シューズ',d:'1ターン目だけスタミナ+1',v:V(1)},{id:'cat',n:'まねきネコ',d:'戦闘終了時に養貨+2',v:V(2)},{id:'ring',n:'マッチングアプリング',d:'6・12・18…ターン目にスタミナ+1',v:V(6)},{id:'bell',n:'癒しの風鈴',d:'直前の敵ターンでHPが減らなければ、次のターン開始時に20回復',v:V(20)},{id:'wakizashi',n:'スーパー脇差',d:'通常攻撃の威力+10',v:V(10)},{id:'tutDummy',n:'ダミー',d:'',v:V(0),tut:1}];   // tut:1=チュートリアル専用(報酬・ショップに出ない。効果なし)
 /* ===== 【キャラ系 5/5】スカウトの個体値 SCOUT =====
-   調整: box=ボックスの数。star=ステータスの星0〜3ごとの出やすさ(w)と上振れ%(c=中心, r=幅)。 */
+   調整: box=ボックスの数。star=ステータスの星0〜3ごとの出やすさ(w)と上振れ%(c=中心, r=幅)。
+   SCSP=スカウトで仲間になる敵の、味方版のステータス(キーは敵表のID。hp・atk・def)。載っていない敵は SPECIES_DEF の値(HP100・攻撃15・防御15)。名前は敵表の名前そのまま。持ちカード・ラベル・持ち味・必殺技は、今は無し。 */
 const SCOUT={box:V(3),star:[{w:V(80),c:V(0),r:V(5)},{w:V(15),c:V(8),r:V(3)},{w:V(4),c:V(14),r:V(3)},{w:V(1),c:V(20),r:V(3)}]};   // box=ボックスの数量。star=各ステータスの星0〜3: w=出る重み, c=上振れ%の中心, r=幅(中心±r%の一様分布)。HP・攻撃力・防御力それぞれで独立に抽選する
+
+const SCSP={buta:{hp:70,atk:10,def:10},B:{hp:90,atk:20,def:12},cult:{hp:130,atk:10,def:10},slime:{hp:75,atk:15,def:15},EV:{hp:132,atk:15,def:15},LJ:{hp:73,atk:15,def:21},spider:{hp:100,atk:15,def:15},merry:{hp:50,atk:5,def:5}};   // 味方版の性能は敵版とは別に決める(電堆貝ボルタは未決で、既定値)
 /* ===== 【カード系 1/3】カード(技)表 T =====
    調整: co=コスト, pw=[技威力%](Lvごと), base/mul/need=必殺技のLv表, ops=効果の部品(14_ops.jsのOPSの名前), lab=ラベル。説明文は手書きせず、opsから自動で作る(js/36b_card_text.js)。
    追加: 行を1つ足す。報酬・商人に出すには、ラベル(lab)がキャラの大ラベルに紐付くか all:1(全員共通)。レアは 23_reward_pool.js の RPOOL にも足す。持たせるキャラは 1_chara/11_species.js の cards。
@@ -885,7 +888,7 @@ const scCand=()=>G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noSc
 const rollInd=(id,bo=1)=>{const S=SCOUT.star,W=S.map((x,k)=>val(x.w)*(k?bo:1)),tot=W.reduce((a,x)=>a+x,0),up={},st={};   // HP・攻撃力・防御力それぞれで星(0〜3)を抽選し、その星の上振れを振る
  ['hp','atk','def'].forEach(x=>{let r=rand()*tot,k=0;while(k<S.length-1&&r>=W[k]){r-=W[k];k++}st[x]=k;up[x]=Math.round((val(S[k].c)+(rand()*2-1)*val(S[k].r))*10)/10});
  return {id,n:ENEMY[id].n,star:st.hp+st.atk+st.def,st,up,tr:[]}};
-const spOf=id=>{let i=SPECIES.findIndex(x=>x.src==id);if(i<0){SPECIES.push(mkSpecies({n:ENEMY[id].n,src:id,cards:[]}));i=SPECIES.length-1}return i};
+const spOf=id=>{let i=SPECIES.findIndex(x=>x.src==id);if(i<0){SPECIES.push(mkSpecies({n:ENEMY[id].n,src:id,cards:[],big:[],...(SCSP[id]||{})}));i=SPECIES.length-1}return i};
 const gainInd=d=>{const u={sp:spOf(d.id),n:d.n,mul:{hp:1+d.up.hp/100,atk:1+d.up.atk/100,def:1+d.up.def/100},tr:d.tr,star:d.star};UNITS.push(u);CH.push(mkCH(u));{const c=CH[CH.length-1];ST0.push({hp:c.hp.b,atk:c.atk.b,def:c.def.b})}return CH.length-1};   // ST0=開発者画面のリセット用の元の値。スカウトした個体にも持たせる
 
 const sg=x=>(x>=0?'+':'')+x+'%',starT=n=>n>0?' ⭐︎'+n:'',indTxt=d=>'<b>'+d.n+starT(d.star)+'</b> HP'+sg(d.up.hp)+' 攻'+sg(d.up.atk)+' 防'+sg(d.up.def);

@@ -3,7 +3,7 @@ const scCand=()=>G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noSc
 const rollInd=(id,bo=1)=>{const S=SCOUT.star,W=S.map((x,k)=>val(x.w)*(k?bo:1)),tot=W.reduce((a,x)=>a+x,0),up={},st={};   // HP・攻撃力・防御力それぞれで星(0〜3)を抽選し、その星の上振れを振る
  ['hp','atk','def'].forEach(x=>{let r=rand()*tot,k=0;while(k<S.length-1&&r>=W[k]){r-=W[k];k++}st[x]=k;up[x]=Math.round((val(S[k].c)+(rand()*2-1)*val(S[k].r))*10)/10});
  return {id,n:ENEMY[id].n,star:st.hp+st.atk+st.def,st,up,tr:[]}};
-const spOf=id=>{let i=SPECIES.findIndex(x=>x.src==id);if(i<0){SPECIES.push(mkSpecies({n:ENEMY[id].n,src:id,cards:[]}));i=SPECIES.length-1}return i};
+const spOf=id=>{let i=SPECIES.findIndex(x=>x.src==id);if(i<0){SPECIES.push(mkSpecies({n:ENEMY[id].n,src:id,cards:[],big:[],...(SCSP[id]||{})}));i=SPECIES.length-1}return i};
 const gainInd=d=>{const u={sp:spOf(d.id),n:d.n,mul:{hp:1+d.up.hp/100,atk:1+d.up.atk/100,def:1+d.up.def/100},tr:d.tr,star:d.star};UNITS.push(u);CH.push(mkCH(u));{const c=CH[CH.length-1];ST0.push({hp:c.hp.b,atk:c.atk.b,def:c.def.b})}return CH.length-1};   // ST0=開発者画面のリセット用の元の値。スカウトした個体にも持たせる
 
 const sg=x=>(x>=0?'+':'')+x+'%',starT=n=>n>0?' ⭐︎'+n:'',indTxt=d=>'<b>'+d.n+starT(d.star)+'</b> HP'+sg(d.up.hp)+' 攻'+sg(d.up.atk)+' 防'+sg(d.up.def);
