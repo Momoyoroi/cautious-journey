@@ -18,7 +18,7 @@ ok(T.sticky.n=='ねばねば'&&T.junk.n=='デブリ'&&JSON.stringify(T.sticky.en
 /* 2 カード */
 ok(val(mk('brace',0).pw[0])==30,'身構え30');ok(val(mk('tackle',0).blm)==.4,'タックル0.4');ok(val(mk('h2',0).pw[0])==495,'水素爆鳴495');
 ok(JSON.stringify(T.moon.ops)==JSON.stringify([['hpCost',6],['gainEn',2]])&&ef(['gainEn',2],T.moon).p.join('')=='スタミナ2を得る','月月火月水木月 スタミナ2を得る');
-ok(JSON.stringify(T.flame.need)==JSON.stringify([8,9,10,11]),'ほのお必要pt');
+ok(['flame','wave','thunder','heal','axe'].every(id=>!T[id])&&typeof SP=='undefined'&&!FR.k.sp,'必殺技(5つ)・必殺技強化の果実は消えている');
 ok(REST_RATE==.2,'休憩20%');ok(val(RW.coef)==3,'養貨3倍');ok(!NR.some(r=>r.id=='bottle')&&NR.find(r=>r.id=='cat').d=='戦闘終了時に養貨+2'&&val(NR.find(r=>r.id=='cat').v)==2,'水筒削除・ねこ');
 /* 3 敵パーティ */
 let bad=0,chk2=0;for(let i=0;i<200;i++){const p=mkParty();p.members.forEach(m=>{chk2++;const E=ENEMY[m.id];const k0=(EPT.l1ids.includes(m.id)?EPT.l1:1)*(EPT.base+Math.max(0,EPT.lowPt-val(E.pt))*EPT.low);const k=1+(k0-1)/2;if(m.hp!=rd(E.hp*k))bad++;if(m.acts.some(a=>a.n=='特殊行動'))bad++;if(m.id=='slime'&&!m.acts.some(a=>a.n=='セル召喚'))bad++;if(m.id=='merry'&&m.rg!=EPT.rg)bad++})}
@@ -139,9 +139,28 @@ RNG.seed(99);PARTY=[0,1,2,3];expStart();{const e=CRS.ex,M=e.M;
 // --- スカウトで仲間になる敵の味方版
 {const W={buta:['ブタルカン',70,10,10],B:['ケチャラガー',90,20,12],cult:['エクストリー',130,10,10],slime:['サイボート',75,15,15],EV:['敵EV(仮)',132,15,15],LJ:['敵LJ(仮)',73,15,21],spider:['先端性スパイダラス',100,15,15],merry:['メリーバッド',50,5,5],volta:['電堆貝ボルタ',80,15,15]};
  const bad=[];Object.entries(W).forEach(([id,[n,h,at,d]])=>{const i=gainInd(rollInd(id)),c=CH[i],s=SPECIES[UNITS[i].sp];
-  const m=UNITS[i].mul;if(!(c.n==n&&s.src==id&&val(s.hp)==h&&val(s.atk)==at&&val(s.def)==d&&s.cards.length==0&&s.big.length==0&&UNITS[i].tr.length==0&&!SP[i]))bad.push(id+':'+c.n+'/'+val(s.hp)+','+val(s.atk)+','+val(s.def))});
+  const m=UNITS[i].mul;if(!(c.n==n&&s.src==id&&val(s.hp)==h&&val(s.atk)==at&&val(s.def)==d&&s.cards.length==0&&s.big.length==0&&UNITS[i].tr.length==0))bad.push(id+':'+c.n+'/'+val(s.hp)+','+val(s.atk)+','+val(s.def))});
  ok(bad.length==0,'スカウトの味方版: 名前は敵表のまま・ステータスは指定どおり・持ちカード/ラベル/持ち味なし '+bad.join(' '));
  ok(ENEMY.slimeS.noScout==1&&!scCand.toString().includes('slimeS'),'サイボート・selles はスカウト対象外')}
+
+// --- アクティブスキル「即着雷」(電荷分離を8回プレイ → ストック下のボタンが明るくなる → 技威力1000%の単体攻撃)
+{const dz=SPECIES[1].cards.find(x=>x[0]=='thunderUp');
+ ok(dz&&val(dz[1])==1&&!SPECIES[2].cards.some(x=>x[0]=='thunderUp'),'電荷分離の初期枚数はコーデンスに1枚(ニワギョには無い)');
+ ok(fx(mk('thunderUp',1))=='即着雷のチャージを1得る'&&T.sokuchaku.pw[0]==1000&&T.sokuchaku.co==0&&T.sokuchaku.ask==1,'電荷分離のカード面・即着雷=技威力1000%・コスト0');
+ FIGHT.ta={n:'t',es:['B']};CRS=null;PARTY=[0,1];runEnd();init('ta');P.hp=99999;
+ ok(RUN.ask[1]===0&&!askBar().includes('data-sel')&&askBar().includes('0/8')&&askBar().includes('disabled'),'チャージ0: ボタンは押せない(0/8)');
+ for(let i=0;i<7;i++){const c=mk('thunderUp',1);await run(c.ops,{c})}
+ ok(RUN.ask[1]==7&&askBar().includes('7/8')&&!askBar().includes('data-sel'),'7回プレイ: まだ押せない');
+ {const c=mk('thunderUp',1);await run(c.ops,{c});await run(c.ops,{c})}
+ ok(RUN.ask[1]==8&&askBar().includes('data-sel="p:1"')&&!askBar().includes('disabled'),'8回プレイ: ボタンが押せる・チャージは8で止まる');
+ FIGHT.tb={n:'t',es:['A']};init('tb');P.hp=99999;
+ ok(RUN.ask[1]==8,'戦闘が終わっても(次の戦闘でも)チャージは続く');
+ {const e=G.es[0],h0=e.hp,exp=amt(mk('sokuchaku',1));PRE=alive()[0];await useAsk(1);
+  ok(h0-e.hp==exp&&exp>0&&RUN.ask[1]==0,'即着雷: 技威力1000%の単体攻撃(ダメージ'+(h0-e.hp)+')・使うとチャージ0')}
+ {const c=mk('thunderUp',1);await run(c.ops,{c});ok(RUN.ask[1]==1,'もう一度貯め直せる')}
+ PARTY=[0,2];askAdd(1,3);ok(RUN.ask[1]==1&&askBar()=='','コーデンスが編成にいない: チャージは貯まらず、ボタンも出ない');
+ PARTY=[0,1];runEnd();ok(RUN.ask[1]===0,'コースクリア・敗北(runEnd)でチャージは0に戻る');
+ ok(JSON.stringify(Object.keys(ASK))=='["1"]'&&ASK[1].n=='即着雷'&&val(ASK[1].need)==8&&ASK[1].card=='sokuchaku','アクティブスキルの設定表 ASK')}
 
 }catch(e){out.push('NG  ERR '+e.stack)}return out})()`,ctx);
 P_.then(out=>{console.log(out.join('\n'));const ng=out.filter(x=>x.startsWith('NG')).length;console.log(out.length-ng+' 件OK / '+ng+' 件NG');if(ng)process.exitCode=1});

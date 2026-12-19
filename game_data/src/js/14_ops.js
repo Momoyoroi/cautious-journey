@@ -25,7 +25,7 @@ const OPS={
   tgt:async x=>{if(centiOn(x.c))return;x.e=await pickE();if(!x.e)return 0},
  hit:(x,t,n=1,p)=>{for(let i=0;i<nv(n);i++){const a=TG(x,effTg(x,t),'敵').filter(o=>o===P||!o.dead);if(!a.length){if(t=='敵ランダム'&&!i)return 0;continue}a.forEach(o=>{recv(o,x.en?eatk(x.e,p!=null?{pw:V(p)}:x.c):amt(x.c,false));if(!x.en)onAttacked(o)})}},   // 攻撃(対象,回数): カードは持ち主の攻撃力、敵の行動はその敵の攻撃力で計算。複数回攻撃は毎回対象を選び直す(ランダムなら毎回ランダム)
  heal:x=>{const m=maxHp();P.hp=Math.min(m,P.hp+rd(m*x.c.hl/100))},   // HP回復(最大HPの%、最大HPまで)
- spPt:(x,o,n)=>spAdd(o,n),
+ askPt:(x,o,n)=>askAdd(o,n),
  lv:(x,k,L,t,tg)=>TG(x,tg,'パーティ').forEach(o=>lvAdd(o,k,L,t)),   // 増強(up)・弱化(down): ['lv','up',Lv,ターン数,対象]
  ench:(x,id,n)=>{const a=Z.lane.flat().filter(c=>!c.en.includes(id));(n=='全'?a:sh([...a]).slice(0,n)).forEach(c=>c.en.push(id))},   // フィールドのカードに付与(付与ID,'全'またはランダムな枚数)
  halve:x=>{P.bl=rd(P.bl/2)},

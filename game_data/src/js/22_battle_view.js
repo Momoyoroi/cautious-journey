@@ -22,14 +22,9 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
  return a.n+(p.length?' '+p.join('・'):'')};
 const labShow=c=>(c.lab||[]).filter(l=>l!='コモン'&&l!='レア');   // 表示するラベル(コモン・レアは出さない。中身の判定にはそのまま使う)
-const cl=c=>'<b>'+c.n+'</b><br>'+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
+const cl=c=>'<b>'+c.n+'</b><br>'+fxHome(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+((c.en||[]).length?'<br>['+c.en.map(k=>ENCH[k].n).join('・')+']':'');
 const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entries(m).map(([k,v])=>k+'×'+v).join(' ')||'なし'};
-const spVal=o=>{const id=SP[o],s=RUN.sp[o],c=mk(id,o),m=val(c.mul[Math.max(s.lv,1)-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;   // 今のLvの威力(useSpと同じ計算)。Lv0はLv1になったときの値
- return (s.lv<1?'(Lv1)':'')+(c.t=='b'?'バリア'+amt(c)+'・回復'+rd(maxHp()*c.hl/100):'ダメージ'+amt(c))};
-const spBar=()=>'<div class="g5" style="grid-template-columns:repeat(4,1fr)">'+PARTY.map(o=>{const id=SP[o],s=RUN.sp[o],n=CH[o].n;
- if(!id)return '<button class="c" disabled>'+n+'<br>準備中</button>';
- const t=T[id],mx=s.lv>=t.need.length;
- return '<button class="c big" '+(s.lv<1||t.auto?'disabled':'data-sel="p:'+o+'"')+'><b>'+t.n+'('+n+')</b><br>Lv'+s.lv+(t.auto?'・自動':'')+(mx?' MAX':'')+'<br>'+(mx?'':s.pt+'/'+t.need[s.lv]+'pt')+'<br>'+spVal(o)+'</button>'}).join('')+'</div>';
+const askBar=()=>{const a=PARTY.filter(o=>ASK[o]);if(!a.length)return '';return '<div class="g3" style="margin-top:4px">'+a.map(o=>{const k=ASK[o],n=RUN.ask[o]||0,full=n>=val(k.need);return '<button class="c big" '+(full?'data-sel="p:'+o+'"':'disabled')+' style="min-height:44px">'+k.n+'<br>'+n+'/'+val(k.need)+'</button>'}).join('')+'</div>'};   // アクティブスキルのボタン(ストックの下)。チャージが満タンの時だけ押せる(明るくなる)
 function render(){
  let h='<div class="hd"><span>総HP '+P.hp+'/'+maxHp()+'</span><span>バリア '+P.bl+(pbSum()?'+持続'+pbSum():'')+'</span><b>E '+G.en+'/'+val(CFG.en)+'</b><span>T'+G.turn+'</span><span>敵の総攻撃 '+eTotal()+'</span>'+(G.es[0]&&(G.es[0].lab||[]).length?'<span>'+G.es[0].lab.join('・')+'</span>':'')+lvUI(P)+(P.st.disc?'<span>取得コスト-'+P.st.disc+'中</span>':'')+Object.keys(P.st.nx||{}).map(id=>'<span>'+NEXT[id].n+'中(残'+P.st.nx[id]+')</span>').join('')+'</div>';
  h+='<div class="g2">'+G.es.map(e=>'<div data-uid="'+e.uid+'" data-en="'+e.uid+'" class="p'+(e.dead?' dead':'')+'">'+e.n+' HP '+e.hp+'/'+e.mhp+(e.dead?'':(stTxts(e,true).length?'<br>'+stTxts(e,true).join('・'):''))+'<br>'+(e.dead?'撃破':'次: '+eNext(e))+'</div>').join('')+'</div>';
@@ -37,8 +32,8 @@ function render(){
  for(let r=val(CFG.rows)-1;r>=0;r--)for(let l=0;l<val(CFG.cols);l++){const c=Z.lane[l][r];
   h+=c?'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'" class="c '+c.k+(r?' dis':' bt')+'" '+(r?'':'data-sel="f:'+l+'"')+'>'+cl(c)+'</button>':'<div class="c e"></div>'}
  h+='</div><div class="lg" id="gmsg">'+G.msg+'</div>';
- if(!TUT)h+=spBar();   // チュートリアルでは必殺技を出さない
  h+='<div class="g3">'+Array.from({length:val(CFG.hand)},(_,i)=>{const c=Z.hand[i];return c?'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'" data-sel="h:'+i+'" data-slot="'+i+'" class="c '+c.k+'" style="min-height:44px">'+c.n+'<br>'+fx(c)+'</button>':'<div data-slot="'+i+'" class="c e" style="min-height:44px">ストック(空)</div>'}).join('')+'</div>';
+ if(!TUT)h+=askBar();   // チュートリアルではアクティブスキルを出さない
   h+='<button class="end" onclick="A(\'e\')">ターン終了(スライド)</button>';
  if(SHUF.mode=='btn')h+='<button class="end" '+(shufOK()?'onclick="A(\'x\')"':'disabled')+'>'+shufLabel()+'</button>';
  h+='<details><summary>山札 '+Z.deck.length+' / 捨て札 '+Z.disc.length+(G.pend?' (補充待ち)':'')+(Z.up.some(a=>a.length)?' / 隠れ '+Z.up.map(a=>a.length).join('・')+'枚':'')+'</summary>山札: '+cnt(Z.deck)+'<br>捨て札: '+cnt(Z.disc)+'</details>';

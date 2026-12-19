@@ -80,7 +80,7 @@ ck(D('flameEdge').basic[0].m==F('flameEdge'),'炎の刃角: 面と詳細が同�
 // ---- 開発画面: カード面(拡大)↔詳細の切り替え ----
 {const app={innerHTML:''};document.getElementById=()=>app;const ids=devIds();let miss=[];
  ids.forEach(id=>{const o=T[id].ops;devCard(id);const a=app.innerHTML;devCard(id,'detail');const d=app.innerHTML;
-  if(!a.includes('>カード面<')||!a.includes('>詳細<')||(o&&!a.includes(fx(mk(id,0))))||!d.includes('基本効果')&&o)miss.push(id)});
+  if(!a.includes('>カード面<')||!a.includes('>詳細<')||(o&&!a.includes(fxHome(mk(id,0))))||!d.includes('基本効果')&&o)miss.push(id)});
  ck(ids.length>=60&&miss.length==0,'カード一覧→各カード: まずカード面(拡大)、切り替えで詳細('+ids.length+'枚) '+miss.join(','))}
 // --- カード面: ラベル・所持キャラを書かない / 式で決まる威力は「〇〇ダメージ+短い式」
 {G.en=5;G.pc=0;P.bl=50;const tk=mk('tackle',0),h=cl(tk);
@@ -88,5 +88,15 @@ ck(D('flameEdge').basic[0].m==F('flameEdge'),'炎の刃角: 面と詳細が同�
  ck(!h.includes('体術')&&!h.includes('試作')&&!h.includes('('+CH[0].n+')')&&h.includes('タックル'),'カード面(cl): ラベルも所持キャラも書かない('+h+')');
  ck(!/倍/.test(fx(tk)),'カード面: 「〇倍(今は〇)」のような威力表記は出ない');
  ck(Object.keys(T).filter(id=>T[id].ops&&T[id].k!='big').every(id=>{const c=mk(id,0),h=cl(c);return !labShow(c).some(l=>h.includes(l))||c.n.includes(labShow(c).find(l=>h.includes(l)))}),'全カード: 面にラベル名が出ない')}
+// --- ホームカード面(式で決まる現在ダメージ・バリアの数字を出さない) / フィールドカード面(今まで通り)
+{G.en=5;G.pc=0;P.bl=77;const H=id=>fxHome(mk(id,0)),F=id=>fx(mk(id,0));
+ ck(H('tackle')=='現在のバリア値の40%分のダメージを与える','ホームカード面: タックル('+H('tackle')+')');
+ ck(H('flameEdge')=='技威力500%÷払う前のスタミナ分のダメージを与える','ホームカード面: 炎の刃角('+H('flameEdge')+')');
+ ck(H('oneMag')=='技威力180%×払う前のスタミナ分のダメージを与える','ホームカード面: ワン・マガジン('+H('oneMag')+')');
+ ck(H('escape').startsWith('このターンにプレイしたコスト3以上のカード1枚につき、バリア出力200%分のバリアを得る'),'ホームカード面: 世紀の逃避行('+H('escape')+')');
+ ck(!/[0-9]+ダメージ/.test(H('tackle'))&&!/[0-9]+ダメージ/.test(H('flameEdge'))&&!/[0-9]+ダメージ/.test(H('oneMag')),'ホームカード面: 現在ダメージの数字が出ない');
+ P.bl=0;const f0=F('tackle');P.bl=200;const f1=F('tackle');ck(f0!=f1&&/^[0-9]+ダメージ 現在のバリア値の40%分のダメージを与える$/.test(f1),'フィールドカード面: タックルは今のバリア値で現在ダメージが変わる('+f0+' → '+f1+')');
+ P.bl=300;const r1=cl(mk('tackle',0));P.bl=0;const r2=cl(mk('tackle',0));ck(r1==r2&&!/[0-9]+ダメージ/.test(r1),'報酬・ショップのカード面(cl)は、戦闘終わりのバリア値に左右されない');
+ ck(['poke','dfS','jab','crash'].every(id=>H(id)==F(id)),'式のないカードは、ホームカード面もフィールドカード面も同じ')}
 }catch(e){__ck(false,'例外 '+e.stack.split('\\n').slice(0,5).join(' / '))}})()`,ctx);
 setTimeout(()=>{console.log(out.join('\n'));console.log(ng?ng+' 件NG':'全部OK');process.exit(ng?1:0)},2500);

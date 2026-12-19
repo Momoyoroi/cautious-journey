@@ -36,12 +36,10 @@ async function useHand(i){const c=Z.hand[i];if(!c)return;
  if(!canUse(c)){G.msg=c.req?NEED[c.req].msg:'効果が未定義で使えません';return}
  if(await useCard(c))toUsed(c)}
 /* 必殺技を使う(コスト0・Lv1以上)。使うとLvとptが0に戻る */
-async function useSp(o){const id=SP[o],s=RUN.sp[o];if(!id||!s||s.lv<1)return;
- const c=mk(id,o),m=val(c.mul[s.lv-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;   // 今のLvの威力・回復だけ使う(必殺技強化の果実の倍率つき)(基準×倍率)
- if(await useCard(c)){s.lv=0;s.pt=0;emit('spUsed',o);
-   for(const k of PARTY){const i=SP[k];if(i&&T[i].auto&&RUN.sp[k].lv>=1&&alive().length){G.msg=T[i].n+'が自動発動';await useSp(k)}}}}   // 自動の必殺技は、処理が終わった直後に発動
+async function useAsk(o){const k=ASK[o];if(!k||(RUN.ask[o]||0)<val(k.need))return;
+ const c=mk(k.card,o);if(await useCard(c)){RUN.ask[o]=0;emit('askUsed',o)}}   // アクティブスキル: チャージが必要量に届いている時だけ。カードと同じ方法で使い、使うとチャージは0
 async function endTurn(){await stringsFire();emit('turnEnd');
- let sl=0;Z.lane.forEach(L=>{if(L[0]&&!hasE(L[0],'keep')){sl++;emit('slide',L[0]);toDisc(L[0])}});if(sl)spAdd(SLIDE_PT.o,val(SLIDE_PT.n));Z.lane.forEach(L=>L.forEach(c=>{c.en=c.en.filter(k=>k!='keepT')}));   // スライドで1枚以上退場したら2pt(枚数は問わない)
+ let sl=0;Z.lane.forEach(L=>{if(L[0]&&!hasE(L[0],'keep')){sl++;emit('slide',L[0]);toDisc(L[0])}});Z.lane.forEach(L=>L.forEach(c=>{c.en=c.en.filter(k=>k!='keepT')}));   // スライドで1枚以上退場したら2pt(枚数は問わない)
  Z.lane.forEach((L,j)=>fillLane(j));
  if(G.pend==0&&Z.lane.some(L=>L.length<val(CFG.rows)))G.pend=2;
  await dotsTick();for(const e of alive()){if(e.st.idle)continue;emit('enemyBefore',e);e.bl=0;
@@ -53,7 +51,7 @@ async function endTurn(){await stringsFire();emit('turnEnd');
  if(SHUF.mode=='btn'&&!Z.lane.flat().length&&!Z.deck.length&&Z.disc.length)G.sf=1;   // 保険: フィールドも山札も空なら、次のターン開始時に自動で全シャッフル
  roll();start()}
 const A=(t,i,m,back)=>{if(busy||G.over)return;busy=true;(async()=>{try{G.msg='';
- t=='t'?await take(i,m):t=='h'?await useHand(i):t=='p'?await useSp(i):t=='x'?await shufBtn():await endTurn()}
+ t=='t'?await take(i,m):t=='h'?await useHand(i):t=='p'?await useAsk(i):t=='x'?await shufBtn():await endTurn()}
  finally{PRE=null;if(TCX&&back)SEL2=back;TCX=0;while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}if(P.hp<=0)G.over='敗北…';else if(!alive().length)G.over='勝利!';
   if(G.over&&!G.endShown){G.endShown=1;G.hold=1;await beat('end',null,G.over)}   // 戦闘終了の演出: この間は報酬画面を出さず、操作もできない
   G.hold=0;busy=false;if(CRS)courseEnd();else if(G.over)runEnd();render()}})()};

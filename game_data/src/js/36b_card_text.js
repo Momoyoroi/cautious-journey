@@ -17,7 +17,9 @@ const blkPlayed=(c,k)=>pow(V(statv(c.o,'def')),V(k*((G&&G.p3)||0)),val(CFG.bmul)
 const hitTg=(q,c)=>effTg({c},q[1])||'敵';
 const tgPre=g=>g=='敵全体'?'敵全体に':g=='敵ランダム'?'ランダムな敵に':'';
 const hitEx=c=>{const a=(c.ops||[]).find(q=>q[0]=='staPw'),b=(c.ops||[]).find(q=>q[0]=='staMul');return c.blm?'現在のバリア値の'+rd(val(c.blm)*100)+'%分':a?'技威力'+a[1]+'%÷払う前のスタミナ分':b?'技威力'+b[1]+'%×払う前のスタミナ分':''};   // 面の「〇〇ダメージ+短い式説明」の式(威力が式で決まるカードだけ)
-const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,ex=hitEx(c);return ex?[tgPre(hitTg(q,c))+amt(c)+'ダメージ '+ex+'のダメージを'+(n>1?n+'回':''),'与える']:[tgPre(hitTg(q,c))+amt(c)+'ダメージを'+(n>1?n+'回':''),'与える']};
+let HF=0;   // 1の間は「ホームカード面」(式で決まる現在ダメージ・バリアの数字を出さない)
+const fxHome=c=>{HF=1;try{return fx(c)}finally{HF=0}};   // ホームカード面=戦闘中のフィールド・ストック以外(報酬・ショップ・一覧など)のカード面。戦闘中のカード面は fx(フィールドカード面)
+const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,ex=hitEx(c);return ex&&HF?[tgPre(hitTg(q,c))+ex+'のダメージを'+(n>1?n+'回':''),'与える']:ex?[tgPre(hitTg(q,c))+amt(c)+'ダメージ '+ex+'のダメージを'+(n>1?n+'回':''),'与える']:[tgPre(hitTg(q,c))+amt(c)+'ダメージを'+(n>1?n+'回':''),'与える']};
 const balP=(k,c)=>[(k=='blockKeep'?'ターンをまたいで持続するバリア':'バリア')+amt(c,true)+'を','得る'];
 const healP=c=>c.hl!=null?['HPを'+rd(maxHp()*c.hl/100)+'回復','する']:['HPを最大HPの'+val(c.healB)+'%回復','する'];
 const lvP=(q,prev)=>{const tg=q[4]||'パーティ',Ls=[].concat(q[2]),nm=(Ls.length>1?'Lv'+Ls.join('・'):'Lv'+Ls[0])+LVN[q[1]]+'を'+(Ls.length>1?'それぞれ':'')+q[3]+'ターン分';
@@ -31,7 +33,7 @@ const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
  if(k=='mv')return R(['フィールド1段目のカード1枚を','捨てる'],'消滅付きは消える');
  if(k=='repeat')return R(['敵の直前行動を','再現する'],'直前の行動が無いと不発','選んだ敵の次の行動を、直前の行動と同じにする');
  if(k=='pick'){const lb=q[1]=='*'||q[1]=='コモン'?'':'「'+q[1]+'」の',n=Math.floor(nv(q[2]));return q[5][0]=='toDeck'?R(['捨て札の'+lb+'カード'+n+'枚を選んで山札に','戻す'],q[1]=='コモン'?'レアカードは対象外':''):R(['フィールド全体から'+lb+'カード'+n+'枚を選んで','捨てる'])}
- if(k=='spPt')return R([T[SP[q[1]]].n+'のptを'+q[2],'得る']);
+ if(k=='askPt')return R([ASK[q[1]].n+'のチャージを'+q[2],'得る']);
  if(k=='st')return q[1]=='disc'?R(['次のカードの取得コストを'+q[2],'下げる'],'次にカードを取るか、ターン終了まで'):R(['状態「'+q[1]+'」を付与','する']);
  if(k=='enNext'){add('スタミナ(E)');return R(['次のターンのスタミナを'+q[1],'減らす'],'0未満にはならない')}
  if(k=='gainEn'){add('スタミナ(E)');return R(['スタミナ'+q[1]+'を','得る'])}
@@ -51,7 +53,7 @@ const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
  if(k=='ifTurn'){const o=q[2];return o[0]=='pwRate1'?R(['ターン'+q[1]+'以降に使うと、威力が元の+'+o[1]+'%に','なる'],'次にプレイするまで'):R(['ターン'+q[1]+'以降に使うと、追加効果('+o[0]+')が','出る'])}
  if(k=='endSt')return R(['自パーティの'+q[1]+'状態をすべて','終了する']);
  if(k=='later')return R(['次の自ターン開始時にバリア'+amt(c,true)+'を','得る']);
- if(k=='blockPlayed')return R(['バリア'+blkPlayed(c,q[1])+'を','得る'],'このターンにプレイしたコスト3以上のカード1枚につき、バリア出力'+q[1]);
+ if(k=='blockPlayed')return R(HF?['このターンにプレイしたコスト3以上のカード1枚につき、バリア出力'+q[1]+'%分のバリアを','得る']:['バリア'+blkPlayed(c,q[1])+'を','得る'],'このターンにプレイしたコスト3以上のカード1枚につき、バリア出力'+q[1]);
  if(k=='dot')return R([amt(c)+'ダメージを'+q[1]+'ターンに渡って1回ずつ','与える'],'プレイした瞬間と、以降の自ターンごとの敵ターン開始時に1回ずつ。非アタック性ダメージ。重ねがけすると別々に与える');
  if(k=='purge')return R(['フィールド全体の'+q[1]+'カードをすべて','消滅させる']);
  if(k=='playAll')return R(['フィールドの全ての'+q[1]+'を','プレイする'],'1番レーンの1段目から3段目、2番レーン…の順に、スタミナを使わずにプレイする。対象は最初に1体だけ選ぶ');

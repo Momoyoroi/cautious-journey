@@ -1,7 +1,7 @@
 /* ===== チュートリアル(ホームの「チュートリアル」)。戦闘ごとの設定は src/data/4_system/50_tutorial.js の TUTD =====
    流れ: tutStart → tutBattle(戦闘) → 勝ち: 固定報酬(reward)をデッキに足す / カード3択(pick)→ナチュリファクト3択(nrPick)を選ぶ → 次の戦闘(tutNext) / 最後の戦闘に勝ったらスカウト(scout)→「ホームへ」。
    負け: tutBattle をもう一度呼んで、同じ戦闘を最初からやり直す(山札・HPは戦闘前のまま)。
-   本編の編成・列数・スタミナ・シャッフル上限は、tutStart で保存し、home() から呼ぶ tutOff で元に戻す。必殺技は出さない(spBar・spAdd・状態画面)。
+   本編の編成・列数・スタミナ・シャッフル上限は、tutStart で保存し、home() から呼ぶ tutOff で元に戻す。アクティブスキルは出さない(askBar・askAdd・状態画面)。
    CRS(コースの状態)を借りて戦闘を動かす(山札=CRS.deck、ナチュリファクト=CRS.nr)。CRS.tut=今の戦闘の番号。 */
 Object.entries(TUTD.enemies).forEach(([id,e])=>{ENEMY[id]={...e,noScout:1,tut:1,pt:V(e.pt)}});   // チュートリアル専用の敵を敵表に登録(スカウト・図鑑には出さない)
 let TUTP=null;   // チュートリアル3戦のあとの流れ: null=なし / {b=編成に入れさせる個体の番号, gr=育成を開いたか, set=編成をAだけにしたか}。遠征(コース)を終えるとnull(全部開放)

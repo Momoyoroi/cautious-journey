@@ -11,7 +11,7 @@ const out={};
 ctx.__out=out;
 vm.runInContext(`(async()=>{
 const canon=v=>JSON.stringify(v,(k,x)=>typeof x=='function'?'FN:'+x.toString():x instanceof Set?{set:[...x]}:(x&&typeof x=='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(q=>[q,x[q]])):x));
-const names=['BASE','SPECIES','UNITS','CH','PARTY','SP','NR','SCOUT','T','LAB','RPOOL','RARE','R2','ENEMY','RW','ETR','EPT','PSP','EXP','SPT','MAP','POOL','REST_RATE','CFG','ST','ENCH','LVT','LVN','NEXT','FR','GR','GEM','GACHA','SHOP','HIT','TGI'];
+const names=['BASE','SPECIES','UNITS','CH','PARTY','ASK','NR','SCOUT','T','LAB','RPOOL','RARE','R2','ENEMY','RW','ETR','EPT','PSP','EXP','SPT','MAP','POOL','REST_RATE','CFG','ST','ENCH','LVT','LVN','NEXT','FR','GR','GEM','GACHA','SHOP','HIT','TGI'];
 const tabs={};
 for(const n of names){try{tabs[n]=canon(eval(n))}catch(e){tabs[n]='MISSING'}}
 __out.tables=tabs;
@@ -29,8 +29,8 @@ for(const id of Object.keys(ENEMY)){await sc('fight_'+id,async()=>{
     for(let l=0;l<val(CFG.cols);l++){const c=Z.lane[l][0];if(!c)continue;if((c.ops||[]).some(o=>['mv','pick'].includes(o[0])))continue;if(alive().length==0)break;
       if(alive().length>1&&(c.ops||[]).some(o=>o[0]=='tgt')){PRE=alive()[0]}
       await take(l,'u')}
-    for(const o of Object.keys(SP)){if(RUN.sp[o].lv>=1&&alive().length&&!(alive().length>1)){await useSp(+o)}}
-    L('T'+G.turn,id,'P',P.hp,P.bl,JSON.stringify(P.st),'E',G.es.map(e=>e.hp+'/'+e.bl+'/'+JSON.stringify(e.st)+'/'+(e.act?e.act.n:'')).join(';'),'en',G.en,'sp',JSON.stringify(RUN.sp));
+    for(const o of Object.keys(ASK)){if((RUN.ask[o]||0)>=val(ASK[o].need)&&alive().length&&!(alive().length>1)){await useAsk(+o)}}
+    L('T'+G.turn,id,'P',P.hp,P.bl,JSON.stringify(P.st),'E',G.es.map(e=>e.hp+'/'+e.bl+'/'+JSON.stringify(e.st)+'/'+(e.act?e.act.n:'')).join(';'),'en',G.en,'ask',JSON.stringify(RUN.ask));
     if(G.over)break;
     await endTurn();
   }

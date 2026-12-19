@@ -1,8 +1,7 @@
-/* 必殺技の割り当てSP・スライドのptSLIDE_PTは src/data/1_chara/13_special.js */
-const isSp=c=>Object.values(SP).includes(c.id);   // 必殺技のカードか
-/* ランの状態: 必殺技のLvとpt。戦闘をまたいで持ち越し、マップクリアか敗北で消す(今は敵1体のマップなので、戦闘の終了時に消す) */
-const newRun=()=>({sp:Object.fromEntries(Object.keys(SP).map(o=>[o,{lv:0,pt:0}]))});
+/* アクティブスキルの割り当てASKは src/data/1_chara/13_special.js */
+const isSp=c=>!!c.ask;   // アクティブスキルの技か(盟約などの対象外)
+/* ランの状態: アクティブスキルのチャージ。戦闘をまたいで持ち越し、コースクリアか敗北で0に戻す */
+const newRun=()=>({ask:Object.fromEntries(Object.keys(ASK).map(o=>[o,0]))});
 let RUN=newRun();
 const runEnd=()=>{RUN=newRun()};
-const spAdd=(o,n)=>{if(TUT)return;const id=SP[o],s=RUN.sp[o];if(!id||!PARTY.includes(o))return;const mx=T[id].need.length;   // 編成にいない・必殺技のないキャラは貯まらない
- for(let k=0;k<n&&s.lv<mx;k++){s.pt++;const need=T[id].need[s.lv];if(s.pt>=need){s.pt-=need;s.lv++;if(s.lv>=mx)s.pt=0}}};   // 超えた分は次のLvへ持ち越し、最大Lvで止まる
+const askAdd=(o,n)=>{if(TUT)return;const a=ASK[o];if(!a||!PARTY.includes(+o))return;RUN.ask[o]=Math.min(val(a.need),(RUN.ask[o]||0)+n)};   // 編成にいない・スキルのないキャラは貯まらない。必要チャージで止まる

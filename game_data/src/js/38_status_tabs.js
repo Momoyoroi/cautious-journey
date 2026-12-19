@@ -1,8 +1,8 @@
 const uiDeck=()=>{const d=deckCards();return '<div>合計 '+d.length+'枚'+(inBt()?'(山札 '+Z.deck.length+' / 捨て札 '+Z.disc.length+')':'')+' <span class="lg">カード名をタップで詳細</span></div>'+PARTY.map(o=>{const m={};d.filter(c=>c.o===o).forEach(c=>{(m[c.n]=m[c.n]||{c,n:0}).n++});
   return '<div style="'+BOXS+'"><b>'+CH[o].n+'</b><br>'+(Object.values(m).map(x=>'<button style="margin:2px;padding:4px 8px" onclick="cdOpen('+cdReg(x.c)+')">'+x.c.n+'×'+x.n+'</button>').join('')||'なし')+'</div>'}).join('')};
-const uiSkills=()=>{let h='<h4 style="margin:8px 0 2px">必殺技</h4>';
- (TUT?[]:PARTY).forEach(o=>{const id=SP[o];if(!id)return;const s=RUN.sp[o],c=mk(id,o),m=val(c.mul[Math.max(s.lv,1)-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;
-  h+='<div style="'+BOXS+'"><b>'+c.n+'</b>('+CH[o].n+') <span class="lg">'+(s.lv?'Lv'+s.lv:'Lv0(表示はLv1の値)')+' pt '+s.pt+'</span><br>'+withP(()=>fx(c))+'</div>'});
+const uiSkills=()=>{let h='<h4 style="margin:8px 0 2px">アクティブスキル</h4>';
+ (TUT?[]:PARTY).forEach(o=>{const k=ASK[o];if(!k)return;const c=mk(k.card,o);
+  h+='<div style="'+BOXS+'"><b>'+c.n+'</b>('+CH[o].n+') <span class="lg">'+(RUN.ask[o]||0)+'/'+val(k.need)+'</span><br>'+withP(()=>fx(c))+'</div>'});
  h+='<h4 style="margin:8px 0 2px">カード</h4>';const seen={},D=deckCards();
  D.forEach(c=>{if(c.o==null)return;const k=c.o+':'+c.id;if(seen[k])return;seen[k]=1;const n=D.filter(x=>x.o===c.o&&x.id==c.id).length;h+='<div style="'+BOXS+'">'+cdHtml(c,false)+'<div style="margin-top:4px"><span class="lg">デッキに'+n+'枚</span> <button style="padding:3px 10px" onclick="cdOpen('+cdReg(c)+')">詳細</button></div></div>'});
  return h};

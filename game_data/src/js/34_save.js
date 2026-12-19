@@ -11,7 +11,7 @@ function loadAll(o){if(!o||o.v!==SAVE_V)return false;   // 将来、古い版は
  UNITS.forEach(u=>{const c=mkCH(u);CH.push(c);ST0.push({hp:c.hp.b,atk:c.atk.b,def:c.def.b})});
  UNITS.forEach((_,i)=>grApply(i));
  GR.xp=o.grXp;GEM.n=o.gem;Object.keys(OWN).forEach(k=>delete OWN[k]);Object.assign(OWN,o.own);
- RUN=o.run;CRS=o.crs;if(CRS&&CRS.nr)CRS.nr=CRS.nr.filter(id=>NR.some(r=>r.id==id));G=null;GRES=null;DEX=o.dex||newDex();   // 図鑑が無い古いセーブは空で読む
+ RUN=o.run&&o.run.ask?o.run:newRun();CRS=o.crs;if(CRS&&CRS.nr)CRS.nr=CRS.nr.filter(id=>NR.some(r=>r.id==id));G=null;GRES=null;DEX=o.dex||newDex();   // 図鑑が無い古いセーブは空で読む
 
  UID=Math.max(UID,...((CRS&&CRS.deck)||[]).map(c=>c.uid||0));
  if(CRS)mapUI();else home();return true}

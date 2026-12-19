@@ -1,11 +1,11 @@
 /* ===== タップ選択版: カードを選ぶ(黄枠) → 置き場所をタップ。対象の敵は「押したまま動かして、離した敵」で決定 ===== */
-let SEL2=null;   // 選択中 {t:'f'(場の下段)|'h'(ストック)|'p'(必殺技), i}
+let SEL2=null;   // 選択中 {t:'f'(場の下段)|'h'(ストック)|'p'(アクティブスキル), i}
 let TP=null;     // 使用中の追加選択 {mode:'enemy'|'card', res, cards, cancel}
 let OV=null;     // 拡大表示 {kind:'pair'|'big'}
 let PR=null,PRE=null,PLAYING=null,TCX=0;   // PR=押下中 PRE=先に決めた敵 PLAYING=使用中のカード TCX=やめて戻す印
 const LPMS=500,XC={};
 const $i=id=>document.getElementById(id);
-const selC=()=>{const s=SEL2;if(!s)return null;return s.t=='f'?(Z.lane[s.i]||[])[0]:s.t=='h'?Z.hand[s.i]:(SP[s.i]?mk(SP[s.i],s.i):null)};
+const selC=()=>{const s=SEL2;if(!s)return null;return s.t=='f'?(Z.lane[s.i]||[])[0]:s.t=='h'?Z.hand[s.i]:(ASK[s.i]?mk(ASK[s.i].card,s.i):null)};
 const needsTgt=c=>!!(c&&c.ops&&c.ops.some(q=>q[0]=='tgt'))&&alive().length>1;   // 敵1体なら対象選びは不要
 const byUid=u=>{u=String(u);return[...Z.lane.flat(),...Z.hand,PLAYING,...Object.values(XC)].find(c=>c&&String(c.uid)==u)};
 const cdOn=()=>['cdPanel','stPanel'].some(id=>getComputedStyle($i(id)).display!='none');

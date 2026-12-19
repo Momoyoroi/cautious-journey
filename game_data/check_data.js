@@ -11,8 +11,7 @@ const bad=[],chk=(ok,msg)=>{if(!ok)bad.push(msg)};
 const inT=id=>Object.prototype.hasOwnProperty.call(T,id),inE=id=>Object.prototype.hasOwnProperty.call(ENEMY,id);
 SPECIES.forEach((s,i)=>s.cards.forEach(([id])=>chk(inT(id),'SPECIES['+i+'](種族'+s.n+')の持ちカード「'+id+'」が T に無い')));
 START_PARTY.forEach(o=>chk(Number.isInteger(o)&&o>=0&&o<SPECIES.length,'START_PARTY の '+o+' に対応する種族が無い'));
-Object.entries(SP).forEach(([o,id])=>{chk(+o<SPECIES.length,'SP のキャラ番号 '+o+' に対応する種族が無い');chk(inT(id),'SP['+o+'] の技「'+id+'」が T に無い')});
-chk(+SLIDE_PT.o<SPECIES.length,'SLIDE_PT.o のキャラ番号が無い');
+Object.entries(ASK).forEach(([o,a])=>{chk(+o<SPECIES.length,'ASK のキャラ番号 '+o+' に対応する種族が無い');chk(inT(a.card),'ASK['+o+'] の技「'+a.card+'」が T に無い')});
 Object.entries(T).forEach(([id,t])=>{
   if(t.up)chk(inT(t.up),'T.'+id+'.up の「'+t.up+'」が T に無い');
   (t.ops||[]).forEach(op=>{if(op[0]=='add'||op[0]=='addDeck'||op[0]=='put')chk(inT(op[1]),'T.'+id+' の '+op[0]+' の「'+op[1]+'」が T に無い');if(op[0]=='summon')chk(inE(op[1]),'T.'+id+' の summon「'+op[1]+'」が ENEMY に無い')})});
