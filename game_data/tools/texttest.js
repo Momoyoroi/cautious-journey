@@ -66,7 +66,7 @@ ck(D('flameEdge').basic[0].m==F('flameEdge'),'炎の刃角: 面と詳細が同�
  {e0.hp=e0.mhp;e0.bl=0;G.dots=[];const k=mk('nitro',0);await useCard(k);const h1=e0.hp;ck(h1<e0.mhp&&G.dots.length==1,'硝炎: プレイした瞬間に1回');
   await dotsTick();ck(e0.hp==h1,'硝炎: プレイしたターンの敵ターン開始時は当たらない');
   for(let i=0;i<4;i++)await dotsTick();const per=e0.mhp-h1;ck(e0.mhp-e0.hp==per*5&&G.dots.length==0,'硝炎: 合計5回で終わる')}
- {G.en=5;G.pc=0;const k=mk('oneMag',0);G.en=4;ck(cost('take',k)==4,'ワン・マガジン: コストALL=持っているスタミナ全部');ck(fx(k)==amt(k)+'ダメージ 技威力180%×払う前のスタミナ分のダメージを与える'&&val(k.pw[0])==720,'ワン・マガジン: 技威力180%×スタミナ4=720%')}
+ {G.en=5;G.pc=0;const k=mk('oneMag',0);G.en=4;ck(cost('take',k)==4,'ワン・マガジン: コストALL=持っているスタミナ全部');ck(fx(k)==amt(k)+'ダメージを与える'&&val(k.pw[0])==720,'ワン・マガジン: 技威力180%×スタミナ4=720%')}
  {G.pas=[];const k=mk('centi',0);await useCard(k);const p=mk('poke',0);ck(/^敵全体に/.test(fx(p)),'ムカデ足: 通常攻撃が全体攻撃になる('+fx(p)+')');G.pas=[]}
  {G.pas=[];G.polDone=0;await useCard(mk('polish',0));const a=mk('poke',0);const base=amt(a)/1.5;G.polDone=1;ck(Math.abs(amt(a)-base)<=1,'恒久研磨: 最初のカードを使うと消費される');G.polDone=0;G.pas=[]}
  {G.pas=[];G.p3=0;const a=mk('wit',0);await useCard(a);ck(G.p3==1,'世紀の逃避行: コスト3以上のカードを数える');ck(blkPlayed(mk('escape',0),200)>0,'世紀の逃避行: バリア出力200×枚数');G.p3=0}

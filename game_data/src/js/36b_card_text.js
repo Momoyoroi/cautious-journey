@@ -16,10 +16,10 @@ const centiOn=c=>!!(G&&G.pas&&c&&isLab(c,'通常攻撃')&&G.pas.some(p=>p.id=='c
 const blkPlayed=(c,k)=>pow(V(statv(c.o,'def')),V(k*((G&&G.p3)||0)),val(CFG.bmul)*barBox(P)*polF(c));   // 世紀の逃避行
 const hitTg=(q,c)=>effTg({c},q[1])||'敵';
 const tgPre=g=>g=='敵全体'?'敵全体に':g=='敵ランダム'?'ランダムな敵に':'';
-const hitEx=c=>{const a=(c.ops||[]).find(q=>q[0]=='staPw'),b=(c.ops||[]).find(q=>q[0]=='staMul');return c.blm?'現在のバリア値の'+rd(val(c.blm)*100)+'%分':a?'技威力'+a[1]+'%÷払う前のスタミナ分':b?'技威力'+b[1]+'%×払う前のスタミナ分':''};   // 面の「〇〇ダメージ+短い式説明」の式(威力が式で決まるカードだけ)
+const hitEx=c=>{const a=(c.ops||[]).find(q=>q[0]=='staPw'),b=(c.ops||[]).find(q=>q[0]=='staMul');return c.blm?'現在のバリア値の'+rd(val(c.blm)*100)+'%分':a?'技威力'+a[1]+'%÷払う前のスタミナ分':b?'技威力'+b[1]+'%×払う前のスタミナ分':''};   // 式で決まるカードの式。ホームカード面は式だけ。フィールドカード面は、タックルだけ「〇〇ダメージ+式」・炎の刃角とワン・マガジンは現在ダメージだけ
 let HF=0;   // 1の間は「ホームカード面」(式で決まる現在ダメージ・バリアの数字を出さない)
 const fxHome=c=>{HF=1;try{return fx(c)}finally{HF=0}};   // ホームカード面=戦闘中のフィールド・ストック以外(報酬・ショップ・一覧など)のカード面。戦闘中のカード面は fx(フィールドカード面)
-const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,ex=hitEx(c);return ex&&HF?[tgPre(hitTg(q,c))+ex+'のダメージを'+(n>1?n+'回':''),'与える']:ex?[tgPre(hitTg(q,c))+amt(c)+'ダメージ '+ex+'のダメージを'+(n>1?n+'回':''),'与える']:[tgPre(hitTg(q,c))+amt(c)+'ダメージを'+(n>1?n+'回':''),'与える']};
+const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,ex=hitEx(c);return ex&&HF?[tgPre(hitTg(q,c))+ex+'のダメージを'+(n>1?n+'回':''),'与える']:ex&&c.blm?[tgPre(hitTg(q,c))+amt(c)+'ダメージ '+ex+'のダメージを'+(n>1?n+'回':''),'与える']:[tgPre(hitTg(q,c))+amt(c)+'ダメージを'+(n>1?n+'回':''),'与える']};
 const balP=(k,c)=>[(k=='blockKeep'?'ターンをまたいで持続するバリア':'バリア')+amt(c,true)+'を','得る'];
 const healP=c=>c.hl!=null?['HPを'+rd(maxHp()*c.hl/100)+'回復','する']:['HPを最大HPの'+val(c.healB)+'%回復','する'];
 const lvP=(q,prev)=>{const tg=q[4]||'パーティ',Ls=[].concat(q[2]),nm=(Ls.length>1?'Lv'+Ls.join('・'):'Lv'+Ls[0])+LVN[q[1]]+'を'+(Ls.length>1?'それぞれ':'')+q[3]+'ターン分';

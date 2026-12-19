@@ -8,10 +8,10 @@ let TUTP=null;   // チュートリアル3戦のあとの流れ: null=なし / {
 const tutPh=()=>!TUTP?null:PARTY.includes(TUTP.b)?'exp':'team';   // team=Bを編成に入れるまで(出撃は押せない) / exp=出撃→遠征→コースへ
 const tutGr=()=>{if(TUTP)TUTP.gr=1};
 let TUT=null;   // null=チュートリアル中ではない / 中は、始める前の本編の値 {party,cols,en,shufN}
-const tutSet=s=>{PARTY=[...s.party];CFG.cols.b=val(s.cols);CFG.en.b=val(s.en);CFG.shufN.b=val(s.shufN)};
-const tutOff=()=>{if(!TUT)return;PARTY=TUT.party;CFG.cols.b=TUT.cols;CFG.en.b=TUT.en;CFG.shufN.b=TUT.shufN;TUT=null;runEnd();
- if(TUTP&&!TUTP.set){TUTP.set=1;PARTY=[0]}};   // 3戦のあとホームに戻る時: 編成をAだけにして、Bを入れさせる
-const tutStart=()=>{TUTP=null;tutOff();runEnd();TUT={party:[...PARTY],cols:CFG.cols.b,en:CFG.en.b,shufN:CFG.shufN.b};
+const tutSet=s=>{PARTY=[...s.party];CFG.cols.b=val(s.cols);CFG.en.b=val(s.en);CFG.hand.b=val(s.hand);CFG.shufN.b=val(s.shufN)};
+const tutOff=()=>{if(!TUT)return;PARTY=TUT.party;CFG.cols.b=TUT.cols;CFG.en.b=TUT.en;CFG.hand.b=TUT.hand;CFG.shufN.b=TUT.shufN;TUT=null;runEnd();
+ if(TUTP&&!TUTP.set){TUTP.set=1;PARTY=[0,1]}};   // 3戦のあとホームに戻る時: 編成をレイヨーとコーデンスにして、スカウトした仲間を入れさせる
+const tutStart=()=>{TUTP=null;tutOff();runEnd();TUT={party:[...PARTY],cols:CFG.cols.b,en:CFG.en.b,hand:CFG.hand.b,shufN:CFG.shufN.b};
  CRS={seed0:RNG.s,st:0,hp:0,coin:0,miss:0,deck:[],nr:[],tut:0};tutBattle()};
 const tutBattle=()=>{const s=TUTD.stages[CRS.tut];tutSet(s);
  if(s.deck)CRS.deck=s.deck.flatMap(([id,o,n])=>Array.from({length:n},()=>mk(id,o)));   // deck=nullなら、前の戦闘の山札をそのまま使う
@@ -29,8 +29,9 @@ const tutPick=i=>{if(!G.tp)return;G.tp[i].forEach(r=>{for(let j=0;j<r.n;j++)CRS.
  const s=TUTD.stages[CRS.tut];if(s.nrPick&&s.nrPick.length){G.tq=s.nrPick;render();return}tutNext()};
 const tutPickNr=i=>{if(!G.tq)return;CRS.nr.push(G.tq[i]);G.tq=null;tutNext()};
 const tutScout=()=>{if(!G.ts)return;const t=G.ts;G.ts=null;
- const si=SPECIES.findIndex(x=>x.src==t.d.id);if(si<0||!UNITS.some(u=>u.sp==si)){G.got=[gainInd(t.d)];GR.xp+=t.xp}   // 同じ種類をすでに持っていたら、仲間もXPも増やさない(やり直しで増え続けないように)
- TUTP={b:UNITS.findIndex(u=>u.sp==SPECIES.findIndex(x=>x.src==t.d.id))};   // このあと、ホームで 育成 → 編成(Bを入れる) → 遠征 の順に青枠で案内する
+ const si=SPECIES.findIndex(x=>x.src==t.d.id);let bi=si<0?-1:UNITS.findIndex((u,i)=>u.sp==si&&i>=SP_N0);   // スカウト済みの個体(最初からいる個体は数えない)
+ if(bi<0){bi=gainInd(t.d);G.got=[bi];GR.xp+=t.xp}   // すでにスカウト済みなら、仲間もXPも増やさない(やり直しで増え続けないように)
+ TUTP={b:bi};   // このあと、ホームで 育成 → 編成(仲間を入れる) → 遠征 の順に青枠で案内する
  render()};
 const tutBtn='style="width:80%;margin:3px 0;padding:10px"';
 const tutRewUI=()=>{

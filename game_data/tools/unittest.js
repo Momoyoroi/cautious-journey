@@ -162,5 +162,19 @@ RNG.seed(99);PARTY=[0,1,2,3];expStart();{const e=CRS.ex,M=e.M;
  PARTY=[0,1];runEnd();ok(RUN.ask[1]===0,'コースクリア・敗北(runEnd)でチャージは0に戻る');
  ok(JSON.stringify(Object.keys(ASK))=='["1"]'&&ASK[1].n=='即着雷'&&val(ASK[1].need)==8&&ASK[1].card=='sokuchaku','アクティブスキルの設定表 ASK')}
 
+// --- 炎の刃角・ストック枠・初期カード・キャラ詳細のラベル
+{const cs=n=>SPECIES[n].cards.map(([id,k])=>id+':'+val(k)).join(',');
+ ok(val(CFG.hand)==2,'ストック枠は2');
+ ok(cs(0).includes('flameEdge:2')&&!cs(0).includes('inspire'),'レイヨー: 炎の刃角を2枚・ひらめきは持たない('+cs(0)+')');
+ ok(JSON.stringify(T.flameEdge.en)=='["noStock"]'&&ENCH.noStock.n=='ストック不可'&&cl(mk('flameEdge',0)).includes('ストック不可'),'炎の刃角: ストック不可を付与(面にも出る)');
+ CRS=null;PARTY=[0,1];FIGHT.tc={n:'t',es:['A']};init('tc');P.hp=99999;G.en=8;
+ Z.lane[0][0]=mk('flameEdge',0);Z.lane[1][0]=mk('poke',0);
+ await take(0,'h');ok(Z.hand.length==0&&G.msg=='ストックできません'&&G.en==8,'炎の刃角はストックに入れられない(スタミナも減らない)');
+ await take(1,'h');ok(Z.hand.length==1&&Z.hand[0].id=='poke','ふつうのカードはストックに入れられる');
+ ok(typeof chLab=='function'&&chLab(0)=='炎熱全般 Lv2・電気全般 Lv2・水全般 Lv2・インパルスショット Lv2・重攻撃術 Lv2・時空 Lv1・体術 Lv2','キャラ詳細のラベル: レイヨー('+chLab(0)+')');
+ ok(chLab(2).includes('棘')&&!chLab(2).includes('棘 Lv')&&chLab(2).includes('炎熱全般 Lv2'),'キャラ詳細のラベル: ニワギョ(レベルを書いていないものは名前だけ)');
+ ok(SPECIES[2].src=='niwa'&&ENEMY.niwa.n=='ニワギョ'&&ENEMY.niwa.hp==350&&ENEMY.niwa.atk==30&&ENEMY.niwa.def==30,'敵版ニワギョ 350/30/30・味方版ニワギョと結びつく');
+ const bi=gainInd(rollInd('niwa'));ok(UNITS[bi].sp==2&&CH[bi].n=='ニワギョ'&&CH[bi].big.includes('棘'),'ニワギョをスカウトすると、味方のニワギョ(ラベル付き)')}
+
 }catch(e){out.push('NG  ERR '+e.stack)}return out})()`,ctx);
 P_.then(out=>{console.log(out.join('\n'));const ng=out.filter(x=>x.startsWith('NG')).length;console.log(out.length-ng+' 件OK / '+ng+' 件NG');if(ng)process.exitCode=1});

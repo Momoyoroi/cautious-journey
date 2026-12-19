@@ -15,6 +15,7 @@ async function useCard(c,tl=-1){const pv=PLAYING;PLAYING=c;try{const r=await run
 async function take(l,mode){const c=Z.lane[l][0];if(!c)return;
  const co=cost('take',c),d=P.st.disc;
  if(c.allE?G.en<1:G.en<co){G.msg='コスト不足(必要'+(c.allE?'1以上':co)+')';return}
+ if(mode&&mode!='u'&&hasE(c,'ns')){G.msg='ストックできません';return}   // ストック不可のカードは、ストックに入れられない
  let r=mode||'u',qi=Array.isArray(r)&&r[0]=='q'?r[1]:-1,tk=0;   // r: 'u'=使う 'h'=ストックへ ['s',i]=ストックiを使ってストックへ ['q',i]=埋まった枠に置く(2択)
  for(;;){
   if(qi>=0){const h=Z.hand[qi],okX=canUse(c),okY=!!h&&canUse(h);
