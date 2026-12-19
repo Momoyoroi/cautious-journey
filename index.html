@@ -4,9 +4,9 @@
 <title>大技デッキ タップ選択版</title>
 <meta name="claude:search" content="カードバトルのゲーム試作。場のカードを選んで敵やストック欄をタップして使うタップ選択版。敵を押したまま動かして離した敵を攻撃対象にする。デッキ構築ローグライク風。">
 <style>
-:root{--bg:#fbfaf7;--fg:#1c1c1c;--bd:#9a9a9a;--pn:#eeece6;--big:#f3c79f;--sm:#c6dcf2;--up:#cfe9bf;--df:#dccdee;--jk:#d6d6d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1b1d;--fg:#ececec;--bd:#666;--pn:#2a2c2f;--big:#7b4b28;--sm:#2b4a6c;--up:#335a2a;--df:#4c3a68;--jk:#47484b}}
-:root[data-theme="dark"]{--bg:#1a1b1d;--fg:#ececec;--bd:#666;--pn:#2a2c2f;--big:#7b4b28;--sm:#2b4a6c;--up:#335a2a;--df:#4c3a68;--jk:#47484b}
+:root{--bg:#fbfaf7;--fg:#1c1c1c;--bd:#9a9a9a;--pn:#eeece6;--big:#f3c79f;--sm:#c6dcf2;--up:#cfe9bf;--df:#dccdee;--jk:#d6d6d6;--cOff:#c6dcf2;--cDef:#dccdee;--cPas:#f5cf9f;--cAbi:#cfe9bf;--cJam:#d6d6d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1b1d;--fg:#ececec;--bd:#666;--pn:#2a2c2f;--big:#7b4b28;--sm:#2b4a6c;--up:#335a2a;--df:#4c3a68;--jk:#47484b;--cOff:#2b4a6c;--cDef:#4c3a68;--cPas:#8a5a22;--cAbi:#335a2a;--cJam:#47484b}}
+:root[data-theme="dark"]{--bg:#1a1b1d;--fg:#ececec;--bd:#666;--pn:#2a2c2f;--big:#7b4b28;--sm:#2b4a6c;--up:#335a2a;--df:#4c3a68;--jk:#47484b;--cOff:#2b4a6c;--cDef:#4c3a68;--cPas:#8a5a22;--cAbi:#335a2a;--cJam:#47484b}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 #app{padding-top:30px}
 body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.35 system-ui,-apple-system,sans-serif;max-width:480px;margin:0 auto;padding:6px}
@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;border:1px solid var(--bd);background:var(--pn
 .c.e{border-style:dashed;background:none}
 .c:disabled{opacity:.55}
 .c.bt{border:2px solid var(--fg)}
-.big{background:var(--big)}.sm{background:var(--sm)}.up{background:var(--up)}.df{background:var(--df)}.jk{background:var(--jk)}
+.big{background:var(--big)}.sm{background:var(--sm)}.up{background:var(--up)}.df{background:var(--df)}.jk{background:var(--jk)}.cOff{background:var(--cOff)}.cDef{background:var(--cDef)}.cPas{background:var(--cPas)}.cAbi{background:var(--cAbi)}.cJam{background:var(--cJam)}
 .lg{min-height:18px;opacity:.8}
 .end{width:100%;padding:9px;font-weight:700;margin-top:4px}
 #ch{position:sticky;bottom:0;background:var(--pn);border-top:2px solid var(--fg);padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -167,7 +167,14 @@ const T={
  uturn:{n:'回れ右',k:'sm',co:1,pw:[],lab:['コモン','試作','応用動作術'],ops:[['pick','コモン',1,'sel',1,['toDeck'],'捨て札']]},
  fall:{n:'墜落',k:'sm',co:2,t:'s',pw:[375],lab:['コモン','試作','スマッシュ'],ops:[['tgt'],['hit'],['endSt','バフ']]}};
 T.biri={...T.junk,n:'ビリビリ'};   // 妨害カード: 名前以外はデブリと同じ
-T.sticky={...T.junk,n:'ねばねば'};   // 妨害カード: 名前以外はデブリと同じ(サイボート系が山札に混ぜる)
+T.sticky={...T.junk,n:'ねばねば'};
+/* ===== カードの分類(オフェンス・ディフェンス・パッシブスキル・アビリティ・妨害。1枚に1つだけ) =====
+   決め方: ①妨害ラベル=妨害 ②pas付き=パッシブスキル ③下のCAT_ABI=アビリティ ④CAT_OFF か、攻撃の部品(hit等)を持つ=オフェンス(攻防一体もオフェンス) ⑤バリアの部品だけ=ディフェンス ⑥それ以外=アビリティ
+   色(cc): オフェンス青・ディフェンス紫・パッシブスキルオレンジ・アビリティ緑・妨害灰色。敵の付与の絞り込み(fOK)もこの分類を使う。 */
+const CAT_ABI=['taunt','thunderUp','brace','discard','focus','flip','antis','moon','aqua','worm','wit','flock','force','uturn','inspire'],CAT_OFF=['thornTail','raid'];
+const CAT_CC={'オフェンス':'cOff','ディフェンス':'cDef','パッシブスキル':'cPas','アビリティ':'cAbi','妨害':'cJam'};
+const catOf=(id,t)=>{const o=(t.ops||[]).map(q=>q[0]);return (t.lab||[]).includes('妨害')||t.k=='jk'?'妨害':t.pas?'パッシブスキル':CAT_ABI.includes(id)?'アビリティ':CAT_OFF.includes(id)||o.some(n=>['hit','hitD','dot'].includes(n))?'オフェンス':o.some(n=>['block','blockKeep','blockPlayed'].includes(n))?'ディフェンス':'アビリティ'};
+Object.entries(T).forEach(([id,t])=>{t.cat=catOf(id,t);t.cc=CAT_CC[t.cat]});   // 妨害カード: 名前以外はデブリと同じ(サイボート系が山札に混ぜる)
 /* ===== 【カード系 2/3】ラベル表 LAB =====
    細ラベル→大ラベルの紐付け(1行ずつ)。出現の判定は 03_labels.js の appear。キャラの大ラベルは 1_chara/11_species.js の big。 */
 const LAB={'試作':'試作','ヒート':'炎熱全般','燃焼':'炎熱全般','ライトニング':'電気全般','電位理術':'電気全般','止水':'水全般','流水':'水全般'};   // 小ラベル→全般(大ラベル)。ここに無いラベルは、そのラベル自身をキャラが持つ時だけ出る
@@ -265,9 +272,9 @@ const ENEMY={
  EV:{n:'敵EV(仮)',hp:230,atk:35,def:20,pt:10,acts:[{id:'e1',n:'攻撃',pw:100,ops:HIT},{id:'e2',n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{id:'e3',n:'防御+攻撃',pw:50,ops:[['block','自身',150],['hit','パーティ']]}]},
  LJ:{n:'敵LJ(仮)',hp:40,atk:21,def:10,pt:5,startBl:500,acts:[{id:'l1',n:'防御',ops:[['block','自身',500]]},{id:'l2',n:'防御+攻撃',pw:100,ops:[['block','自身',500],['hit','パーティ']]},{id:'l3',n:'防御+溜め',nx:'l4',ops:[['block','自身',350]]},{id:'l4',n:'溜め攻撃',times:0,pw:500,ops:HIT}]},
  /* 1層後半の敵(2026-12-19。ユーザーが「自由に」と任せた。名前・数値はClaudeが決めた仮)。敵の妨害ops: ['ench',付与ID,枚数,絞り込み]=フィールドのカードに付与 */
- KR:{n:'敵KR(仮)',noScout:1,hp:180,atk:32,def:10,pt:7,acts:[{n:'重圧',ops:[['ench','costUp1',2,'全']]},{n:'攻撃',pw:100,ops:HIT},{n:'攻撃+重圧',pw:60,ops:[['ench','costUp1',1,'攻撃'],['hit','パーティ']]}]},   // コスト増加
- MN:{n:'敵MN(仮)',noScout:1,hp:150,atk:35,def:5,pt:6,acts:[{n:'鈍化',ops:[['ench','dmgDn2',2,'攻撃']]},{n:'攻撃',pw:100,ops:HIT},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]}]},   // 攻撃カードのダメージ減少
- ZP:{n:'敵ZP(仮)',noScout:1,hp:170,atk:30,def:20,pt:7,acts:[{n:'呪詛',ops:[['ench','recoil10',2,'防御']]},{n:'攻撃',pw:100,ops:HIT},{n:'防御',ops:[['block','自身',150]]}]},   // 防御カードに反動
+ KR:{n:'敵KR(仮)',noScout:1,hp:180,atk:32,def:10,pt:7,acts:[{n:'重圧',ops:[['ench','costUp1',2,'全']]},{n:'攻撃',pw:100,ops:HIT},{n:'攻撃+重圧',pw:60,ops:[['ench','costUp1',1,'オフェンス'],['hit','パーティ']]}]},   // コスト増加
+ MN:{n:'敵MN(仮)',noScout:1,hp:150,atk:35,def:5,pt:6,acts:[{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]}]},   // 攻撃カードのダメージ減少
+ ZP:{n:'敵ZP(仮)',noScout:1,hp:170,atk:30,def:20,pt:7,acts:[{n:'呪詛',ops:[['ench','recoil10',2,'ディフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'防御',ops:[['block','自身',150]]}]},   // 防御カードに反動
  spider:{n:'先端性スパイダラス',hp:220,atk:35,def:35,pt:5,tr:[['autoCounter',20]],acts:[{id:'a1',n:'攻撃',pw:100,ops:HIT},{id:'a2',n:'なにもしない',ops:[]},{id:'a3',n:'回復',ops:[['eheal','自身',25]]},{id:'a4',n:'バフ',ops:[['st','acUp',1,'自身']]}]},
  merry:{n:'メリーバッド',hp:100,atk:10,def:5,pt:5,tr:[['regen',100]],acts:[{id:'m1',n:'攻撃',pw:100,ops:HIT},{id:'m2',n:'なにもしない',times:2,ops:[]}]},
  volta:{n:'電堆貝ボルタ',hp:80,atk:30,def:40,pt:3,tr:[['startDown',1,1],['social']],acts:[{id:'v1',n:'ビリビリ',ops:[['add','biri']]},{id:'v2',n:'攻撃',pw:100,ops:HIT},{id:'v3',n:'防御',ops:[['block','自身',1000],['skip']]}]},
@@ -518,8 +525,8 @@ const canMix=(a,b)=>a.o!=b.o&&!a.nomix&&!b.nomix;
    ['pick', 条件, n, 方式('rnd'=ランダム / 'sel'=選択), キャンセル可(1/0。selのみ), [出力の部品名, 引数...], 場所(省略=フィールド / '捨て札')]
    条件: カードのラベル('コモン'など) / 持っている部品の名前('hit'など) / 部品のタグ('攻撃','単体攻撃','全体攻撃','敵全体'など) / '*'(全カード)。 出力の部品はOPSの普通の部品で、選ばれたカードは x.k に入る。 該当がn枚に満たなければ、ある分だけ */
 const nv=a=>typeof a=='object'?val(a):a;
-/* 付与の対象の絞り込み f: 省略・'全'=全部 / '攻撃'=ダメージ部品を持つ / '防御'=バリア部品を持つ / 'パッシブ' / '通常攻撃' '通常防御'(ラベル) / 'コスト2以下' / 他は condOK */
-const fOK=(c,f)=>{if(!f||f=='全')return true;const o=(c.ops||[]).map(q=>q[0]);if(f=='攻撃')return o.includes('hit')||!!c.blm;if(f=='防御')return o.includes('block')||o.includes('blockKeep');if(f=='パッシブ')return !!c.pas;const m=/^コスト(\d+)以下$/.exec(f);if(m)return val(c.co)<=+m[1];return condOK(c,f)};
+/* 付与の対象の絞り込み f: 省略・'全'=全部 / 'オフェンス' 'ディフェンス' 'パッシブスキル' 'アビリティ' '妨害'(カードの分類) / 'コスト2以下' / 他はラベル・部品名(condOK) */
+const fOK=(c,f)=>{if(!f||f=='全')return true;if(CAT_CC[f])return c.cat==f;const m=/^コスト(\d+)以下$/.exec(f);if(m)return val(c.co)<=+m[1];return condOK(c,f)};
 const condOK=(c,k)=>k=='*'||(c.lab||[]).includes(k)||(c.ops||[]).some(op=>op[0]==k||tagsOf(op).includes(k));
 const fieldCards=k=>Z.lane.flatMap((L,j)=>L.map((c,d)=>({c,j,d}))).filter(o=>condOK(o.c,k));   // j=列, d=段(0が取れる一段目)
 /* 対象の言葉: 'パーティ'(=プレイヤー側全体) / '敵' '敵全体' '敵ランダム'。 省略時の既定は hit='敵'、block・st='パーティ'。
@@ -594,16 +601,16 @@ const chLab=o=>{const c=CH[o];return c.big.map(b=>b+(c.blv&&c.blv[b]?' Lv'+c.blv
 const lbl=t=>[...labTxt(t),...(t.en||[]).map(e=>ENCH[e]?ENCH[e].n:e)].join('・')||'なし';
 const fxT=id=>{const t=T[id];if(!t.ops)return '効果未定義';if(!t.ops.length)return CTX.効果なし;
  return withP(()=>fx(mk(id,0)))};
-function devCards(){const ids=devIds();document.getElementById('app').innerHTML=bar('dev()','カード一覧('+ids.length+'種)')+'<div class="gr">'+ids.map(id=>{const t=T[id];return '<button class="sq '+t.k+'" onclick="devCard(\''+id+'\')"><b>'+t.n+'</b>コスト'+t.co+'</button>'}).join('')+'</div>'}
+function devCards(){const ids=devIds();document.getElementById('app').innerHTML=bar('dev()','カード一覧('+ids.length+'種)')+'<div class="gr">'+ids.map(id=>{const t=T[id];return '<button class="sq '+(t.cc||t.k)+'" onclick="devCard(\''+id+'\')"><b>'+t.n+'</b>コスト'+t.co+'</button>'}).join('')+'</div>'}
 function devCard(id,v){v=v||'face';const t=T[id],ok=!!t.ops,tab=(k,tx)=>'<button style="padding:8px 20px;margin-right:8px;font-size:15px;'+(v==k?'font-weight:bold;border:2px solid #48f;':'')+'" onclick="devCard(\''+id+'\',\''+k+'\')">'+tx+'</button>';   // カード一覧→カードをタップ: まずカード面を拡大。ボタンで詳細と切り替え
- const face=ok?withP(()=>cl(mk(id,0))):'効果未定義',big='<div class="'+t.k+'" style="border:1px solid var(--bd);border-radius:14px;padding:22px 16px;font-size:22px;line-height:1.7;text-align:center;margin:12px 0">'+face+'</div>',info='<div style="font-size:14px;line-height:1.7">コスト: '+(t.allE?'ALL':t.co)+'<br>ラベル・付与: '+lbl(t)+'<br>使用条件: '+(t.req?NEED[t.req].msg:'なし')+'</div>';
+ const face=ok?withP(()=>cl(mk(id,0))):'効果未定義',big='<div class="'+(t.cc||t.k)+'" style="border:1px solid var(--bd);border-radius:14px;padding:22px 16px;font-size:22px;line-height:1.7;text-align:center;margin:12px 0">'+face+'</div>',info='<div style="font-size:14px;line-height:1.7">コスト: '+(t.allE?'ALL':t.co)+'<br>ラベル・付与: '+lbl(t)+'<br>使用条件: '+(t.req?NEED[t.req].msg:'なし')+'</div>';
  document.getElementById('app').innerHTML=bar('devCards()',t.n)+'<div style="margin:6px 0">'+tab('face','カード面')+tab('detail','詳細')+'</div>'+(v=='face'?big+info:(ok?cdHtml(mk(id,0),true):'<div class="lg">効果未定義</div>'))}   // 切り替え式: カード面(拡大)/詳細
 /* キャラ一覧: マス→キャラ調整画面(ステータス入力+全カードのマス。マスを押すと枚数の数値入力に変わる) */
 const resetAdjAll=()=>{ADJ={};devChars()};
 const resetAdjO=o=>{Object.keys(ADJ).filter(k=>k.startsWith(o+':')).forEach(k=>delete ADJ[k]);devChar(o)};
 const resetStO=o=>{['hp','atk','def'].forEach(k=>CH[o][k].b=ST0[o][k]);devChar(o)};
 function devChars(){document.getElementById('app').innerHTML=bar('dev()','キャラ一覧')+'<div class="lg">調整は次の戦闘から反映</div><div class="g2"><button class="p" onclick="resetAdjAll()">枚数リセット<br>(全キャラ)</button><button class="p" onclick="resetSt()">ステータスリセット<br>(全キャラ)</button></div><div class="gr">'+CH.map((c,o)=>'<button class="sq" onclick="devChar('+o+')"><b>'+c.n+'</b>HP'+val(c.hp)+'<br>攻'+val(c.atk)+' 防'+val(c.def)+'<br>'+ctot(o)+'枚</button>').join('')+'</div>'}
-const devTile=(o,id,ed)=>{const t=T[id],n=dcnt(o,id);return ed?'<div class="sq '+t.k+'" id="t_'+id+'">'+t.n+'<input id="cin" type="number" inputmode="numeric" step="1" min="0" value="'+n+'" style="width:90%;box-sizing:border-box" onblur="devCnt('+o+',\''+id+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()"></div>':'<button class="sq '+t.k+'" id="t_'+id+'" onclick="devEdit('+o+',\''+id+'\')">'+t.n+'<br><b style="font-size:13px">'+n+'枚</b></button>'};
+const devTile=(o,id,ed)=>{const t=T[id],n=dcnt(o,id);return ed?'<div class="sq '+(t.cc||t.k)+'" id="t_'+id+'">'+t.n+'<input id="cin" type="number" inputmode="numeric" step="1" min="0" value="'+n+'" style="width:90%;box-sizing:border-box" onblur="devCnt('+o+',\''+id+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()"></div>':'<button class="sq '+(t.cc||t.k)+'" id="t_'+id+'" onclick="devEdit('+o+',\''+id+'\')">'+t.n+'<br><b style="font-size:13px">'+n+'枚</b></button>'};
 const devEdit=(o,id)=>{const e=document.getElementById('t_'+id);if(!e)return;e.outerHTML=devTile(o,id,1);const i=document.getElementById('cin');if(i){i.focus();i.select()}};
 const devCnt=(o,id,v)=>{const q=String(v).trim(),n=Number(q);if(q!==''&&Number.isInteger(n)&&n>=0)ADJ[o+':'+id]=n;const e=document.getElementById('t_'+id);if(e)e.outerHTML=devTile(o,id,0);const l=document.getElementById('stl');if(l)l.textContent=statStr(o)};   // 0以上の整数のみ。入力が不正なら元の枚数のまま
 function devChar(o){const c=CH[o],ni=(k,n)=>dLb(n,dIn(val(c[k]),STMIN[k],'setSt('+o+',\''+k+'\',this.value,this)',1));
@@ -612,7 +619,9 @@ function devChar(o){const c=CH[o],ni=(k,n)=>dLb(n,dIn(val(c[k]),STMIN[k],'setSt(
 const sh=a=>{for(let i=a.length-1;i>0;i--){const j=rand()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* 敵の生成(召喚も同じ部品を使う) */
 const mkE=id=>{if(id=='party')return mkParty();const E=ENEMY[id];G.sc[id]=(G.sc[id]||0)+1;return {uid:++UID,id,n:E.n+(E.multi?G.sc[id]:''),hp:E.hp,mhp:E.hp,atk:V(E.atk),def:V(E.def),bl:E.startBl?pow(V(E.def),V(E.startBl)):0,st:{},die:E.die||[],elite:E.elite,tr:E.tr||[],acts:E.acts.map(a=>({...a,pw:a.pw&&V(a.pw)}))}};
-const FIGHT={buta:{n:'ブタルカン(2体)',es:['buta','buta']},A:{n:'敵A(デバッグ用・2体)',es:['A','A']},B:{n:'ケチャラガー(2体)',es:['B','B']},cult:{n:'エクストリー(2体)',es:['cult','cult']},slime:{n:'サイボート(1体)',es:['slime']},sw:{n:'メイシアコウ(1体)',es:['sw']},boss:{n:'ノースリーバー(1体)',es:['boss']}};
+/* 出撃(敵を選ぶ)の一覧: 敵表ENEMYの全敵を、1種ずつ単独で出す(デバッグ用)。セットで出る敵だけ、その体数(STAGE_N)。敵を足すと自動で一覧に入る */
+const STAGE_N={buta:2,volta:3};
+const FIGHT=Object.fromEntries(Object.keys(ENEMY).filter(k=>k!='party').map(k=>{const n=STAGE_N[k]||1;return [k,{n:ENEMY[k].n+'('+n+'体)',es:Array(n).fill(k)}]}));
 function menu(){document.getElementById('ch').innerHTML='';document.getElementById('app').innerHTML=bar('home()','敵を選ぶ')+Object.entries(FIGHT).filter(([k])=>k!='c').map(([k,f])=>'<button class="p" style="width:100%;margin:4px 0;font-size:15px" onclick="init(\''+k+'\')"><b>'+f.n+'</b></button>').join('')}
 /* 編成画面: 6体から1〜4体を選ぶ */
 function team(){SEL=[...PARTY];NMI=-1;NME='';teamUI()}
@@ -784,9 +793,9 @@ function render(){
  h+='<div class="g2">'+G.es.map(e=>'<div data-uid="'+e.uid+'" data-en="'+e.uid+'" class="p'+(e.dead?' dead':'')+'">'+e.n+' HP '+e.hp+'/'+e.mhp+(e.dead?'':(stTxts(e,true).length?'<br>'+stTxts(e,true).join('・'):''))+'<br>'+(e.dead?'撃破':'次: '+eNext(e))+'</div>').join('')+'</div>';
  h+='<div id="fld" class="g5" style="grid-template-columns:repeat('+val(CFG.cols)+',1fr)">';
  for(let r=val(CFG.rows)-1;r>=0;r--)for(let l=0;l<val(CFG.cols);l++){const c=Z.lane[l][r];
-  h+=c?'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'" class="c '+c.k+(r?' dis':' bt')+'" '+(r?'':'data-sel="f:'+l+'"')+'>'+clF(c)+'</button>':'<div class="c e"></div>'}
+  h+=c?'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'" class="c '+(c.cc||c.k)+(r?' dis':' bt')+'" '+(r?'':'data-sel="f:'+l+'"')+'>'+clF(c)+'</button>':'<div class="c e"></div>'}
  h+='</div><div class="lg" id="gmsg">'+G.msg+'</div>';
- h+='<div class="g3" style="grid-template-columns:repeat('+val(CFG.hand)+',1fr)">'+Array.from({length:val(CFG.hand)},(_,i)=>{const c=Z.hand[i];return c?'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'" data-sel="h:'+i+'" data-slot="'+i+'" class="c '+c.k+'" style="min-height:44px">'+c.n+'<br>'+fx(c)+'</button>':'<div data-slot="'+i+'" class="c e" style="min-height:44px">ストック(空)</div>'}).join('')+'</div>';
+ h+='<div class="g3" style="grid-template-columns:repeat('+val(CFG.hand)+',1fr)">'+Array.from({length:val(CFG.hand)},(_,i)=>{const c=Z.hand[i];return c?'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'" data-sel="h:'+i+'" data-slot="'+i+'" class="c '+(c.cc||c.k)+'" style="min-height:44px">'+c.n+'<br>'+fx(c)+'</button>':'<div data-slot="'+i+'" class="c e" style="min-height:44px">ストック(空)</div>'}).join('')+'</div>';
  if(!TUT)h+=askBar();   // チュートリアルではアクティブスキルを出さない
   h+='<button class="end" onclick="A(\'e\')">ターン終了(スライド)</button>';
  if(SHUF.mode=='btn')h+='<button class="end" '+(shufOK()?'onclick="A(\'x\')"':'disabled')+'>'+shufLabel()+'</button>';
@@ -874,10 +883,10 @@ const tutScout=()=>{if(!G.ts)return;const t=G.ts;G.ts=null;
  render()};
 const tutBtn='style="width:80%;margin:3px 0;padding:10px"';
 const tutRewUI=()=>{
- if(G.tp)return '<div style="margin:8px 0;font-weight:700">カードを1つ選ぶ</div>'+G.tp.map((l,i)=>'<button class="c '+l[0].c.k+'" '+tutBtn+' onclick="tutPick('+i+')">'+l.map(r=>cl(r.c)+' ×'+r.n).join('<br>')+'</button>').join('');
+ if(G.tp)return '<div style="margin:8px 0;font-weight:700">カードを1つ選ぶ</div>'+G.tp.map((l,i)=>'<button class="c '+(l[0].c.cc||l[0].c.k)+'" '+tutBtn+' onclick="tutPick('+i+')">'+l.map(r=>cl(r.c)+' ×'+r.n).join('<br>')+'</button>').join('');
  if(G.tq)return '<div style="margin:8px 0;font-weight:700">ナチュリファクトを1つ選ぶ</div>'+G.tq.map((id,i)=>{const r=NR.find(x=>x.id==id);return '<button class="c sm" '+tutBtn+' onclick="tutPickNr('+i+')"><b>'+r.n+'</b><br>'+r.d+'</button>'}).join('');
  if(G.ts)return '<div style="margin:8px 0;font-weight:700">スカウト</div><div class="lg">'+indDet(G.ts.d)+'</div>'+(G.ts.xp?'<div class="lg">XP +'+G.ts.xp+'</div>':'')+'<button class="p" style="margin:3px 0" onclick="tutScout()">スカウトする</button>';
- return (G.tr||[]).map(r=>'<div class="c '+r.c.k+'" style="width:80%;margin:3px 0;padding:10px">'+cl(r.c)+' ×'+r.n+'</div>').join('')+'<button class="p" style="margin:3px 0" onclick="tutNext()">決定</button>'};
+ return (G.tr||[]).map(r=>'<div class="c '+(r.c.cc||r.c.k)+'" style="width:80%;margin:3px 0;padding:10px">'+cl(r.c)+' ×'+r.n+'</div>').join('')+'<button class="p" style="margin:3px 0" onclick="tutNext()">決定</button>'};
 /* ===== 遠征(試作): スレスパ風のマップ。今のコース(MAP)とは別。EXP=設定、CRS.ex=遠征の状態(L=層、M=マップ、f=階、i=位置、t=今のスポットの種類) ===== */
 const spotVis=(L,f,i,t)=>{const s=EXP.show,k=[L,f+1,i+1].join(),has=a=>a.some(q=>q.join()==k);
  if(has(s.hideSpots))return false;if(has(s.showSpots))return true;if(s.hideTypes.includes(t))return false;if(s.showTypes.includes(t))return true;return s.all};
@@ -980,7 +989,7 @@ function courseEnd(){if(TUT&&CRS.tut!=null){tutEnd();return}   // チュート�
  if(stT()=='boss'){CRS.hp=Math.min(maxHp(),P.hp+nrv('banana'));if(CRS.ex)CRS.coin=(CRS.coin||0)+rd(G.pts*val(RW.coef))+nrv('cat');G.xg=xpGain(G.pts*val(FR.coef)+val(FR.clear));G.sct=scCand();G.boss=1;G.scv={t:'list'};render();return}   // コースクリア: XP・スカウトの画面へ(チャージは次のコース開始の runEnd で0に戻る)
  CRS.hp=Math.min(maxHp(),P.hp+nrv('banana'));const rt=rwRate(),n=rt<val(RW.two)?val(RW.nLow):val(RW.n),cn=rd(G.pts*val(RW.coef)*rt)+nrv('cat');CRS.coin=(CRS.coin||0)+cn;G.rt=rt;G.cn=cn;G.xg=xpGain(G.pts*val(FR.coef));
  G.rew=mkRew(n,rt);G.sct=scCand()}   // 報酬率で、養貨・レアの出やすさ・2択が変わる   // 報酬: 編成のカードからランダム3択
-const rewUI=()=>'<div class="lg">報酬率 '+rd(G.rt*100)+'% / 養貨 +'+G.cn+'(合計 '+CRS.coin+') / 遠征XP +'+G.xg+' / レア率 '+rd(G.rp*100)+'%</div>'+'<div style="margin:8px 0;font-weight:700">報酬を選ぶ</div>'+G.rew.map((r,i)=>{const c=r.c;return '<button class="c '+c.k+'" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew('+i+')">'+cl(c)+' ×'+r.n+'</button>'}).join('')+'<button class="p" style="margin:3px 0" onclick="pickRew(-1)">取らない</button>';
+const rewUI=()=>'<div class="lg">報酬率 '+rd(G.rt*100)+'% / 養貨 +'+G.cn+'(合計 '+CRS.coin+') / 遠征XP +'+G.xg+' / レア率 '+rd(G.rp*100)+'%</div>'+'<div style="margin:8px 0;font-weight:700">報酬を選ぶ</div>'+G.rew.map((r,i)=>{const c=r.c;return '<button class="c '+(c.cc||c.k)+'" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew('+i+')">'+cl(c)+' ×'+r.n+'</button>'}).join('')+'<button class="p" style="margin:3px 0" onclick="pickRew(-1)">取らない</button>';
 const pickRew=i=>{if(i>=0){const r=G.rew[i];for(let j=0;j<r.n;j++)deckAdd(r.id,r.o,'報酬')}if(rand()<val(R2.p)){const o=mkRew2();if(o.length){G.rew=null;G.rew2=o;render();return}}toSc()};
 /* ===== スカウト(段階1): 倒した敵が個体値つきで報酬画面に並び、ボックス(CRS.box)に入れる。コースクリアで全員入手(仮の確定成功。ガチャは次の段階)。持ち味は枠だけ(tr=[])。新しい種類は持ちカード・アクティブスキルなし、ステータスは SCSP(無ければ SPECIES_DEF) ===== */
 const scCand=()=>G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noScout).map(m=>rollInd(m.id,EPT.strong)):ENEMY[e.id].noScout?[]:[rollInd(e.id)]);   // 敵パーティは4体それぞれがスカウト候補(星が出やすい)   // スカウト対象=倒した敵。敵表で noScout:1 の敵は除く
