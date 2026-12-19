@@ -552,7 +552,7 @@ function charaUI(i){const c=CH[i],sn=SPECIES[UNITS[i].sp].n;
   
   '<div style="display:flex;gap:6px">'+chBtn('名前を付ける','nmOpen('+i+')')+chBtn('育成','chGrowth('+i+')')+'</div>'+nm}
 let NATU=[null,null,null,null],NSW=-1;   // 装備中のダミー番号(4枠) / 入れ替えモード中のダミー番号
-const NDUM=[1,2,3,4,5,6,7,8].map(n=>'ダミー'+n);
+const NDUM=NR.filter(r=>!r.tut).map(r=>r.n);   // 装備画面に並べるナチュリファクトの名前(チュートリアル専用は除く。装備の効果はまだ無い)
 function natuOpen(){
  const slots=NATU.map((n,k)=>iCard(n!=null?NDUM[n]:'','',{f:'natuSlot('+k+')',sw:NSW>=0})).join('');
  const grid=NDUM.map((nm,i)=>{const e=NATU.includes(i);return iCard(nm,'',{f:'natuTap('+i+')',dim:e,chk:e,sw:NSW==i})}).join('');
@@ -678,7 +678,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
  return a.n+(p.length?' '+p.join('・'):'')};
 const labShow=c=>(c.lab||[]).filter(l=>l!='コモン'&&l!='レア');   // 表示するラベル(コモン・レアは出さない。中身の判定にはそのまま使う)
-const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E');   // 付与(消滅など)は fx の最後の行に出る
+const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b> '+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+'<br>'+fx(c);   // コストは名前の横。付与(消滅など)は fx の最後の行に出る
 const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entries(m).map(([k,v])=>k+'×'+v).join(' ')||'なし'};
 const spVal=o=>{const id=SP[o],s=RUN.sp[o],c=mk(id,o),m=val(c.mul[Math.max(s.lv,1)-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;   // 今のLvの威力(useSpと同じ計算)。Lv0はLv1になったときの値
  return (s.lv<1?'(Lv1)':'')+(c.t=='b'?'バリア'+amt(c)+'・回復'+rd(maxHp()*c.hl/100):'ダメージ'+amt(c))};
@@ -816,7 +816,7 @@ function mapUI(){const e=CRS.ex;e.scr='map';exDraw();const M=e.M,nf=e.f+1,ok=e.f
  M.forEach((row,f)=>row.forEach((n,i)=>{n.nx.forEach(j=>{const m=M[f+1][j],on=f==e.f&&i==e.i,past=pth.some((q,k)=>q[0]==f&&q[1]==i&&pth[k+1]&&pth[k+1][1]==j);ln+='<line x1="'+X(n)+'" y1="'+Y(f)+'" x2="'+X(m)+'" y2="'+Y(f+1)+'" stroke-width="'+(on||past?3:1.5)+'" opacity="'+(on?1:past?.8:.35)+'"/>'});
   const go=f==nf&&ok.includes(i),cur=f==e.f&&i==e.i;
   bt+='<button class="p" style="position:absolute;left:'+X(n)+';top:'+Y(f)+'px;transform:translate(-50%,-50%);width:44px;height:44px;font-size:22px;text-align:center;padding:0;'+(go?'border:3px solid var(--fg);':'opacity:.4;')+(cur?'background:#8884;':'')+(sel&&sel[0]==f&&sel[1]==i?'outline:3px solid #e60;':'')+'" onclick="exSel('+f+','+i+')">'+ICON[n.t]+'</button>'}));
- panel(h+'<div style="position:relative;height:'+R*H+'px;margin:8px 0"><svg style="position:absolute;left:0;top:0;width:100%;height:100%" stroke="currentColor" fill="none">'+ln+'</svg>'+bt+'</div><div class="lg">⚔敵 💀強敵 🛒ボタマーチャ 🔥休憩所 👑ボス</div>'+exSheet())}
+ panel(h+'<div style="position:relative;height:'+R*H+'px;margin:8px 0"><svg style="position:absolute;left:0;top:0;width:100%;height:100%" stroke="currentColor" fill="none">'+ln+'</svg>'+bt+'</div><div class="lg">⚔敵 💀強敵 ❓イベント 🛒ボタマーチャ 🔥休憩所 👑ボス</div>'+exSheet())}
 const exGo=i=>{exEnter(i);nextStage()};
 const exNext=()=>{G.scv=null;const e=CRS.ex;e.L++;e.sel=null;e.M=genMapEs(e.L);e.f=-1;e.i=-1;e.t=null;e.path=[];e.seen=null;mapUI()};   // 進む: HP・養貨・山札・ボックスはそのまま次の層へ
 const courseFin=()=>{G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;G.over=(x?(x.L<EXP.layers?'帰還しました':'遠征クリア!')+'<div class="lg">養貨 '+CRS.coin+'(ガチャ実装まで消費なし)</div>':'コースクリア!')+'<div class="lg">遠征XP +'+xg+' を持ち帰り(所持XP '+GR.xp+')</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};
@@ -919,7 +919,6 @@ function gachaUI(){const c1=val(GEM.one),c10=val(GEM.ten),bt=(on,f,t)=>'<button 
  document.getElementById('app').innerHTML=h+'<div class="lg" style="margin-top:8px"><b>所持一覧</b></div>'+(own.length?own.map(x=>'<div>'+kn(x.k)+x.n+' ×'+OWN[x.id]+'</div>').join(''):'<div class="lg">まだありません</div>')}
 const gemSet=(v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GEM.n=n;if(el)el.value=GEM.n;const e=document.getElementById('gemx');if(e)e.textContent=GEM.n},gemAdd=n=>{GEM.n=Math.max(0,GEM.n+n);devGem()},gemSetV=(k,v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GEM[k].b=n;if(el)el.value=val(GEM[k])};
 function devGem(){document.getElementById('app').innerHTML=bar('dev()','ジェム')+'<div class="lg">所持ジェム: <b id="gemx">'+GEM.n+'</b></div><div style="display:flex">'+dLb('所持ジェムを直接入力',dIn(GEM.n,0,'gemSet(this.value,this)',1))+'</div><div class="g3">'+[100,1000,10000].map(n=>'<button class="p" style="text-align:center" onclick="gemAdd('+n+')">+'+n+'</button>').join('')+'</div>'+dB('ジェムを0にする','gemAdd(-GEM.n)')+'<div class="lg" style="margin-top:8px">ガチャの値段(確率の表は、コード内の GACHA)</div><div style="display:flex;gap:6px">'+dLb('1回',dIn(val(GEM.one),0,'gemSetV(\'one\',this.value,this)',1))+dLb('10連',dIn(val(GEM.ten),0,'gemSetV(\'ten\',this.value,this)',1))+'</div>'}
-/* ===== タップ選択(仮): ストック・必殺技はタップで選び、「使う」ボタンで決定。本格版でプレイ方法を作り直す前提 ===== */
 /* ===== 図鑑データ: 「初めて出会った」記録をためるだけ(見る画面はまだ無い)。セーブデータに含め、遠征をまたいで残す =====
    DEX.runs=通算の遠征(コース)回数。DEX.enemy / DEX.card / DEX.nr の ID ごとに { first:{t:日時,run:通算回数,L:層(古いコースは0),src:きっかけ}, n:{回数} }
    敵: n.seen=戦闘に登場した回数, n.kill=倒した回数 / カード: n.got=デッキに入った回数(初期デッキ・報酬・ショップ・強化) / ナチュリファクト: n.got=入手した回数 */
@@ -1094,7 +1093,7 @@ const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
  if(k=='ifTurn'){const o=q[2];return o[0]=='pwRate1'?R(['ターン'+q[1]+'以降に使うと、威力が元の+'+o[1]+'%に','なる'],'次にプレイするまで'):R(['ターン'+q[1]+'以降に使うと、追加効果('+o[0]+')が','出る'])}
  if(k=='endSt')return R(['自パーティの'+q[1]+'状態をすべて','終了する']);
  if(k=='later')return R(['次の自ターン開始時にバリア'+amt(c,true)+'を','得る']);
- if(k=='blockPlayed')return R(['バリア'+blkPlayed(c,q[1])+'を','得る'],'このターンにプレイしたコスト3以上のカード1枚につき、バリア出力'+q[1]);
+ if(k=='blockPlayed')return R(G?['バリア'+blkPlayed(c,q[1])+'を','得る']:['プレイしたコスト3以上のカード1枚につき、バリア'+pow(V(statv(c.o,'def')),V(q[1]),val(CFG.bmul)*barBox(P)*polF(c))+'を','得る'],'このターンにプレイしたコスト3以上のカード1枚につき、バリア出力'+q[1]);
  if(k=='dot')return R([amt(c)+'ダメージを'+q[1]+'ターンに渡って1回ずつ','与える'],'プレイした瞬間と、以降の自ターンごとの敵ターン開始時に1回ずつ。非アタック性ダメージ。重ねがけすると別々に与える');
  if(k=='purge')return R(['フィールド全体の'+q[1]+'カードをすべて','消滅させる']);
  if(k=='playAll')return R(['フィールドの全ての'+q[1]+'を','プレイする'],'1番レーンの1段目から3段目、2番レーン…の順に、スタミナを使わずにプレイする。対象は最初に1体だけ選ぶ');
