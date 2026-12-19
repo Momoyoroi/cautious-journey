@@ -233,9 +233,9 @@ const EXP={enc:{
  1:{f:[['B','B'],['B','slime'],['B','buta','buta'],['slime','buta','buta'],['cult']],
     b:[['EV','LJ'],['EV','EV'],['LJ','LJ']]},
  },
- pick:{2:{n:2,pool:['spider','merry','volta']}},   // 枠方式の層: pool(候補の種類)から、違う種類をn枠ぶん抽選(前半・後半とも同じ)。2層は雑魚の2枠
+ pick:{2:{n:2,pool:['spider','merry','volta']},3:{n:3,pool:['spider','merry','volta','EV','LJ']}},   // 3層: 2層の敵とEV・LJから、違う種類を3枠   // 枠方式の層: pool(候補の種類)から、違う種類をn枠ぶん抽選(前半・後半とも同じ)。2層は雑魚の2枠
  cnt:{volta:3},   // 1枠で出る体数(書いていない敵は1体)。ボルタは3体で1枠
- layers:2,floors:9,width:5,paths:4,rest:1,shop:2,sw:2,swFrom:5,evRate:.2,evFrom:2,show:{all:true,hideTypes:[],showTypes:[],hideSpots:[],showSpots:[]}};   // 1層の前半=サイボート・ケチャラガー・ブタルカン(2体で1枠)・エクストリー(単独)。後半の1層はEV・LJの仮。2層は pick(枠方式)
+ layers:3,floors:9,width:5,paths:4,rest:1,shop:2,sw:2,swFrom:5,evRate:.2,evFrom:2,show:{all:true,hideTypes:[],showTypes:[],hideSpots:[],showSpots:[]}};   // 1層の前半=サイボート・ケチャラガー・ブタルカン(2体で1枠)・エクストリー(単独)。後半の1層はEV・LJの仮。2層は pick(枠方式)
 /* EXP.show=マップ詳細で敵を見せるか。優先順: ①hideSpots/showSpots(個別。[層,階,左から何番目]=すべて1始まり。例 [1,3,2]=1層の3階の左から2番目。同じスポットが両方にあれば隠す) → ②hideTypes/showTypes(種類 'b'通常 'sw'強敵 'boss'ボス) → ③all(遠征全体。true=見せる) */
 /* ===== 【敵系 6/6】コース・スポットの設定 SPT/MAP/POOL/COURSE_N =====
    調整: SPT=スポットの名前とラベル(報酬減少の有無)。MAP=旧コースのスポット順。POOL=敵のランダム抽選の候補。COURSE_N=通常戦闘(b)で出る敵の数(遠征で指定のない層と旧コース)。 */
@@ -672,7 +672,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
  return a.n+(p.length?' '+p.join('・'):'')};
 const labShow=c=>(c.lab||[]).filter(l=>l!='コモン'&&l!='レア');   // 表示するラベル(コモン・レアは出さない。中身の判定にはそのまま使う)
-const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+(labShow(c).length?'<i>'+labShow(c).join('・')+'</i><br>':'')+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E');   // 付与(消滅など)は fx の最後の行に出る
+const cl=c=>'<b>'+c.n+(c.o!=null?'('+CH[c.o].n+')':'')+'</b><br>'+fx(c)+' /'+(c.allE?'ALL':(val(c.co)-cd(c))+'E');   // 付与(消滅など)は fx の最後の行に出る
 const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entries(m).map(([k,v])=>k+'×'+v).join(' ')||'なし'};
 const spVal=o=>{const id=SP[o],s=RUN.sp[o],c=mk(id,o),m=val(c.mul[Math.max(s.lv,1)-1])*frM('sp');c.pw=[V(rd(val(c.base)*m))];if(c.healB)c.hl=val(c.healB)*m;   // 今のLvの威力(useSpと同じ計算)。Lv0はLv1になったときの値
  return (s.lv<1?'(Lv1)':'')+(c.t=='b'?'バリア'+amt(c)+'・回復'+rd(maxHp()*c.hl/100):'ダメージ'+amt(c))};
@@ -784,7 +784,7 @@ function genMapTry(){const F=EXP.floors,W=EXP.width,R=F-1,g=Array.from({length:R
  return null}
 function genMap(){for(let t=0;t<400;t++){const M=genMapTry();if(M)return M}return genMapTry()||genMapTry()}
 /* 敵の決まり方: 強敵・ボスはマップを作る時に決める(n.es)。通常戦闘スポットは、そこへ進めるようになった時(今いるスポットを終えてマップに戻った時。1階は層の最初)に exDraw が決める。戦闘はn.esの敵で始まる */
-const spotEs=(t,L)=>(t=='sw'&&(L||CRS.ex.L)==2)?['party']:(t=='sw'||t=='boss')?[t]:null;
+const spotEs=(t,L)=>(t=='sw'&&(L||CRS.ex.L)>=2)?['party']:(t=='sw'||t=='boss')?[t]:null;
 const genMapEs=L=>{const M=genMap();M.forEach(row=>row.forEach(n=>{n.es=spotEs(n.t,L)}));return M};
 /* 出現回数(層ごとにリセット): CRS.ex.seen={b:{敵ID:回数},sw:{..},boss:{..}}。通常戦闘・強敵・ボスは別の袋。進んだスポットの敵の種類(体数でなく種類)を数える */
 const exSeen=e=>e.seen||(e.seen={b:{},sw:{},boss:{}});
@@ -1141,7 +1141,7 @@ const hbtn=(t,f)=>'<button class="p" style="width:100%;margin:4px 0;font-size:15
 function titleStart(){G=null;CRS=null;document.getElementById('ch').innerHTML='';
  put('title','<div style="text-align:center;padding-top:30vh" onclick="home()"><p>Tap to Start</p></div>')}
 function home(){tutOff();G=null;CRS=null;document.getElementById('ch').innerHTML='';
- put('home',hbtn('出撃','sortie()')+hbtn('チーム','teamHub()')+hbtn('ガチャ','gachaStart()')+hbtn('アイテム','itemsUI()')+hbtn('ミッション','missionUI()')+hbtn('チュートリアル','tutStart()')+'<div style="margin-top:24px;text-align:right"><button class="p" style="font-size:12px" onclick="dev()">開発専用</button></div>')}
+ put('home',hbtn('出撃','sortie()')+hbtn('チーム','teamHub()')+hbtn('ガチャ','gachaStart()')+hbtn('アイテム','itemsUI()')+hbtn('ミッション','missionUI()')+hbtn('図鑑','dexUI()')+hbtn('チュートリアル','tutStart()')+'<div style="margin-top:24px;text-align:right"><button class="p" style="font-size:12px" onclick="dev()">開発専用</button></div>')}
 function sortie(){put('sortie',bar('home()','出撃')+hbtn('遠征','expeditionList()')+hbtn('ステージ','menu()')+hbtn('アヴェンジ','avenge()'))}
 function expeditionList(){put('expList',bar('sortie()','遠征ステージ')+hbtn('コース','courseStart()')+hbtn('遠征(試作)','expStart()'))}
 function avenge(){put('avenge',bar('sortie()','アヴェンジ'))}
@@ -1164,5 +1164,27 @@ const stRender=()=>{document.getElementById('stPanel').innerHTML=stHtml()};
 const stOpen=()=>{document.getElementById('stPanel').style.display='block';stRender()};
 const stGo=i=>{STAB=i;stRender()};
 const stClose=()=>{document.getElementById('stPanel').style.display='none'};
+/* ===== 図鑑の画面(ホーム→図鑑)。敵・ナチュリファクト・味方・カードの4タブ。記録は 33_dex.js の DEX(出会ったもの・入手したもの)。
+   まだ出会っていないものは「？？？」。味方は、持っている個体(UNITS)の種族を出会ったものとする ===== */
+let DXT='enemy';   // 開いているタブ
+const DXTABS=[['enemy','敵'],['nr','ナチュリファクト'],['ally','味方'],['card','カード']];
+const dexEnemyIds=()=>Object.keys(ENEMY).filter(id=>!ENEMY[id].tut&&id!='party'&&id!='A');   // 図鑑に載る敵(チュートリアル専用・敵パーティの入れ物・開発用の敵Aは除く)
+const dexNrIds=()=>NR.filter(r=>!r.tut).map(r=>r.id);
+const dexCardIds=()=>Object.keys(T).filter(id=>T[id].ops&&T[id].k!='big'&&!T[id].tut&&id!='momo');   // 必殺技・チュートリアル専用・開発専用は除く
+const dexAllyHas=i=>UNITS.some(u=>u.sp==i);
+const dexBox=(h,on)=>'<div style="border:1px solid var(--bd);border-radius:8px;padding:8px;margin:6px 0;'+(on?'':'opacity:.5')+'">'+h+'</div>';
+const dexUnk=n=>dexBox('<b>No.'+n+' ？？？</b>',false);
+const dexEnemyRow=(id,n)=>{const r=DEX.enemy[id];if(!r)return dexUnk(n);const E=ENEMY[id];
+ return dexBox('<b>No.'+n+' '+E.n+'</b><div class="lg">HP '+E.hp+' / 攻撃力 '+E.atk+' / 防御力 '+E.def+'</div><div>行動: '+E.acts.map(a=>a.n).join('・')+'</div>'+((E.tr||[]).length?'<div>特性: '+E.tr.map(t=>ETR[t[0]].n).join('・')+'</div>':'')+'<div class="lg">出会った回数 '+(r.n.seen||0)+' / 倒した回数 '+(r.n.kill||0)+'</div>',true)};
+const dexNrRow=(id,n)=>{const r=DEX.nr[id];if(!r)return dexUnk(n);const x=NR.find(q=>q.id==id);
+ return dexBox('<b>No.'+n+' '+x.n+'</b><div>'+x.d+'</div><div class="lg">入手した回数 '+(r.n.got||0)+'</div>',true)};
+const dexAllyRow=(i,n)=>{if(!dexAllyHas(i))return dexUnk(n);const s=SPECIES[i];
+ return dexBox('<b>No.'+n+' '+esc(s.n)+'</b><div class="lg">HP '+val(s.hp)+' / 攻撃力 '+val(s.atk)+' / 防御力 '+val(s.def)+'</div><div>持ちカード: '+s.cards.filter(c=>val(c[1])>0).map(c=>T[c[0]].n+'×'+val(c[1])).join('・')+'</div>',true)};
+const dexCardRow=(id,n)=>{const r=DEX.card[id];if(!r)return dexUnk(n);const c=mk(id,0),k=cdReg(c);
+ return '<div onclick="cdOpen('+k+')">'+dexBox('<b>No.'+n+' '+c.n+'</b> <span class="lg">'+(c.allE?'ALL':val(c.co)+'E')+'</span><div>'+withP(()=>fx(c))+'</div><div class="lg">入手した回数 '+(r.n.got||0)+'</div>',true)+'</div>'};
+function dexUI(t){if(t)DXT=t;CDL.length=0;
+ const L={enemy:[dexEnemyIds(),dexEnemyRow,id=>DEX.enemy[id]],nr:[dexNrIds(),dexNrRow,id=>DEX.nr[id]],ally:[SPECIES.map((_,i)=>i),dexAllyRow,dexAllyHas],card:[dexCardIds(),dexCardRow,id=>DEX.card[id]]}[DXT],ids=L[0];
+ const tabs='<div class="g2" style="grid-template-columns:repeat(4,1fr)">'+DXTABS.map(([k,nm])=>'<button class="p" style="text-align:center;font-size:12px;'+(k==DXT?'border:2px solid var(--fg);font-weight:bold':'')+'" onclick="dexUI(\''+k+'\')">'+nm+'</button>').join('')+'</div>';
+ put('dex',bar('home()','図鑑')+tabs+'<div class="lg">'+ids.filter(L[2]).length+' / '+ids.length+'</div>'+ids.map((id,i)=>L[1](id,i+1)).join(''))}
 titleStart();
 </script></body></html>
