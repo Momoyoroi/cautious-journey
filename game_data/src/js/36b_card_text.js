@@ -19,7 +19,9 @@ const tgPre=g=>g=='敵全体'?'敵全体に':g=='敵ランダム'?'ランダム�
 const hitEx=c=>{const a=(c.ops||[]).find(q=>q[0]=='staPw'),b=(c.ops||[]).find(q=>q[0]=='staMul');return c.blm?'現在のバリア値の'+rd(val(c.blm)*100)+'%分':a?'技威力'+a[1]+'%÷払う前のスタミナ分':b?'技威力'+b[1]+'%×払う前のスタミナ分':''};   // 式で決まるカードの式。ホームカード面は式だけ。フィールドカード面は、タックルだけ「〇〇ダメージ+式」・炎の刃角とワン・マガジンは現在ダメージだけ
 let HF=0;   // 1の間は「ホームカード面」(式で決まる現在ダメージ・バリアの数字を出さない)
 const fxHome=c=>{HF=1;try{return fx(c)}finally{HF=0}};   // ホームカード面=戦闘中のフィールド・ストック以外(報酬・ショップ・一覧など)のカード面。戦闘中のカード面は fx(フィールドカード面)
-const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,ex=hitEx(c);return ex&&HF?[tgPre(hitTg(q,c))+ex+'のダメージを'+(n>1?n+'回':''),'与える']:ex&&c.blm?[tgPre(hitTg(q,c))+amt(c)+'ダメージ '+ex+'のダメージを'+(n>1?n+'回':''),'与える']:[tgPre(hitTg(q,c))+amt(c)+'ダメージを'+(n>1?n+'回':''),'与える']};
+const hitP=(q,c)=>{const n=typeof q[2]=='number'?q[2]:1,ex=hitEx(c);
+ if((c.ops||[]).some(o=>o[0]=='staPw'))return [tgPre(hitTg(q,c))+(HF?'':amt(c))+'ダメージを'+(n>1?n+'回':''),'与える　スタミナ残量が少ないほど威力が上がる'];   // 炎の刃角: フィールドは「〇〇ダメージを与える　〜」・ホームは数字なし
+ return ex&&HF?[tgPre(hitTg(q,c))+ex+'のダメージを'+(n>1?n+'回':''),'与える']:ex&&c.blm?[tgPre(hitTg(q,c))+amt(c)+'ダメージ '+ex+'のダメージを'+(n>1?n+'回':''),'与える']:[tgPre(hitTg(q,c))+amt(c)+'ダメージを'+(n>1?n+'回':''),'与える']};
 const balP=(k,c)=>[(k=='blockKeep'?'ターンをまたいで持続するバリア':'バリア')+amt(c,true)+'を','得る'];
 const healP=c=>c.hl!=null?['HPを'+rd(maxHp()*c.hl/100)+'回復','する']:['HPを最大HPの'+val(c.healB)+'%回復','する'];
 const lvP=(q,prev)=>{const tg=q[4]||'パーティ',Ls=[].concat(q[2]),nm=(Ls.length>1?'Lv'+Ls.join('・'):'Lv'+Ls[0])+LVN[q[1]]+'を'+(Ls.length>1?'それぞれ':'')+q[3]+'ターン分';
