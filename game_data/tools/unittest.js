@@ -137,7 +137,7 @@ RNG.seed(99);PARTY=[0,1,2,3];expStart();{const e=CRS.ex,M=e.M;
  ok([0,1,2,3].every(o=>!has(o,'bilaster')),'ビラスターは報酬に出ない')}
 
 // --- スカウトで仲間になる敵の味方版
-{const W={buta:['ブタルカン',70,10,10],B:['ケチャラガー',90,20,12],cult:['エクストリー',130,10,10],slime:['サイボート',75,15,15],EV:['敵EV(仮)',132,15,15],LJ:['敵LJ(仮)',73,15,21],spider:['先端性スパイダラス',100,15,15],merry:['メリーバッド',50,5,5]};
+{const W={buta:['ブタルカン',70,10,10],B:['ケチャラガー',90,20,12],cult:['エクストリー',130,10,10],slime:['サイボート',75,15,15],EV:['敵EV(仮)',132,15,15],LJ:['敵LJ(仮)',73,15,21],spider:['先端性スパイダラス',100,15,15],merry:['メリーバッド',50,5,5],volta:['電堆貝ボルタ',80,15,15]};
  const bad=[];Object.entries(W).forEach(([id,[n,h,at,d]])=>{const i=gainInd(rollInd(id)),c=CH[i],s=SPECIES[UNITS[i].sp];
   const m=UNITS[i].mul;if(!(c.n==n&&s.src==id&&val(s.hp)==h&&val(s.atk)==at&&val(s.def)==d&&s.cards.length==0&&s.big.length==0&&UNITS[i].tr.length==0&&!SP[i]))bad.push(id+':'+c.n+'/'+val(s.hp)+','+val(s.atk)+','+val(s.def))});
  ok(bad.length==0,'スカウトの味方版: 名前は敵表のまま・ステータスは指定どおり・持ちカード/ラベル/持ち味なし '+bad.join(' '));
