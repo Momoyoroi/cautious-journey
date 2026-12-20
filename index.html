@@ -381,7 +381,7 @@ const FR={k:{hp:{n:'HPの果実',p:V(10)},atk:{n:'攻撃力の果実',p:V(8)},de
    調整: step=1Lvの伸び% / cap=育成pt上限 / cost=必要XP(表の終わりが上限) / pt=入る育成pt / pl=育成力Lvのしきい値。
    触らない: xp(所持XP)・from(画面の戻り先)は遊んでいる間に変わる値。 */
 /* ===== 育成: 数値はすべてこの表(GR)にまとめる(後から表だけ書き換えれば変えられる)。個体ごとの状態は UNITS[i].gr {lv:ステータスの育成Lv, cl:カードごとの育成回数, cc:カードごとの設定枚数, pt:使った育成pt} 。ステータスの育成分は CH[i][hp/atk/def].m に入れて、基準値(b)と分けている ===== */
-const GR={xp:0,from:'home',step:V(5),cap:V(20),   // xp=所持XP(今は開発者画面で入力)。step=ステータス1Lvごとの伸び(種族の基準値に対する%。個体値の上振れ%と加算)。cap=1個体の育成pt上限(全個体共通)
+const GR={xp:0,from:'home',step:V(10),cap:V(20),   // xp=所持XP(今は開発者画面で入力)。step=ステータス1Lvごとの伸び(種族の基準値に対する%。個体値の上振れ%と加算)。cap=1個体の育成pt上限(全個体共通)
  cost:{st:[10,12,14,16,18,20,23,26,29,32,36,40,44,48,53,58,63,68,74,80],card:[8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46]},   // 次のレベルの必要XP。st=3ステータス共通(HP・攻撃力・防御力の合計Lvで決まる)、card=全カード共通(全カードの育成回数の合計で決まる)。表の終わりが上限
  pt:{st:[1],card:[1]},   // レベルアップで入る育成pt(合計Lvの順。表より先は最後の値を繰り返す)
  pl:[0,5,10,20,30,45,60,80,100]};   // 育成力Lvのしきい値(全個体の育成pt合計)。今は表示だけ
@@ -1050,7 +1050,10 @@ const grStTot=i=>{const l=grOf(i).lv;return l.hp+l.atk+l.def},grCdTot=i=>Object.
 const grCost=(i,t)=>{const a=GR.cost[t],n=grN(i,t);return n<a.length?a[n]:null};   // null=表の終わり
 const grPt=(i,t)=>{const a=GR.pt[t];return a[Math.min(grN(i,t),a.length-1)]};
 const grCan=(i,t)=>{const c=grCost(i,t);return c!=null&&GR.xp>=c&&grOf(i).pt+grPt(i,t)<=val(GR.cap)};
-const grApply=i=>{const s=SPECIES[UNITS[i].sp],g=grOf(i);['hp','atk','def'].forEach(k=>CH[i][k].m=[Math.round(val(s[k])*val(GR.step)*g.lv[k]/100)])};
+/* ステータスの育成: 小数のステータス=個体の基準値×(1+step%×Lv)。整数=小数の四捨五入。前のLvの整数と同じか小さければ、前の整数+1(小数は変えない)。
+   → Lvを重ねても、ステータス同士の比がほぼ変わらず、基準値が小さくても必ず1Lvごとに増える。個体値(mul)は基準値にかかる(Lvが上がっても個体差の割合は同じ) */
+const grStat=(i,k,lv)=>{const B=val(SPECIES[UNITS[i].sp][k])*UNITS[i].mul[k];let p=Math.round(B);for(let L=1;L<=lv;L++){let n=Math.round(B*(1+val(GR.step)*L/100));if(n<=p)n=p+1;p=n}return p};
+const grApply=i=>{const g=grOf(i);['hp','atk','def'].forEach(k=>CH[i][k].m=[grStat(i,k,g.lv[k])-Math.round(val(SPECIES[UNITS[i].sp][k])*UNITS[i].mul[k])])};
 const grBase=(o,id)=>{const f=CH[o].cards.find(([x])=>x==id);return f?val(f[1]):0};
 const grRange=(o,id)=>{const n=grOf(o).cl[id]||0,b=grBase(o,id);return [Math.max(0,b-n),b+n]};   // 育成n回 → 基準±n枚の範囲(下限0)
 const grCnt=(o,id)=>{const [a,b]=grRange(o,id),c=grOf(o).cc[id];return c==null?grBase(o,id):Math.min(b,Math.max(a,c))};
@@ -1061,7 +1064,7 @@ function growHome(){GR.from='home';document.getElementById('app').innerHTML=bar(
 function growUnit(i,from){if(from)GR.from=from;const c=CH[i],g=grOf(i),sc=grCost(i,'st'),cc=grCost(i,'card'),bt=(on,f,t)=>'<button class="p" style="width:auto" '+(on?'':'disabled')+' onclick="'+f+'">'+t+'</button>';
  let h=bar(GR.from=='team'?'teamUI()':'growHome()',c.n+starT(c.star||0))+'<div class="lg">所持XP <b>'+GR.xp+'</b> / この個体の育成pt <b>'+g.pt+'/'+val(GR.cap)+'</b> / 育成力Lv '+grLv()+'</div>';
  h+='<div class="lg" style="margin-top:8px"><b>ステータス</b>(合計Lv '+grStTot(i)+' / 次の必要XP '+(sc==null?'上限':sc)+' / 入るpt '+grPt(i,'st')+')</div>';
- h+=['hp','atk','def'].map(k=>'<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1">'+SN[k]+' <b>'+val(c[k])+'</b><br><small>育成Lv'+g.lv[k]+'(+'+val(GR.step)*g.lv[k]+'%)</small></div>'+bt(grCan(i,'st'),'grUp('+i+',\'st\',\''+k+'\')','育成')+'</div>').join('');
+ h+=['hp','atk','def'].map(k=>'<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1">'+SN[k]+' <b>'+val(c[k])+'</b>'+(grCost(i,'st')!=null?' → <b>'+grStat(i,k,g.lv[k]+1)+'</b>(+'+(grStat(i,k,g.lv[k]+1)-grStat(i,k,g.lv[k]))+')':'')+'<br><small>育成Lv'+g.lv[k]+'(基準+'+val(GR.step)*g.lv[k]+'%)</small></div>'+bt(grCan(i,'st'),'grUp('+i+',\'st\',\''+k+'\')','育成')+'</div>').join('');
  h+='<div class="lg" style="margin-top:8px"><b>カード枚数</b>(合計Lv '+grCdTot(i)+' / 次の必要XP '+(cc==null?'上限':cc)+' / 入るpt '+grPt(i,'card')+')</div>';
  h+=c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1"><b>'+T[id].n+'</b> '+m+'枚<br><small>基準'+grBase(i,id)+' / 育成'+n+'回 / 範囲'+a+'〜'+b+'枚</small></div>'+bt(m>a,'grSet('+i+',\''+id+'\',-1)','−')+bt(m<b,'grSet('+i+',\''+id+'\',1)','＋')+bt(grCan(i,'card'),'grUp('+i+',\'card\',\''+id+'\')','育成')+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
  document.getElementById('app').innerHTML=h}
