@@ -810,7 +810,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
  return a.n+(p.length?' '+p.join('・'):'')};
 const labShow=c=>(c.lab||[]).filter(l=>l!='コモン'&&l!='レア');   // 表示するラベル(コモン・レアは出さない。中身の判定にはそのまま使う)
 const clHead=c=>'<b>'+c.n+'</b> '+(c.allE?'ALL':(val(c.co)-cd(c))+'E')+'<br>';   // カード面の1行目: 名前とコスト
-const cl=c=>clHead(c)+fxHome(c);   // ホームカード面(報酬・ショップ・一覧)。付与(消滅など)は最後の行に出る
+const cl=c=>withN(()=>clHead(c)+fxHome(c));   // ホームカード面(報酬・ショップ・一覧)。付与(消滅など)は最後の行に出る
 const clF=c=>clHead(c)+fx(c);   // フィールドカード面(戦闘中のフィールド。現在の数字を出す)
 const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entries(m).map(([k,v])=>k+'×'+v).join(' ')||'なし'};
 const askBar=()=>{const a=PARTY.filter(o=>ASK[o]);if(!a.length)return '';return '<div class="g3" style="margin-top:4px">'+a.map(o=>{const k=ASK[o],n=RUN.ask[o]||0,full=n>=val(k.need);return '<button class="c big" '+(full?'data-sel="p:'+o+'"':'disabled')+' style="min-height:44px">'+k.n+'<br>'+n+'/'+val(k.need)+'</button>'}).join('')+'</div>'};   // アクティブスキルのボタン(ストックの下)。チャージが満タンの時だけ押せる(明るくなる)
@@ -1185,7 +1185,9 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 on('used',c=>{if(c.id=='inspire')G.insUsed=1});   // ひらめき: 使ったら、このターンは使えない
 on('turnStart',()=>{G.insUsed=0});
 /* ===== ステータスパネル: 右上の「状況」ボタンで、どの画面でも開く。ui〜は表示の部品(HTML文字列を返す)で、他の画面にも埋め込める ===== */
-const withP=f=>{const sv=P;if(!G)P={hp:0,bl:0,st:{},pb:[]};try{return f()}catch(e){return '(表示できません)'}finally{P=sv}};   // 戦闘外でもカードの数値を出すため、戦闘外は仮のPで計算する
+let NEUT=0;   // 1=戦闘中のバフ・デバフ・パッシブの影響を受けない数値で表示する(報酬・ショップ・一覧)
+const withN=f=>{const sv=P,sn=NEUT;P={hp:0,bl:0,st:{},pb:[]};NEUT=1;try{return f()}finally{P=sv;NEUT=sn}};
+const withP=f=>{const sv=P,sn=NEUT;if(!G||G.over){P={hp:0,bl:0,st:{},pb:[]};NEUT=1}try{return f()}catch(e){return '(表示できません)'}finally{P=sv;NEUT=sn}};   // 戦闘外・戦闘終了後(報酬画面)は、戦闘中のバフ・デバフを受けない仮のPで計算する
 const inBt=()=>!!(G&&!G.over&&P);   // 戦闘中か(報酬・スカウト画面は含まない)
 const BOXS='border:1px solid var(--bd);border-radius:6px;padding:6px;margin:4px 0';
 const uiHp=()=>'<div>パーティHP '+(inBt()?P.hp:CRS?CRS.hp:maxHp())+'/'+maxHp()+(inBt()?'　バリア '+P.bl+(pbSum()?'+持続'+pbSum():''):'')+'</div>';
@@ -1211,7 +1213,7 @@ const ph=p=>p[0]+p[1]+CTX.文末,kuten=s=>s&&!s.endsWith(CTX.文末)?s+CTX.文�
 const lvGroup=ops=>{const o=[];ops.forEach(q=>{const p=o[o.length-1];if(q[0]=='lv'&&p&&p[0]=='lv'&&p[1]==q[1]&&p[3]==q[3]&&p[4]==q[4])p[2]=[].concat(p[2],q[2]);else o.push(q[0]=='lv'?[...q]:q)});return o};   // 同じ種類・同じターン・同じ対象のLv付与を、文の上でまとめる(実際の処理はそのまま)
 const staN=()=>Math.max(1,(G&&G.ovEn)||(G?G.en+(G.pc||0):1));   // 払う前のスタミナ(実力行使の中のコストALLは8)
 const staSync=c=>{if(!G||!c.ops)return;const a=c.ops.find(q=>q[0]=='staPw'),b=c.ops.find(q=>q[0]=='staMul');if(a)c.pw=[V(rd(a[1]/staN()))];else if(b)c.pw=[V(rd(b[1]*staN()))]};   // 炎の刃角・ワン・マガジンは、今のスタミナでの威力に更新してから現在ダメージを出す
-const polF=c=>G&&G.pas&&!G.polDone&&c&&!isSp(c)&&!c.pas?G.pas.filter(p=>p.id=='polish').reduce((a,p)=>a*p.pw,1):1;   // 恒久研磨: 毎ターン最初にプレイするカードの技威力(重ねると掛け算)
+const polF=c=>!NEUT&&G&&G.pas&&!G.polDone&&c&&!isSp(c)&&!c.pas?G.pas.filter(p=>p.id=='polish').reduce((a,p)=>a*p.pw,1):1;   // 恒久研磨: 毎ターン最初にプレイするカードの技威力(重ねると掛け算)
 const centiOn=c=>!!(G&&G.pas&&c&&isLab(c,'通常攻撃')&&G.pas.some(p=>p.id=='centi')),effTg=(x,t)=>centiOn(x.c)&&(t||'敵')=='敵'?'敵全体':t;   // ムカデ足: 通常攻撃ラベルは全体攻撃
 const blkPlayed=(c,k)=>pow(V(statv(c.o,'def')),V(k*((G&&G.p3)||0)),val(CFG.bmul)*barBox(P)*polF(c));   // 世紀の逃避行
 const hitTg=(q,c)=>effTg({c},q[1])||'敵';
