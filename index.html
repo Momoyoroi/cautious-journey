@@ -74,9 +74,9 @@ const rand=()=>RNG.next();
 const SPECIES_DEF={big:['試作'],rank:1,plus:[],minus:[],blv:{},hp:100,atk:15,def:15};   // 行で省略した項目の既定値(スカウトで増える新種族もこの値)
 const mkSpecies=r=>{const c={...SPECIES_DEF,...r};return {...c,big:[...c.big],blv:{...c.blv},plus:[...c.plus],minus:[...c.minus],rank:V(c.rank),hp:V(c.hp),atk:V(c.atk),def:V(c.def),cards:c.cards.map(([id,n])=>[id,V(n)])}};
 const SPECIES=[
- {n:'レイヨー',big:['炎熱全般','体術'],plus:['rend','raid','taunt'],hp:100,atk:15,def:15,cards:[['poke',4],['brace',3],['dfS',3],['dfL',1],['crash',0],['flameEdge',2],['tackle',2]]},
+ {n:'レイヨー',big:['炎熱全般','体術'],plus:['rend','raid','taunt','flameEdge'],hp:100,atk:15,def:15,cards:[['poke',4],['brace',3],['dfS',3],['dfL',1],['crash',0],['flameEdge',2],['tackle',2]]},
  {n:'コーデンス',big:['電気全般','小回り','天稟','尾'],plus:['thunderUp'],hp:100,atk:15,def:15,cards:[['poke',4],['dfS',3],['dfL',1],['tackle',0],['taunt',0],['thunderUp',1],['inspire',2]]},
- {n:'ニワギョ',src:'niwa',big:['水','重攻撃術','ウィング'],plus:['flip','escape'],hp:100,atk:15,def:15,cards:[['poke',3],['inspire',0],['dfS',3]]},
+ {n:'ニワギョ',src:'niwa',big:['水','重攻撃術','ウィング'],plus:['flip','escape','rain'],hp:100,atk:15,def:15,cards:[['poke',3],['inspire',0],['dfS',3],['rain',2]]},
  {n:'タイヤレス',big:['インパルス','アクロバット'],plus:['pulp','rocket','moon','hook','flock'],hp:100,atk:15,def:15,cards:[['poke',3],['dfS',4],['dfL',1],['bilaster',2],['boomgun',1]]},
  {n:'E',hp:100,atk:15,def:15,cards:[['poke',3],['dfS',2],['dfL',1]]},
  {n:'F',hp:100,atk:15,def:15,cards:[['poke',2],['brace',2],['dfS',3],['dfL',1]]},
@@ -93,7 +93,7 @@ const ASK={1:{n:'即着雷',need:V(8),card:'sokuchaku'}};
    調整: v=効果の数値(可変値)。d=説明文(数値を変えたら文も直す)。
    追加: 行を1つ足す。効果そのものは、使う場所のコードに id で書いてある(banana・shoes・cat・ring・bell・wakizashi)。新しい id は効果のコードも要る。 */
 /* ナチュリファクト(旧レリック。遠征の間だけ持つ。重複不可)と、遠征中のステータスアップ(CRS.sb)。値は可変値 */
-const NR=[{id:'banana',n:'圧縮バナナ',d:'戦闘終了時にHPを60回復',v:V(60)},{id:'shoes',n:'快速シューズ',d:'1ターン目だけスタミナ+1',v:V(1)},{id:'cat',n:'まねきネコ',d:'戦闘終了時に養貨+2',v:V(2)},{id:'ring',n:'マッチングアプリング',d:'6・12・18…ターン目にスタミナ+1',v:V(6)},{id:'bell',n:'癒しの風鈴',d:'直前の敵ターンでHPが減らなければ、次のターン開始時に20回復',v:V(20)},{id:'wakizashi',n:'スーパー脇差',d:'通常攻撃の威力+10',v:V(10)},{id:'tutDummy',n:'ダミー',d:'',v:V(0),tut:1}];   // tut:1=チュートリアル専用(報酬・ショップに出ない。効果なし)
+const NR=[{id:'banana',n:'圧縮バナナ',d:'戦闘終了時にHPを20回復',v:V(20)},{id:'shoes',n:'快速シューズ',d:'1ターン目だけスタミナ+1',v:V(1)},{id:'cat',n:'まねきネコ',d:'戦闘終了時に養貨+2',v:V(2)},{id:'ring',n:'マッチングアプリング',d:'6・12・18…ターン目にスタミナ+1',v:V(6)},{id:'bell',n:'癒しの風鈴',d:'直前の敵ターンでHPが減らなければ、次のターン開始時に20回復',v:V(20)},{id:'wakizashi',n:'スーパー脇差',d:'通常攻撃の威力+10',v:V(10)},{id:'tutDummy',n:'ダミー',d:'',v:V(0),tut:1}];   // tut:1=チュートリアル専用(報酬・ショップに出ない。効果なし)
 /* ===== 【キャラ系 5/5】スカウトの個体値 SCOUT =====
    調整: box=ボックスの数。star=ステータスの星0〜3ごとの出やすさ(w)と上振れ%(c=中心, r=幅)。
    SCSP=スカウトで仲間になる敵の、味方版のステータス(キーは敵表のID。hp・atk・def)。載っていない敵は SPECIES_DEF の値(HP100・攻撃15・防御15)。名前は敵表の名前そのまま。持ちカード・ラベル・持ち味・アクティブスキルは、今は無し。 */
@@ -115,16 +115,17 @@ const T={
  sokuchaku:{n:'即着雷',k:'sm',ask:1,noRew:1,co:0,t:'s',pw:[1000],ops:[['tgt'],['hit']]},   // アクティブスキルの技(ASK から呼ぶ)。報酬・ショップには出ない
  junk:{n:'デブリ',k:'jk',co:1,pw:[],ops:[],lab:['妨害'],en:['vanish']},   // 妨害カード: 効果なし・コスト1・消滅付き(k:'jk'は色だけで、ルールには使わない)
  brace:{n:'身構え',k:'sm',lab:['コモン','試作','体術'],co:1,t:'b',pw:[30],ops:[['mv'],['block']]},
- inspire:{n:'ひらめき',k:'sm',lab:['コモン','試作','天稟'],co:0,pw:[],req:'ins1',ops:[['st','disc',2]]},   // 1ターン1回(全キャラ合計)
+ inspire:{n:'ひらめき',k:'sm',lab:['コモン','試作','天稟'],co:0,en:['vanish'],pw:[],req:'ins1',ops:[['st','disc',2]]},   // 1ターン1回(全キャラ合計)
  dfS:{n:'防御',k:'df',lab:['コモン','通常防御'],co:1,t:'b',pw:[100],ops:[['block']]},
  /* 新カード(all:1=全員共通で報酬・商人の候補に出る) */
  dam:{n:'止水壁',k:'df',lab:['コモン','試作','水'],co:4,t:'b',pw:[400],ops:[['blockKeep',0]]},
- pulp:{n:'パルプフォビア',k:'sm',lab:['コモン','試作','爪'],co:2,t:'s',pw:[500],ops:[['tgt'],['hit'],['lv','ddown',2,2,'パーティ']]},
+ pulp:{n:'パルプフォビア',k:'sm',lab:['コモン','試作','爪'],co:2,t:'s',pw:[350],ops:[['tgt'],['hit'],['lv','ddown',2,2,'パーティ']]},
  chain:{n:'チェーンライトニング',k:'sm',lab:['コモン','試作','ライトニング'],co:3,pas:1,pw:[],en:['vanish'],ops:[['pass','chain',10]]},
  wing:{n:'寧起性錬金の翼',k:'df',lab:['コモン','試作','ウィング'],co:1,t:'b',pw:[500],ops:[['block'],['enNext',4]]},
  discard:{n:'自己連続性の破棄',k:'sm',lab:['レア','試作','ブランチ'],co:1,pw:[],en:['vanish'],ops:[['shuf']]},
  dfL:{n:'防御大',k:'df',lab:['コモン','通常防御'],co:2,t:'b',pw:[240],ops:[['block']]},
- flameEdge:{n:'炎の刃角',k:'sm',lab:['コモン'],tut:1,en:['noStock'],co:2,t:'s',pw:[250],ops:[['tgt'],['staPw',500],['hit']]},   // チュートリアル専用(tut:1は報酬・ショップに出ない)。技威力%=500÷払う前のスタミナ(最低1)。pw[0]=250は初期値で、カード面を描くたびに、今のスタミナでの値に更新される
+ rain:{n:'通り雨',k:'sm',lab:['コモン'],co:1,t:'a',pw:[80],ops:[['ifSolo',['pwRate1',100]],['hit','敵全体']]},   // ニワギョ専用(例外+)。敵全体攻撃。敵が1体だけの時は威力2倍
+ flameEdge:{n:'炎の刃角',k:'sm',lab:['コモン'],en:['noStock'],co:2,t:'s',pw:[250],ops:[['tgt'],['staPw',500],['hit']]},   // チュートリアル専用(tut:1は報酬・ショップに出ない)。技威力%=500÷払う前のスタミナ(最低1)。pw[0]=250は初期値で、カード面を描くたびに、今のスタミナでの値に更新される
  focus:{n:'盟約',k:'sm',lab:['コモン','試作','プラズマ火炎'],co:1,pw:[],ops:[['nx','focus',1]]},   // 盟約: 次の攻撃1回に+50%(NEXT表のfocus)
  flip:{n:'スルースキル',k:'sm',lab:['コモン','試作','慧眼'],co:0,pw:[],ops:[['mv']]},   // スルースキル: 選んだ列の一番下を捨てる
   upT:{n:'増強Lv1(試)',k:'sm',co:0,pw:[],lab:['コモン'],ops:[['lv','up',1,3]]},
@@ -229,6 +230,7 @@ const CTX={
  put:['フィールド{段}段目に{カード}{枚}枚を','加える'],put補足:'使い捨て。押し出されたカードは隠れ列へ',
  ench:['{場所}に{名前}を{ターン}','付与する'],ench全:'フィールドの全カード',enchランダム:'フィールドのランダムなカード{枚}枚',enchターン:'{ターン}ターン',
  ifTurn威力:['ターン{ターン}以降に使うと、ダメージが元の{倍}倍に','なる'],ifTurn威力補足:'次にプレイするまで',
+ ifSolo:['敵が1体だけの時、ダメージが2倍に','なる'],
  ifTurn:['ターン{ターン}以降に使うと、追加効果({名前})が','出る'],
  endSt:['自パーティの{名前}状態をすべて','終了する'],
  later:['次の自ターン開始時にバリア{数}を','得る'],
@@ -270,13 +272,13 @@ const ENEMY={
  /* 2層の敵(仮称)。ops: ['block','自身',出力%]=その敵が自分にバリア、['hit','パーティ',回数,威力%]=威力%を省くと行動のpwを使う。id/nx=「この行動の次のターンは必ずnxの行動」(times:0の行動は、nxからだけ出る。first:1の行動は戦闘の1ターン目に出る)。startBl=戦闘開始時に張るバリア出力%。noScout=スカウト対象にならない(種族データがまだないため) */
  niwa:{n:'ニワギョ',hp:350,atk:30,def:30,pt:5,acts:[{id:'n1',n:'攻撃',pw:100,first:1,nx:'n2',ops:HIT},{id:'n2',n:'連撃',pw:70,cnt:2,nx:'n3',ops:[['hit','パーティ',2]]},{id:'n3',n:'防御',nx:'n1',ops:[['block','自身',100]]}]},   // ①技威力100 → ②技威力70×2 → ③バリア出力100 → ①… の順。強さ点ptは仮
  EV:{n:'敵EV(仮)',hp:230,atk:35,def:20,pt:10,acts:[{id:'e1',n:'攻撃',pw:100,ops:HIT},{id:'e2',n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{id:'e3',n:'防御+攻撃',pw:50,ops:[['block','自身',150],['hit','パーティ']]}]},
- LJ:{n:'敵LJ(仮)',hp:40,atk:21,def:10,pt:5,startBl:500,acts:[{id:'l1',n:'防御',ops:[['block','自身',500]]},{id:'l2',n:'防御+攻撃',pw:100,ops:[['block','自身',500],['hit','パーティ']]},{id:'l3',n:'防御+溜め',nx:'l4',ops:[['block','自身',350]]},{id:'l4',n:'溜め攻撃',times:0,pw:500,ops:HIT}]},
+ LJ:{n:'敵LJ(仮)',hp:100,atk:21,def:15,pt:5,startBl:500,acts:[{id:'l1',n:'防御',ops:[['block','自身',500]]},{id:'l2',n:'防御+攻撃',pw:100,ops:[['block','自身',500],['hit','パーティ']]},{id:'l3',n:'防御+溜め',nx:'l4',ops:[['block','自身',350]]},{id:'l4',n:'溜め攻撃',times:0,pw:500,ops:HIT}]},
  /* 1層後半の敵(2026-12-19。ユーザーが「自由に」と任せた。名前・数値はClaudeが決めた仮)。敵の妨害ops: ['ench',付与ID,枚数,絞り込み]=フィールドのカードに付与 */
  KR:{n:'敵KR(仮)',noScout:1,hp:180,atk:32,def:10,pt:7,acts:[{n:'重圧',ops:[['ench','costUp1',2,'全']]},{n:'攻撃',pw:100,ops:HIT},{n:'攻撃+重圧',pw:60,ops:[['ench','costUp1',1,'オフェンス'],['hit','パーティ']]}]},   // コスト増加
  MN:{n:'敵MN(仮)',noScout:1,hp:150,atk:35,def:5,pt:6,acts:[{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]}]},   // 攻撃カードのダメージ減少
  ZP:{n:'敵ZP(仮)',noScout:1,hp:170,atk:30,def:20,pt:7,acts:[{n:'呪詛',ops:[['ench','recoil10',2,'ディフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'防御',ops:[['block','自身',150]]}]},   // 防御カードに反動
- spider:{n:'先端性スパイダラス',hp:220,atk:35,def:35,pt:5,tr:[['autoCounter',20]],acts:[{id:'a1',n:'攻撃',pw:100,ops:HIT},{id:'a2',n:'なにもしない',ops:[]},{id:'a3',n:'回復',ops:[['eheal','自身',25]]},{id:'a4',n:'バフ',ops:[['st','acUp',1,'自身']]}]},
- merry:{n:'メリーバッド',hp:100,atk:10,def:5,pt:5,tr:[['regen',100]],acts:[{id:'m1',n:'攻撃',pw:100,ops:HIT},{id:'m2',n:'なにもしない',times:2,ops:[]}]},
+ spider:{n:'先端性スパイダラス',hp:220,atk:35,def:35,pt:5,tr:[['autoCounter',20]],acts:[{id:'a1',n:'攻撃',pw:100,ops:HIT},{id:'a2',n:'ドレイン',pw:160,ops:[['drain']]},{id:'a4',n:'バフ',ops:[['st','acUp',1,'自身']]}]},
+ merry:{n:'メリーバッド',hp:75,atk:10,def:5,pt:5,tr:[['regen',100]],acts:[{id:'m1',n:'攻撃',pw:100,ops:HIT},{id:'m2',n:'なにもしない',times:2,ops:[]}]},
  volta:{n:'電堆貝ボルタ',hp:80,atk:30,def:40,pt:3,tr:[['startDown',1,1],['social']],acts:[{id:'v1',n:'ビリビリ',ops:[['add','biri']]},{id:'v2',n:'攻撃',pw:100,ops:HIT},{id:'v3',n:'防御',ops:[['block','自身',1000],['skip']]}]},
  /* 2層・3層の敵(2026-12-19。ユーザーが案を承認。数値はClaudeが決めた仮)。封印を使う敵はLKだけ */
  QS:{n:'敵QS(仮)',noScout:1,hp:200,atk:30,def:25,pt:5,acts:[{id:'q1',n:'バリア+攻撃',pw:70,nx:'q2',ops:[['block','自身',150],['hit','パーティ']]},{id:'q2',n:'疲労',pw:50,nx:'q1',ops:[['lv','fatigue',1,1,'パーティ'],['hit','パーティ']]}]},   // 2ターンに1回Lv1疲労
@@ -326,8 +328,8 @@ const PSP={slime:{n:'セル召喚',ops:[['summon','slimeS',2]]}};   // 敵ごと
            evRate=イベントスポットの割合(ボス直前の休憩とボスを除く全スポットに対する割合。四捨五入した個数を、戦闘スポットから置き換える)。evFrom=イベントが出る最初の階(1始まり)。
            show=マップ詳細で敵を見せるか(下の注釈) */
 const EXP={enc:{
- 1:{f:[['B','B'],['B','slime'],['B','buta','buta'],['slime','buta','buta'],['cult']],
-    b:[['EV','LJ'],['EV','EV'],['LJ','LJ'],['KR','MN'],['MN','ZP'],['KR','ZP'],['EV','ZP'],['LJ','KR'],['EV','MN']]},
+ 1:{f:[['B','B'],['B','buta','buta'],['slime'],['cult']],
+    b:[['EV','EV'],['KR','MN'],['MN','ZP'],['KR','ZP'],['EV','ZP'],['EV','MN'],['LJ']]},
  },
  pick:{2:{n:2,areas:[['volta','spider','QS'],['merry','BR','TR']]},3:{n:2,areas:[['mole','moth','WA'],['jelly','PL','RV'],['mole','LK','DS']]}},   // areas=エリアごとの候補(前→後の順)。エリアの段数は等分で、割り切れない分は後ろのエリアに1段ずつ足す(8段÷3=2・3・3)
    // 3層: 3層の敵から、違う種類を2枠   // 枠方式の層: pool(候補の種類)から、違う種類をn枠ぶん抽選(前半・後半とも同じ)。2層は雑魚の2枠
@@ -560,6 +562,7 @@ const OPS={
   later:x=>{(G.later=G.later||[]).push({v:amt(x.c,true)})},   // 次の自ターン開始時に同じバリアを得る
   blockPlayed:(x,k)=>gain(P,blkPlayed(x.c,k)),   // このターンにプレイしたコスト3以上のカード数×k のバリア出力
   dot:(x,n)=>{const d={e:x.e,n:nv(n)-1,v:amt(x.c,false),fresh:1};(G.dots=G.dots||[]).push(d);recv(x.e,d.v,'nonAtk')},   // プレイ時に1回、以降の敵ターン開始時に1回ずつ(非アタック性。重ねると別々に数える)
+  drain:(x)=>{const e=x.e;let d=rd(eatk(e,{pw:V(160)})*takenBox(P));const a=Math.min(P.bl,d);P.bl-=a;d-=a;if(P.pb&&P.pb.length){P.pb.forEach(q=>{const b=Math.min(q.n,d);q.n-=b;d-=b});P.pb=P.pb.filter(q=>q.n>0)}if(d>0&&!e.dead)e.hp=Math.min(e.mhp,e.hp+d);emit('drain',{e,d})},   // ドレイン: プレイヤーを攻撃し、バリアで防がれなかった分(HPに入るはずだった分)は、プレイヤーに入らず敵の回復になる(最大HPまで)。威力160%
   seal:(x,n=2)=>{const a=Z.lane.map((_,j)=>j).filter(j=>!sealed(j));if(!a.length)return 0;const j=a[rand()*a.length|0];G.seal[j]=nv(n);G.msg=(j+1)+'列が封印された!'},   // レーン封印: ランダムな1レーンを、nターン(プレイヤーのターン数)封印する(既定2)
   smash:(x,n,f)=>{const a=LVL().flat().filter(c=>fOK(c,f));sh([...a]).slice(0,nv(n)).forEach(c=>{const j=c.col;toDisc(c);emit('effDisc',c);refill(j)})},   // カード破壊: フィールドのランダムなn枚を強制的に捨てる(誘爆は働かない)。絞り込みfはenchと同じ
   purge:(x,k)=>{LVL().forEach((L,j)=>{const a=L.filter(c=>isLab(c,k));a.forEach(c=>move(c,'gone'));a.forEach(()=>refill(j))})},   // フィールド全体の、ラベルkのカードを全部消滅させる
@@ -593,6 +596,7 @@ const OPS={
   for(let i=0;i<m;i++){if(mode=='rnd')got.push(a.splice(rand()*a.length|0,1)[0]);else{const j=zone!='捨て札'?await tpCard('カードを選ぶ('+(i+1)+'/'+m+')',a.map(o=>o.c),!!cancel):await choose('カードを選ぶ('+(i+1)+'/'+m+')',a.map((o,q)=>({t:(o.j==null?'':(o.j+1)+'列'+(o.d+1)+'段: ')+o.c.n,v:q})),!cancel);if(j==null)return 0;got.push(a.splice(j,1)[0])}}
   for(const o of got){x.k=o.c;await OPS[out[0]](x,...out.slice(1).map(nv))}},   // selは全部選んでから出力する(キャンセルすると何も起きずカード不発)
  toDeck:x=>{const c=x.k;move(c,'deck');const d=Z.deck;d.splice(d.indexOf(c),1);d.splice(rand()*(d.length+1)|0,0,c);fillVac()},   // x.k(選ばれたカード)を山札のランダムな位置に加え、場に空きがあれば補充する
+ ifSolo:async(x,out)=>{if(alive().length==1){x.k=x.c;await OPS[out[0]](x,...out.slice(1).map(nv))}},   // 生きている敵が1体だけなら、このカード自身に出力の部品を出す(通り雨)
  ifTurn:async(x,n,out)=>{if(G.turn>=nv(n)){x.k=x.c;await OPS[out[0]](x,...out.slice(1).map(nv))}},   // ターンがn以上なら、このカード自身に出力の部品を出す
  endSt:(x,tag,t)=>TG(x,t,'パーティ').forEach(o=>{Object.keys(o.st).forEach(id=>{if(ST[id]&&(ST[id].tag||[]).includes(tag))delete o.st[id]});Object.keys(o.st.nx||{}).forEach(id=>{if((NEXT[id].tag||[]).includes(tag))delete o.st.nx[id]})}),   // タグ(例:'バフ')が付いた状態を終了させる
  pw:(x,n)=>{const v=x.k.pw[0];if(v)v.m.push(n)},   // x.k(選ばれたカード)の威力を+n%(マイナスで下げる)。その戦闘中ずっと
@@ -739,7 +743,7 @@ const chainFire=c=>{if(!G.pas||isSp(c)||c.pas)return;G.pas.forEach(p=>{if(p.id==
 async function playFree(c,e,ov){if(c.z!='lane'||!canUse(c))return;const j=c.col,pc=G.pc;toUsed(c);refill(j);PRE=e&&!e.dead?e:null;G.pc=0;G.ovEn=c.allE?(ov||0):0;try{await useCard(c)}finally{G.ovEn=0;PRE=null;G.pc=pc}}   // フィールドのカードを、スタミナを使わずにプレイする(カチコミ・実力行使)。ov=コストALLを何スタミナとして扱うか
 async function bomb(c){if(!hasE(c,'bomb'))return;const pc=G.pc;G.pc=0;try{if(await useCard(c))toUsed(c)}finally{G.pc=pc}}   // 誘爆: カードの効果(スライド以外)で捨てられたら、スタミナを使わずにプレイされ、捨てられる(消滅付きは消滅)
 async function dotsTick(){const a=G.dots||[];for(const d of a){if(d.fresh){d.fresh=0;continue}if(!d.e.dead&&d.n>0){recv(d.e,d.v,'nonAtk');d.n--}}G.dots=a.filter(d=>d.n>0&&!d.e.dead)}   // 硝炎: プレイしたターンの次のターンから、敵ターン開始時に1回ずつ
-async function stringsFire(){const n=(G.pas||[]).filter(p=>p.id=='strings').length;for(let i=0;i<n;i++){const a=LVL().map(L=>L[0]).filter(c=>c&&!hasE(c,'keep'));if(!a.length)break;const k=await tpCard('維持を1ターン付与するカードを選ぶ(1枚まで。付与しないなら取り消し)',a,true);if(k==null)continue;a[k].en.push('keepT')}}   // 吊り糸: 自ターン終了時、フィールド1段目のカード1枚までに維持(1ターン)を付与
+async function stringsFire(){const n=(G.pas||[]).filter(p=>p.id=='strings').length;for(let i=0;i<n;i++){const a=LVL().map(L=>L[0]).filter(c=>c&&!hasE(c,'keep'));if(!a.length)break;const k=await tpCard('維持を1ターン付与するカードを選ぶ(1枚まで)',a,'維持しない');if(k==null)continue;a[k].en.push('keepT')}}   // 吊り糸: 自ターン終了時、フィールド1段目のカード1枚までに維持(1ターン)を付与
 async function useCard(c,tl=-1){const pv=PLAYING;PLAYING=c;try{const r=await run(c.ops,{c,tl});if(r){emit('used',c);chainFire(c);{const rc=(c.en||[]).reduce((a,k)=>a+(ENCH[k].rc||0),0);if(rc>0)recv(P,rc,'recoil',1)}if(!isSp(c)){if(c.allE||val(c.co)>=3)G.p3=(G.p3||0)+1;if(!c.pas)G.polDone=1}await beat('card',c)}if(r)stripTmp(c);else c._u=0;return r}finally{PLAYING=pv}}
 async function take(l,mode){const c=Z.lane[l][0];if(!c||sealed(l))return;
  const co=cost('take',c),d=P.st.disc;
@@ -802,7 +806,8 @@ const eDmg=(e,q,a)=>rd(eatk(e,q[3]!=null?{pw:V(q[3])}:a)*takenBox(P));   // 敵�
 const eTotal=()=>alive().reduce((s,e)=>s+(e.st.idle?0:eviews(e).reduce((t,v)=>t+(v.sk||!v.act?0:(v.act.ops||[]).reduce((u,q)=>u+(q[0]=='hit'&&q[1]=='パーティ'&&(q[3]!=null||v.act.pw)?eDmg(v,q,v.act)*(typeof q[2]=='number'?q[2]:1):0),0)),0)),0);   // 今のターンの敵全員の総攻撃ダメージ(複数回攻撃・敵パーティの全メンバーを合算)
 const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   if(k=='hit'){const n=typeof q[2]=='number'?q[2]:1;if(q[3]!=null||a.pw)p.push('ダメージ '+eDmg(e,q,a)+(n>1?'×'+n:''))}
-  else if(k=='block'){if(q[2]!=null||a.pw)p.push('バリア '+pow(e.def,q[2]!=null?V(q[2]):a.pw))}
+  else if(k=='block'){if(q[2]!=null||a.pw)p.push('バリアを張る +'+pow(e.def,q[2]!=null?V(q[2]):a.pw))}
+  else if(k=='drain')p.push('ドレイン '+pow(e.atk,V(160),mulBox(e,null),e.xa||0)+'(HPに入る分を吸収)')
   else if(k=='eheal')p.push('回復 '+q[2]+'%');
   else if(k=='add'||k=='addDeck')p.push(T[q[1]].n+(q[2]||1)+'枚');
   else if(k=='st')p.push((q[1]=='ritual'?'毎ターン攻撃力+':q[1]+'+')+q[2]);
@@ -816,7 +821,7 @@ const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entrie
 const askBar=()=>{const a=PARTY.filter(o=>ASK[o]);if(!a.length)return '';return '<div class="g3" style="margin-top:4px">'+a.map(o=>{const k=ASK[o],n=RUN.ask[o]||0,full=n>=val(k.need);return '<button class="c big" '+(full?'data-sel="p:'+o+'"':'disabled')+' style="min-height:44px">'+k.n+'<br>'+n+'/'+val(k.need)+'</button>'}).join('')+'</div>'};   // アクティブスキルのボタン(ストックの下)。チャージが満タンの時だけ押せる(明るくなる)
 function render(){
  let h='<div class="hd"><span>総HP '+P.hp+'/'+maxHp()+'</span><span>バリア '+P.bl+(pbSum()?'+持続'+pbSum():'')+'</span><b>E '+G.en+'/'+val(CFG.en)+'</b><span>T'+G.turn+'</span><span>敵の総攻撃 '+eTotal()+'</span>'+(G.es[0]&&(G.es[0].lab||[]).length?'<span>'+G.es[0].lab.join('・')+'</span>':'')+lvUI(P)+(P.st.disc?'<span>取得コスト-'+P.st.disc+'中</span>':'')+Object.keys(P.st.nx||{}).map(id=>'<span>'+NEXT[id].n+'中(残'+P.st.nx[id]+')</span>').join('')+'</div>';
- h+='<div class="g2">'+G.es.map(e=>'<div data-uid="'+e.uid+'" data-en="'+e.uid+'" class="p'+(e.dead?' dead':'')+'">'+e.n+' HP '+e.hp+'/'+e.mhp+(e.dead?'':(stTxts(e,true).length?'<br>'+stTxts(e,true).join('・'):''))+'<br>'+(e.dead?'撃破':'次: '+eNext(e))+'</div>').join('')+'</div>';
+ h+='<div class="g2">'+G.es.map(e=>'<div data-uid="'+e.uid+'" data-en="'+e.uid+'" class="p'+(e.dead?' dead':'')+'"><b>'+e.n+'</b> HP '+e.hp+'/'+e.mhp+(e.dead?'<br>撃破':(stTxts(e,true).length?'<div class="lg">状態: '+stTxts(e,true).map(t=>t.replace(/^バリア /,'現在バリア ')).join('・')+'</div>':'')+'<div style="margin-top:3px;padding:2px 5px;border-left:4px solid #e60;background:#e602;border-radius:3px">▶ 次の行動: '+eNext(e)+'</div>')+'</div>').join('')+'</div>';
  h+='<div id="fld" class="g5" style="grid-template-columns:repeat('+val(CFG.cols)+',1fr)">';
  for(let r=val(CFG.rows)-1;r>=0;r--)for(let l=0;l<val(CFG.cols);l++){const c=Z.lane[l][r],sl=sealed(l);
   h+=c?'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'" class="c '+(c.cc||c.k)+(r||sl?' dis':' bt')+'" '+(r||sl?'':'data-sel="f:'+l+'"')+(sl?' style="opacity:.45"':'')+'>'+(sl?'🔒残'+G.seal[l]+'T<br>':'')+clF(c)+'</button>':'<div class="c e"></div>'}
@@ -1021,7 +1026,7 @@ function courseEnd(){if(TUT&&CRS.tut!=null){tutEnd();return}   // チュート�
 const rewUI=()=>'<div class="lg">報酬率 '+rd(G.rt*100)+'% / 養貨 +'+G.cn+'(合計 '+CRS.coin+') / 遠征XP +'+G.xg+' / レア率 '+rd(G.rp*100)+'%</div>'+'<div style="margin:8px 0;font-weight:700">報酬を選ぶ</div>'+G.rew.map((r,i)=>{const c=r.c;return '<button class="c '+(c.cc||c.k)+'" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew('+i+')">'+cl(c)+' ×'+r.n+'</button>'}).join('')+'<button class="p" style="margin:3px 0" onclick="pickRew(-1)">取らない</button>';
 const pickRew=i=>{if(i>=0){const r=G.rew[i];for(let j=0;j<r.n;j++)deckAdd(r.id,r.o,'報酬')}if(rand()<val(R2.p)){const o=mkRew2();if(o.length){G.rew=null;G.rew2=o;render();return}}toSc()};
 /* ===== スカウト(段階1): 倒した敵が個体値つきで報酬画面に並び、ボックス(CRS.box)に入れる。コースクリアで全員入手(仮の確定成功。ガチャは次の段階)。持ち味は枠だけ(tr=[])。新しい種類は持ちカード・アクティブスキルなし、ステータスは SCSP(無ければ SPECIES_DEF) ===== */
-const scCand=()=>G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noScout).map(m=>rollInd(m.id,EPT.strong)):ENEMY[e.id].noScout?[]:[rollInd(e.id)]);   // 敵パーティは4体それぞれがスカウト候補(星が出やすい)   // スカウト対象=倒した敵。敵表で noScout:1 の敵は除く
+const scCand=()=>{const seen=new Set();return G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noScout).map(m=>rollInd(m.id,EPT.strong)):ENEMY[e.id].noScout?[]:[rollInd(e.id)]).filter(d=>seen.has(d.id)?false:(seen.add(d.id),true))};   // 同じ種類の敵は、何体倒しても候補は1体(ボルタ3体など)。   // 敵パーティは4体それぞれがスカウト候補(星が出やすい)   // スカウト対象=倒した敵。敵表で noScout:1 の敵は除く
 const rollInd=(id,bo=1)=>{const S=SCOUT.star,W=S.map((x,k)=>val(x.w)*(k?bo:1)),tot=W.reduce((a,x)=>a+x,0),up={},st={};   // HP・攻撃力・防御力それぞれで星(0〜3)を抽選し、その星の上振れを振る
  ['hp','atk','def'].forEach(x=>{let r=rand()*tot,k=0;while(k<S.length-1&&r>=W[k]){r-=W[k];k++}st[x]=k;up[x]=Math.round((val(S[k].c)+(rand()*2-1)*val(S[k].r))*10)/10});
  return {id,n:ENEMY[id].n,star:st.hp+st.atk+st.def,st,up,tr:[]}};
@@ -1136,10 +1141,11 @@ function doStock(i){const s=SEL2;SEL2=null;A('t',s.i,Z.hand[i]?['q',i]:'h',s)}
 /* --- 使用中の追加選択(敵 / 場のカード) --- */
 function tpShow(msg){tpHide();const b=document.createElement('div');b.id='tpBar';b.textContent=msg;document.body.append(b);
  if(PLAYING){XC[PLAYING.uid]=PLAYING;const p=document.createElement('div');p.id='tpPeek';p.dataset.lp=PLAYING.uid;p.innerHTML='<b>'+PLAYING.n+'</b><br>'+fx(PLAYING);document.body.append(p)}
+ if(TP&&TP.cancel&&TP.mode=='card'){const k=document.createElement('button');k.id='tpSkip';k.className='p';k.textContent=TP.skip;k.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:26;min-width:60%;text-align:center;font-weight:700;border:2px solid var(--fg)';k.onclick=tpCancel;document.body.append(k)}
  applySel();tpMark()}
-function tpHide(){['tpBar','tpPeek'].forEach(id=>{const o=$i(id);if(o)o.remove()});setHover(null)}
+function tpHide(){['tpBar','tpPeek','tpSkip'].forEach(id=>{const o=$i(id);if(o)o.remove()});setHover(null)}
 function tpEnemy(){return new Promise(res=>{TP={mode:'enemy',res};tpShow('対象の敵を押したまま動かして、離した敵に決定')})}
-function tpCard(msg,cards,cancel){return new Promise(res=>{TP={mode:'card',res,cards,cancel};tpShow(msg+'(場のカードをタップ)')})}
+function tpCard(msg,cards,cancel){return new Promise(res=>{TP={mode:'card',res,cards,cancel:!!cancel,skip:typeof cancel=='string'?cancel:'やめる'};tpShow(msg+'(場のカードをタップ)')})}
 function tpEnd(v){const r=TP.res;TP=null;tpHide();tpMark();applySel();r(v)}
 function tpCancel(){TCX=1;tpEnd(null)}
 function tpTap(t){
@@ -1260,6 +1266,7 @@ const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
  if(k=='nx'){add('盟約');return R(tp(CTX.nx,{割合:pct(val(NEXT[q[1]].mul)),回:q[2]}))}
  if(k=='put'){add('使い捨て');return R(tp(CTX.put,{段:q[3],カード:T[q[1]].n,枚:q[2]}),CTX.put補足)}
  if(k=='ench'){const e=ENCH[q[1]],nm=ENN[q[1]]||e.n;add(nm);return R(tp(CTX.ench,{場所:q[2]=='全'?CTX.ench全:tf(CTX.enchランダム,{枚:q[2]}),名前:nm,ターン:e.dur?tf(CTX.enchターン,{ターン:e.dur}):''}))}
+ if(k=='ifSolo')return R(tp(CTX.ifSolo,{}));
  if(k=='ifTurn'){const o=q[2];return o[0]=='pwRate1'?R(tp(CTX.ifTurn威力,{ターン:q[1],倍:1+o[1]/100}),CTX.ifTurn威力補足):R(tp(CTX.ifTurn,{ターン:q[1],名前:o[0]}))}
  if(k=='endSt')return R(tp(CTX.endSt,{名前:q[1]}));
  if(k=='later')return R(tp(CTX.later,{数:amt(c,true)}));
