@@ -971,7 +971,7 @@ function mapUI(){const e=CRS.ex;e.scr='map';exDraw();const M=e.M,nf=e.f+1,ok=e.f
  M.forEach((row,f)=>row.forEach((n,i)=>{n.nx.forEach(j=>{const m=M[f+1][j],on=f==e.f&&i==e.i,past=pth.some((q,k)=>q[0]==f&&q[1]==i&&pth[k+1]&&pth[k+1][1]==j);ln+='<line x1="'+X(n)+'" y1="'+Y(f)+'" x2="'+X(m)+'" y2="'+Y(f+1)+'" stroke-width="'+(on||past?3:1.5)+'" opacity="'+(on?1:past?.8:.35)+'"/>'});
   const go=f==nf&&ok.includes(i),cur=f==e.f&&i==e.i;
   bt+='<button class="p" style="position:absolute;left:'+X(n)+';top:'+Y(f)+'px;transform:translate(-50%,-50%);width:44px;height:44px;font-size:22px;text-align:center;padding:0;'+(go?'border:3px solid var(--fg);':'opacity:.4;')+(cur?'background:#8884;':'')+(sel&&sel[0]==f&&sel[1]==i?'outline:3px solid #e60;':'')+'" onclick="exSel('+f+','+i+')">'+ICON[n.t]+'</button>'}));
- panel(h+'<div style="position:relative;height:'+R*H+'px;margin:8px 0"><svg style="position:absolute;left:0;top:0;width:100%;height:100%" stroke="currentColor" fill="none">'+ln+'</svg>'+bt+'</div><div class="lg">'+U.凡例+'</div>'+exSheet())}
+ panel(h+'<div style="position:relative;height:'+R*H+'px;margin:8px 0"><svg style="position:absolute;left:0;top:0;width:100%;height:100%" stroke="currentColor" fill="none">'+ln+'</svg>'+bt+'</div><div class="lg">'+U.凡例+'</div>'+exSheet()+quitBtn())}
 const exGo=i=>{exEnter(i);nextStage()};
 const exNext=()=>{G.scv=null;const e=CRS.ex;e.L++;e.sel=null;e.M=genMapEs(e.L);e.f=-1;e.i=-1;e.t=null;e.path=[];e.seen=null;mapUI()};   // 進む: HP・養貨・山札・ボックスはそのまま次の層へ
 const courseFin=()=>{if(TUTP&&!(CRS&&CRS.ex))TUTP=null;G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;const X=UTX.遠征;G.over=(x?(x.L<EXP.layers?X.帰還:X.クリア)+'<div class="lg">'+tf(X.養貨,{数:CRS.coin})+'</div>':X.コースクリア)+'<div class="lg">'+tf(X.XP,{数:xg,所持:GR.xp})+'</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};
@@ -1330,11 +1330,15 @@ const uiSkills=()=>{let h='<h4 style="margin:8px 0 2px">アクティブスキル
 let STAB=0;const STABS=['状態','持ち物','デッキ','技・カード説明'];
 const stHtml=()=>{CDL.length=0;const h4=t=>'<h4 style="margin:10px 0 2px">'+t+'</h4>';
  const body=STAB==0?h4('パーティ')+uiHp()+uiParty()+h4('バフ・デバフ')+uiBuff():STAB==1?h4('持ち物')+uiRes()+h4('果実')+uiFr()+h4('ナチュリファクト')+uiNR():STAB==2?h4('カードデッキ')+uiDeck():uiSkills();
- return '<div style="max-width:480px;margin:0 auto;padding:0 8px calc(24px + env(safe-area-inset-bottom,0px))"><div style="position:sticky;top:0;background:var(--bg);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;display:flex;gap:4px;z-index:2">'+STABS.map((t,i)=>'<button class="p" style="flex:1;padding:6px 2px;'+(i==STAB?'font-weight:700;border:2px solid var(--fg)':'')+'" onclick="stGo('+i+')">'+t+'</button>').join('')+'<button style="padding:6px 12px" onclick="stClose()">✕</button></div>'+body+'</div>'};
+ return '<div style="max-width:480px;margin:0 auto;padding:0 8px calc(24px + env(safe-area-inset-bottom,0px))"><div style="position:sticky;top:0;background:var(--bg);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;display:flex;gap:4px;z-index:2">'+STABS.map((t,i)=>'<button class="p" style="flex:1;padding:6px 2px;'+(i==STAB?'font-weight:700;border:2px solid var(--fg)':'')+'" onclick="stGo('+i+')">'+t+'</button>').join('')+'<button style="padding:6px 12px" onclick="stClose()">✕</button></div>'+body+quitBtn()+'</div>'};
 const stRender=()=>{document.getElementById('stPanel').innerHTML=stHtml()};
 const stOpen=()=>{document.getElementById('stPanel').style.display='block';stRender()};
 const stGo=i=>{STAB=i;stRender()};
 const stClose=()=>{document.getElementById('stPanel').style.display='none'};
+/* ホームに戻る(中断): 確認のあと、報酬なしで戻る。遠征・戦闘の途中経過は捨てる(養貨・XP・果実・カードは持ち帰らない)。出す場所は状況パネルと遠征マップ */
+const canQuit=()=>!TUT&&((G&&!G.over)||CRS);
+const quitBtn=()=>canQuit()?'<button class="p" style="margin:8px 0;width:100%;text-align:center" onclick="goHome()">ホームに戻る(報酬なし)</button>':'';
+function goHome(){if(!confirm('ホームに戻りますか？\nここまでの報酬は受け取れません。'))return;stClose();busy=false;home()}
 /* ===== 図鑑の画面(ホーム→図鑑)。敵・ナチュリファクト・味方・カードの4タブ。記録は 33_dex.js の DEX(出会ったもの・入手したもの)。
    まだ出会っていないものは「？？？」。味方は、持っている個体(UNITS)の種族を出会ったものとする ===== */
 let DXT='enemy';   // 開いているタブ
