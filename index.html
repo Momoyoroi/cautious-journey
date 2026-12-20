@@ -1338,7 +1338,10 @@ const stClose=()=>{document.getElementById('stPanel').style.display='none'};
 /* ホームに戻る(中断): 確認のあと、報酬なしで戻る。遠征・戦闘の途中経過は捨てる(養貨・XP・果実・カードは持ち帰らない)。出す場所は状況パネルと遠征マップ */
 const canQuit=()=>!TUT&&((G&&!G.over)||CRS);
 const quitBtn=()=>canQuit()?'<button class="p" style="margin:8px 0;width:100%;text-align:center" onclick="goHome()">ホームに戻る(報酬なし)</button>':'';
-function goHome(){if(!confirm('ホームに戻りますか？\nここまでの報酬は受け取れません。'))return;stClose();busy=false;home()}
+function goHome(){if($i('ovQuit'))return;   // 確認は画面内のダイアログ(ブラウザの confirm は、埋め込み表示などでは出ないことがあるため使わない)
+ const o=document.createElement('div');o.id='ovQuit';o.style.cssText='position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:center;justify-content:center';
+ o.innerHTML='<div style="background:var(--bg);color:var(--fg);border:2px solid var(--fg);border-radius:10px;padding:16px;width:80%;max-width:320px;text-align:center"><div style="margin-bottom:12px;font-weight:700">ホームに戻りますか？</div><div class="lg" style="margin-bottom:14px">ここまでの報酬は受け取れません。</div><div style="display:flex;gap:8px"><button class="p" style="flex:1;text-align:center" id="qNo">やめる</button><button class="p" style="flex:1;text-align:center;font-weight:700" id="qYes">戻る</button></div></div>';
+ document.body.append(o);$i('qNo').onclick=()=>o.remove();$i('qYes').onclick=()=>{o.remove();stClose();busy=false;home()}}
 /* ===== 図鑑の画面(ホーム→図鑑)。敵・ナチュリファクト・味方・カードの4タブ。記録は 33_dex.js の DEX(出会ったもの・入手したもの)。
    まだ出会っていないものは「？？？」。味方は、持っている個体(UNITS)の種族を出会ったものとする ===== */
 let DXT='enemy';   // 開いているタブ
