@@ -344,7 +344,7 @@ const COURSE_N=2;   // 通常戦闘(b)でPOOLからランダムに出る敵の�
 /* ===== 【システム系 1/9】戦闘の基本設定 CFG =====
    調整(すべて可変値): focus=盟約の上乗せ(+50%) / shufN=全シャッフルが押せるフィールド枚数の上限 / en=1ターンのスタミナ / hand=ストックの数
                        / cols=フィールドの列数 / rows=フィールドの段数 / bmul=バリアの倍率 / step=未使用 */
-const CFG={focus:V(.5),shufN:V(6),en:V(8),hand:V(2),cols:V(5),rows:V(3),step:V(.1),bmul:V(1)};   // hand=ストックの数
+const CFG={focus:V(.5),shufN:V(6),en:V(6),hand:V(2),cols:V(5),rows:V(3),step:V(.1),bmul:V(1)};   // hand=ストックの数
 /* ===== 【システム系 2/9】状態表 ST と 付与表 ENCH =====
    調整: ST=状態の重ね方(stack)と消えるタイミング(end)。ENCH=カードへの付与(コスト減少・消滅・維持など)。
    新しい状態・付与を使うには、効果を起こすコード(08_status.js・12_field.js など)も要る。 */
