@@ -431,7 +431,7 @@ const FR={k:{hp:{n:'HPの果実',p:V(10)},atk:{n:'攻撃力の果実',p:V(8)},de
 /* 個体ごとの状態は UNITS[i].gr {lv:レベル, ns:{hp,atk,def}=ステータスに使ったNP, cl:{カードID:強化回数}, cc:{カードID:設定枚数}, cs:カード強化に使ったNP}。育成後のステータスは CH[i][hp/atk/def].m に入れて、基準値(b)と分けている */
 const GR={xp:0,from:'home',
  lvCost:[10,12,14,16,18,20,23,26,29,32,36,40,44,48,53,58,63,68,74,80],   // Lv0→1, 1→2 … の必要XP。表の長さがレベル上限(仮20)
- g:V(1.05),npLv:V(3),coef:V(.3),   // g=1Lvごとの HP・攻撃力・防御力の倍率(仮) / npLv=1Lvごとに得るNP(仮) / coef=NP強化の特化係数(ステータスの倍率=1+coef×(そのステータスに使ったNP÷これまでに得た全NP))
+ g:V(1.05),npLv:V(3),coef:V(.3),   // g=1Lvごとの HP・攻撃力・防御力の倍率(仮) / npLv=1Lvごとに得るNP(仮) / coef=NP強化の特化係数(ステータスの倍率=1+coef×(そのステータスに使ったNP÷上限レベルまでに得られるNP合計(定数)))
  npc:{common:[2,3,4,5,6],rare:[3,4,5,6,7]}};   // カード強化の必要NP(その個体のカード強化の合計回数の順。表の長さが上限。仮)
 /* ===== 【システム系 7/9】ボタマーチャ(商人)SHOP =====
    調整: slots=枠の数 / spread=値段のばらつき / rareP・uncP=レア・アンコモンの出る確率 / uncN=アンコモンの1セットの枚数 / price=値段 / rm=カード除去の値段。 */
@@ -1173,7 +1173,9 @@ const grNpUsed=i=>{const g=grOf(i);return g.ns.hp+g.ns.atk+g.ns.def+g.cs};
 const grNp=i=>grNpAll(i)-grNpUsed(i);   // 使えるNP
 const grBaseSt=(i,k)=>Math.round(val(SPECIES[UNITS[i].sp][k])*UNITS[i].mul[k]);
 /* ステータス=基準値×g^Lv×(1+coef×ns/全NP)を、最後に1回だけ四捨五入。ns=そのステータスに使ったNP */
-const grStat=(i,k,lv=grOf(i).lv,ns=grOf(i).ns[k])=>{const N=grNpAll(i,lv);return Math.round(grBaseSt(i,k)*Math.pow(val(GR.g),lv)*(1+(N>0?val(GR.coef)*ns/N:0)))};
+const grNmax=()=>val(GR.npLv)*grCap();   // 上限レベルまでに得られるNPの合計(定数)
+const grSpec=(i,k,ns=grOf(i).ns[k])=>1+val(GR.coef)*ns/grNmax();   // NP強化の倍率: 1+coef×(そのステータスに使ったNP÷上限レベルまでのNP合計)。レベルを上げても倍率は下がらない
+const grStat=(i,k,lv=grOf(i).lv,ns=grOf(i).ns[k])=>Math.round(grBaseSt(i,k)*Math.pow(val(GR.g),lv)*grSpec(i,k,ns));
 const grApply=i=>['hp','atk','def'].forEach(k=>CH[i][k].m=[grStat(i,k)-grBaseSt(i,k)]);
 const grLvCost=i=>{const l=grOf(i).lv;return l<grCap()?GR.lvCost[l]:null};   // null=上限
 const grRar=id=>T[id].lab&&T[id].lab.includes('レア')?'rare':'common';
@@ -1192,7 +1194,7 @@ function growUnit(i,from){if(from)GR.from=from;const c=CH[i],g=grOf(i),lc=grLvCo
  h+='<div class="lg" style="margin-top:8px"><b>レベルアップ</b>(次の必要XP '+(lc==null?'上限':lc)+' / 得るNP '+val(GR.npLv)+')</div>';
  h+=['hp','atk','def'].map(k=>'<div>'+SN[k]+' <b>'+val(c[k])+'</b>'+(lc!=null?' → <b>'+grStat(i,k,g.lv+1)+'</b>(+'+(grStat(i,k,g.lv+1)-grStat(i,k))+')':'')+'</div>').join('')+'<div style="margin:3px 0">'+bt(lc!=null&&GR.xp>=lc,'grLvUp('+i+')','レベルアップ')+'</div>';
  h+='<div class="lg" style="margin-top:8px"><b>ステータス強化</b>(NP 1点ごとに強化)</div>';
- h+=['hp','atk','def'].map(k=>{const nx=grStat(i,k,g.lv,g.ns[k]+1);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1">'+SN[k]+' <b>'+val(c[k])+'</b>'+(grNp(i)>=1?' → <b>'+nx+'</b>(+'+(nx-grStat(i,k))+')':'')+'<br><small>使ったNP '+g.ns[k]+'(×'+(1+(grNpAll(i)>0?val(GR.coef)*g.ns[k]/grNpAll(i):0)).toFixed(3)+')</small></div>'+bt(grNp(i)>=1,'grStUp('+i+',\''+k+'\')','強化 1NP')+'</div>'}).join('');
+ h+=['hp','atk','def'].map(k=>{const nx=grStat(i,k,g.lv,g.ns[k]+1);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1">'+SN[k]+' <b>'+val(c[k])+'</b>'+(grNp(i)>=1?' → <b>'+nx+'</b>(+'+(nx-grStat(i,k))+')':'')+'<br><small>使ったNP '+g.ns[k]+'(×'+grSpec(i,k).toFixed(3)+')</small></div>'+bt(grNp(i)>=1,'grStUp('+i+',\''+k+'\')','強化 1NP')+'</div>'}).join('');
  h+='<div class="lg" style="margin-top:8px"><b>カード枚数の強化</b>(強化した合計 '+cn+'回)</div><div class="lg">'+UTX.詳細案内.タップ+'</div>';
  h+=c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id),cc=grCdCost(i,id);const cc0=mk(id,i);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1"><button class="c '+(cc0.cc||cc0.k)+'" style="width:auto;padding:2px 8px;margin:0" onclick="cdOpenK('+cdKey(cc0)+')"><b>'+T[id].n+'</b> '+(cc0.allE?'ALL':val(cc0.co)+'E')+'</button> '+m+'枚<br><small>基準'+grBase(i,id)+' / 強化'+n+'回 / 範囲'+a+'〜'+b+'枚</small></div>'+bt(m>a,'grSet('+i+',\''+id+'\',-1)','−')+bt(m<b,'grSet('+i+',\''+id+'\',1)','＋')+bt(cc!=null&&grNp(i)>=cc,'grCdUp('+i+',\''+id+'\')',cc==null?'上限':'強化 '+cc+'NP')+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
  document.getElementById('app').innerHTML=h}

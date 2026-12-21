@@ -118,6 +118,11 @@ const SECS=[
  {let el=0;for(let i=0;i<100;i++){FIGHT.t={n:'t',es:['sw']};CRS.ex.t='sw';init('t');G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();pickRew(-1);if(G.rew2)el++}ok('強敵戦のあとは追加の3択が必ず出る',el==100,el)}
 
  return out}],
+['育成',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ const g=grOf(0);g.lv=5;g.ns.atk=6;grApply(0);const a5=val(CH[0].atk);g.lv=10;grApply(0);const a10=val(CH[0].atk);
+ ok('NP強化の倍率: 上限レベルまでのNP合計(定数)が分母',Math.abs(grSpec(0,'atk')-(1+val(GR.coef)*6/(val(GR.npLv)*grCap())))<1e-9,grSpec(0,'atk'));
+ ok('NP強化: レベルを上げても倍率は変わらず、ステータスは上がる',a10>a5&&grSpec(0,'atk')==1+val(GR.coef)*6/grNmax(),[a5,a10]);
+ g.lv=0;g.ns.atk=0;grApply(0);return out}],
 ['画面',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
