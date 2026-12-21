@@ -1,0 +1,136 @@
+// 回帰テスト(画面なし)。使い方: node tools/test.js   (playwright が必要)。NGが1つでもあれば終了コード1
+// 新しい仕様を足したら、ここにも確認を足す。各セクションは新しいページで動く(前のセクションの状態を持ち越さない)
+const {chromium}=require('playwright');const path=require('path');
+const SECS=[
+['説明文',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+
+ // card texts: no 。 at end of lines
+ let bad=[];Object.keys(T).forEach(id=>{try{const h=withP(()=>fx(mk(id,0)));h.split('<br>').forEach(l=>{if(l.endsWith('。'))bad.push(id+':'+l)})}catch(e){bad.push(id+' ERR '+e.message)}});ok('カード面の行末に。なし '+bad.slice(0,3).join(' | '),!bad.length);
+ bad=[];Object.keys(T).forEach(id=>{try{const h=withP(()=>cdHtml(mk(id,0),true));if(/。<|。$/.test(h))bad.push(id)}catch(e){bad.push(id+' ERR '+e.message)}});ok('カード詳細の行末に。なし '+bad.slice(0,5).join(','),!bad.length);
+ 
+ return out}],
+['ナチュリファクト',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+ const ex=(nrs=[])=>{expStart();CRS.ex.t='b';nrs.forEach(id=>nrGet(id,'テスト'))};
+ const bt=(es,nrs)=>{ex(nrs);CRS.ex.t=es.includes('boss')?'boss':es.includes('sw')?'sw':'b';FIGHT.t={n:'t',es};init('t')};
+ const run1=async f=>{busy=false;await f()};
+ // 蝶霊
+ bt(['B'],['papiyo']);ok('蝶霊パピヨ: 1ターン目にバリア60',P.bl==60,P.bl);
+ bt(['B'],[]);ok('なし: バリア0',P.bl==0,P.bl);
+ // 冷霊
+ bt(['B'],['rei']);ok('冷霊レイ: 敵HP120→80',G.es[0].hp==80,G.es[0].hp);
+ bt(['B'],['rei']);G.es[0].hp=120;lvAdd(G.es[0],'ddown',5,3);nrFire('battleStart',{ly:'dmg'});ok('冷霊レイ: 被ダメージ増加がかからない',G.es[0].hp==80,G.es[0].hp);
+ // ルシフ
+ bt(['B'],['lucif']);ok('蛍霊ルシフ: フィールドの1枚に維持',LVL().flat().filter(c=>c.en.includes('keep')).length==1);
+ // 瞑想ディスク
+ bt(['B'],['disk']);{const b0=P.bl,c=mk('chain',0);await useCard(c);const d1=P.bl-b0,exp=pow(V(pst('def')),V(100),1);await useCard(mk('chain',0));ok('瞑想ディスク: 初めてのパッシブでバリア(パーティ防御力×100)',d1==exp&&P.bl-b0==exp,[d1,exp,P.bl-b0])}
+ // ホルダーボム
+ bt(['B','B'],['hbomb']);{const h0=G.es.map(e=>e.hp);G.en=9;await take(0,'h');const h1=G.es.map(e=>e.hp);await take(1,'h');const h2=G.es.map(e=>e.hp),d=pow(V(pst('atk')),V(75));ok('ホルダーボム: 初めてのストックで全体ダメージ、2回目は無し',h0[0]-h1[0]==d&&h0[1]-h1[1]==d&&h1[0]==h2[0],[h0,h1,h2,d])}
+ // 硬質ペンダント
+ bt(['B'],['pendant']);{const b0=P.bl;emit('turnEnd');const d1=P.bl-b0;G.tc['ディフェンス']=1;const b1=P.bl;emit('turnEnd');ok('硬質ペンダント: ディフェンスなしでバリア50、ありで無し',d1==pow(V(pst('def')),V(50),1)&&P.bl==b1,[d1])}
+ // 吸血ストロー
+ bt(['B','B'],['straw']);{P.hp=100;const m=maxHp();recv(G.es[0],9999);const h1=P.hp;recv(G.es[1],9999);ok('吸血ストロー: 初めて倒した時だけHP3%',h1==100+rd(m*.03)&&P.hp==h1,[h1,P.hp,m])}
+ // スタンプラリー
+ ex(['stamp']);{const c0=CRS.coin,has=CRS.deck[0].id;deckAdd(has,0,'t');deckAdd('lbolt',0,'t');deckAdd('wit',0,'t');deckAdd('moon',0,'t');const c1=CRS.coin;deckAdd('pokeP',0,'t');deckAdd('lbolt',0,'t');const c2=CRS.coin;ok('スタンプラリー: 3種では0、強化版・既存・重複は数えない',c1==c0&&c2==c0,[c0,c1,c2,nrLeft(nrRow('stamp'))]);deckAdd('flip',0,'t');ok('スタンプラリー: 4種目で養貨10',CRS.coin==c0+10,CRS.coin)}
+ // 枝木の斧
+ bt(['B'],[]);{const a0=amt(mk('poke',0));ex(['axe']);FIGHT.t={n:'t',es:['B']};init('t');const a1=amt(mk('poke',0)),b1=amt(mk('dfS',0));ok('枝木の斧: 通常攻撃×1.2',a1==rd(pow(V(statv(0,'atk')),V(100),1.2)),[a0,a1])}
+ // 大容量水筒
+ ex(['bottle']);ok('大容量水筒: 休憩所22%',rd(restRate()*100)==22,restRate());{CRS.hp=10;doRest();ok('大容量水筒: 回復量',CRS.hp==10+Math.round(maxHp()*.22),CRS.hp)}
+ // 採果バサミ・業務用シュレッダー
+ ex(['scissors','shredder']);{CRS.hp=10;CRS.coin=999;CRS.ex.t='shop';nextStage();ok('採果バサミ: ボタマーチャでHP10%',CRS.hp==10+rd(maxHp()*.1),CRS.hp);ok('シュレッダー: 除去0',rmCost()==0);rmCard(CRS.deck[0].id);ok('シュレッダー: 無料は回数に数えない・2回目は有料',(CRS.rm||0)==0&&rmCost()>0&&CRS.coin==999,[CRS.rm,rmCost()])}
+ // トルネード
+ bt(['B'],['tornado']);{G.en=3;doShuffle();const e0=G.en;OPS.shuf({});const e1=G.en;ok('トルネード: 効果のシャッフル+1、内部のシャッフルは0',e0==3&&e1==4,[e0,e1]);G.sh=-1;G.en=3;for(let i=0;i<20;i++)if(LVL().flat().length>val(CFG.shufN)){const c=LVL().flat()[0];move(c,'disc')}await shufBtn();ok('トルネード: ボタン+1',G.en==4,G.en)}
+ // さすまた
+ bt(['B','B'],['sasumata']);ok('警察さすまた: 雑魚1体が行動不能',G.es.filter(e=>e.sk).length==1);
+ bt(['sw'],['sasumata']);ok('警察さすまた: 強敵には効かない',G.es.filter(e=>e.sk).length==0);
+ bt(['boss'],['sasumata']);ok('警察さすまた: ボスには効かない',G.es.filter(e=>e.sk).length==0);
+ // 機構腕時計・快速シューズ・ポン
+ bt(['B'],['watch','shoes']);{const e1=G.en;start();ok('快速シューズ1T+1・機構腕時計2T+1',e1==val(CFG.en)+1&&G.en==val(CFG.en)+1,[e1,G.en])}
+ bt(['B'],['pon']);ok('ポン: 1ターン目+5',G.en==val(CFG.en)+5,G.en);
+ // イオンジュース
+ bt(['B'],['ion']);{OPS.lv({en:1,e:G.es[0]},'fatigue',1,1,'パーティ');const f1=lvTop(P,'fatigue');OPS.lv({en:1,e:G.es[0]},'fatigue',1,1,'パーティ');ok('イオンジュース: 初めての疲労だけ無効',f1==0&&lvTop(P,'fatigue')==1,[f1,lvTop(P,'fatigue')])}
+ // 地層の脂身
+ bt(['sw'],['fat']);ok('地層の脂身: 強敵にLv2弱化2T',lvTop(G.es[0],'down')==2,G.es[0].st.lv);
+ bt(['B'],['fat']);ok('地層の脂身: 雑魚戦は無し',!lvTop(G.es[0],'down'));
+ bt(['boss'],['fat']);ok('地層の脂身: ボス戦は無し',!lvTop(G.es[0],'down'));
+ // 多重コンデンサ
+ ex([]);{CRS.deck=CRS.deck.filter(c=>c.id!='thunderUp');ok('多重コンデンサ: 電荷分離が無いと出ない',!nrPool().some(r=>r.id=='condenser'));CRS.deck.push(mk('thunderUp',1));ok('多重コンデンサ: 電荷分離があると出る',nrPool().some(r=>r.id=='condenser'));nrGet('condenser','t');FIGHT.t={n:'t',es:['B','B']};init('t');const c=mk('thunderUp',1);ok('多重コンデンサ: 対象選択と攻撃が付く',c.ops[0][0]=='tgt'&&c.ops.some(q=>q[0]=='hit'),c.ops);const h0=G.es[1].hp,ch=RUN.ask[1]||0;PRE=G.es[1];await useCard(c);PRE=null;ok('多重コンデンサ: チャージ+1と単体攻撃(持ち主の攻撃力×100)',(RUN.ask[1]||0)==ch+1&&h0-G.es[1].hp==pow(V(statv(1,'atk')),V(100),mulBox(P,c))&&G.es[0].hp==G.es[0].mhp,[ch,RUN.ask[1],h0,G.es[1].hp]);ok('多重コンデンサ: カード面',withP(()=>fx(c)),withP(()=>fx(c)))}
+ // 水見鶏
+ ex([]);{CRS.deck.push(mk('rain',0));nrGet('kuina','t');const c=mk('rain',0);ok('水見鶏: 通り雨にLv4バリア脆化',c.ops.some(q=>q[0]=='lv'&&q[1]=='bdown'&&q[2]==4),withP(()=>fx(c)))}
+ // 集熱砥石
+ ex([]);{FIGHT.t={n:'t',es:['B']};init('t');const c0=mk('flameEdge',0);staSync(c0);const a0=amt(c0);nrGet('whetstone','t');const c=mk('flameEdge',0);staSync(c);ok('集熱砥石: 炎の刃角×1.1',amt(c)==pow(V(statv(0,'atk')),c.pw[0],mulBox(P,c)*1.1),[a0,amt(c)])}
+ // 肉切り包丁・手配書集・トレジャーハンド
+ bt(['boss'],['cleaver','wanted','thand','cat']);{CRS.ex.t='boss';P.hp=50;G.es[0].hp=0;G.es[0].dead=1;G.over='勝利!';const c0=CRS.coin;courseEnd();ok('肉切り包丁: ボス戦後HP12%',CRS.hp==50+rd(maxHp()*.12),CRS.hp);ok('手配書集: ボスの養貨×1.5+まねきネコ2',CRS.coin-c0==rd(G.pts*val(RW.coef)*1.5)+2,[CRS.coin-c0]);ok('トレジャーハンド: ボス戦後に1択',G.rew2&&G.rew2.length==1&&G.rew2[0].t=='nr',G.rew2);const id=G.rew2[0].id;pickRew2(0);ok('トレジャーハンド: 取るとスカウトへ',hasNR(id)&&G.scv,G.scv)}
+ bt(['sw'],['thand']);{CRS.ex.t='sw';G.es[0].dead=1;G.over='勝利!';courseEnd();ok('強敵戦: 通常の報酬',!!G.rew);pickRew(-1);ok('強敵戦: 追加の3択が必ず出る',!!G.rew2);pickRew2(-1);ok('トレジャーハンド: 強敵戦の報酬の後に1択',G.rew2&&G.rew2.length==1&&G.rew2[0].t=='nr',G.rew2);pickRew2(-1);ok('取らない→スカウト',G.scv&&!G.rew2)}
+ bt(['B'],['thand']);{CRS.ex.t='b';G.es[0].dead=1;G.over='勝利!';courseEnd();pickRew(-1);if(G.rew2)pickRew2(-1);ok('トレジャーハンド: 雑魚戦は無し',G.scv&&!G.rew2)}
+ // パイルバンカー・ブラックマント・ダイヤル
+ bt(['B'],['pile','mantle','dial']);{for(let i=0;i<24;i++)emit('used',mk('poke',0));ok('パイルバンカー: 24回では無し',!lvTop(P,'up'),nrLeft(nrRow('pile')));emit('used',mk('poke',0));ok('パイルバンカー: 25回でLv3増強',lvTop(P,'up')==3);const b0=P.bl;for(let i=0;i<12;i++)emit('used',mk('wit',0));ok('ブラックマント: 12回でバリア300',P.bl-b0==pow(V(pst('def')),V(300),1),P.bl-b0);const e0=G.en;for(let i=0;i<50;i++)emit('used',mk('dfS',0));ok('壊れたダイヤル: 50回でスタミナ4',G.en-e0==4,G.en-e0);ok('累計は戦闘をまたぐ',(FIGHT.t={n:'t',es:['B']},init('t'),CRS.nrc['pile:0']==25),CRS.nrc);ok('状況: あと〇と回数',uiNR().includes('あと25')&&uiNR().includes('オフェンス 25回'),uiNR().slice(0,300))}
+ // 遅刻クッション
+ bt(['B'],['cushion']);{G.hitE=0;recv(P,10);start();ok('遅刻クッション: HPが減った次のターンにバリア60',P.bl==pow(V(pst('def')),V(60),1),P.bl);P.bl=50;recv(P,10);start();ok('バリアで防いだら無し',P.bl==0,P.bl)}
+ // 精錬手裏剣
+ bt(['B','B'],['shuriken']);{const h0=G.es[0].hp;OPS.smash({},1);const h1=G.es[0].hp;emit('effDisc',LVL().flat()[0]);ok('精錬手裏剣: カード破壊では無し、自分の捨てで全体ダメージ',h0==h1&&h0-G.es[0].hp==pow(V(pst('atk')),V(40)),[h0,h1,G.es[0].hp])}
+ // 倍々
+ bt(['B'],['baibai']);{const e0=G.en;OPS.gainEn({},1);const e1=G.en;OPS.gainEn({},1);ok('倍々ファイター: 初めての時だけ+2',e1-e0==3&&G.en-e1==1,[e0,e1,G.en])}
+ // 仕込み針
+ bt(['B','B'],['needle']);{OPS.lv({c:{}},'down',2,1,'敵全体');const t1=G.es.map(e=>e.st.lv.down[0].t);OPS.lv({c:{}},'down',3,1,'敵全体');ok('仕込み針: 初めての弱化を全員2ターン延長',t1.every(t=>t==3)&&G.es[0].st.lv.down.find(x=>x.L==3).t==1,t1)}
+ // 癒しの風鈴・マッチングアプリング・バナナ
+ bt(['B'],['bell','ring']);{P.hp=50;G.hp0=50;start();ok('癒しの風鈴: HPが減らなければ20回復',P.hp==70,P.hp);G.turn=5;const e0=val(CFG.en);start();ok('アプリング: 6ターン目+1',G.en==e0+1,G.en)}
+ bt(['B'],['banana']);{CRS.ex.t='b';P.hp=50;G.es[0].dead=1;G.over='勝利!';courseEnd();ok('圧縮バナナ: 戦闘終了時20回復',CRS.hp==70,CRS.hp)}
+ 
+ return out}],
+['戦闘の通し',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+ // auto-answer prompts
+ window.tpCard=async(m,a,c)=>a.length?0:null;window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=> 'x';
+ const wait=async()=>{for(let i=0;i<400&&busy;i++)await new Promise(r=>setTimeout(r,5))};
+ const all=NR.filter(r=>!r.tut).map(r=>r.id);let n=0,bad=[];
+ // ポン 7ターン目
+ expStart();CRS.ex.t='b';nrGet('pon','t');FIGHT.t={n:'t',es:['A']};init('t');for(let t=1;t<7;t++){A('e');await wait()}ok('ポン: 7ターン目は自動で敵ターンへ(8ターン目になる)',G.turn==8,G.turn);
+ for(const id of Object.keys(ENEMY).filter(k=>!ENEMY[k].tut&&k!='A')){expStart();CRS.ex.t=ENEMY[id].boss?'boss':'b';CRS.deck.push(mk('thunderUp',1),mk('rain',0),mk('flameEdge',0),mk('chain',0),mk('lbolt',0),mk('brace',0),mk('discard',0),mk('wit',0),mk('moon',0));all.forEach(x=>nrGet(x,'t'));
+  FIGHT.t={n:'t',es:[id]};try{init('t');for(let k=0;k<40&&!G.over;k++){const r=Math.random();if(r<.15)A('e');else if(r<.25)A('t',rand()*val(CFG.cols)|0,'h');else if(r<.35&&Z.hand.length)A('h',0);else if(r<.4)A('x');else A('t',rand()*val(CFG.cols)|0);await wait();
+   const h=document.getElementById('app').innerHTML;if(/undefined|NaN/.test(h.replace(/data-[a-z]+="[^"]*"/g,''))){bad.push(id+':'+(h.match(/.{30}(undefined|NaN).{30}/)||[''])[0]);break}}n++}catch(e){bad.push(id+' '+e.message)}}
+ ok('全ナチュリファクト所持で全敵と戦闘('+n+'種)',!bad.length,bad.slice(0,5));
+ // status panel
+ try{stOpen&&stOpen();stGo&&stGo(1);ok('状況パネル(持ち物タブ)が開ける',/オフェンス \d+回/.test(document.body.innerHTML))}catch(e){ok('状況パネル '+e.message,false)}
+ // dex & shop & reward text
+ try{CRS.ex.t='shop';CRS.shop=null;nextStage();ok('ボタマーチャ画面',/ボタマーチャ/.test(document.getElementById('app').innerHTML))}catch(e){ok('ボタマーチャ '+e.message,false)}
+ 
+ return out}],
+['チュートリアル・セーブ',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+
+ tutStart();ok('チュートリアル1戦目',!!G&&G.es.length>0);G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();tutNext();ok('2戦目',CRS.tut==1);G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();if(G.tp)tutPick(0);if(G.tq){const id=G.tq[0];tutPickNr(0);ok('ナチュリファクト3択',hasNR(id),id)}
+ home();
+ // save/load rename
+ expStart();CRS.nr=['wakizashi'];const t=saveText();loadText(t);ok('古いセーブのスーパー脇差→枝木の斧',CRS&&CRS.nr[0]=='axe',CRS&&CRS.nr);
+ 
+ return out}],
+['追加の3択',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+
+ expStart();CRS.ex.t='b';{const N=20000,sl={nr:0,up:0,fr:0};let dup=0;for(let i=0;i<N;i++){const o=mkRew2();o.forEach(x=>sl[x.t]++);if(new Set(o.map(x=>x.key)).size!=o.length)dup++}
+  ok('追加の3択: 1枠ごとの割合(ナチュリファクト70・強化15・果実15。強化は候補が少ないと下がる)',Math.abs(sl.nr/N/3-.70)<.05&&Math.abs(sl.fr/N/3-.15)<.03,[sl.nr/N/3,sl.up/N/3,sl.fr/N/3]);ok('追加の3択: 同じものが重ならない',!dup)}
+ {let el=0;for(let i=0;i<100;i++){FIGHT.t={n:'t',es:['sw']};CRS.ex.t='sw';init('t');G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();pickRew(-1);if(G.rew2)el++}ok('強敵戦のあとは追加の3択が必ず出る',el==100,el)}
+
+ return out}],
+['画面',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+
+ growUnit(0,'home');ok('育成: カードから詳細が開ける',(document.querySelector('#app button.c').click(),cdOn()));cdClose();
+ charaUI(0);ok('キャラ詳細: 持ちカード',/持ちカード/.test(document.getElementById('app').innerHTML));
+ expStart();CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();render();ok('報酬: 長押し詳細の印',document.querySelectorAll('[data-cdk]').length>0);
+ CRS.ex.t='shop';CRS.shop=null;nextStage();ok('ボタマーチャ: 長押し詳細の印',document.querySelectorAll('[data-cdk]').length>0);
+
+ return out}]];
+(async()=>{const b=await chromium.launch();let ng=0;const only=process.argv[2];
+ for(const [name,f] of SECS){if(only&&!name.includes(only))continue;const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(300);
+  let r;try{r=await p.evaluate('('+f.toString()+')()')}catch(e){r=['NG  例外: '+e.message]}
+  if(errs.length)r.push('NG  ページのエラー: '+[...new Set(errs)].slice(0,3).join(' / '));
+  const n=r.filter(x=>x.startsWith('NG')).length;ng+=n;console.log('== '+name+' ('+(r.length-n)+' OK / '+n+' NG)');r.filter(x=>x.startsWith('NG')||process.argv.includes('-v')).forEach(x=>console.log(x));await p.close()}
+ await b.close();console.log(ng?'NG '+ng+'件':'全部OK');process.exit(ng?1:0)})();

@@ -1,0 +1,10 @@
+{
+ "focus": 0.5,
+ "shufN": 6,
+ "en": 6,
+ "hand": 2,
+ "cols": 5,
+ "rows": 3,
+ "step": 0.1,
+ "bmul": 1
+}

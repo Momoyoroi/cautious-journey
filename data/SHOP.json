@@ -1,0 +1,24 @@
+{
+ "slots": {
+  "card": 5,
+  "up": 2,
+  "nr": 2,
+  "item": 2
+ },
+ "spread": 0.1,
+ "rareP": 0.3,
+ "uncP": 0.4,
+ "uncN": 2,
+ "price": {
+  "common": 15,
+  "uncommon": 30,
+  "rare": 60,
+  "up": 40,
+  "nr": 80,
+  "fr": 50
+ },
+ "rm": {
+  "base": 20,
+  "add": 10
+ }
+}

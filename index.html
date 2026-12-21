@@ -476,7 +476,8 @@ const UTX={
  アヴェンジ:'アヴェンジ',
  チーム:{見出し:'チーム',編成:'編成',育成:'育成'},
  アイテム:{見出し:'アイテム',行:'{名前} × {数}'},
- NR:{あと:'あと{数}{単位}',回数:'{分類} {数}回'},   // 状況のナチュリファクト欄: 累計系の残り / 分類ごとのプレイ回数
+ NR:{あと:'あと{数}{単位}',回数:'{分類} {数}回'},
+ 詳細案内:{長押し:'カードを長押しで詳細',タップ:'カード名をタップで詳細',カード:'カードをタップで詳細'},   // カード詳細の開き方の案内   // 状況のナチュリファクト欄: 累計系の残り / 分類ごとのプレイ回数
  ミッション:'ミッション',
  図鑑:{見出し:'図鑑',敵:'敵',ナチュリファクト:'ナチュリファクト',味方:'味方',カード:'カード',数:'{出会った} / {全体}',不明:'No.{番号} ？？？',名前:'No.{番号} {名前}',
   ステータス:'HP {HP} / 攻撃力 {攻撃力} / 防御力 {防御力}',行動:'行動: {行動}',特性:'特性: {特性}',回数敵:'出会った回数 {出会った} / 倒した回数 {倒した}',入手回数:'入手した回数 {数}',持ちカード:'持ちカード: {カード}',カード枚数:'{名前}×{数}',区切り:'・'},
@@ -736,7 +737,8 @@ function charaUI(i){const c=CH[i],sn=SPECIES[UNITS[i].sp].n;
  document.getElementById('app').innerHTML=bar('chBack()',esc(c.n))+
   '<div style="display:flex;gap:10px;align-items:center"><div style="width:90px;height:90px;border:2px solid var(--fg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px"></div><div><h3 style="margin:0">'+esc(c.n)+'</h3>'+starT(c.star||0)+'</div></div>'+
   
-  '<div style="display:flex;gap:6px">'+chBtn('名前を付ける','nmOpen('+i+')')+chBtn('育成','chGrowth('+i+')')+'</div>'+nm}
+  '<div style="display:flex;gap:6px">'+chBtn('名前を付ける','nmOpen('+i+')')+chBtn('育成','chGrowth('+i+')')+'</div>'+nm+chCards(i)}
+const chCards=i=>{const a=CH[i].cards.map(([id])=>({c:mk(id,i),n:grCnt(i,id)})).filter(x=>x.n>0);return '<h4 style="margin:10px 0 2px">持ちカード</h4><div class="lg">'+UTX.詳細案内.カード+'</div>'+(a.map(x=>'<button class="c '+(x.c.cc||x.c.k)+'" style="width:100%;margin:3px 0;padding:8px;text-align:left" onclick="cdOpenK('+cdKey(x.c)+')">'+cl(x.c)+' ×'+x.n+'</button>').join('')||'<div class="lg">なし</div>')};   // キャラ詳細: 持ちカード(遠征のデッキに入る枚数)。タップで詳細
 let NATU=[null,null,null,null],NSW=-1;   // 装備中のダミー番号(4枠) / 入れ替えモード中のダミー番号
 const NDUM=NR.filter(r=>!r.tut).map(r=>r.n);   // 装備画面に並べるナチュリファクトの名前(チュートリアル専用は除く。装備の効果はまだ無い)
 function natuOpen(){
@@ -967,10 +969,10 @@ const tutScout=()=>{if(!G.ts)return;const t=G.ts;G.ts=null;
  render()};
 const tutBtn='style="width:80%;margin:3px 0;padding:10px"';
 const tutRewUI=()=>{
- if(G.tp)return '<div style="margin:8px 0;font-weight:700">カードを1つ選ぶ</div>'+G.tp.map((l,i)=>'<button class="c '+(l[0].c.cc||l[0].c.k)+'" '+tutBtn+' onclick="tutPick('+i+')">'+l.map(r=>cl(r.c)+' ×'+r.n).join('<br>')+'</button>').join('');
+ if(G.tp)return '<div style="margin:8px 0;font-weight:700">カードを1つ選ぶ</div><div class="lg">'+UTX.詳細案内.長押し+'</div>'+G.tp.map((l,i)=>'<button class="c '+(l[0].c.cc||l[0].c.k)+'"'+cdA(l[0].c)+' '+tutBtn+' onclick="tutPick('+i+')">'+l.map(r=>cl(r.c)+' ×'+r.n).join('<br>')+'</button>').join('');
  if(G.tq)return '<div style="margin:8px 0;font-weight:700">ナチュリファクトを1つ選ぶ</div>'+G.tq.map((id,i)=>{const r=NR.find(x=>x.id==id);return '<button class="c sm" '+tutBtn+' onclick="tutPickNr('+i+')"><b>'+r.n+'</b><br>'+nrD(r)+'</button>'}).join('');
  if(G.ts)return '<div style="margin:8px 0;font-weight:700">スカウト</div><div class="lg">'+indDet(G.ts.d)+'</div>'+(G.ts.xp?'<div class="lg">XP +'+G.ts.xp+'</div>':'')+'<button class="p" style="margin:3px 0" onclick="tutScout()">スカウトする</button>';
- return (G.tr||[]).map(r=>'<div class="c '+(r.c.cc||r.c.k)+'" style="width:80%;margin:3px 0;padding:10px">'+cl(r.c)+' ×'+r.n+'</div>').join('')+'<button class="p" style="margin:3px 0" onclick="tutNext()">決定</button>'};
+ return (G.tr||[]).map(r=>'<div class="c '+(r.c.cc||r.c.k)+'"'+cdA(r.c)+' style="width:80%;margin:3px 0;padding:10px">'+cl(r.c)+' ×'+r.n+'</div>').join('')+'<button class="p" style="margin:3px 0" onclick="tutNext()">決定</button>'};
 /* ===== 遠征(試作): スレスパ風のマップ。今のコース(MAP)とは別。EXP=設定、CRS.ex=遠征の状態(L=層、M=マップ、f=階、i=位置、t=今のスポットの種類) ===== */
 const spotVis=(L,f,i,t)=>{const s=EXP.show,k=[L,f+1,i+1].join(),has=a=>a.some(q=>q.join()==k);
  if(has(s.hideSpots))return false;if(has(s.showSpots))return true;if(s.hideTypes.includes(t))return false;if(s.showTypes.includes(t))return true;return s.all};
@@ -1044,9 +1046,9 @@ const mkShop=()=>{const out=[],used=new Set(),pools={common:()=>rewSets(false),u
  {const ks=frKeys();out.push({t:'fr',k:ks[rand()*ks.length|0],price:shopPrice(SHOP.price.fr)})}   // 果実は1回の来店で1つ
  return out};
 const rmCost=()=>CRS.freeRm>0?0:val(SHOP.rm.base)+val(SHOP.rm.add)*(CRS.rm||0);   // freeRm=無料で除去できる回数(業務用シュレッダー。そのボタマーチャの中だけ)
-const shopUI=()=>{if(!CRS.shop)CRS.shop=mkShop();const S=CRS.shop,btn=(i,x,txt)=>'<button class="c sm" style="width:100%;margin:3px 0;padding:8px;text-align:left" '+(x.sold||CRS.coin<x.price?'disabled':'')+' onclick="buyShop('+i+')">'+txt+'<br>'+(x.sold?'売り切れ':'養貨 '+x.price)+'</button>';
- let h='<h3>ボタマーチャ</h3><div>養貨 '+CRS.coin+'</div>';
- if(S.rmv){const m={};CRS.deck.forEach(c=>m[c.id]=(m[c.id]||0)+1);return panel(h+'<div style="margin:8px 0;font-weight:700">除去するカード(養貨 '+rmCost()+')</div>'+Object.keys(m).map(id=>'<button class="p" style="width:100%;margin:2px 0" '+(CRS.coin<rmCost()?'disabled':'')+' onclick="rmCard(\''+id+'\')">'+T[id].n+' ×'+m[id]+'</button>').join('')+'<button class="end" onclick="CRS.shop.rmv=0;shopUI()">戻る</button>')}
+const shopUI=()=>{if(!CRS.shop)CRS.shop=mkShop();const S=CRS.shop,btn=(i,x,txt)=>'<button class="c sm"'+(x.t=='card'?cdA(mk(x.id,x.o)):r2cd(x))+' style="width:100%;margin:3px 0;padding:8px;text-align:left" '+(x.sold||CRS.coin<x.price?'disabled':'')+' onclick="buyShop('+i+')">'+txt+'<br>'+(x.sold?'売り切れ':'養貨 '+x.price)+'</button>';
+ let h='<h3>ボタマーチャ</h3><div>養貨 '+CRS.coin+'</div><div class="lg">'+UTX.詳細案内.長押し+'</div>';
+ if(S.rmv){const m={};CRS.deck.forEach(c=>m[c.id]=(m[c.id]||0)+1);return panel(h+'<div style="margin:8px 0;font-weight:700">除去するカード(養貨 '+rmCost()+')</div>'+Object.keys(m).map(id=>'<button class="p"'+cdA(CRS.deck.find(c=>c.id==id))+' style="width:100%;margin:2px 0" '+(CRS.coin<rmCost()?'disabled':'')+' onclick="rmCard(\''+id+'\')">'+T[id].n+' ×'+m[id]+'</button>').join('')+'<button class="end" onclick="CRS.shop.rmv=0;shopUI()">戻る</button>')}
  panel(h+S.map((x,i)=>btn(i,x,x.t=='card'?cl(mk(x.id,x.o))+' ×'+x.n:r2txt(x))).join('')+'<div style="color:#888;margin:4px 0">アイテム(準備中)</div><button class="p" style="width:100%;margin:4px 0" onclick="CRS.shop.rmv=1;shopUI()">カード除去(養貨 '+rmCost()+')</button><button class="end" onclick="CRS.shop=null;CRS.freeRm=0;adv()">出発</button>')};
 const buyShop=i=>{const x=CRS.shop[i];if(x.sold||CRS.coin<x.price)return;CRS.coin-=x.price;x.sold=1;if(x.t=='card'){for(let j=0;j<x.n;j++)deckAdd(x.id,x.o,'ショップ')}else applyOpt(x,'ショップ');shopUI()};
 const rmCard=id=>{const c=rmCost(),k=CRS.deck.findIndex(d=>d.id==id);if(CRS.coin<c||k<0)return;CRS.coin-=c;CRS.deck.splice(k,1);if(CRS.freeRm>0)CRS.freeRm--;else CRS.rm=(CRS.rm||0)+1;CRS.shop.rmv=0;shopUI()};
@@ -1069,7 +1071,8 @@ const mkRew2=()=>{const C={nr:()=>nrPool().map(r=>({t:'nr',id:r.id})),up:()=>upI
  return out};
 const SN={hp:'HP',atk:'攻撃力',def:'防御力'};
 const r2txt=x=>x.t=='nr'?'<b>'+NR.find(r=>r.id==x.id).n+'</b><br>'+nrD(NR.find(r=>r.id==x.id)):x.t=='up'?'<b>強化</b><br>'+T[x.id].n+'×'+x.k+' → '+T[T[x.id].up].n+'×'+x.k:'<b>'+FR.k[x.k].n+'</b><br>'+frD(x.k);
-const rewUI2=()=>'<div style="margin:8px 0;font-weight:700">もう1つ選ぶ</div>'+G.rew2.map((x,i)=>'<button class="c sm" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew2('+i+')">'+r2txt(x)+'</button>').join('')+'<button class="p" style="margin:3px 0" onclick="pickRew2(-1)">取らない</button>';
+const r2cd=x=>x.t=='up'?cdA(mk(T[x.id].up,(CRS.deck.find(c=>c.id==x.id)||{}).o)):'';   // 強化の選択肢は、強化後のカードの詳細を長押しで開ける
+const rewUI2=()=>'<div style="margin:8px 0;font-weight:700">もう1つ選ぶ</div>'+(G.rew2.some(x=>x.t=='up')?'<div class="lg">'+UTX.詳細案内.長押し+'</div>':'')+G.rew2.map((x,i)=>'<button class="c sm"'+r2cd(x)+' style="width:80%;margin:3px 0;padding:10px" onclick="pickRew2('+i+')">'+r2txt(x)+'</button>').join('')+'<button class="p" style="margin:3px 0" onclick="pickRew2(-1)">取らない</button>';
 const applyOpt=(x,src='報酬')=>{if(x.t=='nr')nrGet(x.id,src);else if(x.t=='up'){let n=x.k;CRS.deck=CRS.deck.map(c=>{if(n>0&&c.id==x.id){n--;dexAdd('card',T[x.id].up,'強化','got');return mk(T[x.id].up,c.o)}return c})}else{const f=CRS.fr=CRS.fr||{},m0=maxHp();f[x.k]=(f[x.k]||0)+1;if(x.k=='hp')CRS.hp=Math.min(maxHp(),CRS.hp+maxHp()-m0)}};   // 果実: HPは最大HPが増えた分だけ今のHPも回復   // 別の3択とボタマーチャで共通(ナチュリファクト・強化・ステータスアップを実際に反映する)
 const pickRew2=i=>{if(i>=0)applyOpt(G.rew2[i]);G.rew2=null;nxRew()};
 /* ===== ナチュリファクトの仕組み(1か所)。表 NR の行を読んで動く =====
@@ -1141,7 +1144,7 @@ function courseEnd(){if(TUT&&CRS.tut!=null){tutEnd();return}   // チュート�
  if(stT()=='boss'){CRS.hp=Math.min(maxHp(),P.hp);nrFire('battleWon');if(CRS.ex)CRS.coin=(CRS.coin||0)+rd(G.pts*val(RW.coef)*nrMul('bossCoin'))+nrAdd('coinAdd');G.xg=xpGain(G.pts*val(FR.coef)+val(FR.clear));G.sct=scCand();G.boss=1;nxRew();return}   // コースクリア: XP・スカウトの画面へ(チャージは次のコース開始の runEnd で0に戻る)
  CRS.hp=Math.min(maxHp(),P.hp);nrFire('battleWon');const rt=rwRate(),n=rt<val(RW.two)?val(RW.nLow):val(RW.n),cn=rd(G.pts*val(RW.coef)*rt)+nrAdd('coinAdd');CRS.coin=(CRS.coin||0)+cn;G.rt=rt;G.cn=cn;G.xg=xpGain(G.pts*val(FR.coef));
  G.rew=mkRew(n,rt);G.sct=scCand()}   // 報酬率で、養貨・レアの出やすさ・2択が変わる   // 報酬: 編成のカードからランダム3択
-const rewUI=()=>'<div class="lg">報酬率 '+rd(G.rt*100)+'% / 養貨 +'+G.cn+'(合計 '+CRS.coin+') / 遠征XP +'+G.xg+' / レア率 '+rd(G.rp*100)+'%</div>'+'<div style="margin:8px 0;font-weight:700">報酬を選ぶ</div>'+G.rew.map((r,i)=>{const c=r.c;return '<button class="c '+(c.cc||c.k)+'" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew('+i+')">'+cl(c)+' ×'+r.n+'</button>'}).join('')+'<button class="p" style="margin:3px 0" onclick="pickRew(-1)">取らない</button>';
+const rewUI=()=>'<div class="lg">報酬率 '+rd(G.rt*100)+'% / 養貨 +'+G.cn+'(合計 '+CRS.coin+') / 遠征XP +'+G.xg+' / レア率 '+rd(G.rp*100)+'%</div>'+'<div style="margin:8px 0;font-weight:700">報酬を選ぶ</div><div class="lg">'+UTX.詳細案内.長押し+'</div>'+G.rew.map((r,i)=>{const c=r.c;return '<button class="c '+(c.cc||c.k)+'"'+cdA(c)+' style="width:80%;margin:3px 0;padding:10px" onclick="pickRew('+i+')">'+cl(c)+' ×'+r.n+'</button>'}).join('')+'<button class="p" style="margin:3px 0" onclick="pickRew(-1)">取らない</button>';
 const pickRew=i=>{if(i>=0){const r=G.rew[i];for(let j=0;j<r.n;j++)deckAdd(r.id,r.o,'報酬')}if(rand()<val(G.kind=='elite'?R2.pElite:R2.p)){const o=mkRew2();if(o.length){G.rew=null;G.rew2=o;render();return}}nxRew()};
 /* ===== スカウト(段階1): 倒した敵が個体値つきで報酬画面に並び、ボックス(CRS.box)に入れる。コースクリアで全員入手(仮の確定成功。ガチャは次の段階)。持ち味は枠だけ(tr=[])。新しい種類は持ちカード・アクティブスキルなし、ステータスは SCSP(無ければ SPECIES_DEF) ===== */
 const scCand=()=>{const seen=new Set();return G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noScout).map(m=>rollInd(m.id,EPT.strong)):ENEMY[e.id].noScout?[]:[rollInd(e.id)]).filter(d=>seen.has(d.id)?false:(seen.add(d.id),true))};   // 同じ種類の敵は、何体倒しても候補は1体(ボルタ3体など)。   // 敵パーティは4体それぞれがスカウト候補(星が出やすい)   // スカウト対象=倒した敵。敵表で noScout:1 の敵は除く
@@ -1190,8 +1193,8 @@ function growUnit(i,from){if(from)GR.from=from;const c=CH[i],g=grOf(i),lc=grLvCo
  h+=['hp','atk','def'].map(k=>'<div>'+SN[k]+' <b>'+val(c[k])+'</b>'+(lc!=null?' → <b>'+grStat(i,k,g.lv+1)+'</b>(+'+(grStat(i,k,g.lv+1)-grStat(i,k))+')':'')+'</div>').join('')+'<div style="margin:3px 0">'+bt(lc!=null&&GR.xp>=lc,'grLvUp('+i+')','レベルアップ')+'</div>';
  h+='<div class="lg" style="margin-top:8px"><b>ステータス強化</b>(NP 1点ごとに強化)</div>';
  h+=['hp','atk','def'].map(k=>{const nx=grStat(i,k,g.lv,g.ns[k]+1);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1">'+SN[k]+' <b>'+val(c[k])+'</b>'+(grNp(i)>=1?' → <b>'+nx+'</b>(+'+(nx-grStat(i,k))+')':'')+'<br><small>使ったNP '+g.ns[k]+'(×'+(1+(grNpAll(i)>0?val(GR.coef)*g.ns[k]/grNpAll(i):0)).toFixed(3)+')</small></div>'+bt(grNp(i)>=1,'grStUp('+i+',\''+k+'\')','強化 1NP')+'</div>'}).join('');
- h+='<div class="lg" style="margin-top:8px"><b>カード枚数の強化</b>(強化した合計 '+cn+'回)</div>';
- h+=c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id),cc=grCdCost(i,id);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1"><b>'+T[id].n+'</b> '+m+'枚<br><small>基準'+grBase(i,id)+' / 強化'+n+'回 / 範囲'+a+'〜'+b+'枚</small></div>'+bt(m>a,'grSet('+i+',\''+id+'\',-1)','−')+bt(m<b,'grSet('+i+',\''+id+'\',1)','＋')+bt(cc!=null&&grNp(i)>=cc,'grCdUp('+i+',\''+id+'\')',cc==null?'上限':'強化 '+cc+'NP')+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
+ h+='<div class="lg" style="margin-top:8px"><b>カード枚数の強化</b>(強化した合計 '+cn+'回)</div><div class="lg">'+UTX.詳細案内.タップ+'</div>';
+ h+=c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id),cc=grCdCost(i,id);const cc0=mk(id,i);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1"><button class="c '+(cc0.cc||cc0.k)+'" style="width:auto;padding:2px 8px;margin:0" onclick="cdOpenK('+cdKey(cc0)+')"><b>'+T[id].n+'</b> '+(cc0.allE?'ALL':val(cc0.co)+'E')+'</button> '+m+'枚<br><small>基準'+grBase(i,id)+' / 強化'+n+'回 / 範囲'+a+'〜'+b+'枚</small></div>'+bt(m>a,'grSet('+i+',\''+id+'\',-1)','−')+bt(m<b,'grSet('+i+',\''+id+'\',1)','＋')+bt(cc!=null&&grNp(i)>=cc,'grCdUp('+i+',\''+id+'\')',cc==null?'上限':'強化 '+cc+'NP')+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
  document.getElementById('app').innerHTML=h}
 const grSetXp=(v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GR.xp=n;if(el)el.value=GR.xp;const e=document.getElementById('grx');if(e)e.textContent=GR.xp},grAddXp=n=>{GR.xp=Math.max(0,GR.xp+n);devGr()},grSetV=(k,v,el)=>{const n=Number(v);if(String(v).trim()!==''&&n>=0){GR[k].b=n;UNITS.forEach((_,i)=>grApply(i))}if(el)el.value=val(GR[k])};
 function devGr(){document.getElementById('app').innerHTML=bar('dev()','育成(XP・設定)')+'<div class="lg">所持XP: <b id="grx">'+GR.xp+'</b></div><div style="display:flex">'+dLb('所持XPを直接入力',dIn(GR.xp,0,'grSetXp(this.value,this)',1))+'</div><div class="g3">'+[100,1000,10000].map(n=>'<button class="p" style="text-align:center" onclick="grAddXp('+n+')">+'+n+'</button>').join('')+'</div>'+dB('XPを0にする','grAddXp(-GR.xp)')+'<div class="lg" style="margin-top:8px">数値の設定(必要XPやカード強化のNPの表は、コード内の GR の表)</div><div style="display:flex;gap:6px">'+dLb('1Lvの倍率',dIn(val(GR.g),0,'grSetV(\'g\',this.value,this)','any'))+dLb('1Lvで得るNP',dIn(val(GR.npLv),0,'grSetV(\'npLv\',this.value,this)','any'))+dLb('特化係数',dIn(val(GR.coef),0,'grSetV(\'coef\',this.value,this)','any'))+'</div>'}
@@ -1245,6 +1248,10 @@ let TP=null;     // 使用中の追加選択 {mode:'enemy'|'card', res, cards, c
 let OV=null;     // 拡大表示 {kind:'pair'|'big'}
 let PR=null,PRE=null,PLAYING=null,TCX=0;   // PR=押下中 PRE=先に決めた敵 PLAYING=使用中のカード TCX=やめて戻す印
 const LPMS=500,XC={};
+/* カード詳細を開くための登録(どの画面でも共通)。cdKey(カード)=番号を返す → 要素に data-cdk="番号" を付けると長押しで詳細、cdOpenK(番号)でタップで詳細。古いものから自動で消す */
+const CDK=new Map();let CDKN=0,LPAT=0;
+const cdKey=c=>{const k=++CDKN;CDK.set(k,c);if(CDK.size>800)CDK.delete(CDK.keys().next().value);return k},cdOpenK=k=>{const c=CDK.get(+k);if(c)cdOpen(c)};
+const cdA=c=>' data-cdk="'+cdKey(c)+'"';   // 要素に付ける属性(長押しで詳細)
 const $i=id=>document.getElementById(id);
 const selC=()=>{const s=SEL2;if(!s)return null;return s.t=='f'?(Z.lane[s.i]||[])[0]:s.t=='h'?Z.hand[s.i]:(ASK[s.i]?mk(ASK[s.i].card,s.i):null)};
 const needsTgt=c=>!!(c&&c.ops&&c.ops.some(q=>q[0]=='tgt'))&&alive().length>1;   // 敵1体なら対象選びは不要
@@ -1304,8 +1311,8 @@ function tap(t){
  if(t.closest('button,summary,details,#ch,#stBtn,#fld,[data-slot]')){SEL2=null;applySel();return}   // ほかのボタン・場・ストックで解除
  playSel(null)}   // ストックと場以外の場所 → 使う
 function onDown(e){if(cdOn()||(e.pointerType=='mouse'&&e.button))return;
- const lp=e.target.closest&&e.target.closest('[data-lp]');PR={x:e.clientX,y:e.clientY,lp:0,mv:0,hv:0,tm:0};
- if(lp)PR.tm=setTimeout(()=>{if(!PR)return;PR.lp=1;setHover(null);const c=byUid(lp.dataset.lp);if(c)cdOpen(c)},LPMS);   // 長押し0.5秒で詳細
+ const lp=e.target.closest&&e.target.closest('[data-lp],[data-cdk]');PR={x:e.clientX,y:e.clientY,lp:0,mv:0,hv:0,tm:0};
+ if(lp)PR.tm=setTimeout(()=>{if(!PR)return;PR.lp=1;LPAT=Date.now();setHover(null);const c=lp.dataset.cdk?CDK.get(+lp.dataset.cdk):byUid(lp.dataset.lp);if(c)cdOpen(c)},LPMS);   // 長押し0.5秒で詳細(戦闘のカード=data-lp、それ以外の画面=data-cdk)
  if(!lp&&enemyMode()){const en=enAt(e.clientX,e.clientY);if(en){PR.hv=1;setHover(en)}}}
 function onMove(e){if(!PR)return;
  if(Math.hypot(e.clientX-PR.x,e.clientY-PR.y)>12){PR.mv=1;clearTimeout(PR.tm)}
@@ -1316,7 +1323,8 @@ function onUp(e){const p=PR;PR=null;if(!p)return;clearTimeout(p.tm);if(p.lp||cdO
  if(p.mv)return;tap(e.target)}
 document.addEventListener('pointerdown',onDown,true);document.addEventListener('pointermove',onMove,true);document.addEventListener('pointerup',onUp,true);
 document.addEventListener('pointercancel',()=>{if(PR){clearTimeout(PR.tm);setHover(null);PR=null}},true);
-document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-lp],[data-en]'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-lp],[data-cdk],[data-en]'))e.preventDefault()});
+document.addEventListener('click',e=>{if(Date.now()-LPAT<800&&e.target.closest&&e.target.closest('[data-cdk]')){e.preventDefault();e.stopPropagation()}},true);   // 長押しで詳細を開いた直後のクリック(選ぶ・買う)は無効
 on('used',c=>{if(c.id=='inspire')G.insUsed=1});   // ひらめき: 使ったら、このターンは使えない
 on('turnStart',()=>{G.insUsed=0});
 /* ===== ステータスパネル: 右上の「状況」ボタンで、どの画面でも開く。ui〜は表示の部品(HTML文字列を返す)で、他の画面にも埋め込める ===== */

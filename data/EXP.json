@@ -1,0 +1,122 @@
+{
+ "enc": {
+  "1": {
+   "f": [
+    [
+     "B",
+     "B"
+    ],
+    [
+     "B",
+     "buta",
+     "buta"
+    ],
+    [
+     "slime"
+    ],
+    [
+     "cult"
+    ]
+   ],
+   "b": [
+    [
+     "EV",
+     "EV"
+    ],
+    [
+     "KR",
+     "MN"
+    ],
+    [
+     "MN",
+     "ZP"
+    ],
+    [
+     "KR",
+     "ZP"
+    ],
+    [
+     "EV",
+     "ZP"
+    ],
+    [
+     "EV",
+     "MN"
+    ],
+    [
+     "LJ"
+    ]
+   ]
+  }
+ },
+ "pick": {
+  "2": {
+   "n": 2,
+   "areas": [
+    [
+     "volta",
+     "spider",
+     "QS"
+    ],
+    [
+     "merry",
+     "BR",
+     "TR"
+    ]
+   ]
+  },
+  "3": {
+   "n": 2,
+   "areas": [
+    [
+     "mole",
+     "moth",
+     "WA"
+    ],
+    [
+     "jelly",
+     "PL",
+     "RV"
+    ],
+    [
+     "mole",
+     "LK",
+     "DS"
+    ]
+   ]
+  }
+ },
+ "cnt": {
+  "volta": 3
+ },
+ "elite": {
+  "2": [
+   "party",
+   "SU"
+  ],
+  "3": [
+   "party",
+   "SU"
+  ]
+ },
+ "boss": {
+  "3": "boss3"
+ },
+ "layers": 3,
+ "floors": 9,
+ "width": 5,
+ "paths": 4,
+ "rest": 1,
+ "shop": 2,
+ "sw": 2,
+ "swFrom": 5,
+ "evRate": 0.2,
+ "evFrom": 2,
+ "show": {
+  "all": true,
+  "hideTypes": [],
+  "showTypes": [],
+  "hideSpots": [],
+  "showSpots": []
+ }
+}

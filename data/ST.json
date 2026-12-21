@@ -1,0 +1,51 @@
+{
+ "mult": {
+  "stack": "add"
+ },
+ "vul": {
+  "stack": "add"
+ },
+ "ritual": {
+  "stack": "set"
+ },
+ "taunt": {
+  "stack": "none",
+  "end": [
+   "enemyAfter"
+  ]
+ },
+ "disc": {
+  "stack": "set",
+  "end": [
+   "took",
+   "turnEnd"
+  ],
+  "tag": [
+   "バフ"
+  ]
+ },
+ "stun": {
+  "stack": "none"
+ },
+ "acUp": {
+  "stack": "none",
+  "end": [
+   "turnEnd"
+  ],
+  "tag": [
+   "バフ"
+  ]
+ },
+ "idle": {
+  "stack": "none",
+  "end": [
+   "turnStart"
+  ]
+ },
+ "nx": {
+  "stack": "none",
+  "end": [
+   "turnEnd"
+  ]
+ }
+}
