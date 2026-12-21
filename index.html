@@ -378,13 +378,14 @@ const UPG={max:V(2)};   // 強化の対象は同名カード最大何枚か
 /* ===== 果実(パーティ強化。遠征の間だけ。CRS.fr={種類:個数})。p=1個あたりの倍率(%)で、重複は加算。coef=敵を倒した時のXP(強さ点×coef)、clear=層クリアの固定XP、lose=敗北時に持ち帰る割合(%)。XPは遠征XP(CRS.xp)に貯め、帰還・クリア・敗北で所持XP(GR.xp)へ ===== */
 const FR={k:{hp:{n:'HPの果実',p:V(10)},atk:{n:'攻撃力の果実',p:V(8)},def:{n:'防御力の果実',p:V(8)},xp:{n:'XP獲得の果実',p:V(15)}},coef:V(1),clear:V(30),lose:V(50)};
 /* ===== 【システム系 6/9】育成表 GR =====
-   調整: step=1Lvの伸び% / cap=育成pt上限 / cost=必要XP(表の終わりが上限) / pt=入る育成pt / pl=育成力Lvのしきい値。
+   個体ごとのレベルアップ(所持XPを使う)と、NP(レベルアップで得る。その個体だけ使える)でのステータス・カード強化。数値は仮。
+   調整: lvCost=次のレベルの必要XP(表の終わり=レベル上限) / g=1Lvごとの倍率 / npLv=1Lvごとに得るNP / coef=NP配分の特化係数 / npc=カード強化の必要NP(強化した合計回数の順。カードごとに T[id].npc で上書き可)。
    触らない: xp(所持XP)・from(画面の戻り先)は遊んでいる間に変わる値。 */
-/* ===== 育成: 数値はすべてこの表(GR)にまとめる(後から表だけ書き換えれば変えられる)。個体ごとの状態は UNITS[i].gr {lv:ステータスの育成Lv, cl:カードごとの育成回数, cc:カードごとの設定枚数, pt:使った育成pt} 。ステータスの育成分は CH[i][hp/atk/def].m に入れて、基準値(b)と分けている ===== */
-const GR={xp:0,from:'home',step:V(10),cap:V(20),   // xp=所持XP(今は開発者画面で入力)。step=ステータス1Lvごとの伸び(種族の基準値に対する%。個体値の上振れ%と加算)。cap=1個体の育成pt上限(全個体共通)
- cost:{st:[10,12,14,16,18,20,23,26,29,32,36,40,44,48,53,58,63,68,74,80],card:[8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46]},   // 次のレベルの必要XP。st=3ステータス共通(HP・攻撃力・防御力の合計Lvで決まる)、card=全カード共通(全カードの育成回数の合計で決まる)。表の終わりが上限
- pt:{st:[1],card:[1]},   // レベルアップで入る育成pt(合計Lvの順。表より先は最後の値を繰り返す)
- pl:[0,5,10,20,30,45,60,80,100]};   // 育成力Lvのしきい値(全個体の育成pt合計)。今は表示だけ
+/* 個体ごとの状態は UNITS[i].gr {lv:レベル, ns:{hp,atk,def}=ステータスに使ったNP, cl:{カードID:強化回数}, cc:{カードID:設定枚数}, cs:カード強化に使ったNP}。育成後のステータスは CH[i][hp/atk/def].m に入れて、基準値(b)と分けている */
+const GR={xp:0,from:'home',
+ lvCost:[10,12,14,16,18,20,23,26,29,32,36,40,44,48,53,58,63,68,74,80],   // Lv0→1, 1→2 … の必要XP。表の長さがレベル上限(仮20)
+ g:V(1.05),npLv:V(3),coef:V(.3),   // g=1Lvごとの HP・攻撃力・防御力の倍率(仮) / npLv=1Lvごとに得るNP(仮) / coef=NP強化の特化係数(ステータスの倍率=1+coef×(そのステータスに使ったNP÷これまでに得た全NP))
+ npc:{common:[2,3,4,5,6],rare:[3,4,5,6,7]}};   // カード強化の必要NP(その個体のカード強化の合計回数の順。表の長さが上限。仮)
 /* ===== 【システム系 7/9】ボタマーチャ(商人)SHOP =====
    調整: slots=枠の数 / spread=値段のばらつき / rareP・uncP=レア・アンコモンの出る確率 / uncN=アンコモンの1セットの枚数 / price=値段 / rm=カード除去の値段。 */
 /* ボタマーチャ(商人): 設定はすべて可変値。item=アイテム枠(未実装)。値段は基準±spreadの一様乱数。カード除去は、基本+加算×これまでの除去回数(遠征全体) */
@@ -1045,31 +1046,38 @@ const scoutScr=()=>{const v=G.scv,b=CRS.box=CRS.box||[],n=val(SCOUT.box),bt=(t,f
  if(v.t=='swap')return h+'<div class="lg">外す個体を選ぶ(新しい個体: '+indTxt(G.sct[v.i])+')</div>'+b.map((d,j)=>bt(indTxt(d),'scSwap('+j+')')).join('')+bt('やめる',"scGo({t:'det',src:'c',i:"+v.i+"})");
  return h+'<div class="lg">ボックス '+b.length+'/'+n+'</div>'+b.map((d,j)=>bt(indN(d),"scGo({t:'det',src:'b',i:"+j+"})")).join('')+'<div class="lg">倒した敵</div>'+G.sct.map((d,i)=>b.includes(d)?'':bt(indN(d),"scGo({t:'det',src:'c',i:"+i+"})")).join('')+'<button class="end" onclick="scDone()">スカウトを終えて次へ</button>'};
 /* 育成の数値表GRは src/data/4_system/46_growth.js(個体ごとの状態は UNITS[i].gr) */
-const grOf=i=>UNITS[i].gr=UNITS[i].gr||{lv:{hp:0,atk:0,def:0},cl:{},cc:{},pt:0};
-const grStTot=i=>{const l=grOf(i).lv;return l.hp+l.atk+l.def},grCdTot=i=>Object.values(grOf(i).cl).reduce((a,x)=>a+x,0),grN=(i,t)=>t=='st'?grStTot(i):grCdTot(i);
-const grCost=(i,t)=>{const a=GR.cost[t],n=grN(i,t);return n<a.length?a[n]:null};   // null=表の終わり
-const grPt=(i,t)=>{const a=GR.pt[t];return a[Math.min(grN(i,t),a.length-1)]};
-const grCan=(i,t)=>{const c=grCost(i,t);return c!=null&&GR.xp>=c&&grOf(i).pt+grPt(i,t)<=val(GR.cap)};
-/* ステータスの育成: 小数のステータス=個体の基準値×(1+step%×Lv)。整数=小数の四捨五入。前のLvの整数と同じか小さければ、前の整数+1(小数は変えない)。
-   → Lvを重ねても、ステータス同士の比がほぼ変わらず、基準値が小さくても必ず1Lvごとに増える。個体値(mul)は基準値にかかる(Lvが上がっても個体差の割合は同じ) */
-const grStat=(i,k,lv)=>{const B=val(SPECIES[UNITS[i].sp][k])*UNITS[i].mul[k];let p=Math.round(B);for(let L=1;L<=lv;L++){let n=Math.round(B*(1+val(GR.step)*L/100));if(n<=p)n=p+1;p=n}return p};
-const grApply=i=>{const g=grOf(i);['hp','atk','def'].forEach(k=>CH[i][k].m=[grStat(i,k,g.lv[k])-Math.round(val(SPECIES[UNITS[i].sp][k])*UNITS[i].mul[k])])};
+const grOf=i=>{const u=UNITS[i];if(!u.gr||typeof u.gr.lv!='number')u.gr={lv:0,ns:{hp:0,atk:0,def:0},cl:{},cc:{},cs:0};return u.gr};   // 古い形(ステータスごとのLv)は捨てて作り直す
+const grCap=()=>GR.lvCost.length;
+const grNpAll=(i,lv=grOf(i).lv)=>val(GR.npLv)*lv;   // これまでに得た全NP
+const grNpUsed=i=>{const g=grOf(i);return g.ns.hp+g.ns.atk+g.ns.def+g.cs};
+const grNp=i=>grNpAll(i)-grNpUsed(i);   // 使えるNP
+const grBaseSt=(i,k)=>Math.round(val(SPECIES[UNITS[i].sp][k])*UNITS[i].mul[k]);
+/* ステータス=基準値×g^Lv×(1+coef×ns/全NP)を、最後に1回だけ四捨五入。ns=そのステータスに使ったNP */
+const grStat=(i,k,lv=grOf(i).lv,ns=grOf(i).ns[k])=>{const N=grNpAll(i,lv);return Math.round(grBaseSt(i,k)*Math.pow(val(GR.g),lv)*(1+(N>0?val(GR.coef)*ns/N:0)))};
+const grApply=i=>['hp','atk','def'].forEach(k=>CH[i][k].m=[grStat(i,k)-grBaseSt(i,k)]);
+const grLvCost=i=>{const l=grOf(i).lv;return l<grCap()?GR.lvCost[l]:null};   // null=上限
+const grRar=id=>T[id].lab&&T[id].lab.includes('レア')?'rare':'common';
+const grCdN=i=>Object.values(grOf(i).cl).reduce((a,x)=>a+x,0);   // カード強化の合計回数
+const grCdCost=(i,id)=>{const a=T[id].npc||GR.npc[grRar(id)],n=grCdN(i);return n<a.length?a[n]:null};   // null=上限
 const grBase=(o,id)=>{const f=CH[o].cards.find(([x])=>x==id);return f?val(f[1]):0};
-const grRange=(o,id)=>{const n=grOf(o).cl[id]||0,b=grBase(o,id);return [Math.max(0,b-n),b+n]};   // 育成n回 → 基準±n枚の範囲(下限0)
+const grRange=(o,id)=>{const n=grOf(o).cl[id]||0,b=grBase(o,id);return [Math.max(0,b-n),b+n]};   // 強化n回 → 基準±n枚の範囲(下限0)
 const grCnt=(o,id)=>{const [a,b]=grRange(o,id),c=grOf(o).cc[id];return c==null?grBase(o,id):Math.min(b,Math.max(a,c))};
-const grPtAll=()=>UNITS.reduce((a,u)=>a+(u.gr?u.gr.pt:0),0),grLv=()=>GR.pl.filter(x=>x<=grPtAll()).length-1;
-function grUp(i,t,k){if(!grCan(i,t))return;const g=grOf(i),c=grCost(i,t),p=grPt(i,t);GR.xp-=c;g.pt+=p;if(t=='st'){g.lv[k]++;grApply(i)}else g.cl[k]=(g.cl[k]||0)+1;growUnit(i)}
+function grLvUp(i){const c=grLvCost(i);if(c==null||GR.xp<c)return;GR.xp-=c;grOf(i).lv++;grApply(i);growUnit(i)}
+function grStUp(i,k){const g=grOf(i);if(grNp(i)<1)return;g.ns[k]++;grApply(i);growUnit(i)}
+function grCdUp(i,id){const c=grCdCost(i,id);if(c==null||grNp(i)<c)return;const g=grOf(i);g.cs+=c;g.cl[id]=(g.cl[id]||0)+1;growUnit(i)}
 function grSet(o,id,d){const [a,b]=grRange(o,id);grOf(o).cc[id]=Math.min(b,Math.max(a,grCnt(o,id)+d));growUnit(o)}
-function growHome(){GR.from='home';document.getElementById('app').innerHTML=bar('home()','育成')+'<div class="lg">所持XP <b>'+GR.xp+'</b> / 育成力Lv <b>'+grLv()+'</b>(育成pt合計 '+grPtAll()+')</div>'+CH.map((c,i)=>'<button class="p" style="width:100%;margin:3px 0;text-align:left" onclick="growUnit('+i+',\'home\')"><b>'+c.n+starT(c.star||0)+'</b> HP'+val(c.hp)+' 攻'+val(c.atk)+' 防'+val(c.def)+'<br>育成pt '+grOf(i).pt+'/'+val(GR.cap)+'</button>').join('')}
-function growUnit(i,from){if(from)GR.from=from;const c=CH[i],g=grOf(i),sc=grCost(i,'st'),cc=grCost(i,'card'),bt=(on,f,t)=>'<button class="p" style="width:auto" '+(on?'':'disabled')+' onclick="'+f+'">'+t+'</button>';
- let h=bar(GR.from=='team'?'teamUI()':'growHome()',c.n+starT(c.star||0))+'<div class="lg">所持XP <b>'+GR.xp+'</b> / この個体の育成pt <b>'+g.pt+'/'+val(GR.cap)+'</b> / 育成力Lv '+grLv()+'</div>';
- h+='<div class="lg" style="margin-top:8px"><b>ステータス</b>(合計Lv '+grStTot(i)+' / 次の必要XP '+(sc==null?'上限':sc)+' / 入るpt '+grPt(i,'st')+')</div>';
- h+=['hp','atk','def'].map(k=>'<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1">'+SN[k]+' <b>'+val(c[k])+'</b>'+(grCost(i,'st')!=null?' → <b>'+grStat(i,k,g.lv[k]+1)+'</b>(+'+(grStat(i,k,g.lv[k]+1)-grStat(i,k,g.lv[k]))+')':'')+'<br><small>育成Lv'+g.lv[k]+'(基準+'+val(GR.step)*g.lv[k]+'%)</small></div>'+bt(grCan(i,'st'),'grUp('+i+',\'st\',\''+k+'\')','育成')+'</div>').join('');
- h+='<div class="lg" style="margin-top:8px"><b>カード枚数</b>(合計Lv '+grCdTot(i)+' / 次の必要XP '+(cc==null?'上限':cc)+' / 入るpt '+grPt(i,'card')+')</div>';
- h+=c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1"><b>'+T[id].n+'</b> '+m+'枚<br><small>基準'+grBase(i,id)+' / 育成'+n+'回 / 範囲'+a+'〜'+b+'枚</small></div>'+bt(m>a,'grSet('+i+',\''+id+'\',-1)','−')+bt(m<b,'grSet('+i+',\''+id+'\',1)','＋')+bt(grCan(i,'card'),'grUp('+i+',\'card\',\''+id+'\')','育成')+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
+function growHome(){GR.from='home';document.getElementById('app').innerHTML=bar('home()','育成')+'<div class="lg">所持XP <b>'+GR.xp+'</b></div>'+CH.map((c,i)=>'<button class="p" style="width:100%;margin:3px 0;text-align:left" onclick="growUnit('+i+',\'home\')"><b>'+c.n+starT(c.star||0)+'</b> Lv'+grOf(i).lv+'/'+grCap()+' HP'+val(c.hp)+' 攻'+val(c.atk)+' 防'+val(c.def)+'<br>NP '+grNp(i)+'</button>').join('')}
+function growUnit(i,from){if(from)GR.from=from;const c=CH[i],g=grOf(i),lc=grLvCost(i),cn=grCdN(i),bt=(on,f,t)=>'<button class="p" style="width:auto" '+(on?'':'disabled')+' onclick="'+f+'">'+t+'</button>';
+ let h=bar(GR.from=='team'?'teamUI()':'growHome()',c.n+starT(c.star||0))+'<div class="lg">所持XP <b>'+GR.xp+'</b> / Lv <b>'+g.lv+'/'+grCap()+'</b> / 使えるNP <b>'+grNp(i)+'</b>(これまでに得た合計 '+grNpAll(i)+')</div>';
+ h+='<div class="lg" style="margin-top:8px"><b>レベルアップ</b>(次の必要XP '+(lc==null?'上限':lc)+' / 得るNP '+val(GR.npLv)+')</div>';
+ h+=['hp','atk','def'].map(k=>'<div>'+SN[k]+' <b>'+val(c[k])+'</b>'+(lc!=null?' → <b>'+grStat(i,k,g.lv+1)+'</b>(+'+(grStat(i,k,g.lv+1)-grStat(i,k))+')':'')+'</div>').join('')+'<div style="margin:3px 0">'+bt(lc!=null&&GR.xp>=lc,'grLvUp('+i+')','レベルアップ')+'</div>';
+ h+='<div class="lg" style="margin-top:8px"><b>ステータス強化</b>(NP 1点ごとに強化)</div>';
+ h+=['hp','atk','def'].map(k=>{const nx=grStat(i,k,g.lv,g.ns[k]+1);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1">'+SN[k]+' <b>'+val(c[k])+'</b>'+(grNp(i)>=1?' → <b>'+nx+'</b>(+'+(nx-grStat(i,k))+')':'')+'<br><small>使ったNP '+g.ns[k]+'(×'+(1+(grNpAll(i)>0?val(GR.coef)*g.ns[k]/grNpAll(i):0)).toFixed(3)+')</small></div>'+bt(grNp(i)>=1,'grStUp('+i+',\''+k+'\')','強化 1NP')+'</div>'}).join('');
+ h+='<div class="lg" style="margin-top:8px"><b>カード枚数の強化</b>(強化した合計 '+cn+'回)</div>';
+ h+=c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id),cc=grCdCost(i,id);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1"><b>'+T[id].n+'</b> '+m+'枚<br><small>基準'+grBase(i,id)+' / 強化'+n+'回 / 範囲'+a+'〜'+b+'枚</small></div>'+bt(m>a,'grSet('+i+',\''+id+'\',-1)','−')+bt(m<b,'grSet('+i+',\''+id+'\',1)','＋')+bt(cc!=null&&grNp(i)>=cc,'grCdUp('+i+',\''+id+'\')',cc==null?'上限':'強化 '+cc+'NP')+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
  document.getElementById('app').innerHTML=h}
-const grSetXp=(v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GR.xp=n;if(el)el.value=GR.xp;const e=document.getElementById('grx');if(e)e.textContent=GR.xp},grAddXp=n=>{GR.xp=Math.max(0,GR.xp+n);devGr()},grSetV=(k,v,el)=>{const n=Number(v);if(String(v).trim()!==''&&n>=0)GR[k].b=n;if(el)el.value=val(GR[k])};
-function devGr(){document.getElementById('app').innerHTML=bar('dev()','育成(XP・設定)')+'<div class="lg">所持XP: <b id="grx">'+GR.xp+'</b></div><div style="display:flex">'+dLb('所持XPを直接入力',dIn(GR.xp,0,'grSetXp(this.value,this)',1))+'</div><div class="g3">'+[100,1000,10000].map(n=>'<button class="p" style="text-align:center" onclick="grAddXp('+n+')">+'+n+'</button>').join('')+'</div>'+dB('XPを0にする','grAddXp(-GR.xp)')+'<div class="lg" style="margin-top:8px">数値の設定(必要XPや育成ptの表は、コード内の GR の表)</div><div style="display:flex;gap:6px">'+dLb('1Lvの伸び(%)',dIn(val(GR.step),0,'grSetV(\'step\',this.value,this)','any'))+dLb('育成pt上限(1個体)',dIn(val(GR.cap),0,'grSetV(\'cap\',this.value,this)',1))+'</div>'}
+const grSetXp=(v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GR.xp=n;if(el)el.value=GR.xp;const e=document.getElementById('grx');if(e)e.textContent=GR.xp},grAddXp=n=>{GR.xp=Math.max(0,GR.xp+n);devGr()},grSetV=(k,v,el)=>{const n=Number(v);if(String(v).trim()!==''&&n>=0){GR[k].b=n;UNITS.forEach((_,i)=>grApply(i))}if(el)el.value=val(GR[k])};
+function devGr(){document.getElementById('app').innerHTML=bar('dev()','育成(XP・設定)')+'<div class="lg">所持XP: <b id="grx">'+GR.xp+'</b></div><div style="display:flex">'+dLb('所持XPを直接入力',dIn(GR.xp,0,'grSetXp(this.value,this)',1))+'</div><div class="g3">'+[100,1000,10000].map(n=>'<button class="p" style="text-align:center" onclick="grAddXp('+n+')">+'+n+'</button>').join('')+'</div>'+dB('XPを0にする','grAddXp(-GR.xp)')+'<div class="lg" style="margin-top:8px">数値の設定(必要XPやカード強化のNPの表は、コード内の GR の表)</div><div style="display:flex;gap:6px">'+dLb('1Lvの倍率',dIn(val(GR.g),0,'grSetV(\'g\',this.value,this)','any'))+dLb('1Lvで得るNP',dIn(val(GR.npLv),0,'grSetV(\'npLv\',this.value,this)','any'))+dLb('特化係数',dIn(val(GR.coef),0,'grSetV(\'coef\',this.value,this)','any'))+'</div>'}
 /* ジェム・ガチャの表GEM/GACHAは src/data/4_system/49_gacha.js */
 const OWN={};let GRES=null;   // GRES=直近の結果
 const gItems=()=>Object.entries(GACHA.pool).flatMap(([k,a])=>a.map(x=>({...x,k})));
@@ -1202,7 +1210,7 @@ const inBt=()=>!!(G&&!G.over&&P);   // 戦闘中か(報酬・スカウト画面�
 const BOXS='border:1px solid var(--bd);border-radius:6px;padding:6px;margin:4px 0';
 const uiHp=()=>'<div>パーティHP '+(inBt()?P.hp:CRS?CRS.hp:maxHp())+'/'+maxHp()+(inBt()?'　バリア '+P.bl+(pbSum()?'+持続'+pbSum():''):'')+'</div>';
 const uiParty=()=>PARTY.map(o=>{const c=CH[o],g=grOf(o),sv=k=>{const b=rd(val(c[k])),n=statv(o,k);return n+(n!=b?'(出撃時'+b+' '+(n>b?'+':'')+(n-b)+')':'')};
- return '<div style="'+BOXS+'"><b>'+c.n+starT(c.star)+'</b> <span class="lg">育成Lv HP'+g.lv.hp+' 攻撃'+g.lv.atk+' 防御'+g.lv.def+'</span><div>HP '+sv('hp')+'<br>攻撃力 '+sv('atk')+'<br>防御力 '+sv('def')+'</div></div>'}).join('');
+ return '<div style="'+BOXS+'"><b>'+c.n+starT(c.star)+'</b> <span class="lg">Lv'+g.lv+' / NP '+grNp(o)+'</span><div>HP '+sv('hp')+'<br>攻撃力 '+sv('atk')+'<br>防御力 '+sv('def')+'</div></div>'}).join('');
 const uiBuff=()=>{if(!inBt())return '<div class="lg">戦闘中に表示されます</div>';
  const a=[...lvTxts(P),...(P.st.disc?['取得コスト-'+P.st.disc+'中']:[]),...Object.keys(P.st.nx||{}).map(id=>NEXT[id].n+'中(残'+P.st.nx[id]+')')];return '<div>'+(a.join('・')||'なし')+'</div>'};
 const RES=[{n:'養貨',v:()=>CRS?CRS.coin:null},{n:'遠征XP',v:()=>CRS?CRS.xp||0:null},{n:'ボックス',v:()=>CRS?(CRS.box||[]).length+'/'+val(SCOUT.box):null},{n:'育成XP',v:()=>GR.xp},{n:'ジェム',v:()=>GEM.n}];   // 持ち物の表。素材や新しい報酬アイテムは、ここに1行足せば表示される(v=今の値を返す。nullなら表示しない)
