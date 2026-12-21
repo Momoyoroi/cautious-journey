@@ -415,10 +415,10 @@ const LVT=Object.fromEntries(['up','down','ddown','dred','bup','bdown','fatigue'
 const LVN={up:'増強',down:'弱化',ddown:'被ダメージ増加',dred:'被ダメージ減少',bup:'バリア強化',bdown:'バリア脆化',fatigue:'疲労'};   // fatigue=疲労: Lv X はターン開始時のスタミナ -X(割合ではない)
 const LVGOOD={up:1,dred:1,bup:1};
 /* ===== 【システム系 4/9】別の3択 R2 と 強化の上限 UPG =====
-   調整: R2.p=カード報酬のあとに別の3択が出る確率(雑魚戦) / R2.pElite=強敵戦のあと(1=必ず) / R2.n=その選択肢の数 / R2.w=種類(ナチュリファクト・強化・果実)の重み(3択ごとに種類を1つ抽選)。
+   調整: R2.p=カード報酬のあとに別の3択が出る確率(雑魚戦) / R2.pElite=強敵戦のあと(1=必ず) / R2.n=その選択肢の数 / R2.w=種類(ナチュリファクト・強化・果実)の重み(1枠ごとに種類を抽選)。
          UPG.max=強化1回で強化できる同名カードの最大枚数(別の3択とボタマーチャ共通)。 */
-/* 別の3択: カード3択のあと、R2.pの確率で出る(強敵戦のあとは R2.pElite)。まず種類(ナチュリファクト(未所持)・強化・果実)を重みで1つ抽選し、その種類の中から違うものをR2.n個並べる(候補が足りなければある分だけ。候補が無い種類は抽選しない) */
-const R2={p:V(.3),pElite:V(1),n:V(3),w:{nr:V(38),up:V(31),fr:V(31)}};   // 重み38: 3択2回でナチュリファクトの3択が1回以上出る確率 約62%
+/* 別の3択: カード3択のあと、R2.pの確率で出る(強敵戦のあとは R2.pElite)。1枠ごとに、まず種類(ナチュリファクト(未所持)・強化・果実)を重みで抽選し、次にその種類の中身を抽選する(同じものは重ねない。残りの候補が無い種類は抽選しない) */
+const R2={p:V(.3),pElite:V(1),n:V(3),w:{nr:V(45),up:V(27.5),fr:V(27.5)}};   // 果実・強化は1枠27.5%: 3択の中に1つ以上出る確率がそれぞれ約62%
 const UPG={max:V(2)};   // 強化の対象は同名カード最大何枚か
 /* ===== 【システム系 5/9】果実 FR =====
    調整: k={種類:{n:名前,p:1個の倍率%}} / coef=敵撃破のXP係数 / clear=層クリアの固定XP / lose=敗北時に持ち帰る割合(%)。 */
@@ -1062,9 +1062,11 @@ const frTxt=()=>Object.keys(FR.k).filter(frN).map(k=>FR.k[k].n.replace('の果�
 const xpGain=n=>{const g=rd(n*frM('xp'));CRS.xp=(CRS.xp||0)+g;return g};
 const xpLose=()=>{if(!CRS||CRS.xpPaid)return;CRS.xpPaid=1;const g=rd((CRS.xp||0)*val(FR.lose)/100);GR.xp+=g;G.over+='<div class="lg">遠征XP '+(CRS.xp||0)+'のうち +'+g+' を持ち帰り(所持XP '+GR.xp+')</div>'};
 const upIds=()=>[...new Set(CRS.deck.filter(c=>T[c.id].up).map(c=>c.id))];
-const mkRew2=()=>{const C={nr:()=>nrPool().map(r=>({t:'nr',id:r.id})),up:()=>upIds().map(id=>({t:'up',id,k:Math.min(val(UPG.max),CRS.deck.filter(c=>c.id==id).length)})),fr:()=>frKeys().map(k=>({t:'fr',k}))};
- const ty=Object.keys(C).filter(k=>C[k]().length),w=ty.map(k=>val(R2.w[k])),tot=w.reduce((a,b)=>a+b,0);if(!tot)return [];let r=rand()*tot,k=0;while(r>=w[k]){r-=w[k];k++}   // 種類を1つ抽選
- return sh(C[ty[k]]()).slice(0,val(R2.n)).map(x=>({...x,key:JSON.stringify(x)}))};   // その種類の中から、違うものをn個
+const mkRew2=()=>{const C={nr:()=>nrPool().map(r=>({t:'nr',id:r.id})),up:()=>upIds().map(id=>({t:'up',id,k:Math.min(val(UPG.max),CRS.deck.filter(c=>c.id==id).length)})),fr:()=>frKeys().map(k=>({t:'fr',k}))},L={},out=[];
+ Object.keys(C).forEach(k=>{L[k]=C[k]().map(x=>({...x,key:JSON.stringify(x)}))});
+ for(let i=0;i<val(R2.n);i++){const ty=Object.keys(L).filter(k=>L[k].length),w=ty.map(k=>val(R2.w[k])),tot=w.reduce((a,b)=>a+b,0);if(!tot)break;let r=rand()*tot,k=0;while(r>=w[k]){r-=w[k];k++}   // 1枠ごと: 種類を抽選
+  const a=L[ty[k]];out.push(a.splice(rand()*a.length|0,1)[0])}   // その種類の中身を抽選(選んだものは候補から外す)
+ return out};
 const SN={hp:'HP',atk:'攻撃力',def:'防御力'};
 const r2txt=x=>x.t=='nr'?'<b>'+NR.find(r=>r.id==x.id).n+'</b><br>'+nrD(NR.find(r=>r.id==x.id)):x.t=='up'?'<b>強化</b><br>'+T[x.id].n+'×'+x.k+' → '+T[T[x.id].up].n+'×'+x.k:'<b>'+FR.k[x.k].n+'</b><br>'+frD(x.k);
 const rewUI2=()=>'<div style="margin:8px 0;font-weight:700">もう1つ選ぶ</div>'+G.rew2.map((x,i)=>'<button class="c sm" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew2('+i+')">'+r2txt(x)+'</button>').join('')+'<button class="p" style="margin:3px 0" onclick="pickRew2(-1)">取らない</button>';
