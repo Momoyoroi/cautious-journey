@@ -271,33 +271,33 @@ const ENEMY={
  sw:{n:'メイシアコウ',hp:360,atk:600,def:0,pt:12,acts:[{n:'攻撃大',pw:100,ops:HIT},{n:'攻撃小',pw:75,ops:HIT}],onDefPlayed:['mult',.1]},
  /* 2層の敵(仮称)。ops: ['block','自身',出力%]=その敵が自分にバリア、['hit','パーティ',回数,威力%]=威力%を省くと行動のpwを使う。id/nx=「この行動の次のターンは必ずnxの行動」(times:0の行動は、nxからだけ出る。first:1の行動は戦闘の1ターン目に出る)。startBl=戦闘開始時に張るバリア出力%。noScout=スカウト対象にならない(種族データがまだないため) */
  niwa:{n:'ニワギョ',hp:350,atk:300,def:300,pt:5,acts:[{id:'n1',n:'攻撃',pw:100,first:1,nx:'n2',ops:HIT},{id:'n2',n:'連撃',pw:70,cnt:2,nx:'n3',ops:[['hit','パーティ',2]]},{id:'n3',n:'防御',nx:'n1',ops:[['block','自身',100]]}]},   // ①技威力100 → ②技威力70×2 → ③バリア出力100 → ①… の順。強さ点ptは仮
- EV:{n:'敵EV(仮)',hp:230,atk:350,def:200,pt:10,acts:[{id:'e1',n:'攻撃',pw:100,ops:HIT},{id:'e2',n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{id:'e3',n:'防御+攻撃',pw:50,ops:[['block','自身',150],['hit','パーティ']]}]},
+ EV:{n:'敵EV(仮)',hp:275,atk:420,def:240,pt:10,acts:[{id:'e1',n:'攻撃',pw:100,ops:HIT},{id:'e2',n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{id:'e3',n:'防御+攻撃',pw:50,ops:[['block','自身',150],['hit','パーティ']]}]},
  LJ:{n:'敵LJ(仮)',hp:100,atk:210,def:150,pt:5,startBl:500,acts:[{id:'l1',n:'防御',ops:[['block','自身',500]]},{id:'l2',n:'防御+攻撃',pw:100,ops:[['block','自身',500],['hit','パーティ']]},{id:'l3',n:'防御+溜め',nx:'l4',ops:[['block','自身',350]]},{id:'l4',n:'溜め攻撃',times:0,pw:500,ops:HIT}]},
  /* 1層後半の敵(2026-12-19。ユーザーが「自由に」と任せた。名前・数値はClaudeが決めた仮)。敵の妨害ops: ['ench',付与ID,枚数,絞り込み]=フィールドのカードに付与 */
- KR:{n:'敵KR(仮)',noScout:1,hp:180,atk:320,def:100,pt:7,acts:[{n:'重圧',ops:[['ench','costUp1',2,'全']]},{n:'攻撃',pw:100,ops:HIT},{n:'攻撃+重圧',pw:60,ops:[['ench','costUp1',1,'オフェンス'],['hit','パーティ']]}]},   // コスト増加
- MN:{n:'敵MN(仮)',noScout:1,hp:150,atk:350,def:50,pt:6,acts:[{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]}]},   // 攻撃カードのダメージ減少
- ZP:{n:'敵ZP(仮)',noScout:1,hp:170,atk:300,def:200,pt:7,acts:[{n:'呪詛',ops:[['ench','recoil10',2,'ディフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'防御',ops:[['block','自身',150]]}]},   // 防御カードに反動
+ KR:{n:'敵KR(仮)',noScout:1,hp:215,atk:380,def:120,pt:7,acts:[{n:'重圧',ops:[['ench','costUp1',2,'全']]},{n:'攻撃',pw:100,ops:HIT},{n:'攻撃+重圧',pw:60,ops:[['ench','costUp1',1,'オフェンス'],['hit','パーティ']]}]},   // コスト増加
+ MN:{n:'敵MN(仮)',noScout:1,hp:180,atk:420,def:60,pt:6,acts:[{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]}]},   // 攻撃カードのダメージ減少
+ ZP:{n:'敵ZP(仮)',noScout:1,hp:205,atk:360,def:240,pt:7,acts:[{n:'呪詛',ops:[['ench','recoil10',2,'ディフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'防御',ops:[['block','自身',150]]}]},   // 防御カードに反動
  spider:{n:'先端性スパイダラス',hp:220,atk:350,def:350,pt:5,tr:[['autoCounter',20]],acts:[{id:'a1',n:'攻撃',pw:100,ops:HIT},{id:'a2',n:'ドレイン',pw:160,ops:[['drain']]},{id:'a4',n:'バフ',ops:[['st','acUp',1,'自身']]}]},
  merry:{n:'メリーバッド',hp:75,atk:100,def:50,pt:5,tr:[['regen',100]],acts:[{id:'m1',n:'攻撃',pw:100,ops:HIT},{id:'m2',n:'なにもしない',times:2,ops:[]}]},
  volta:{n:'電堆貝ボルタ',hp:80,atk:300,def:400,pt:3,tr:[['startDown',1,1],['social']],acts:[{id:'v1',n:'ビリビリ',ops:[['add','biri']]},{id:'v2',n:'攻撃',pw:100,ops:HIT},{id:'v3',n:'防御',ops:[['block','自身',1000],['skip']]}]},
  /* 2層・3層の敵(2026-12-19。ユーザーが案を承認。数値はClaudeが決めた仮)。封印を使う敵はLKだけ */
- QS:{n:'敵QS(仮)',noScout:1,hp:200,atk:300,def:250,pt:5,acts:[{id:'q1',n:'バリア+攻撃',pw:70,nx:'q2',ops:[['block','自身',150],['hit','パーティ']]},{id:'q2',n:'疲労',pw:50,nx:'q1',ops:[['lv','fatigue',1,1,'パーティ'],['hit','パーティ']]}]},   // 2ターンに1回Lv1疲労
- BR:{n:'敵BR(仮)',noScout:1,hp:190,atk:380,def:150,pt:5,acts:[{n:'引き裂き',ops:[['smash',1,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]}]},   // オフェンスを1枚破壊
- TR:{n:'敵TR(仮)',noScout:1,hp:210,atk:300,def:200,pt:5,tr:[['junkOnHit']],acts:[{n:'消耗',ops:[['lv','fatigue',1,1,'パーティ']]},{n:'攻撃',pw:100,ops:HIT}]},   // アタックを受けると、デブリが捨て札に混ざる
- WA:{n:'敵WA(仮)',noScout:1,hp:280,atk:400,def:250,pt:6,acts:[{n:'重圧',ops:[['ench','costUp1',2,'全']]},{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT}]},
- PL:{n:'敵PL(仮)',noScout:1,hp:260,atk:380,def:200,pt:6,acts:[{n:'弱化',ops:[['lv','down',2,2,'パーティ']]},{n:'被ダメージ増加',ops:[['lv','ddown',2,2,'パーティ']]},{n:'バリア脆化',ops:[['lv','bdown',2,2,'パーティ']]},{n:'増強',ops:[['lv','up',2,2,'敵']]},{n:'被ダメージ減少',ops:[['lv','dred',2,2,'敵']]},{n:'バリア強化',ops:[['lv','bup',2,2,'敵'],['block','自身',100]]},{n:'攻撃',pw:100,times:2,ops:HIT}]},   // 6種のバフ・デバフのどれかを使う
- RV:{n:'敵RV(仮)',noScout:1,hp:300,atk:420,def:300,pt:6,acts:[{n:'反動',ops:[['ench','recoil10',2,'ディフェンス']]},{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,times:2,ops:HIT}]},
- LK:{n:'敵LK(仮)',noScout:1,hp:340,atk:450,def:350,pt:8,acts:[{id:'k1',n:'攻撃',pw:100,first:1,nx:'k2',ops:HIT},{id:'k2',n:'攻撃(弱)',pw:70,nx:'k3',ops:HIT},{id:'k3',n:'封印+疲労',pw:50,nx:'k1',ops:[['seal',2],['lv','fatigue',1,1,'パーティ'],['hit','パーティ']]}]},   // 3ターンごとに1レーン封印(2ターン)。封印を使う敵はこれだけ
- DS:{n:'敵DS(仮)',noScout:1,hp:270,atk:380,def:200,pt:6,acts:[{id:'d1',n:'破壊+攻撃',pw:60,nx:'d2',ops:[['smash',1,'全'],['hit','パーティ']]},{id:'d2',n:'大破壊',nx:'d1',ops:[['smash',2,'全']]}]},   // 毎ターン1枚、2ターンに1回は2枚破壊
- SU:{n:'敵SU(仮)',noScout:1,elite:1,hp:600,atk:450,def:300,pt:15,tr:[['minionGuard']],acts:[{id:'s1',n:'召喚',first:1,nx:'s2',ops:[['summonOwn','suM',1,3]]},{id:'s2',n:'攻撃',pw:100,nx:'s3',ops:HIT},{id:'s3',n:'攻撃(強)',pw:130,nx:'s1',ops:HIT}]},   // 強敵。3ターンごとに召喚(最大3体)。召喚体がいる間は無敵
- suM:{n:'SUの召喚体(仮)',noScout:1,hp:50,atk:200,def:0,pt:1,acts:[{n:'攻撃',pw:100,ops:HIT}]},
+ QS:{n:'敵QS(仮)',noScout:1,hp:280,atk:420,def:350,pt:5,acts:[{id:'q1',n:'バリア+攻撃',pw:70,nx:'q2',ops:[['block','自身',150],['hit','パーティ']]},{id:'q2',n:'疲労',pw:50,nx:'q1',ops:[['lv','fatigue',1,1,'パーティ'],['hit','パーティ']]}]},   // 2ターンに1回Lv1疲労
+ BR:{n:'敵BR(仮)',noScout:1,hp:265,atk:530,def:210,pt:5,acts:[{n:'引き裂き',ops:[['smash',1,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]}]},   // オフェンスを1枚破壊
+ TR:{n:'敵TR(仮)',noScout:1,hp:295,atk:420,def:280,pt:5,tr:[['junkOnHit']],acts:[{n:'消耗',ops:[['lv','fatigue',1,1,'パーティ']]},{n:'攻撃',pw:100,ops:HIT}]},   // アタックを受けると、デブリが捨て札に混ざる
+ WA:{n:'敵WA(仮)',noScout:1,hp:505,atk:720,def:450,pt:6,acts:[{n:'重圧',ops:[['ench','costUp1',2,'全']]},{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT}]},
+ PL:{n:'敵PL(仮)',noScout:1,hp:470,atk:680,def:360,pt:6,acts:[{n:'弱化',ops:[['lv','down',2,2,'パーティ']]},{n:'被ダメージ増加',ops:[['lv','ddown',2,2,'パーティ']]},{n:'バリア脆化',ops:[['lv','bdown',2,2,'パーティ']]},{n:'増強',ops:[['lv','up',2,2,'敵']]},{n:'被ダメージ減少',ops:[['lv','dred',2,2,'敵']]},{n:'バリア強化',ops:[['lv','bup',2,2,'敵'],['block','自身',100]]},{n:'攻撃',pw:100,times:2,ops:HIT}]},   // 6種のバフ・デバフのどれかを使う
+ RV:{n:'敵RV(仮)',noScout:1,hp:540,atk:760,def:540,pt:6,acts:[{n:'反動',ops:[['ench','recoil10',2,'ディフェンス']]},{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,times:2,ops:HIT}]},
+ LK:{n:'敵LK(仮)',noScout:1,hp:610,atk:810,def:630,pt:8,acts:[{id:'k1',n:'攻撃',pw:100,first:1,nx:'k2',ops:HIT},{id:'k2',n:'攻撃(弱)',pw:70,nx:'k3',ops:HIT},{id:'k3',n:'封印+疲労',pw:50,nx:'k1',ops:[['seal',2],['lv','fatigue',1,1,'パーティ'],['hit','パーティ']]}]},   // 3ターンごとに1レーン封印(2ターン)。封印を使う敵はこれだけ
+ DS:{n:'敵DS(仮)',noScout:1,hp:485,atk:680,def:360,pt:6,acts:[{id:'d1',n:'破壊+攻撃',pw:60,nx:'d2',ops:[['smash',1,'全'],['hit','パーティ']]},{id:'d2',n:'大破壊',nx:'d1',ops:[['smash',2,'全']]}]},   // 毎ターン1枚、2ターンに1回は2枚破壊
+ SU:{n:'敵SU(仮)',noScout:1,elite:1,hp:960,atk:720,def:480,pt:15,tr:[['minionGuard']],acts:[{id:'s1',n:'召喚',first:1,nx:'s2',ops:[['summonOwn','suM',1,3]]},{id:'s2',n:'攻撃',pw:100,nx:'s3',ops:HIT},{id:'s3',n:'攻撃(強)',pw:130,nx:'s1',ops:HIT}]},   // 強敵。3ターンごとに召喚(最大3体)。召喚体がいる間は無敵
+ suM:{n:'SUの召喚体(仮)',noScout:1,hp:80,atk:320,def:0,pt:1,acts:[{n:'攻撃',pw:100,ops:HIT}]},
  party:{n:'敵パーティ',noScout:1,hp:1,atk:0,def:0,pt:0,acts:[]},   // 強敵スポット(2層)。中身は mkParty(23_traits)で作る
  boss:{n:'ノースリーバー',hp:400,atk:1080,def:0,pt:20,acts:[{n:'攻撃',pw:100,ops:HIT}],turnBlock:22},
  /* 3層の敵(2026-12-19。ユーザーが「適当でいい」で任せた。名前・数値はClaudeが決めた仮) */
- mole:{n:'ヨロイモグラ',hp:320,atk:450,def:500,pt:7,startBl:300,acts:[{n:'潜る',ops:[['block','自身',400]]},{n:'突進',pw:150,ops:HIT},{n:'攻撃',pw:100,ops:HIT}]},   // 硬い。開幕にバリア
- moth:{n:'ドクガヨウ',hp:200,atk:300,def:100,pt:6,acts:[{n:'鱗粉',ops:[['lv','down',2,2,'パーティ']]},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{n:'攻撃',pw:100,ops:HIT}]},   // プレイヤーに弱化Lv2を2ターン
- jelly:{n:'クラゲランタン',hp:260,atk:280,def:200,pt:6,acts:[{n:'放電',ops:[['add','biri',2]]},{n:'攻撃',pw:100,ops:HIT},{n:'防御+攻撃',pw:60,ops:[['block','自身',200],['hit','パーティ']]}]},   // 捨て札にビリビリを2枚
- boss3:{n:'オーバーグロウ',hp:900,atk:700,def:300,pt:30,acts:[{id:'f1',n:'重圧',first:1,nx:'o1',ops:[['lv','fatigue',1,1,'パーティ'],['block','自身',200]]},{id:'o1',n:'攻撃',pw:100,ops:HIT},{id:'o2',n:'薙ぎ払い',pw:50,cnt:3,ops:[['hit','パーティ',3]]},{id:'o3',n:'威圧',ops:[['lv','down',2,2,'パーティ'],['block','自身',300]]},{id:'o4',n:'溜め',nx:'o5',ops:[['block','自身',300]]},{id:'o5',n:'大技',times:0,pw:300,ops:HIT}]}};   // 3層のボス。溜めの次のターンは必ず大技
+ mole:{n:'ヨロイモグラ',hp:575,atk:810,def:900,pt:7,startBl:300,acts:[{n:'潜る',ops:[['block','自身',400]]},{n:'突進',pw:150,ops:HIT},{n:'攻撃',pw:100,ops:HIT}]},   // 硬い。開幕にバリア
+ moth:{n:'ドクガヨウ',hp:360,atk:540,def:180,pt:6,acts:[{n:'鱗粉',ops:[['lv','down',2,2,'パーティ']]},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{n:'攻撃',pw:100,ops:HIT}]},   // プレイヤーに弱化Lv2を2ターン
+ jelly:{n:'クラゲランタン',hp:470,atk:500,def:360,pt:6,acts:[{n:'放電',ops:[['add','biri',2]]},{n:'攻撃',pw:100,ops:HIT},{n:'防御+攻撃',pw:60,ops:[['block','自身',200],['hit','パーティ']]}]},   // 捨て札にビリビリを2枚
+ boss3:{n:'オーバーグロウ',hp:1620,atk:1260,def:540,pt:30,acts:[{id:'f1',n:'重圧',first:1,nx:'o1',ops:[['lv','fatigue',1,1,'パーティ'],['block','自身',200]]},{id:'o1',n:'攻撃',pw:100,ops:HIT},{id:'o2',n:'薙ぎ払い',pw:50,cnt:3,ops:[['hit','パーティ',3]]},{id:'o3',n:'威圧',ops:[['lv','down',2,2,'パーティ'],['block','自身',300]]},{id:'o4',n:'溜め',nx:'o5',ops:[['block','自身',300]]},{id:'o5',n:'大技',times:0,pw:300,ops:HIT}]}};   // 3層のボス。溜めの次のターンは必ず大技
 /* ===== 【敵系 2/6】報酬量・報酬率 RW =====
    調整: step/floor/two/tiers=報酬率の下がり方。coef=養貨の入手量の倍率(強さ点×coef×報酬率。いまは3倍)。n=報酬の選択肢の数(通常3)、nLow=報酬率がtwo未満の時の選択肢の数(通常2)。
    強さ点(敵のpt)は 31_enemy.js の各行。 */
