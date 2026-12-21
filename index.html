@@ -415,10 +415,10 @@ const LVT=Object.fromEntries(['up','down','ddown','dred','bup','bdown','fatigue'
 const LVN={up:'増強',down:'弱化',ddown:'被ダメージ増加',dred:'被ダメージ減少',bup:'バリア強化',bdown:'バリア脆化',fatigue:'疲労'};   // fatigue=疲労: Lv X はターン開始時のスタミナ -X(割合ではない)
 const LVGOOD={up:1,dred:1,bup:1};
 /* ===== 【システム系 4/9】別の3択 R2 と 強化の上限 UPG =====
-   調整: R2.p=カード報酬のあとに別の3択が出る確率 / R2.n=その選択肢の数 / R2.w=種類(ナチュリファクト・強化・果実)の重み。
+   調整: R2.p=カード報酬のあとに別の3択が出る確率(雑魚戦) / R2.pElite=強敵戦のあと(1=必ず) / R2.n=その選択肢の数 / R2.w=種類(ナチュリファクト・強化・果実)の重み(3択ごとに種類を1つ抽選)。
          UPG.max=強化1回で強化できる同名カードの最大枚数(別の3択とボタマーチャ共通)。 */
-/* 別の3択: カード3択のあと、R2.pの確率で出る。ナチュリファクト(未所持)・強化・ステータスアップを、種類の重みで混ぜる(同じ選択肢は重ねない) */
-const R2={p:V(.3),n:V(3),w:{nr:V(1),up:V(1),fr:V(1)}};
+/* 別の3択: カード3択のあと、R2.pの確率で出る(強敵戦のあとは R2.pElite)。まず種類(ナチュリファクト(未所持)・強化・果実)を重みで1つ抽選し、その種類の中から違うものをR2.n個並べる(候補が足りなければある分だけ。候補が無い種類は抽選しない) */
+const R2={p:V(.3),pElite:V(1),n:V(3),w:{nr:V(38),up:V(31),fr:V(31)}};   // 重み38: 3択2回でナチュリファクトの3択が1回以上出る確率 約62%
 const UPG={max:V(2)};   // 強化の対象は同名カード最大何枚か
 /* ===== 【システム系 5/9】果実 FR =====
    調整: k={種類:{n:名前,p:1個の倍率%}} / coef=敵撃破のXP係数 / clear=層クリアの固定XP / lose=敗北時に持ち帰る割合(%)。 */
@@ -1062,7 +1062,9 @@ const frTxt=()=>Object.keys(FR.k).filter(frN).map(k=>FR.k[k].n.replace('の果�
 const xpGain=n=>{const g=rd(n*frM('xp'));CRS.xp=(CRS.xp||0)+g;return g};
 const xpLose=()=>{if(!CRS||CRS.xpPaid)return;CRS.xpPaid=1;const g=rd((CRS.xp||0)*val(FR.lose)/100);GR.xp+=g;G.over+='<div class="lg">遠征XP '+(CRS.xp||0)+'のうち +'+g+' を持ち帰り(所持XP '+GR.xp+')</div>'};
 const upIds=()=>[...new Set(CRS.deck.filter(c=>T[c.id].up).map(c=>c.id))];
-const mkRew2=()=>{const out=[];for(let t=0;out.length<val(R2.n)&&t<80;t++){const ty=[['nr',nrPool().length],['up',upIds().length],['fr',1]].filter(x=>x[1]),w=ty.map(x=>val(R2.w[x[0]])),tot=w.reduce((a,b)=>a+b,0);if(!tot)break;let r=rand()*tot,k=0;while(r>=w[k]){r-=w[k];k++}const type=ty[k][0];let it;if(type=='nr'){const a=nrPool();it={t:'nr',id:a[rand()*a.length|0].id}}else if(type=='up'){const a=upIds(),id=a[rand()*a.length|0];it={t:'up',id,k:Math.min(val(UPG.max),CRS.deck.filter(c=>c.id==id).length)}}else{const ks=frKeys();it={t:'fr',k:ks[rand()*ks.length|0]}}const key=JSON.stringify(it);if(!out.some(x=>x.key==key))out.push({...it,key})}return out};
+const mkRew2=()=>{const C={nr:()=>nrPool().map(r=>({t:'nr',id:r.id})),up:()=>upIds().map(id=>({t:'up',id,k:Math.min(val(UPG.max),CRS.deck.filter(c=>c.id==id).length)})),fr:()=>frKeys().map(k=>({t:'fr',k}))};
+ const ty=Object.keys(C).filter(k=>C[k]().length),w=ty.map(k=>val(R2.w[k])),tot=w.reduce((a,b)=>a+b,0);if(!tot)return [];let r=rand()*tot,k=0;while(r>=w[k]){r-=w[k];k++}   // 種類を1つ抽選
+ return sh(C[ty[k]]()).slice(0,val(R2.n)).map(x=>({...x,key:JSON.stringify(x)}))};   // その種類の中から、違うものをn個
 const SN={hp:'HP',atk:'攻撃力',def:'防御力'};
 const r2txt=x=>x.t=='nr'?'<b>'+NR.find(r=>r.id==x.id).n+'</b><br>'+nrD(NR.find(r=>r.id==x.id)):x.t=='up'?'<b>強化</b><br>'+T[x.id].n+'×'+x.k+' → '+T[T[x.id].up].n+'×'+x.k:'<b>'+FR.k[x.k].n+'</b><br>'+frD(x.k);
 const rewUI2=()=>'<div style="margin:8px 0;font-weight:700">もう1つ選ぶ</div>'+G.rew2.map((x,i)=>'<button class="c sm" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew2('+i+')">'+r2txt(x)+'</button>').join('')+'<button class="p" style="margin:3px 0" onclick="pickRew2(-1)">取らない</button>';
@@ -1138,7 +1140,7 @@ function courseEnd(){if(TUT&&CRS.tut!=null){tutEnd();return}   // チュート�
  CRS.hp=Math.min(maxHp(),P.hp);nrFire('battleWon');const rt=rwRate(),n=rt<val(RW.two)?val(RW.nLow):val(RW.n),cn=rd(G.pts*val(RW.coef)*rt)+nrAdd('coinAdd');CRS.coin=(CRS.coin||0)+cn;G.rt=rt;G.cn=cn;G.xg=xpGain(G.pts*val(FR.coef));
  G.rew=mkRew(n,rt);G.sct=scCand()}   // 報酬率で、養貨・レアの出やすさ・2択が変わる   // 報酬: 編成のカードからランダム3択
 const rewUI=()=>'<div class="lg">報酬率 '+rd(G.rt*100)+'% / 養貨 +'+G.cn+'(合計 '+CRS.coin+') / 遠征XP +'+G.xg+' / レア率 '+rd(G.rp*100)+'%</div>'+'<div style="margin:8px 0;font-weight:700">報酬を選ぶ</div>'+G.rew.map((r,i)=>{const c=r.c;return '<button class="c '+(c.cc||c.k)+'" style="width:80%;margin:3px 0;padding:10px" onclick="pickRew('+i+')">'+cl(c)+' ×'+r.n+'</button>'}).join('')+'<button class="p" style="margin:3px 0" onclick="pickRew(-1)">取らない</button>';
-const pickRew=i=>{if(i>=0){const r=G.rew[i];for(let j=0;j<r.n;j++)deckAdd(r.id,r.o,'報酬')}if(rand()<val(R2.p)){const o=mkRew2();if(o.length){G.rew=null;G.rew2=o;render();return}}nxRew()};
+const pickRew=i=>{if(i>=0){const r=G.rew[i];for(let j=0;j<r.n;j++)deckAdd(r.id,r.o,'報酬')}if(rand()<val(G.kind=='elite'?R2.pElite:R2.p)){const o=mkRew2();if(o.length){G.rew=null;G.rew2=o;render();return}}nxRew()};
 /* ===== スカウト(段階1): 倒した敵が個体値つきで報酬画面に並び、ボックス(CRS.box)に入れる。コースクリアで全員入手(仮の確定成功。ガチャは次の段階)。持ち味は枠だけ(tr=[])。新しい種類は持ちカード・アクティブスキルなし、ステータスは SCSP(無ければ SPECIES_DEF) ===== */
 const scCand=()=>{const seen=new Set();return G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noScout).map(m=>rollInd(m.id,EPT.strong)):ENEMY[e.id].noScout?[]:[rollInd(e.id)]).filter(d=>seen.has(d.id)?false:(seen.add(d.id),true))};   // 同じ種類の敵は、何体倒しても候補は1体(ボルタ3体など)。   // 敵パーティは4体それぞれがスカウト候補(星が出やすい)   // スカウト対象=倒した敵。敵表で noScout:1 の敵は除く
 const rollInd=(id,bo=1)=>{const S=SCOUT.star,W=S.map((x,k)=>val(x.w)*(k?bo:1)),tot=W.reduce((a,x)=>a+x,0),up={},st={};   // HP・攻撃力・防御力それぞれで星(0〜3)を抽選し、その星の上振れを振る
