@@ -201,10 +201,10 @@ const SECS=[
  return out}],
 ['鉄鎖ヘッドとベアトラテール',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('chain')},hit=async b=>{P.hp=maxHp();P.bl=b;const h=P.hp;await endTurn();return h-P.hp};
- {expStart();const m={};for(let i=0;i<1000;i++){const k=exEnc(()=>'B',1,'f').join();m[k]=(m[k]||0)+1}ok('1層前半に5組が同じくらい出る',Object.keys(m).length==5&&m['tessa,beatra']>140&&m['tessa,beatra']<260,m);ok('後半には出ない',!Array.from({length:300},()=>exEnc(()=>'B',1,'b').join()).some(k=>/tessa/.test(k)))}
- go();ok('ステータス・強さ点8・雑魚戦',G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join()=='100/400/100,130/230/150'&&G.pts==8&&G.kind=='normal',G.pts);
- ok('予告 40 と 8×3',/ダメージ 40/.test(app())&&/ダメージ 8×3/.test(app()));ok('バリアなし: 64',await hit(0)==64);ok('防げなければ行動不能にならない',!by('tessa').sk);
- ok('39では止まらない',(await hit(39))==25&&!by('tessa').sk);const d=await hit(40);render();ok('40で完全に防ぐと、次のターン行動不能',d==24&&by('tessa').sk==1&&/行動不能/.test(app()),d);ok('行動不能のターンは24だけ',await hit(0)==24);ok('その次はまた攻撃',await hit(0)==64);
+ {expStart();const m={};for(let i=0;i<1000;i++){const k=exEnc(()=>'B',1,'f').join();m[k]=(m[k]||0)+1}ok('1層前半に7組が同じくらい出る',Object.keys(m).length==7&&Object.values(m).every(v=>v>90&&v<200),m);ok('後半には出ない',!Array.from({length:300},()=>exEnc(()=>'B',1,'b').join()).some(k=>/tessa/.test(k)))}
+ go();ok('ステータス・強さ点8・雑魚戦',G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join()=='100/270/100,130/115/150'&&G.pts==8&&G.kind=='normal',G.pts);
+ ok('予告 27 と 4×3',/ダメージ 27/.test(app())&&/ダメージ 4×3/.test(app()));ok('バリアなし: 39',await hit(0)==39);ok('防げなければ行動不能にならない',!by('tessa').sk);
+ ok('26では止まらない',(await hit(26))==13&&!by('tessa').sk);const d=await hit(27);render();ok('27で完全に防ぐと、次のターン行動不能',d==12&&by('tessa').sk==1&&/行動不能/.test(app()),d);ok('行動不能のターンは12だけ',await hit(0)==12);ok('その次はまた攻撃',await hit(0)==39);
  go();P.bl=0;(P.pb=P.pb||[]).push({n:100,t:9});await endTurn();ok('持続バリアで防いでも止まる',by('tessa').sk==1);
  go();lvAdd(P,'dred',10,5);await hit(0);ok('軽減で0になっただけでは止まらない',!by('tessa').sk);
  go();const D=mk('dfS',0),K=mk('poke',0);ok('ウスノロ: 防御は2・攻撃は1',cost('take',D)==2&&cost('take',K)==1);ok('カード面のコストも+1・状態に出る',/防御<\/b> 2E/.test(clF(D))&&/ウスノロ\(残X\)/.test(app())&&/ウスノロ/.test(uiBuff()),clF(D));
@@ -213,6 +213,19 @@ const SECS=[
  recv(by('tessa'),9999);ok('鉄鎖を倒しても続く',cost('take',D)==2);recv(by('beatra'),9999);ok('ベアトラを倒すとすぐ消える',cost('take',D)==1&&!slowOn());
  expStart();CRS.ex.t='b';fight(['chain']);ok('スカウトは2体とも・味方版の数値',scCand().map(c=>c.id).join()=='tessa,beatra'&&SCSP.tessa.atk==210&&SCSP.beatra.def==150);render();ok('画面に undefined なし',!/undefined|NaN/.test(app()));
  init('B');ok('次の戦闘に残らない',cost('take',D)==1);
+ return out}],
+['双子・胞散師と弟茸',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,go=k=>{home();init(k)},hit=async()=>{P.hp=maxHp();P.bl=0;const h=P.hp;await endTurn();return h-P.hp},st=()=>G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join();
+ go('twin');ok('双子: ステータス・強さ点8',st()=='180/400/200,180/400/200'&&G.pts==8);const a=[];for(let i=0;i<6;i++){a.push(G.es.map(e=>e.act.n).join('-'));const d=await hit();if(d!=40)a.push('dmg'+d)}
+ ok('双子: 毎ターン入れ替わって40ダメージ',new Set(a).size==2&&a.every((x,i)=>/攻撃/.test(x)&&/防御/.test(x)&&(!i||x!=a[i-1])),a);ok('双子: 防御した方だけバリア20',G.es.map(e=>e.bl).sort().join()=='0,20',G.es.map(e=>e.bl));
+ recv(G.es[0],9999);render();ok('双子: 残りがLv6増強(残∞)',/Lv6増強\(残∞\)/.test(app()),lvTxts(G.es[1]));await hit();const b=[];for(let i=0;i<5;i++)b.push(await hit());ok('双子: 残りは毎ターン64',b.every(x=>x==64),b);render();ok('増強は切れない',lvTop(G.es[1],'up')==6);
+ go('twin');recv(G.es[1],9999);await hit();ok('双子: どちらが残っても同じ',await hit()==64);go('twin');G.es.slice().forEach(e=>recv(e,9999));ok('双子: 同時に倒しても終わる',!alive().length);
+ go('spore');const [m,t]=G.es;ok('胞散師・弟茸: ステータス・強さ点8',st()=='300/250/200,100/200/100'&&G.pts==8);m.act={n:'x',ops:[]};m.acts=[m.act];m.bag=null;m.hp=200;
+ ok('弟茸: 1ターン目は攻撃20',await hit()==20&&m.hp==200);render();ok('予告「胞散師を30回復」',/胞散師を30回復/.test(app()));ok('弟茸: 2ターン目は30回復',await hit()==0&&m.hp==230,m.hp);await hit();m.hp=290;await hit();ok('最大HPを超えない',m.hp==300,m.hp);
+ go('spore');recv(G.es[0],9999);const c=[];for(let i=0;i<5;i++)c.push(await hit());ok('胞散師が倒れたら、弟茸は攻撃だけ',c.every(x=>x==20),c);
+ go('spore');await hit();recv(G.es[0],9999);await hit();ok('回復の予告中に倒しても、次から攻撃だけ',(await hit())==20&&(await hit())==20);
+ go('spore');{const q=G.es[0];q.act=q.acts[1];await endTurn();ok('胞子: ほこり2枚を捨て札に',Z.disc.filter(c=>c.id=='dust').length==2)}
+ {expStart();CRS.ex.t='b';fight(['twin']);ok('スカウト: 双子は1候補',scCand().map(c=>c.id).join()=='twin');fight(['spore']);ok('スカウト: 胞散師と弟茸',scCand().map(c=>c.id).join()=='hosan,otake');render();ok('画面に undefined なし',!/undefined|NaN|\[2\]/.test(app()))}
  return out}],
 ['カードの選択',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const w=()=>new Promise(r=>setTimeout(r,20)),bar=()=>($i('tpBar')||{}).textContent||'',b=t=>[...document.querySelectorAll('#tpSkip button')].find(x=>x.textContent.includes(t)),el=c=>document.querySelector('#app [data-uid="'+c.uid+'"]');
