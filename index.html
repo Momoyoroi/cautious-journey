@@ -441,11 +441,13 @@ const SHOP={slots:{card:V(5),up:V(2),nr:V(2),item:V(2)},spread:V(.1),rareP:V(.3)
    調整: 休憩所の回復量(最大HPに対する割合。0.3=30%)。 */
 const REST_RATE=.2;   // 休憩所の回復量(最大HPに対する割合)
 /* ===== 【システム系 9/9】ジェム GEM とガチャ GACHA =====
-   調整: GEM.one/ten=1回・10連の値段。GACHA.kinds=種類(通常/アーキ)の重み。GACHA.pool=種類ごとのラインナップ(中身はダミー)。 n=所持ジェム(遊んでいる間に変わる値)。 */
-/* ===== ナチュリファクトガチャ(仕組みだけ。中身はダミー)。本物にする時は GACHA.pool の表を差し替える。所持OWNは「種類ID→個数」で、被りは個数が増える(図鑑・装備はこの表から作れる) ===== */
+   調整: GEM.one/ten=1回・10連の値段。GACHA.kinds=種類(通常/アーキ)。w=出る重み、slot=装備枠の数。GACHA.pool=種類ごとのラインナップ(w=種類の中での重み)。 n=所持ジェム(遊んでいる間に変わる値)。
+   通常のラインナップは NR の表から自動で作る(チュートリアル専用以外の全部。NRに1行足せばガチャにも出る)。アーキは中身がまだ無いのでダミー。
+   所持OWNは「種類ID→個数」。被りは個数が増える(同じものは1つだけ装備できる)。EQUIP.on=1なら、装備したものを遠征の最初から持つ(0なら装備の効果なし)。 */
 const GEM={n:0,one:V(10),ten:V(100)};   // n=所持ジェム(今は開発者画面で入力)。one=1回、ten=10連のジェム。足りない時は回せない(借金なし)
-const GACHA={kinds:[{k:'norm',n:'通常',w:V(85)},{k:'arch',n:'アーキ',w:V(15)}],   // まず種類(通常/アーキ)を重みで抜き、次にその中のラインナップを重みで抜く
- pool:{norm:[{id:'dmN1',n:'ダミー通常A',w:V(50)},{id:'dmN2',n:'ダミー通常B',w:V(30)},{id:'dmN3',n:'ダミー通常C',w:V(20)}],arch:[{id:'dmA1',n:'ダミーアーキA',w:V(60)},{id:'dmA2',n:'ダミーアーキB',w:V(40)}]}};
+const GACHA={kinds:[{k:'norm',n:'通常',w:V(70),slot:3},{k:'arch',n:'アーキ',w:V(30),slot:2}],   // まず種類(通常/アーキ)を重みで抜き、次にその中のラインナップを重みで抜く
+ pool:{norm:NR.filter(r=>!r.tut).map(r=>({id:r.id,n:r.n,w:V(1)})),arch:[{id:'dmA1',n:'ダミーアーキA',w:V(1)},{id:'dmA2',n:'ダミーアーキB',w:V(1)}]}};
+const EQUIP={on:1};
 /* ===== 【システム系 10/10】チュートリアル TUTD =====
    このファイルだけで、チュートリアルの敵(ステータス・行動)・列数(レーン数)・スタミナ・カード枚数を全部変えられる。数値はすべて仮。
    enemies=チュートリアル専用の敵(起動時に敵表へ登録される。スカウト・図鑑には出ない)。hp・atk・def=ステータス / pt=強さ点 / acts=行動(first=1でそのターン目に必ず出す・nx=次のターンは必ずこの行動。①→②→①…の固定順はこれで作る。nx も first も無い行動は袋方式で出る)
@@ -476,6 +478,8 @@ const UTX={
  アヴェンジ:'アヴェンジ',
  チーム:{見出し:'チーム',編成:'編成',育成:'育成'},
  育成:{専用:'専用カード(強化のNP+1)'},
+ ガチャ:{所持:'所持一覧',率:'提供割合',率行:'{名前} {率}%',説明:'名前をタップで説明',なし:'まだありません'},
+ 装備:{見出し:'ナチュリファクト装備',案内:'下から選んで、枠をタップで装備\n装備したものは、遠征の最初から効果を発揮する',なし:'ガチャで手に入れると、ここに並びます',仮:'効果なし(仮)'},
  アイテム:{見出し:'アイテム',行:'{名前} × {数}'},
  NR:{あと:'あと{数}{単位}',回数:'{分類} {数}回'},
  詳細案内:{長押し:'カードを長押しで詳細',タップ:'カード名をタップで詳細',カード:'カードをタップで詳細'},   // カード詳細の開き方の案内   // 状況のナチュリファクト欄: 累計系の残り / 分類ごとのプレイ回数
@@ -720,11 +724,10 @@ let SWAP=-1;   // 入れ替えモード: 編成していないキャラの番号
 const iCard=(nm,sub,o)=>'<button class="p" style="min-height:76px;padding:4px 2px;font-size:12px'+(o.dim?';opacity:.6':'')+(o.sw?';border:3px solid #2f8cff':'')+'" onclick="'+o.f+'"><div style="position:relative;height:34px;border:1px dashed var(--fg);margin-bottom:3px">'+(o.chk?'<span style="position:absolute;right:2px;top:0">✔</span>':'')+'</div>'+(nm?'<b>'+nm+'</b>':'')+(sub?'<br>'+sub:'')+'</button>';   // パーティ枠・キャラ一覧・ナチュリファクトで共通のアイコン付きカード
 const g4='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px">';
 function teamUI(){if(CHI>=0)return charaUI(CHI);
- const nat=NATU.map(n=>iCard(n!=null?NDUM[n]:'','',{f:'natuOpen()'})).join('');
  const slots=[0,1,2,3].map(k=>{const c=SEL[k]!=null?CH[SEL[k]]:null;return iCard(c?esc(c.n):'',c?starT(c.star||0):'',{f:'slotTap('+k+')',sw:SWAP>=0})}).join('');
  const grid=CH.map((c,i)=>{const s=SEL.includes(i);return iCard(esc(c.n),starT(c.star||0),{f:'charaTap('+i+')',dim:s,chk:s,sw:SWAP==i||(tutPh()=='team'&&i==TUTP.b&&SWAP<0)})}).join('');
  document.getElementById('app').innerHTML=bar('home()','編成')+
-  '<div style="position:sticky;top:0;background:var(--pn);z-index:5;padding:6px 0;border-bottom:1px solid var(--fg)">'+g4+nat+'</div>'+g4+slots+'</div></div>'+
+  '<div style="position:sticky;top:0;background:var(--pn);z-index:5;padding:6px 0;border-bottom:1px solid var(--fg)">'+eqRow(()=>({f:'natuOpen()'}))+g4+slots+'</div></div>'+
   g4+grid+'</div>'}
 function charaTap(i){if(SEL.includes(i)){CHI=i;NMI=-1;NME='';teamUI();return}   // 編成中のキャラ: キャラページ
  SWAP=SWAP==i?-1:i;teamUI()}   // 編成していないキャラ: 入れ替えモード(もう一度で取消)
@@ -740,16 +743,21 @@ function charaUI(i){const c=CH[i],sn=SPECIES[UNITS[i].sp].n;
   
   '<div style="display:flex;gap:6px">'+chBtn('名前を付ける','nmOpen('+i+')')+chBtn('育成','chGrowth('+i+')')+'</div>'+nm+chCards(i)}
 const chCards=i=>{const a=CH[i].cards.map(([id])=>({c:mk(id,i),n:grCnt(i,id)})).filter(x=>x.n>0);return '<h4 style="margin:10px 0 2px">持ちカード</h4><div class="lg">'+UTX.詳細案内.カード+'</div>'+(a.map(x=>'<button class="c '+(x.c.cc||x.c.k)+'" style="width:100%;margin:3px 0;padding:8px;text-align:left" onclick="cdOpenK('+cdKey(x.c)+')">'+cl(x.c)+' ×'+x.n+'</button>').join('')||'<div class="lg">なし</div>')};   // キャラ詳細: 持ちカード(遠征のデッキに入る枚数)。タップで詳細
-let NATU=[null,null,null,null],NSW=-1;   // 装備中のダミー番号(4枠) / 入れ替えモード中のダミー番号
-const NDUM=NR.filter(r=>!r.tut).map(r=>r.n);   // 装備画面に並べるナチュリファクトの名前(チュートリアル専用は除く。装備の効果はまだ無い)
+const newEq=()=>Object.fromEntries(GACHA.kinds.map(k=>[k.k,Array(k.slot).fill(null)]));
+let EQ=newEq(),NSW=null,NSEE=null;   // EQ=装備中(種類→枠ごとのID) / NSW=入れ替えモード中のID / NSEE=説明を出しているID
+const gItem=id=>gItems().find(x=>x.id==id),knd=k=>GACHA.kinds.find(x=>x.k==k),eqAll=()=>Object.values(EQ).flat().filter(Boolean);
+const gDesc=id=>{const x=gItem(id),r=NR.find(r=>r.id==id);return x?'<div style="'+BOXS+'"><b>'+x.n+'</b>('+knd(x.k).n+')<br>'+(r?nrD(r):UTX.装備.仮)+'</div>':''};   // 名前・種類・説明
+const eqRow=f=>'<div style="display:grid;grid-template-columns:repeat('+Object.values(EQ).flat().length+',minmax(0,1fr));gap:4px;margin-top:6px">'+GACHA.kinds.flatMap(kd=>EQ[kd.k].map((id,j)=>iCard(id?gItem(id).n:'','<small>'+kd.n+'</small>',f(kd.k,j)))).join('')+'</div>';   // 装備枠の並び(通常3+アーキ2)
+const eqFix=e=>{const o=newEq();Object.keys(o).forEach(k=>o[k]=o[k].map((_,j)=>{const id=((e||{})[k]||[])[j],x=id&&gItem(id);return x&&x.k==k&&OWN[id]?id:null}));return o};   // 読み込み: 無くなったもの・持っていないものは外す
+const eqStart=()=>{if(EQUIP.on)eqAll().forEach(id=>nrGet(id,null))};   // 遠征・コースの開始時: 装備したものを持って始める(アーキのダミーは効果なし)
 function natuOpen(){
- const slots=NATU.map((n,k)=>iCard(n!=null?NDUM[n]:'','',{f:'natuSlot('+k+')',sw:NSW>=0})).join('');
- const grid=NDUM.map((nm,i)=>{const e=NATU.includes(i);return iCard(nm,'',{f:'natuTap('+i+')',dim:e,chk:e,sw:NSW==i})}).join('');
- document.getElementById('app').innerHTML=bar('natuBack()','ナチュリファクト装備')+
-  '<div style="position:sticky;top:0;background:var(--pn);z-index:5;padding:6px 0;border-bottom:1px solid var(--fg)">'+g4+slots+'</div></div>'+g4+grid+'</div>'}
-function natuTap(i){if(NATU.includes(i)){NATU[NATU.indexOf(i)]=null;NSW=-1}else NSW=NSW==i?-1:i;natuOpen()}
-function natuSlot(k){if(NSW>=0){NATU[k]=NSW;NSW=-1}else NATU[k]=null;natuOpen()}
-function natuBack(){NSW=-1;teamUI()}
+ const own=gItems().filter(x=>OWN[x.id]),sk=NSW&&gItem(NSW).k;
+ const grid=own.map(x=>{const e=eqAll().includes(x.id);return iCard(x.n,'<small>'+knd(x.k).n+' ×'+OWN[x.id]+'</small>',{f:'natuTap(\''+x.id+'\')',dim:e,chk:e,sw:NSW==x.id})}).join('');
+ document.getElementById('app').innerHTML=bar('natuBack()',UTX.装備.見出し)+
+  '<div style="position:sticky;top:0;background:var(--pn);z-index:5;padding:6px 0;border-bottom:1px solid var(--fg)">'+eqRow((k,j)=>({f:'natuSlot(\''+k+'\','+j+')',sw:sk==k}))+(NSEE?gDesc(NSEE):'<div class="lg">'+UTX.装備.案内.split('\n').join('<br>')+'</div>')+'</div>'+(own.length?g4+grid+'</div>':'<div class="lg">'+UTX.装備.なし+'</div>')}
+function natuTap(id){NSEE=id;const k=gItem(id).k,j=EQ[k].indexOf(id);if(j>=0){EQ[k][j]=null;NSW=null}else NSW=NSW==id?null:id;natuOpen()}   // 装備中なら外す。それ以外は入れ替えモード(もう一度で取消)
+function natuSlot(k,j){if(NSW){if(gItem(NSW).k!=k)return;EQ[k][j]=NSW;NSW=null}else{NSEE=EQ[k][j]||NSEE;EQ[k][j]=null}natuOpen()}   // 種類の違う枠には入らない
+function natuBack(){NSW=null;NSEE=null;teamUI()}
 /* ===== シャッフル(開発者モードで方式を切り替え) ===== */
 const SHUF={mode:'btn',cost:'free'};   // mode: btn=全シャッフル(ボタン) / old=現行
 const fldN=()=>LVL().flat().length;   // フィールドのカード枚数(欄・ストックは数えない)
@@ -925,7 +933,7 @@ function mkParty(){const ms=Array.from({length:EPT.n},()=>{const id=EPT.pool[ran
 /* ===== コース(旧版の流れ。ボタマーチャ・養貨・ナチュリファクトは次の回) ===== */
 let CRS=null;   // コースの状態: st=進行位置, hp=持ち越しHP, deck=山札(報酬で増える)
 const panel=h=>{G=null;const sb=document.getElementById('stBtn');if(sb)sb.style.display='none';document.getElementById('ch').innerHTML='';document.getElementById('app').innerHTML=h};
-const courseStart=()=>{runEnd();CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:0,miss:0,deck:buildDeck(),map:TUTP?['b','b','boss']:null};dexRun();nextStage()};
+const courseStart=()=>{runEnd();CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:0,miss:0,deck:buildDeck(),map:TUTP?['b','b','boss']:null};dexRun();eqStart();nextStage()};
 const fight=es=>{FIGHT.c={n:'コース',es};init('c')};
 function nextStage(){const t=stT(),r=()=>POOL[rand()*POOL.length|0];
  const n=CRS.ex&&CRS.ex.M[CRS.ex.f]&&CRS.ex.M[CRS.ex.f][CRS.ex.i],pre=n&&n.es;   // pre=マップを作る時に決めておいた敵(なければ、その場で決める)
@@ -1015,7 +1023,7 @@ function exDraw(){const e=CRS.ex,nx=e.f<0?e.M[0].map((_,i)=>i):e.M[e.f][e.i].nx,
  nx.forEach(i=>{const n=row[i];if(n&&n.t=='b'&&!n.es){n.es=exEnc(r,e.L,exHalf(e.f+1),use,e.f+1);[...new Set(n.es)].forEach(id=>tmp[id]=(tmp[id]||0)+1)}})}   // 次に選べる戦闘スポットのうち、まだ決まっていないものを決める
 function exEnter(i){const e=CRS.ex;e.scr='';e.sel=null;e.f++;e.i=i;e.t=e.M[e.f][i].t;(e.path=e.path||[]).push([e.f,i]);const n=e.M[e.f][i],sn=exSeen(e);if(n.es&&sn[e.t])[...new Set(n.es)].forEach(id=>sn[e.t][id]=(sn[e.t][id]||0)+1)}   // スポットに入る: 位置を進め、その敵の種類の出現回数を数える
 let EXSL=1;   // 開発者モード: 遠征を始める層(ページを開き直すと1に戻る)。2・3層からは、HP満タン・初期デッキ・養貨などは0で始まる
-function expStart(){runEnd();const L=Math.min(EXSL,EXP.layers);CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:0,miss:0,deck:buildDeck(),ex:{L,M:genMapEs(L),f:-1,i:-1,t:null}};dexRun();mapUI()}
+function expStart(){runEnd();const L=Math.min(EXSL,EXP.layers);CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:0,miss:0,deck:buildDeck(),ex:{L,M:genMapEs(L),f:-1,i:-1,t:null}};dexRun();eqStart();mapUI()}
 const ICON={b:'⚔',sw:'💀',boss:'👑',shop:'🛒',rest:'🔥',ev:'❓'};
 const evUI=()=>panel('<button class="p" style="width:100%;margin:4px 0" onclick="adv()">'+UTX.遠征.やめる+'</button>');   // イベントスポット(今は中身なし): 押すとマップへ戻り、そのスポットは通過済み
 /* スポット詳細(マップのスポットをタップすると下に出る)。敵の追加情報は、ENEMY表の note に文字を書けば出る(常時バフなど。今は未使用) */
@@ -1203,17 +1211,21 @@ function growUnit(i,from){if(from)GR.from=from;const c=CH[i],g=grOf(i),lc=grLvCo
 const grSetXp=(v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GR.xp=n;if(el)el.value=GR.xp;const e=document.getElementById('grx');if(e)e.textContent=GR.xp},grAddXp=n=>{GR.xp=Math.max(0,GR.xp+n);devGr()},grSetV=(k,v,el)=>{const n=Number(v);if(String(v).trim()!==''&&n>=0){GR[k].b=n;UNITS.forEach((_,i)=>grApply(i))}if(el)el.value=val(GR[k])};
 function devGr(){document.getElementById('app').innerHTML=bar('dev()','育成(XP・設定)')+'<div class="lg">所持XP: <b id="grx">'+GR.xp+'</b></div><div style="display:flex">'+dLb('所持XPを直接入力',dIn(GR.xp,0,'grSetXp(this.value,this)',1))+'</div><div class="g3">'+[100,1000,10000].map(n=>'<button class="p" style="text-align:center" onclick="grAddXp('+n+')">+'+n+'</button>').join('')+'</div>'+dB('XPを0にする','grAddXp(-GR.xp)')+'<div class="lg" style="margin-top:8px">数値の設定(必要XPやカード強化のNPの表は、コード内の GR の表)</div><div style="display:flex;gap:6px">'+dLb('1Lvの倍率',dIn(val(GR.g),0,'grSetV(\'g\',this.value,this)','any'))+dLb('1Lvで得るNP',dIn(val(GR.npLv),0,'grSetV(\'npLv\',this.value,this)','any'))+dLb('NPの価値',dIn(val(GR.npVal),0,'grSetV(\'npVal\',this.value,this)','any'))+dLb('特化係数',dIn(val(GR.coef),0,'grSetV(\'coef\',this.value,this)','any'))+'</div>'}
 /* ジェム・ガチャの表GEM/GACHAは src/data/4_system/49_gacha.js */
-const OWN={};let GRES=null;   // GRES=直近の結果
+const OWN={};let GRES=null,GSEE=null;   // GRES=直近の結果 / GSEE=説明を出しているID
 const gItems=()=>Object.entries(GACHA.pool).flatMap(([k,a])=>a.map(x=>({...x,k})));
 const pickW=a=>{let r=rand()*a.reduce((s,x)=>s+val(x.w),0);return a.find(x=>(r-=val(x.w))<0)||a[a.length-1]};
 const gachaOnce=()=>{const kd=pickW(GACHA.kinds),it=pickW(GACHA.pool[kd.k]),neu=!OWN[it.id];OWN[it.id]=(OWN[it.id]||0)+1;return {id:it.id,n:it.n,k:kd.k,neu}};
-function gachaRoll(n){const c=n==10?val(GEM.ten):val(GEM.one);if(GEM.n<c)return;GEM.n-=c;GRES=Array.from({length:n},gachaOnce);gachaUI()}
-const gachaStart=()=>{GRES=null;gachaUI()};
-function gachaUI(){const c1=val(GEM.one),c10=val(GEM.ten),bt=(on,f,t)=>'<button class="p" style="width:100%;margin:4px 0" '+(on?'':'disabled')+' onclick="'+f+'">'+t+'</button>',kn=k=>k=='arch'?'[アーキ] ':'[通常] ';
+function gachaRoll(n){const c=n==10?val(GEM.ten):val(GEM.one);if(GEM.n<c)return;GEM.n-=c;GSEE=null;GRES=Array.from({length:n},gachaOnce);gachaUI()}
+const gachaStart=()=>{GRES=null;GSEE=null;gachaUI()};
+const gRate=x=>{const p=(a,y)=>val(y.w)/a.reduce((s,z)=>s+val(z.w),0);return p(GACHA.kinds,knd(x.k))*p(GACHA.pool[x.k],x)*100};   // 1回で出る確率(%)
+const gSee=(id,at)=>{GSEE=GSEE&&GSEE[0]==id&&GSEE[1]==at?null:[id,at];gachaUI()};   // 名前をタップ: その行の下に説明を開く(もう一度で閉じる)
+function gachaUI(){const c1=val(GEM.one),c10=val(GEM.ten),bt=(on,f,t)=>'<button class="p" style="width:100%;margin:4px 0" '+(on?'':'disabled')+' onclick="'+f+'">'+t+'</button>',kn=k=>'['+knd(k).n+'] ',ln=(x,at,t)=>'<div onclick="gSee(\''+x.id+'\',\''+at+'\')" style="padding:4px 0;cursor:pointer">'+kn(x.k)+x.n+t+'</div>'+(GSEE&&GSEE[0]==x.id&&GSEE[1]==at?gDesc(x.id):'');
  let h=bar('home()','ナチュリファクトガチャ')+'<div class="lg">ジェム <b>'+GEM.n+'</b></div>'+bt(GEM.n>=c1,'gachaRoll(1)','1回(ジェム'+c1+')')+bt(GEM.n>=c10,'gachaRoll(10)','10連(ジェム'+c10+')')+(GEM.n<c1?'<div class="lg">ジェムが足りません</div>':'');
- if(GRES)h+='<div class="lg" style="margin-top:8px"><b>結果</b></div>'+GRES.map(r=>'<div>'+kn(r.k)+r.n+(r.neu?' <b style="color:#c60">NEW</b>':'')+'</div>').join('');
+ if(GRES)h+='<div class="lg" style="margin-top:8px"><b>結果</b></div>'+GRES.map((r,i)=>ln(r,'r'+i,r.neu?' <b style="color:#c60">NEW</b>':'')).join('');
  const own=gItems().filter(x=>OWN[x.id]);
- document.getElementById('app').innerHTML=h+'<div class="lg" style="margin-top:8px"><b>所持一覧</b></div>'+(own.length?own.map(x=>'<div>'+kn(x.k)+x.n+' ×'+OWN[x.id]+'</div>').join(''):'<div class="lg">まだありません</div>')}
+ const G1=UTX.ガチャ,hd=t=>'<div class="lg" style="margin-top:8px"><b>'+t+'</b></div>';
+ document.getElementById('app').innerHTML=h+hd(G1.所持)+(own.length?'<div class="lg">'+G1.説明+'</div>'+own.map(x=>ln(x,'o',' ×'+OWN[x.id])).join(''):'<div class="lg">'+G1.なし+'</div>')+
+  '<details style="margin-top:12px"'+(GSEE&&GSEE[1]=='p'?' open':'')+'><summary>'+G1.率+'('+GACHA.kinds.map(k=>tf(G1.率行,{名前:k.n,率:+(val(k.w)/GACHA.kinds.reduce((s,z)=>s+val(z.w),0)*100).toFixed(2)})).join(' / ')+')</summary>'+gItems().map(x=>ln(x,'p',' '+gRate(x).toFixed(2)+'%')).join('')+'</details>'}
 const gemSet=(v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GEM.n=n;if(el)el.value=GEM.n;const e=document.getElementById('gemx');if(e)e.textContent=GEM.n},gemAdd=n=>{GEM.n=Math.max(0,GEM.n+n);devGem()},gemSetV=(k,v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GEM[k].b=n;if(el)el.value=val(GEM[k])};
 function devGem(){document.getElementById('app').innerHTML=bar('dev()','ジェム')+'<div class="lg">所持ジェム: <b id="gemx">'+GEM.n+'</b></div><div style="display:flex">'+dLb('所持ジェムを直接入力',dIn(GEM.n,0,'gemSet(this.value,this)',1))+'</div><div class="g3">'+[100,1000,10000].map(n=>'<button class="p" style="text-align:center" onclick="gemAdd('+n+')">+'+n+'</button>').join('')+'</div>'+dB('ジェムを0にする','gemAdd(-GEM.n)')+'<div class="lg" style="margin-top:8px">ガチャの値段(確率の表は、コード内の GACHA)</div><div style="display:flex;gap:6px">'+dLb('1回',dIn(val(GEM.one),0,'gemSetV(\'one\',this.value,this)',1))+dLb('10連',dIn(val(GEM.ten),0,'gemSetV(\'ten\',this.value,this)',1))+'</div>'}
 /* ===== 図鑑データ: 「初めて出会った」記録をためるだけ(見る画面はまだ無い)。セーブデータに含め、遠征をまたいで残す =====
@@ -1232,14 +1244,15 @@ on('killed',e=>dexAdd('enemy',e.id,'戦闘','kill'));
    saveText()=文字列に書き出す / loadText(文字列)=読み込む(成功で true)。バージョンが違うものは読まない */
 const SAVE_V=1,SP_N0=SPECIES.length;
 const saveAll=()=>{if(G||(CRS&&!(CRS.ex&&CRS.ex.scr=='map')))return null;
- return JSON.parse(JSON.stringify({v:SAVE_V,rng:RNG.s,party:PARTY,adj:ADJ,species:SPECIES.slice(SP_N0),units:UNITS,grXp:GR.xp,gem:GEM.n,own:OWN,run:RUN,crs:CRS,dex:DEX}))};
+ return JSON.parse(JSON.stringify({v:SAVE_V,rng:RNG.s,party:PARTY,adj:ADJ,species:SPECIES.slice(SP_N0),units:UNITS,grXp:GR.xp,gem:GEM.n,own:OWN,eq:EQ,run:RUN,crs:CRS,dex:DEX}))};
 function loadAll(o){if(!o||o.v!==SAVE_V)return false;   // 将来、古い版はここで新しい形に変換する
  RNG.seed(o.rng);PARTY=o.party;SEL=[...PARTY];ADJ=o.adj;
  SPECIES.length=SP_N0;SPECIES.push(...o.species);
  UNITS.length=0;UNITS.push(...o.units);CH.length=0;ST0.length=0;
  UNITS.forEach(u=>{const c=mkCH(u);CH.push(c);ST0.push({hp:c.hp.b,atk:c.atk.b,def:c.def.b})});
  UNITS.forEach((_,i)=>grApply(i));
- GR.xp=o.grXp;GEM.n=o.gem;Object.keys(OWN).forEach(k=>delete OWN[k]);Object.assign(OWN,o.own);
+ GR.xp=o.grXp;GEM.n=o.gem;Object.keys(OWN).forEach(k=>delete OWN[k]);Object.entries(o.own||{}).forEach(([k,n])=>{if(gItem(k))OWN[k]=n});EQ=eqFix(o.eq);NSW=null;NSEE=null;   // 今の表に無いもの(昔のダミー通常)は捨てる。装備が無い古いセーブは空
+
  RUN=o.run&&o.run.ask?o.run:newRun();CRS=o.crs;if(CRS&&CRS.nr)CRS.nr=CRS.nr.map(id=>id=='wakizashi'?'axe':id).filter(id=>NR.some(r=>r.id==id));G=null;GRES=null;DEX=o.dex||newDex();if(DEX.nr&&DEX.nr.wakizashi&&!DEX.nr.axe){DEX.nr.axe=DEX.nr.wakizashi;delete DEX.nr.wakizashi}   // 図鑑が無い古いセーブは空で読む。スーパー脇差は枝木の斧に改名
 
  UID=Math.max(UID,...((CRS&&CRS.deck)||[]).map(c=>c.uid||0));
@@ -1466,7 +1479,7 @@ function sortie(){const S=UTX.出撃;put('sortie',bar('home()',S.見出し)+hbtn
 function expeditionList(){const S=UTX.遠征一覧;put('expList',bar('sortie()',S.見出し)+hbtn(S.コース,'courseStart()',{g:!!TUTP})+(TUTP?'':hbtn(S.遠征,'expStart()')))}
 function avenge(){put('avenge',bar('sortie()',UTX.アヴェンジ))}
 function teamHub(){const S=UTX.チーム;put('teamHub',bar('home()',S.見出し)+hbtn(S.編成,'team()',{g:tutPh()=='team'&&TUTP.gr})+hbtn(S.育成,(TUTP?'tutGr();':'')+'growHome()',{g:!!TUTP&&!TUTP.gr}))}
-function itemsUI(){const ks=Object.keys(OWN).filter(k=>OWN[k]>0);put('items',bar('home()',UTX.アイテム.見出し)+ks.map(k=>'<div class="lg">'+tf(UTX.アイテム.行,{名前:k,数:OWN[k]})+'</div>').join(''))}
+function itemsUI(){const ks=Object.keys(OWN).filter(k=>OWN[k]>0);put('items',bar('home()',UTX.アイテム.見出し)+ks.map(k=>'<div class="lg">'+tf(UTX.アイテム.行,{名前:(gItem(k)||{n:k}).n,数:OWN[k]})+'</div>').join(''))}
 function missionUI(){put('mission',bar('home()',UTX.ミッション))}
 const uiDeck=()=>{const d=deckCards();return '<div>合計 '+d.length+'枚'+(inBt()?'(山札 '+Z.deck.length+' / 捨て札 '+Z.disc.length+')':'')+' <span class="lg">カード名をタップで詳細</span></div>'+PARTY.map(o=>{const m={};d.filter(c=>c.o===o).forEach(c=>{(m[c.n]=m[c.n]||{c,n:0}).n++});
   return '<div style="'+BOXS+'"><b>'+CH[o].n+'</b><br>'+(Object.values(m).map(x=>'<button style="margin:2px;padding:4px 8px" onclick="cdOpen('+cdReg(x.c)+')">'+x.c.n+'×'+x.n+'</button>').join('')||'なし')+'</div>'}).join('')};

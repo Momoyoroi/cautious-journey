@@ -136,6 +136,24 @@ const SECS=[
  expStart();CRS.xp=100;CRS.box=[];const x0=GR.xp;G={over:'敗北…'};xpLose();ok('負けてもXPは減らない',GR.xp==x0+100&&!/仲間/.test(G.over),[GR.xp-x0]);
  expStart();CRS.xp=100;CRS.box=[{id:'x'}];G={over:'敗北…'};xpLose();ok('負けるとスカウトした仲間は連れ帰れない(案内を出す)',/仲間/.test(G.over)&&(CRS.box||[]).length==1);
  return out}],
+['ガチャ・装備',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ const app=()=>document.getElementById('app').innerHTML,all=NR.filter(r=>!r.tut).map(r=>r.id);
+ ok('通常プール=ダミー以外の全ナチュリファクト',GACHA.pool.norm.map(x=>x.id).join()==all.join()&&all.includes('whetstone')&&!all.includes('tutDummy'),all.length);
+ ok('提供割合の合計が100%',Math.abs(gItems().reduce((a,x)=>a+gRate(x),0)-100)<1e-9);
+ const N=30000,m={},k={norm:0,arch:0};for(let i=0;i<N;i++){const r=gachaOnce();k[r.k]++;m[r.id]=(m[r.id]||0)+1}
+ ok('排出率: 通常70% アーキ30%',Math.abs(k.norm/N-.7)<.015,k);ok('全種類が出る・被りは個数が増える',gItems().every(x=>m[x.id]>1&&OWN[x.id]==m[x.id]),m);
+ GEM.n=99;gachaRoll(10);ok('ジェム不足では回せない',GEM.n==99&&!GRES);GEM.n=100;gachaRoll(10);ok('10連',GEM.n==0&&GRES.length==10);
+ gSee('whetstone','p');ok('ガチャ画面で説明が開く',app().includes(NR.find(r=>r.id=='whetstone').d));
+ ok('装備枠: 通常3・アーキ2',EQ.norm.length==3&&EQ.arch.length==2);
+ natuOpen();natuTap('papiyo');natuSlot('arch',0);ok('通常はアーキ枠に入らない',!EQ.arch[0]);natuSlot('norm',0);natuTap('dmA1');natuSlot('norm',1);ok('アーキは通常枠に入らない',!EQ.norm[1]);natuSlot('arch',1);natuTap('condenser');natuSlot('norm',2);
+ ok('装備できた',eqAll().join()=='papiyo,condenser,dmA1',EQ);
+ expStart();ok('遠征の最初から持っている(アーキのダミーは効果なし)',CRS.nr.join()=='papiyo,condenser',CRS.nr);ok('装備中のものは報酬に出ない',!nrPool().some(r=>r.id=='papiyo'));
+ const t=saveText();EQ=newEq();ok('セーブで装備が残る',loadText(t)&&eqAll().join()=='papiyo,condenser,dmA1');
+ const o=JSON.parse(t);delete o.eq;o.own={dmN1:3,cat:1};ok('古いセーブ: 装備は空・昔のダミーは消える',loadAll(o)&&!eqAll().length&&Object.keys(OWN).join()=='cat',OWN);
+ CRS.ex.t='b';CRS.nr=[];CRS=null;OWN.papiyo=1;natuTap('papiyo');natuSlot('norm',1);expStart();CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');ok('装備の効果が戦闘で出る(蝶霊パピヨ バリア60)',P.bl==60,P.bl);G=null;
+ courseStart();ok('コースでも装備が効く',hasNR('papiyo')&&P.bl==60,P.bl);G=null;
+ natuTap('papiyo');ok('装備中をタップで外れる',!eqAll().length);teamUI();itemsUI();gachaUI();ok('画面に undefined なし',!/undefined|NaN/.test(app()));
+ return out}],
 ['画面',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
