@@ -219,6 +219,7 @@ const T={
  fall:{n:'墜落',k:'sm',co:2,t:'s',pw:[375],lab:['コモン','試作','ウィング'],ops:[['tgt'],['hit'],['endSt','バフ']]}};
 T.biri={...T.junk,n:'ビリビリ'};   // 妨害カード: 名前以外はデブリと同じ
 T.sticky={...T.junk,n:'ねばねば'};
+T.genwaku={...T.junk,n:'幻惑',en:[...T.junk.en,'recoil20k']};   // 海フェレアが捨て札に混ぜる。反動20付き
 T.dust={...T.junk,n:'ほこり'};   // イベント「打ち捨てられた集積所」でデッキに入る
 /* ===== カードの分類(オフェンス・ディフェンス・パッシブスキル・アビリティ・妨害。1枚に1つだけ) =====
    決め方: ①妨害ラベル=妨害 ②pas付き=パッシブスキル ③下のCAT_ABI=アビリティ ④CAT_OFF か、攻撃の部品(hit等)を持つ=オフェンス(攻防一体もオフェンス) ⑤バリアの部品だけ=ディフェンス ⑥それ以外=アビリティ
@@ -320,6 +321,11 @@ const ENEMY={
  slime:{n:'サイボート',multi:1,hp:70,atk:270,def:0,pt:6,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['addDeck','sticky']]}],die:[['summon','slimeS',3,'idle']]},
  slimeS:{n:'サイボート・selles',multi:1,noScout:1,hp:50,atk:130,def:0,pt:1,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['addDeck','sticky']]}]},   // 読み: サイボート・セル(細胞のセル+仏語の糞)
  sw:{n:'メイシアコウ',elite:1,hp:360,atk:600,def:0,pt:12,acts:[{n:'攻撃大',pw:100,ops:HIT},{n:'攻撃小',pw:75,ops:HIT}],onDefPlayed:['mult',.1]},
+ /* フェレア四兄弟(1層の強敵。セット FSET で4体そろって出る)。風だけが強敵(elite)で、部下は雑魚扱い。風が倒れると部下も倒れる(特性 leader/minion。引数=グループ名) */
+ fSora:{n:'空フェレア',noScout:1,hp:30,atk:190,def:410,pt:2,tr:[['minion','ferea']],acts:[{n:'攻撃',pw:100,times:3,ops:HIT},{n:'全体防御',ops:[['block','敵全体',100]]}]},
+ fRiku:{n:'陸フェレア',noScout:1,hp:25,atk:315,def:220,pt:2,tr:[['minion','ferea']],acts:[{n:'攻撃',pw:100,ops:HIT},{n:'攻撃小',pw:70,ops:HIT},{n:'怠け攻撃',pw:30,ops:HIT},{n:'ラッシュ',pw:15,cnt:10,ops:[['hit','パーティ',10]]}]},
+ fUmi:{n:'海フェレア',noScout:1,hp:35,atk:100,def:20,pt:2,tr:[['minion','ferea']],acts:[{n:'何もしない',ops:[]},{n:'幻惑',ops:[['add','genwaku',2]]},{n:'妨害',ops:[['lv','down',2,1,'パーティ']]}]},
+ fKaze:{n:'風フェレア',elite:1,hp:400,atk:300,def:300,pt:8,note:'倒すと部下も倒れる',tr:[['leader','ferea']],start:[['lv','dred',8,12,'部下']],acts:[{n:'攻撃',pw:100,ops:HIT},{n:'攻撃',pw:60,ops:HIT},{n:'攻撃',pw:70,ops:HIT},{n:'攻撃',pw:110,ops:HIT}]},
  /* 2層の敵(仮称)。ops: ['block','自身',出力%]=その敵が自分にバリア、['hit','パーティ',回数,威力%]=威力%を省くと行動のpwを使う。id/nx=「この行動の次のターンは必ずnxの行動」(times:0の行動は、nxからだけ出る。first:1の行動は戦闘の1ターン目に出る)。startBl=戦闘開始時に張るバリア出力%。noScout=スカウト対象にならない(種族データがまだないため) */
  niwa:{n:'ニワギョ',hp:350,atk:300,def:300,pt:5,acts:[{id:'n1',n:'攻撃',pw:100,first:1,nx:'n2',ops:HIT},{id:'n2',n:'連撃',pw:70,cnt:2,nx:'n3',ops:[['hit','パーティ',2]]},{id:'n3',n:'防御',nx:'n1',ops:[['block','自身',100]]}]},   // ①技威力100 → ②技威力70×2 → ③バリア出力100 → ①… の順。強さ点ptは仮
  EV:{n:'敵EV(仮)',hp:275,atk:420,def:240,pt:10,acts:[{id:'e1',n:'攻撃',pw:100,ops:HIT},{id:'e2',n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{id:'e3',n:'防御+攻撃',pw:50,ops:[['block','自身',150],['hit','パーティ']]}]},
@@ -363,6 +369,7 @@ const ETR={
  startDown:{n:'開幕弱化',txt:'戦闘開始時、プレイヤーにLv[1]弱化を[2]ターン分付与する(同じ種類は1回)'},
  junkOnHit:{n:'汚染',txt:'アタックを受けるたびに、デブリが捨て札に1枚混ざる'},
  minionGuard:{n:'召喚体の守り',txt:'自分が召喚した敵が1体でもいる間は、ダメージを受けない'},
+ leader:{n:'リーダー',txt:'倒れると、部下も全員倒れる'},minion:{n:'部下',txt:'リーダーが倒れると、一緒に倒れる'},   // 引数=グループ名(同じ名前どうしがつながる)
  social:{n:'社会派',txt:'同じ種類の社会派の敵が複数いると、まとめて行動を抽選し、全個体が同じ行動をとる'}};
 /* ===== 【敵系 4/6】敵パーティ EPT と 特殊行動 PSP =====
    調整: EPT=強化倍率・組み合わせ・特殊行動の割合と威力など(下の注釈)。rg=敵パーティ内の再生の倍率。PSP=敵ごとの特殊行動。値は仮。 */
@@ -378,6 +385,9 @@ const PSP={slime:{n:'セル召喚',ops:[['summon','slimeS',2]]}};   // 敵ごと
            rest=休憩の合計(ボス直前の1つを含む。1なら、後半に置く休憩はなし)。shop・sw=後半に置く商人・強敵の数。swFrom=強敵が出る最初の階(1始まり。前半には出ない)。
            evRate=イベントスポットの割合(ボス直前の休憩とボスを除く全スポットに対する割合。四捨五入した個数を、戦闘スポットから置き換える)。evFrom=イベントが出る最初の階(1始まり)。
            show=マップ詳細で敵を見せるか(下の注釈) */
+/* セットで出る敵 FSET={セットID:{n:名前,es:[敵ID...]}}。EXP の enc・elite などに、敵IDの代わりにセットIDを書けば、中の敵が全員出る。出撃(ステージ)の一覧にも、セットで1つ載る */
+const FSET={ferea:{n:'フェレア四兄弟',es:['fSora','fRiku','fUmi','fKaze']}};
+const setEs=a=>a.flatMap(id=>FSET[id]?FSET[id].es:[id]);
 const EXP={enc:{
  1:{f:[['B','B'],['B','buta','buta'],['slime'],['cult']],
     b:[['EV','EV'],['KR','MN'],['MN','ZP'],['KR','ZP'],['EV','ZP'],['EV','MN'],['LJ']]},
@@ -385,7 +395,7 @@ const EXP={enc:{
  pick:{2:{n:2,areas:[['volta','spider','QS'],['merry','BR','TR']]},3:{n:2,areas:[['mole','moth','WA'],['jelly','PL','RV'],['mole','LK','DS']]}},   // areas=エリアごとの候補(前→後の順)。エリアの段数は等分で、割り切れない分は後ろのエリアに1段ずつ足す(8段÷3=2・3・3)
    // 3層: 3層の敵から、違う種類を2枠   // 枠方式の層: pool(候補の種類)から、違う種類をn枠ぶん抽選(前半・後半とも同じ)。2層は雑魚の2枠
  cnt:{volta:3},
- elite:{2:['party','SU'],3:['party','SU']},   // 強敵スポットの候補(2層以上。マップを作る時に1つ選ぶ)
+ elite:{1:['sw','ferea'],2:['party','SU'],3:['party','SU']},   // 強敵スポットの候補(マップを作る時に、同じ確率で1つ選ぶ。セットID可)
  boss:{3:'boss3'},   // 層ごとのボス(書いていない層は ENEMY.boss=ノースリーバー)   // 1枠で出る体数(書いていない敵は1体)。ボルタは3体で1枠
  layers:3,floors:9,width:5,paths:4,rest:1,shop:2,sw:2,swFrom:5,evRate:.2,evFrom:2,show:{all:true,hideTypes:[],showTypes:[],hideSpots:[],showSpots:[]}};   // 1層の前半=サイボート・ケチャラガー・ブタルカン(2体で1枠)・エクストリー(単独)。後半の1層はEV・LJの仮。2層は pick(枠方式)
 /* EXP.show=マップ詳細で敵を見せるか。優先順: ①hideSpots/showSpots(個別。[層,階,左から何番目]=すべて1始まり。例 [1,3,2]=1層の3階の左から2番目。同じスポットが両方にあれば隠す) → ②hideTypes/showTypes(種類 'b'通常 'sw'強敵 'boss'ボス) → ③all(遠征全体。true=見せる) */
@@ -410,8 +420,8 @@ const ST={mult:{stack:'add'},vul:{stack:'add'},ritual:{stack:'set'},taunt:{stack
 const ENCH={costDown3:{n:'コスト減少Lv3',cd:3},exhaust:{n:'使い捨て',ex:1},keep:{n:'維持',keep:1},vanish:{n:'消滅',ex:1,dv:1},keepT:{n:'維持',keep:1,dur:1},bomb:{n:'誘爆',bomb:1},noStock:{n:'ストック不可',ns:1},
  costUp1:{n:'コスト増加Lv1',cd:-1,tmp:1},costUp2:{n:'コスト増加Lv2',cd:-2,tmp:1},   // 敵がカードに付ける妨害。cd=コスト減少の逆(負の値)。tmp=そのカードが使われる/捨てられる(山札へ戻る)まで
  dmgDn1:{n:'ダメージ減少Lv1',dd:1,tmp:1},dmgDn2:{n:'ダメージ減少Lv2',dd:2,tmp:1},dmgDn3:{n:'ダメージ減少Lv3',dd:3,tmp:1},   // dd=Lv。LvXでダメージ10X%減少
- recoil10:{n:'反動10',rc:10,tmp:1},recoil20:{n:'反動20',rc:20,tmp:1}};   // rc=プレイすると、パーティがバリアを無視して受けるダメージ
-Object.assign(CTX.KW,{'コスト増加Lv1':'コストが1増える。そのカードを使うか捨てるまで続く。','コスト増加Lv2':'コストが2増える。そのカードを使うか捨てるまで続く。','ダメージ減少Lv1':'このカードのダメージが10%減る。使うか捨てるまで続く。','ダメージ減少Lv2':'このカードのダメージが20%減る。使うか捨てるまで続く。','ダメージ減少Lv3':'このカードのダメージが30%減る。使うか捨てるまで続く。','反動10':'プレイすると、パーティがバリアを無視して10ダメージを受ける。使うか捨てるまで続く。','反動20':'プレイすると、パーティがバリアを無視して20ダメージを受ける。使うか捨てるまで続く。'});   // dur=文に書くターン数 / bomb=誘爆(カードの効果で捨てられると、スタミナ無しでプレイされる)   // keepT=ターン終了のスライド後に外れる維持   // ex=使った後に消滅, dv=捨てた時も消滅(消滅は両方)
+ recoil10:{n:'反動10',rc:10,tmp:1},recoil20:{n:'反動20',rc:20,tmp:1},recoil20k:{n:'反動20',rc:20}};   // recoil20k=カードにもともと付いている反動(捨てても消えない)。   // rc=プレイすると、パーティがバリアを無視して受けるダメージ
+Object.assign(CTX.KW,{'コスト増加Lv1':'コストが1増える。そのカードを使うか捨てるまで続く','コスト増加Lv2':'コストが2増える。そのカードを使うか捨てるまで続く','ダメージ減少Lv1':'このカードのダメージが10%減る。使うか捨てるまで続く','ダメージ減少Lv2':'このカードのダメージが20%減る。使うか捨てるまで続く','ダメージ減少Lv3':'このカードのダメージが30%減る。使うか捨てるまで続く','反動10':'プレイすると、パーティがバリアを無視して10ダメージを受ける。敵に付けられたものは、使うか捨てるまで続く','反動20':'プレイすると、パーティがバリアを無視して20ダメージを受ける。敵に付けられたものは、使うか捨てるまで続く'});   // dur=文に書くターン数 / bomb=誘爆(カードの効果で捨てられると、スタミナ無しでプレイされる)   // keepT=ターン終了のスライド後に外れる維持   // ex=使った後に消滅, dv=捨てた時も消滅(消滅は両方)
 /* ===== 【システム系 3/9】バフ・デバフ6種のLv表 LVT と 表示名 LVN =====
    調整: LVT=Lv0,1,2…ごとの割合(Lv n = n/10 = 10n%。6種共通。Lvの上限は無し)。LVN=画面に出す名前。LVGOOD=良い効果(文では「得る」。それ以外は悪い効果で「付与する」)。
    up=増強(与ダメージ+) / down=弱化(与ダメージ-) / ddown=被ダメージ増加 / dred=被ダメージ減少 / bup=バリア強化(バリアを得る量+) / bdown=バリア脆化(バリアを得る量-) */
@@ -631,7 +641,8 @@ const condOK=(c,k)=>k=='*'||(c.lab||[]).includes(k)||(c.ops||[]).some(op=>op[0]=
 const fieldCards=k=>LVL().flatMap((L,j)=>L.map((c,d)=>({c,j,d}))).filter(o=>condOK(o.c,k));   // j=列, d=段(0が取れる一段目)
 /* 対象の言葉: 'パーティ'(=プレイヤー側全体) / '敵' '敵全体' '敵ランダム'。 省略時の既定は hit='敵'、block・st='パーティ'。
    '敵' = カードなら tgt で選んだ敵、敵の行動なら行動している敵本人 */
-const TG=(x,t,d)=>{t=t||d;return t=='敵全体'?alive():t=='敵ランダム'?(a=>a.length?[a[rand()*a.length|0]]:[])(alive()):t=='パーティ'?[P]:[x.e]};
+const TG=(x,t,d)=>{t=t||d;return t=='敵全体'?alive():t=='敵ランダム'?(a=>a.length?[a[rand()*a.length|0]]:[])(alive()):t=='パーティ'?[P]:t=='部下'?minionsOf(x.e):[x.e]};
+const minionsOf=e=>{const q=trOf(e,'leader');return q?alive().filter(m=>m!==e&&(trOf(m,'minion')||[])[1]==q[1]):[]};   // リーダーeの、生きている部下
 const OPS={
  staMul:(x,k)=>{x.c.pw=[V(rd(k*staN()))]},   // 技威力%=k×n(n=払う前のスタミナ。実力行使の中のコストALLは8)
   hitD:(x,t)=>TG(x,t,'敵').filter(o=>!o.dead).forEach(o=>recv(o,amt(x.c,false),'nonAtk',1)),   // 非アタック性・バリア無視の攻撃(星座の鉤)
@@ -729,7 +740,7 @@ const sh=a=>{for(let i=a.length-1;i>0;i--){const j=rand()*(i+1)|0;[a[i],a[j]]=[a
 const mkE=id=>{if(id=='party')return mkParty();const E=ENEMY[id];G.sc[id]=(G.sc[id]||0)+1;return {uid:++UID,id,n:E.n+(E.multi?G.sc[id]:''),hp:E.hp,mhp:E.hp,atk:V(E.atk),def:V(E.def),bl:E.startBl?pow(V(E.def),V(E.startBl)):0,st:{},die:E.die||[],elite:E.elite,boss:E.boss,tr:E.tr||[],acts:E.acts.map(a=>({...a,pw:a.pw&&V(a.pw)}))}};
 /* 出撃(敵を選ぶ)の一覧: 敵表ENEMYの全敵を、1種ずつ単独で出す(デバッグ用)。セットで出る敵だけ、その体数(STAGE_N)。敵を足すと自動で一覧に入る */
 const STAGE_N={buta:2,volta:3};
-const FIGHT=Object.fromEntries(Object.keys(ENEMY).filter(k=>k!='party').map(k=>{const n=STAGE_N[k]||1;return [k,{n:ENEMY[k].n+'('+n+'体)',es:Array(n).fill(k)}]}));
+const FIGHT=Object.fromEntries([...Object.keys(ENEMY).filter(k=>k!='party'&&!Object.values(FSET).some(s=>s.es.includes(k))).map(k=>{const n=STAGE_N[k]||1;return [k,{n:ENEMY[k].n+'('+n+'体)',es:Array(n).fill(k)}]}),...Object.entries(FSET).map(([k,s])=>[k,{n:s.n+'('+s.es.length+'体)',es:s.es}])]);
 function menu(){document.getElementById('ch').innerHTML='';document.getElementById('app').innerHTML=bar('home()','敵を選ぶ')+Object.entries(FIGHT).filter(([k])=>k!='c').map(([k,f])=>'<button class="p" style="width:100%;margin:4px 0;font-size:15px" onclick="init(\''+k+'\')"><b>'+f.n+'</b></button>').join('')}
 /* 編成画面: 6体から1〜4体を選ぶ */
 function team(){SEL=[...PARTY];NMI=-1;NME='';teamUI()}
@@ -862,7 +873,7 @@ async function endTurn(idle){if(!idle)await stringsFire();emit('turnEnd');
  Z.lane.forEach((L,j)=>fillLane(j));
  if(G.pend==0&&lackLane())G.pend=2;
  sealTick();   // 封印のターン数を減らす(封印中のレーンはスライドされない)
- await dotsTick();for(const e of alive()){if(e.st.idle)continue;emit('enemyBefore',e);e.bl=0;
+ await dotsTick();alive().forEach(e=>{if(!e.st.idle)e.bl=0});for(const e of alive()){if(e.dead||e.st.idle)continue;emit('enemyBefore',e);   // 敵のバリアは、敵ターンの最初にまとめて消える(先に動いた敵が味方に張ったバリアが、次の敵の番で消えないように)
   for(const v of eviews(e)){if(v.sk){v.sk=0;continue}const a=v.act;
    await run(a.ops,{c:a,e:v,en:1});if(a.nx)v.nx=a.nx;   // 敵の行動も、カードと同じ部品(ops)で動かす(敵パーティはメンバーごとに行動)
    emit('enemyAfter',v);if(P.hp<=0)break}
@@ -893,7 +904,7 @@ const eDmg=(e,q,a)=>rd(eatk(e,q[3]!=null?{pw:V(q[3])}:a)*takenBox(P));   // 敵�
 const eTotal=()=>alive().reduce((s,e)=>s+(e.st.idle?0:eviews(e).reduce((t,v)=>t+(v.sk||!v.act?0:(v.act.ops||[]).reduce((u,q)=>u+(q[0]=='hit'&&q[1]=='パーティ'&&(q[3]!=null||v.act.pw)?eDmg(v,q,v.act)*(typeof q[2]=='number'?q[2]:1):0),0)),0)),0);   // 今のターンの敵全員の総攻撃ダメージ(複数回攻撃・敵パーティの全メンバーを合算)
 const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   if(k=='hit'){const n=typeof q[2]=='number'?q[2]:1;if(q[3]!=null||a.pw)p.push('ダメージ '+eDmg(e,q,a)+(n>1?'×'+n:''))}
-  else if(k=='block'){if(q[2]!=null||a.pw)p.push('バリアを張る +'+pow(e.def,q[2]!=null?V(q[2]):a.pw))}
+  else if(k=='block'){if(q[2]!=null||a.pw)p.push((q[1]=='敵全体'?'全体に':'')+'バリアを張る +'+pow(e.def,q[2]!=null?V(q[2]):a.pw))}
   else if(k=='drain')p.push('ドレイン '+pow(e.atk,V(160),mulBox(e,null),e.xa||0)+'(HPに入る分を吸収)')
   else if(k=='eheal')p.push('回復 '+q[2]+'%');
   else if(k=='add'||k=='addDeck')p.push(T[q[1]].n+(q[2]||1)+'枚');
@@ -908,7 +919,7 @@ const cnt=a=>{const m={};a.forEach(c=>m[c.n]=(m[c.n]||0)+1);return Object.entrie
 const askBar=()=>{const a=PARTY.filter(o=>ASK[o]);if(!a.length)return '';return '<div class="g3" style="margin-top:4px">'+a.map(o=>{const k=ASK[o],n=RUN.ask[o]||0,full=n>=val(k.need);return '<button class="c big" '+(full?'data-sel="p:'+o+'"':'disabled')+' style="min-height:44px">'+k.n+'<br>'+n+'/'+val(k.need)+'</button>'}).join('')+'</div>'};   // アクティブスキルのボタン(ストックの下)。チャージが満タンの時だけ押せる(明るくなる)
 function render(){
  let h='<div class="hd"><span>総HP '+P.hp+'/'+maxHp()+'</span><span>バリア '+P.bl+(pbSum()?'+持続'+pbSum():'')+'</span><b>E '+G.en+'/'+val(CFG.en)+'</b><span>T'+G.turn+'</span><span>敵の総攻撃 '+eTotal()+'</span>'+(G.es[0]&&(G.es[0].lab||[]).length?'<span>'+G.es[0].lab.join('・')+'</span>':'')+lvUI(P)+(P.st.disc?'<span>取得コスト-'+P.st.disc+'中</span>':'')+Object.keys(P.st.nx||{}).map(id=>'<span>'+NEXT[id].n+'中(残'+P.st.nx[id]+')</span>').join('')+'</div>';
- h+='<div class="g2">'+G.es.map(e=>'<div data-uid="'+e.uid+'" data-en="'+e.uid+'" class="p'+(e.dead?' dead':'')+'"><b>'+e.n+'</b> HP '+e.hp+'/'+e.mhp+(e.dead?'<br>撃破':(stTxts(e,true).length?'<div class="lg">状態: '+stTxts(e,true).map(t=>t.replace(/^バリア /,'現在バリア ')).join('・')+'</div>':'')+'<div style="margin-top:3px;padding:2px 5px;border-left:4px solid #e60;background:#e602;border-radius:3px">▶ 次の行動: '+eNext(e)+'</div>')+'</div>').join('')+'</div>';
+ h+='<div class="g2">'+G.es.map(e=>'<div data-uid="'+e.uid+'" data-en="'+e.uid+'" class="p'+(e.dead?' dead':'')+'"><b>'+e.n+'</b>'+['leader','minion'].filter(k=>trOf(e,k)).map(k=>' <small>['+ETR[k].n+']</small>').join('')+' HP '+e.hp+'/'+e.mhp+(e.dead?'<br>撃破':(minionsOf(e).length?'<div class="lg">'+ETR.leader.txt+'</div>':'')+(stTxts(e,true).length?'<div class="lg">状態: '+stTxts(e,true).map(t=>t.replace(/^バリア /,'現在バリア ')).join('・')+'</div>':'')+'<div style="margin-top:3px;padding:2px 5px;border-left:4px solid #e60;background:#e602;border-radius:3px">▶ 次の行動: '+eNext(e)+'</div>')+'</div>').join('')+'</div>';
  h+='<div id="fld" class="g5" style="grid-template-columns:repeat('+val(CFG.cols)+',1fr)">';
  for(let r=val(CFG.rows)-1;r>=0;r--)for(let l=0;l<val(CFG.cols);l++){const c=Z.lane[l][r],sl=sealed(l);
   h+=c?'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'" class="c '+(c.cc||c.k)+(r||sl?' dis':' bt')+'" '+(r||sl?'':'data-sel="f:'+l+'"')+(sl?' style="opacity:.45"':'')+'>'+(sl?'🔒残'+G.seal[l]+'T<br>':'')+clF(c)+'</button>':'<div class="c e"></div>'}
@@ -940,6 +951,7 @@ const MBRK=new Set(['id','n','atk','def','act','acts','last','nx','xa','sk','mh'
 const eviews=e=>e.members?e.members.map(m=>m.v||(m.v=new Proxy(e,{get:(t,k)=>MBRK.has(k)?m[k]:t[k],set:(t,k,v)=>{if(MBRK.has(k))m[k]=v;else t[k]=v;return true}}))):[e];   // 行動の単位(通常の敵=本人1つ、敵パーティ=メンバー4つ)
 function onAttacked(o){if(!o||o===P||o.dead)return;eviews(o).forEach(v=>{if(trOf(v,'junkOnHit'))move(mk('junk',null),'disc');const q=trOf(v,'autoCounter');if(q)ndmg(v,(q[1]!=null?q[1]:ETR.autoCounter.v)*(o.st.acUp?ETR.autoCounter.upMul:1))})}   // アタックを受けた: オートカウンター
 OPS.eheal=(x,t,p)=>TG(x,t,'敵').forEach(o=>{const b=o.mh!=null?o.mh:o.mhp;o.hp=Math.min(o.mhp,o.hp+rd(b*nv(p)/100))});   // 敵の回復(対象,最大HPの%)。敵パーティは自分のHP基準
+on('killed',e=>{const a=minionsOf(e);if(!a.length)return;a.forEach(m=>{if(m.dead)return;m.hp=0;m.dead=1;emit('killed',m)});G.msg=e.n+'を倒した(部下も倒れた)'});   // リーダーが倒れると、部下も倒れる
 OPS.skip=x=>{x.e.sk=1};   // 自身を行動不能にする(次の自分の行動を1回とばす)
 on('battleStart',()=>{const done={};G.es.forEach(e=>eviews(e).forEach(v=>{const q=trOf(v,'startDown');if(q&&!done[v.id]){done[v.id]=1;lvAdd(P,'down',q[1]!=null?q[1]:1,q[2]!=null?q[2]:1)}}))},'敵の付与');
 on('turnStart',()=>G.es.forEach(e=>{if(e.dead)return;eviews(e).forEach(v=>{const q=trOf(v,'regen');if(q){const b=v.mh!=null?v.mh:e.mhp;e.hp=Math.min(e.mhp,e.hp+rd(b*(q[1]!=null?q[1]:ETR.regen.v)*(v.rg||1)/100))}})}));
@@ -958,7 +970,7 @@ function mkParty(){const ms=Array.from({length:EPT.n},()=>{const id=EPT.pool[ran
 let CRS=null;   // コースの状態: st=進行位置, hp=持ち越しHP, deck=山札(報酬で増える)
 const panel=h=>{G=null;const sb=document.getElementById('stBtn');if(sb)sb.style.display='none';document.getElementById('ch').innerHTML='';document.getElementById('app').innerHTML=h};
 const courseStart=()=>{runEnd();CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:0,miss:0,deck:buildDeck(),map:TUTP?['b','b','boss']:null};dexRun();eqStart();nextStage()};
-const fight=es=>{FIGHT.c={n:'コース',es};init('c')};
+const fight=es=>{FIGHT.c={n:'コース',es:setEs(es)};init('c')};
 function nextStage(){const t=stT(),r=()=>POOL[rand()*POOL.length|0];
  const n=CRS.ex&&CRS.ex.M[CRS.ex.f]&&CRS.ex.M[CRS.ex.f][CRS.ex.i],pre=n&&n.es;   // pre=マップを作る時に決めておいた敵(なければ、その場で決める)
  if(t=='b')fight(pre||(CRS.ex?exEnc(r,0,exHalf(CRS.ex.f),undefined,CRS.ex.f):Array.from({length:COURSE_N},()=>r())));else if(t=='sw'||t=='boss')fight(pre||[t]);else if(t=='rest')restUI();else if(t=='ev')evUI();else{emit('meetShop');shopUI()}}
@@ -1038,7 +1050,7 @@ function genMapTry(){const F=EXP.floors,W=EXP.width,R=F-1,g=Array.from({length:R
  return null}
 function genMap(){for(let t=0;t<400;t++){const M=genMapTry();if(M)return M}return genMapTry()||genMapTry()}
 /* 敵の決まり方: 強敵・ボスはマップを作る時に決める(n.es)。通常戦闘スポットは、そこへ進めるようになった時(今いるスポットを終えてマップに戻った時。1階は層の最初)に exDraw が決める。戦闘はn.esの敵で始まる */
-const spotEs=(t,L)=>(t=='sw'&&(L||CRS.ex.L)>=2)?(a=>[a[rand()*a.length|0]])(EXP.elite[L||CRS.ex.L]||['party']):t=='boss'?[(EXP.boss||{})[L||CRS.ex.L]||'boss']:t=='sw'?[t]:null;
+const spotEs=(t,L)=>t=='sw'?(a=>setEs([a[rand()*a.length|0]]))(EXP.elite[L||CRS.ex.L]||['party']):t=='boss'?[(EXP.boss||{})[L||CRS.ex.L]||'boss']:null;
 const genMapEs=L=>{const M=genMap();M.forEach(row=>row.forEach(n=>{n.es=spotEs(n.t,L)}));return M};
 /* 出現回数(層ごとにリセット): CRS.ex.seen={b:{敵ID:回数},sw:{..},boss:{..}}。通常戦闘・強敵・ボスは別の袋。進んだスポットの敵の種類(体数でなく種類)を数える */
 const exSeen=e=>e.seen||(e.seen={b:{},sw:{},boss:{}});

@@ -10,7 +10,7 @@ const d=await p.evaluate(()=>{
  const where={};const add=(id,w)=>(where[id]=where[id]||[]).push(w);
  Object.entries(EXP.enc).forEach(([l,o])=>{['f','b'].forEach(h=>(o[h]||[]).forEach(g=>[...new Set(g)].forEach(id=>add(id,l+'層'+(h=='f'?'前半':'後半')))))});
  Object.entries(EXP.pick).forEach(([l,o])=>(o.areas||[o.pool]).forEach((a,i)=>a.forEach(id=>add(id,l+'層'+(o.areas?(o.areas.length==2?['前半','後半']:['前半','中盤','後半'])[i]:'')))));
- Object.entries(EXP.elite||{}).forEach(([l,a])=>a.forEach(id=>add(id,l+'層 強敵')));
+ Object.entries(EXP.elite||{}).forEach(([l,a])=>setEs(a).forEach(id=>add(id,l+'層 強敵')));
  Object.entries(EXP.boss||{}).forEach(([l,id])=>add(id,l+'層 ボス'));add('boss','1・2層 ボス');
  const opTxt=q=>{const n=q[0];return n=='hit'?'攻撃'+(q[2]>1?'×'+q[2]:''):n=='block'?'バリア':n=='ench'?'付与('+(ENCH[q[1]]?ENCH[q[1]].n:q[1])+' '+q[2]+'枚/'+(q[3]||'全')+')':n=='smash'?'カード破壊('+q[1]+'枚/'+(q[2]||'全')+')':n=='seal'?'レーン封印('+(q[1]||2)+'T)':n=='lv'?(LVN[q[1]]||q[1])+'Lv'+q[2]+'('+q[3]+'T/'+(q[4]||'パーティ')+')':n=='add'?'捨て札に'+(T[q[1]]?T[q[1]].n:q[1])+(q[2]||1):n=='addDeck'?'山札に'+(T[q[1]]?T[q[1]].n:q[1]):n=='summon'||n=='summonOwn'?'召喚('+(ENEMY[q[1]]?ENEMY[q[1]].n:q[1])+')':n=='eheal'?'回復':n=='st'?'状態('+q[1]+')':n=='skip'?'行動不能':n}; 
  const enemies=Object.keys(ENEMY).filter(k=>k!='party').map(id=>{const e=ENEMY[id];return {id,n:e.n,hp:e.hp,atk:e.atk,def:e.def,pt:(typeof e.pt=='object'?val(e.pt):e.pt),acts:e.acts.map(a=>a.n+(a.pw?'('+a.pw+'%)':'')+(a.ops&&a.ops.length?'['+a.ops.filter(q=>q[0]!='tgt').map(opTxt).join('・')+']':'')),tr:(e.tr||[]).map(q=>(ETR[q[0]]?ETR[q[0]].n:q[0])),where:[...new Set(where[id]||[])],note:[e.elite?'強敵':'',e.noScout?'スカウト不可':'',e.tut?'チュートリアル':''].filter(Boolean).join('・')}});
