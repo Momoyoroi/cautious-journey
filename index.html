@@ -317,17 +317,17 @@ const ENEMY={
  A:{n:'敵A',multi:1,hp:4500,atk:50,def:0,pt:5,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['add','junk']]}]},
  /* 以下はコースで使う敵(出撃画面にも出す)。HP・攻撃力は、サイボートとの比率(HP×0.2, 攻撃力×0.54)で一度変換した値 */
  B:{n:'ケチャラガー',multi:1,hp:120,atk:360,def:0,pt:4,acts:[{n:'攻撃',pw:100,ops:HIT}]},
- cult:{n:'エクストリー',multi:1,hp:300,atk:0,def:0,pt:5,start:[['st','ritual',160,'敵']],acts:[{n:'攻撃',pw:100,ops:HIT}]},   // 戦闘開始時にハイ・ヴォルテージ(毎ターン攻撃力+16)を行う。start=戦闘開始時の効果(順番は 52_timing.js)
+ cult:{n:'エクストリー',multi:1,hp:340,atk:160,def:0,pt:5,start:[['st','ritual',200,'敵']],ritLate:1,acts:[{n:'攻撃',pw:100,ops:HIT}]},   // 戦闘開始時にハイ・ヴォルテージ(行動のたびに攻撃力+200=基礎攻撃力160の1.25倍)を行う。ダメージは 16→36→56…。ritLate:1=上昇は最初の行動のあとから。start=戦闘開始時の効果(順番は 52_timing.js)
  slime:{n:'サイボート',multi:1,hp:70,atk:270,def:0,pt:6,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['addDeck','sticky']]}],die:[['summon','slimeS',3,'idle']]},
- slimeS:{n:'サイボート・selles',multi:1,noScout:1,hp:50,atk:130,def:0,pt:1,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['addDeck','sticky']]}]},   // 読み: サイボート・セル(細胞のセル+仏語の糞)
+ slimeS:{n:'サイボート・selles',multi:1,noScout:1,hp:75,atk:260,def:0,pt:1,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['addDeck','sticky']]}]},   // 読み: サイボート・セル(細胞のセル+仏語の糞)
  /* 1層前半の2体セット(FSET.chain) */
  tessa:{n:'鉄鎖ヘッド',hp:100,atk:270,def:100,pt:4,tr:[['chained']],acts:[{n:'攻撃',pw:100,ops:HIT}]},
  beatra:{n:'ベアトラテール',hp:130,atk:115,def:150,pt:4,tr:[['slower']],start:[['slow']],acts:[{n:'攻撃',pw:33,cnt:3,ops:[['hit','パーティ',3]]}]},
  /* 1層前半の2体セット(FSET.twin)。特性 mirror=[グループ名, 残った方が得る増強のLv]。acts は [攻撃, 防御] の順に書く */
  twin:{n:'鏡写しの双子',multi:1,hp:180,atk:400,def:200,pt:4,tr:[['mirror','twin',6]],acts:[{n:'攻撃',pw:100,ops:HIT},{n:'防御',ops:[['block','自身',100]]}]},
  /* 1層前半の2体セット(FSET.spore)。対象の 'id:敵ID' = その種類の生きている敵 */
- hosan:{n:'胞散師',hp:300,atk:250,def:200,pt:5,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'胞子',ops:[['add','dust',2]]}]},
- otake:{n:'弟茸',hp:100,atk:200,def:100,pt:3,tr:[['aide','hosan']],acts:[{id:'t1',n:'攻撃',pw:100,first:1,nx:'t2',ops:HIT},{id:'t2',n:'手当て',aid:1,nx:'t1',ops:[['eheal','id:hosan',10]]}]},
+ hosan:{n:'胞散師',hp:260,atk:250,def:200,pt:5,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'胞子',ops:[['add','dust',2]]}]},
+ otake:{n:'弟茸',hp:175,atk:200,def:100,pt:3,tr:[['aide','hosan']],acts:[{id:'t1',n:'攻撃',pw:100,first:1,nx:'t2',ops:HIT},{id:'t2',n:'手当て',aid:1,nx:'t1',ops:[['eheal','id:hosan',30/260*100]]}]},   // 回復量30(胞散師の最大HP260に対する%で書く)
  sw:{n:'メイシアコウ',elite:1,hp:360,atk:600,def:0,pt:12,acts:[{n:'攻撃大',pw:100,ops:HIT},{n:'攻撃小',pw:75,ops:HIT}],onDefPlayed:['mult',.1]},
  /* フェレア四兄弟(1層の強敵。セット FSET で4体そろって出る)。風だけが強敵(elite)で、部下は雑魚扱い。風が倒れると部下も倒れる(特性 leader/minion。引数=グループ名) */
  fSora:{n:'空フェレア',noScout:1,hp:30,atk:190,def:410,pt:2,tr:[['minion','ferea']],acts:[{n:'攻撃',pw:100,times:3,ops:HIT},{n:'全体防御',ops:[['block','敵全体',100]]}]},
@@ -952,7 +952,7 @@ on('enemyAfter',e=>{e.last=e.act;eRitual(e);const t=ENEMY[e.id].turnBlock;if(t)e
 on('battleStart',()=>G.es.forEach(e=>{const t=ENEMY[e.id].turnBlock;if(t)e.bl=t}),'敵の付与');
 /* 敵の戦闘開始時の効果(ENEMY の start=[部品...])。付与以外(ダメージなど)の部品は、表 TIMING.startOp の層で動く。1回の行動として、行動のあとの効果(ハイ・ヴォルテージの上昇)も付く。部品は、すぐ終わるもの(st・block・lv・hit など)だけ書ける */
 const startLayer=q=>TIMING.startOp[q[0]]||'敵の付与';
-const runEnemyStart=L=>G.es.forEach(e=>eviews(e).forEach(v=>{const ops=(ENEMY[v.id].start||[]).filter(q=>startLayer(q)==L);if(!ops.length)return;ops.forEach(([n,...a])=>OPS[n]({c:{},e:v,en:1},...a));if(L=='敵の付与')eRitual(v)}));
+const runEnemyStart=L=>G.es.forEach(e=>eviews(e).forEach(v=>{const ops=(ENEMY[v.id].start||[]).filter(q=>startLayer(q)==L);if(!ops.length)return;ops.forEach(([n,...a])=>OPS[n]({c:{},e:v,en:1},...a));if(L=='敵の付与'&&!ENEMY[v.id].ritLate)eRitual(v)}));
 TIMING.battleStart.forEach(L=>on('battleStart',()=>runEnemyStart(L),L));
 on('used',c=>{if(c.k=='df')G.es.forEach(e=>{const d=ENEMY[e.id].onDefPlayed;if(d&&!e.dead)addSt(e,d[0],d[1])})});
 /* ===== 敵特性表(使い回し用) と 敵パーティ =====
