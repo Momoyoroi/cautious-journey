@@ -199,6 +199,21 @@ const SECS=[
  {expStart();CRS.ex.t='sw';const T0=()=>G.es[3].acts.map(a=>val(a.pw)).join();fight(['ferea']);ok('風の威力 100・60・70・110',T0()=='100,60,70,110');ok('スカウトは風だけ',scCand().map(c=>c.id).join()=='fKaze',scCand().map(c=>c.id));recv(by('fKaze'),9999);G.over='勝利!';courseEnd();ok('養貨の基本は42',G.cn==42,G.cn);render();ok('画面に undefined なし',!/undefined|NaN/.test(app()));G=null}
  go();{const c={};G.es.forEach(e=>{e.bag=null});for(let i=0;i<40;i++){roll();G.es.forEach(e=>{const k=e.id+e.act.n+(e.act.pw?val(e.act.pw):'');c[k]=(c[k]||0)+1})}ok('袋: 空は3対1、陸・風は均等',c['fSora攻撃100']==30&&c['fSora全体防御']==10&&['fRiku攻撃100','fRiku攻撃小70','fRiku怠け攻撃30','fRikuラッシュ15','fKaze攻撃100','fKaze攻撃60','fKaze攻撃70','fKaze攻撃110'].every(k=>c[k]==10),c)}
  return out}],
+['鉄鎖ヘッドとベアトラテール',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('chain')},hit=async b=>{P.hp=maxHp();P.bl=b;const h=P.hp;await endTurn();return h-P.hp};
+ {expStart();const m={};for(let i=0;i<1000;i++){const k=exEnc(()=>'B',1,'f').join();m[k]=(m[k]||0)+1}ok('1層前半に5組が同じくらい出る',Object.keys(m).length==5&&m['tessa,beatra']>140&&m['tessa,beatra']<260,m);ok('後半には出ない',!Array.from({length:300},()=>exEnc(()=>'B',1,'b').join()).some(k=>/tessa/.test(k)))}
+ go();ok('ステータス・強さ点8・雑魚戦',G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join()=='100/400/100,130/230/150'&&G.pts==8&&G.kind=='normal',G.pts);
+ ok('予告 40 と 8×3',/ダメージ 40/.test(app())&&/ダメージ 8×3/.test(app()));ok('バリアなし: 64',await hit(0)==64);ok('防げなければ行動不能にならない',!by('tessa').sk);
+ ok('39では止まらない',(await hit(39))==25&&!by('tessa').sk);const d=await hit(40);render();ok('40で完全に防ぐと、次のターン行動不能',d==24&&by('tessa').sk==1&&/行動不能/.test(app()),d);ok('行動不能のターンは24だけ',await hit(0)==24);ok('その次はまた攻撃',await hit(0)==64);
+ go();P.bl=0;(P.pb=P.pb||[]).push({n:100,t:9});await endTurn();ok('持続バリアで防いでも止まる',by('tessa').sk==1);
+ go();lvAdd(P,'dred',10,5);await hit(0);ok('軽減で0になっただけでは止まらない',!by('tessa').sk);
+ go();const D=mk('dfS',0),K=mk('poke',0);ok('ウスノロ: 防御は2・攻撃は1',cost('take',D)==2&&cost('take',K)==1);ok('カード面のコストも+1・状態に出る',/防御<\/b> 2E/.test(clF(D))&&/ウスノロ\(残X\)/.test(app())&&/ウスノロ/.test(uiBuff()),clF(D));
+ ok('報酬などの画面のコストはそのまま',/防御<\/b> 1E/.test(cl(D)),cl(D));for(let i=0;i<4;i++){P.hp=maxHp();await endTurn()}ok('何ターンたっても続く',cost('take',D)==2);P.st.disc=2;ok('取得コスト-2と合わせて0',cost('take',D)==0);P.st.disc=0;
+ {const c=mk('dfS',0);c.z='lane';c.col=0;Z.lane[0][0]=c;G.en=6;await take(0,'u');ok('スタミナを2払う',G.en==4,G.en)}
+ recv(by('tessa'),9999);ok('鉄鎖を倒しても続く',cost('take',D)==2);recv(by('beatra'),9999);ok('ベアトラを倒すとすぐ消える',cost('take',D)==1&&!slowOn());
+ expStart();CRS.ex.t='b';fight(['chain']);ok('スカウトは2体とも・味方版の数値',scCand().map(c=>c.id).join()=='tessa,beatra'&&SCSP.tessa.atk==210&&SCSP.beatra.def==150);render();ok('画面に undefined なし',!/undefined|NaN/.test(app()));
+ init('B');ok('次の戦闘に残らない',cost('take',D)==1);
+ return out}],
 ['カードの選択',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const w=()=>new Promise(r=>setTimeout(r,20)),bar=()=>($i('tpBar')||{}).textContent||'',b=t=>[...document.querySelectorAll('#tpSkip button')].find(x=>x.textContent.includes(t)),el=c=>document.querySelector('#app [data-uid="'+c.uid+'"]');
  const set=(l,id)=>{const o=Z.lane[l][0],c=mk(id,3);c.z='lane';c.col=l;Z.lane[l][0]=c;return c};
