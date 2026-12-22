@@ -220,13 +220,14 @@ const SECS=[
  ok('双子: 毎ターン入れ替わって40ダメージ',new Set(a).size==2&&a.every((x,i)=>/攻撃/.test(x)&&/防御/.test(x)&&(!i||x!=a[i-1])),a);ok('双子: 防御した方だけバリア20',G.es.map(e=>e.bl).sort().join()=='0,20',G.es.map(e=>e.bl));
  recv(G.es[0],9999);render();ok('双子: 残りがLv6増強(残∞)',/Lv6増強\(残∞\)/.test(app()),lvTxts(G.es[1]));await hit();const b=[];for(let i=0;i<5;i++)b.push(await hit());ok('双子: 残りは毎ターン64',b.every(x=>x==64),b);render();ok('増強は切れない',lvTop(G.es[1],'up')==6);
  go('twin');recv(G.es[1],9999);await hit();ok('双子: どちらが残っても同じ',await hit()==64);go('twin');G.es.slice().forEach(e=>recv(e,9999));ok('双子: 同時に倒しても終わる',!alive().length);
- go('spore');const [m,t]=G.es;ok('胞散師・弟茸: ステータス・強さ点8',st()=='260/250/200,175/200/100'&&G.pts==8);m.act={n:'x',ops:[]};m.acts=[m.act];m.bag=null;m.hp=200;
+ go('spore');const [m,t]=G.es;ok('胞散師・弟茸: ステータス・強さ点8',st()=='260/180/200,175/200/100'&&G.pts==8);m.act={n:'x',ops:[]};m.acts=[m.act];m.bag=null;m.hp=200;
  ok('弟茸: 1ターン目は攻撃20',await hit()==20&&m.hp==200);render();ok('予告「胞散師を30回復」',/胞散師を30回復/.test(app()));ok('弟茸: 2ターン目は30回復',await hit()==0&&m.hp==230,m.hp);await hit();m.hp=250;await hit();ok('最大HPを超えない',m.hp==260,m.hp);
  go('spore');recv(G.es[0],9999);const c=[];for(let i=0;i<5;i++)c.push(await hit());ok('胞散師が倒れたら、弟茸は攻撃だけ',c.every(x=>x==20),c);
  go('spore');await hit();recv(G.es[0],9999);await hit();ok('回復の予告中に倒しても、次から攻撃だけ',(await hit())==20&&(await hit())==20);
  go('spore');{const q=G.es[0];q.act=q.acts[1];await endTurn();ok('胞子: ほこり2枚を捨て札に',Z.disc.filter(c=>c.id=='dust').length==2)}
- go('cult');{const r=[];for(let i=0;i<4;i++)r.push(await hit());ok('エクストリー: HP340・16→36→56→76',G.es[0].mhp==340&&r.join()=='16,36,56,76',r)}
- go('slime');recv(G.es[0],9999);while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}ok('サイボート・selles: HP75・攻撃26が3体',alive().length==3&&alive().every(e=>e.hp==75&&pow(e.atk,V(100))==26),alive().map(e=>[e.id,e.hp]));
+ go('cult');{const r=[];for(let i=0;i<4;i++)r.push(await hit());ok('エクストリー: HP340・16→32→48→64',G.es[0].mhp==340&&r.join()=='16,32,48,64',r)}
+ go('B');ok('ケチャラガー: 30ダメージ',await hit()==30*G.es.length);go('spore');G.es.forEach((e,i)=>{e.act=i?{n:'x',ops:[]}:e.acts[0]});ok('胞散師: 18ダメージ',await hit()==18);
+ go('slime');recv(G.es[0],9999);while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}ok('サイボート・selles: HP75・攻撃21が3体',alive().length==3&&alive().every(e=>e.hp==75&&pow(e.atk,V(100))==21),alive().map(e=>[e.id,e.hp]));
  {expStart();CRS.ex.t='b';fight(['twin']);ok('スカウト: 双子は1候補',scCand().map(c=>c.id).join()=='twin');fight(['spore']);ok('スカウト: 胞散師と弟茸',scCand().map(c=>c.id).join()=='hosan,otake');render();ok('画面に undefined なし',!/undefined|NaN|\[2\]/.test(app()))}
  return out}],
 ['カードの選択',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
