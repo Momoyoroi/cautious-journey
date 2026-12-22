@@ -2,7 +2,7 @@
 // 本格版(別のエンジン)へ移る時に、表の中身をそのまま読み込めるようにするためのもの。ゲーム本体(index.html)は変えない。
 // 可変値 V(x)={b:基準,m:[補正...]} は、今の値(数値)にして書き出す。関数は書き出さない。出力先: data/<表の名前>.json と data/_index.json
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-const TABLES=['T','ENEMY','NR','SPECIES','SPECIES_DEF','START_PARTY','ASK','SCOUT','SCSP','LAB','RPOOL','RARE','CTX','UTX','RW','ETR','EPT','PSP','EXP','SPT','MAP','POOL','COURSE_N','CFG','ST','ENCH','LVT','LVN','LVGOOD','R2','UPG','FR','GR','SHOP','REST_RATE','GEM','GACHA','EQUIP','TUTD','TIMING','CAT_CC'];
+const TABLES=['T','ENEMY','NR','SPECIES','SPECIES_DEF','START_PARTY','ASK','SCOUT','SCSP','LAB','RPOOL','RARE','CTX','UTX','RW','ETR','EPT','PSP','EXP','SPT','MAP','POOL','COURSE_N','CFG','ST','ENCH','LVT','LVN','LVGOOD','R2','EVT','UPG','FR','GR','SHOP','REST_RATE','GEM','GACHA','EQUIP','TUTD','TIMING','CAT_CC'];
 (async()=>{const b=await chromium.launch();const p=await b.newPage();
  await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(300);
  const d=await p.evaluate(names=>{const isV=x=>x&&typeof x=='object'&&!Array.isArray(x)&&Object.keys(x).length==2&&'b'in x&&Array.isArray(x.m);

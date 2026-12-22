@@ -114,7 +114,7 @@ const SECS=[
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
  expStart();CRS.ex.t='b';{const N=20000,sl={nr:0,up:0,fr:0};let dup=0;for(let i=0;i<N;i++){const o=mkRew2();o.forEach(x=>sl[x.t]++);if(new Set(o.map(x=>x.key)).size!=o.length)dup++}
-  ok('追加の3択: 1枠ごとの割合(ナチュリファクト70・強化15・果実15。強化は候補が少ないと下がる)',Math.abs(sl.nr/N/3-.70)<.05&&Math.abs(sl.fr/N/3-.15)<.03,[sl.nr/N/3,sl.up/N/3,sl.fr/N/3]);ok('追加の3択: 同じものが重ならない',!dup)}
+  ok('追加の3択: 1枠ごとの割合(ナチュリファクト70・強化15・イースト菌15。強化は候補が少ないと下がる)',Math.abs(sl.nr/N/3-.70)<.05&&Math.abs(sl.fr/N/3-.15)<.03,[sl.nr/N/3,sl.up/N/3,sl.fr/N/3]);ok('追加の3択: 同じものが重ならない',!dup)}
  {let el=0;for(let i=0;i<100;i++){FIGHT.t={n:'t',es:['sw']};CRS.ex.t='sw';init('t');G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();pickRew(-1);if(G.rew2)el++}ok('強敵戦のあとは追加の3択が必ず出る',el==100,el)}
 
  return out}],
@@ -163,6 +163,39 @@ const SECS=[
  ok('ステージ: 全種類を1つずつ装備して3種の敵と戦ってもエラーなし',!bad.length,bad.slice(0,5));
  setEq('papiyo');
  natuTap('papiyo');ok('装備中をタップで外れる',!eqAll().length);teamUI();itemsUI();gachaUI();ok('画面に undefined なし',!/undefined|NaN/.test(app()));
+ return out}],
+['イベント',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML;
+ const go=id=>{expStart();exEnter(0);CRS.ex.t='ev';const e={id};EVT[id].op.forEach(o=>{const f=EVFX[o.fx];if(f&&f.init)f.init(e,o)});CRS.ev=e;evUI()},bt=t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.includes(t)),onMap=()=>CRS.ex.scr=='map'&&!CRS.ev;
+ ok('6種のイベント',Object.keys(EVT).length==6);
+ {expStart();CRS.ex.t='ev';const a=[];for(let i=0;i<6;i++){nextStage();a.push(CRS.ev.id);if(/undefined|NaN|\{/.test(app().replace(/style="[^"]*"/g,'')))a.push('表示NG');CRS.ev=null}ok('遠征の中で、全種類を1回ずつ見てから2周目になる',new Set(a).size==6&&a.length==6,a)}
+ const M=()=>maxHp();
+ go('slimeCave');{const h=CRS.hp,c=Math.round(M()*.15);bt('イースト菌を1つ選んで').click();ok('粘菌窟: 4種から選べる・選ぶまでHPは減らない',CRS.ev.pick.list.length==4&&CRS.hp==h);bt('戻る').click();bt('イースト菌を1つ選んで').click();bt('攻撃力のイースト菌').click();ok('粘菌窟: HP15%を失ってイースト菌',CRS.hp==h-c&&CRS.fr.atk==1,[h,CRS.hp]);bt('進む').click();ok('終わるとマップへ',onMap())}
+ go('slimeCave');CRS.hp=Math.round(M()*.15);evUI();ok('粘菌窟: HPが足りないと選べない(死なない)',bt('イースト菌を1つ').disabled);bt('去る').click();ok('去るとマップへ',onMap());
+ go('depot');bt('養貨').click();ok('集積所: 養貨22',CRS.coin==22,CRS.coin);
+ go('depot');{const n=CRS.deck.length;bt('ナチュリファクト').click();ok('集積所: ナチュリファクト1つとほこり2枚',CRS.nr.length==1&&CRS.deck.length==n+2&&CRS.deck.filter(c=>c.id=='dust').length==2);ok('ほこり=デブリと名前だけ違う',T.dust.n=='ほこり'&&Object.keys(T.junk).every(k=>k=='n'||JSON.stringify(T.junk[k])==JSON.stringify(T.dust[k])));
+  ok('状況のデッキにほこりが出る',/その他/.test(uiDeck())&&/ほこり×2/.test(uiDeck()));bt('進む').click();const t=saveText();ok('ほこり入りでもセーブできる',loadText(t)&&CRS.deck.filter(c=>c.id=='dust').length==2);CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');const d=[...Z.deck,...Z.lane.flat()].find(c=>c.id=='dust');G.en=9;render();await useCard(d);toUsed(d);ok('ほこりを使うと消滅',d.z=='gone');G=null}
+ go('grind');{const p=()=>CRS.deck.filter(c=>c.id=='pokeP').length;bt('強化').click();bt('通常攻撃').click();ok('研ぎ場: 強化',p()==val(UPG.max),p())}
+ go('grind');{const n=CRS.deck.length,r=rmCost();bt('除去').click();CRS.ev.pick.on(0);ok('研ぎ場: 1枚除去・ボタマーチャの値段はそのまま',CRS.deck.length==n-1&&rmCost()==r)}
+ go('portal');ok('ポータル: 敵の名前が見える',/メイシアコウ/.test(app()));bt('強敵と戦って').click();ok('ポータル: 強敵戦になる',G&&G.kind=='elite'&&stT()=='sw');G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();ok('ポータル: 報酬が出る',!!G.rew);pickRew(-1);ok('ポータル: 追加の3択も出る(強敵と同じ)',!!G.rew2);pickRew2(-1);scDone();ok('ポータル: 終わるとマップへ',onMap());
+ go('portal');CRS.ex.L=2;CRS.ev=null;{const S=new Set();for(let i=0;i<30;i++){const e={};EVFX.elite.init(e);S.add(e.es[0])}ok('2層のポータルは2層の強敵',[...S].sort().join()=='SU,party',[...S])}
+ go('tv');{const c=CRS.ev.card,n=CRS.deck.length;ok('テレビ: 渡すカードの名前が出る',app().includes(T[c.id].n+'を1枚渡して'));bt('渡して').click();const L=CRS.ev.pick.list.length;ok('テレビ: 渡したカードが減って、レアの選択',!CRS.deck.includes(c)&&CRS.deck.length==n-1&&L>=1&&L<=3,L);out.push('OK  (初期の編成で出るレアの数 '+rewSets(true).length+')');CRS.ev.pick.on(0);ok('テレビ: レアを得た',isLab(CRS.deck[CRS.deck.length-1],'レア'))}
+ go('tv');bt('断る').click();ok('テレビ: 断るとマップへ',onMap());
+ go('spring');{CRS.hp=100;evUI();const m=M();bt('回復').click();ok('湧き水: HP15%回復',CRS.hp==100+Math.round(m*.15),CRS.hp)}
+ go('spring');{const m=M(),h=CRS.hp;bt('最大HP').click();ok('湧き水: 最大HP+5%・今のHPも同じだけ',M()==m+Math.round(m*.05)&&CRS.hp==h+M()-m,[m,M()]);const m1=M();bt('進む').click();const t=saveText();loadText(t);ok('最大HPはセーブに残り、遠征が終わると戻る',M()==m1);home();ok('ホームで元の最大HP',M()==m)}
+ return out}],
+['カードの選択',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const w=()=>new Promise(r=>setTimeout(r,20)),bar=()=>($i('tpBar')||{}).textContent||'',b=t=>[...document.querySelectorAll('#tpSkip button')].find(x=>x.textContent.includes(t)),el=c=>document.querySelector('#app [data-uid="'+c.uid+'"]');
+ const set=(l,id)=>{const o=Z.lane[l][0],c=mk(id,3);c.z='lane';c.col=l;Z.lane[l][0]=c;return c};
+ init('B');G.en=9;let f=set(0,'flock'),g=set(1,'flock');const p=Z.lane[2][0],q=Z.lane[3][0];render();A('t',0,'u');await w();
+ ok('使ったカードは場から消え、選べるカードは全部画面にある',!el(f)&&TP.cards.every(c=>el(c)&&el(c).classList.contains('cand')));
+ ok('案内: カード名と目的',bar()=='未の群れ: 捨てるカードを2枚選ぶ(0/2)',bar());ok('選び終わるまで決定できない',b('決定').disabled);
+ tpTap(el(p));ok('印と番号',el(p).classList.contains('picked')&&el(p).dataset.pk=='1');tpTap(el(p));ok('もう一度で解除',!el(p).classList.contains('picked')&&TP.pk.length==0);
+ tpTap(el(p));tpTap(el(q));tpTap(el(g));ok('3枚目は選べない',TP.pk.length==2);b('やめる').click();await w();ok('やめる: スタミナもカードも戻る',G.en==9&&f.z=='lane'&&p.z=='lane'&&!busy,[G.en,f.z]);
+ SEL2=null;A('t',0,'u');await w();tpTap(el(g));tpTap(el(p));b('決定').click();await w();
+ ok('誘爆の案内',bar()=='誘爆！ 未の群れ: 捨てるカードを2枚選ぶ(0/2)',bar());ok('先に選んだカードは誘爆で選べない',!TP.cards.includes(p));
+ b('やめる').click();await w();ok('誘爆をやめても、先に選んだ分は捨てられて進む',!TP&&!busy&&g.z=='disc'&&p.z=='disc'&&f.z=='disc'&&G.en==6&&!SEL2,[g.z,p.z,f.z,G.en]);
+ init('B');G.en=9;f=set(0,'flock');g=set(1,'flock');const a=Z.lane[2][0],c=Z.lane[3][0],d=Z.lane[4][0];render();A('t',0,'u');await w();tpTap(el(g));tpTap(el(a));b('決定').click();await w();tpTap(el(c));tpTap(el(d));b('決定').click();await w();ok('誘爆で2枚、もとで2枚捨てる',[g,a,c,d].every(x=>x.z!='lane')&&!busy&&!TP&&!$i('tpSkip'),[g.z,a.z,c.z,d.z]);
  return out}],
 ['画面',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
