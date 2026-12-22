@@ -137,6 +137,7 @@ const SECS=[
  expStart();CRS.xp=100;CRS.box=[{id:'x'}];G={over:'敗北…'};xpLose();ok('負けるとスカウトした仲間は連れ帰れない(案内を出す)',/仲間/.test(G.over)&&(CRS.box||[]).length==1);
  return out}],
 ['ガチャ・装備',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
  const app=()=>document.getElementById('app').innerHTML,all=NR.filter(r=>!r.tut).map(r=>r.id);
  ok('通常プール=ダミー以外の全ナチュリファクト',GACHA.pool.norm.map(x=>x.id).join()==all.join()&&all.includes('whetstone')&&!all.includes('tutDummy'),all.length);
  ok('提供割合の合計が100%',Math.abs(gItems().reduce((a,x)=>a+gRate(x),0)-100)<1e-9);
@@ -152,6 +153,15 @@ const SECS=[
  const o=JSON.parse(t);delete o.eq;o.own={dmN1:3,cat:1};ok('古いセーブ: 装備は空・昔のダミーは消える',loadAll(o)&&!eqAll().length&&Object.keys(OWN).join()=='cat',OWN);
  CRS.ex.t='b';CRS.nr=[];CRS=null;OWN.papiyo=1;natuTap('papiyo');natuSlot('norm',1);expStart();CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');ok('装備の効果が戦闘で出る(蝶霊パピヨ バリア60)',P.bl==60,P.bl);G=null;
  courseStart();ok('コースでも装備が効く',hasNR('papiyo')&&P.bl==60,P.bl);G=null;
+ home();init('B');ok('ステージでも装備が効く(蝶霊パピヨ バリア60)',!CRS&&hasNR('papiyo')&&P.bl==60,P.bl);
+ const setEq=(...a)=>{home();EQ=newEq();a.forEach((id,i)=>{OWN[id]=1;EQ.norm[i]=id})};
+ setEq();init('B');const n0=amt(mk('poke',0)),o0=mk('thunderUp',1).ops.length;ok('ステージ: 装備なしならバリア0',P.bl==0&&!STG.nr.length);
+ setEq('axe','condenser','pile');init('B');ok('ステージ: カードの威力と追加効果',amt(mk('poke',0))>n0&&Z.deck.concat(Z.lane.flat()).filter(c=>c.id=='thunderUp').every(c=>c.ops.length>o0)&&mk('thunderUp',1).ops.length>o0);
+ G.en=9;await useCard(mk('poke',0));ok('ステージ: 回数を数えて「あと〇」に出る',STG.nrc['pile:0']==1&&/あと24/.test(uiNR())&&/オフェンス 1回/.test(uiNR()),uiNR());
+ init('B');ok('ステージ: 回数は戦闘ごとに0から',!STG.nrc['pile:0']);home();ok('ホームに戻ると持ち物は消える',!nh()&&!hasNR('axe'));
+ const bad=[];for(const id of all){for(const f of ['B','sw','boss']){try{setEq(id);init(f);for(let t=0;t<8&&!G.over;t++){P.hp=maxHp();for(const k of ['poke','dfS','rain','thunderUp','flameEdge','chain']){G.en=9;if(!G.over)await useCard(mk(k,0))}if(!G.over)await endTurn();if(/undefined|NaN/.test(app()+uiNR()))bad.push(id+':'+f+':表示')}if(!G.over){alive().forEach(e=>recv(e,99999))}await new Promise(r=>setTimeout(r))}catch(e){bad.push(id+':'+f+':'+e.message)}}}
+ ok('ステージ: 全種類を1つずつ装備して3種の敵と戦ってもエラーなし',!bad.length,bad.slice(0,5));
+ setEq('papiyo');
  natuTap('papiyo');ok('装備中をタップで外れる',!eqAll().length);teamUI();itemsUI();gachaUI();ok('画面に undefined なし',!/undefined|NaN/.test(app()));
  return out}],
 ['画面',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
@@ -164,9 +174,11 @@ const SECS=[
 
  return out}]];
 (async()=>{const b=await chromium.launch();let ng=0;const only=process.argv[2];
- for(const [name,f] of SECS){if(only&&!name.includes(only))continue;const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ // 各セクションは別のページなので同時に動かす。60秒で終わらなければNG(選択待ちで止まった時など)
+ const run=async([name,f])=>{const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(300);
-  let r;try{r=await p.evaluate('('+f.toString()+')()')}catch(e){r=['NG  例外: '+e.message]}
-  if(errs.length)r.push('NG  ページのエラー: '+[...new Set(errs)].slice(0,3).join(' / '));
-  const n=r.filter(x=>x.startsWith('NG')).length;ng+=n;console.log('== '+name+' ('+(r.length-n)+' OK / '+n+' NG)');r.filter(x=>x.startsWith('NG')||process.argv.includes('-v')).forEach(x=>console.log(x));await p.close()}
+  let r,tm;try{r=await Promise.race([p.evaluate('('+f.toString()+')()'),new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('60秒で終わらない')),60000)})])}catch(e){r=['NG  例外: '+e.message]}clearTimeout(tm);
+  if(errs.length)r.push('NG  ページのエラー: '+[...new Set(errs)].slice(0,3).join(' / '));await p.close().catch(()=>{});return [name,r]};
+ for(const [name,r] of await Promise.all(SECS.filter(([n])=>!only||n.includes(only)).map(run))){
+  const n=r.filter(x=>x.startsWith('NG')).length;ng+=n;console.log('== '+name+' ('+(r.length-n)+' OK / '+n+' NG)');r.filter(x=>x.startsWith('NG')||process.argv.includes('-v')).forEach(x=>console.log(x))}
  await b.close();console.log(ng?'NG '+ng+'件':'全部OK');process.exit(ng?1:0)})();
