@@ -122,7 +122,10 @@ const SECS=[
  const g=grOf(0);g.lv=5;g.ns.atk=6;grApply(0);const a5=val(CH[0].atk);g.lv=10;grApply(0);const a10=val(CH[0].atk);
  ok('NP強化の倍率: 上限レベルまでのNP合計(定数)が分母',Math.abs(grSpec(0,'atk')-(1+val(GR.coef)*6/(val(GR.npLv)*grCap())))<1e-9,grSpec(0,'atk'));
  ok('NP強化: レベルを上げても倍率は変わらず、ステータスは上がる',a10>a5&&grSpec(0,'atk')==1+val(GR.coef)*6/grNmax(),[a5,a10]);
- g.lv=0;g.ns.atk=0;grApply(0);return out}],
+ g.lv=0;g.ns.atk=0;grApply(0);
+ expStart();CRS.xp=100;CRS.box=[];const x0=GR.xp;G={over:'敗北…'};xpLose();ok('負けてもXPは減らない',GR.xp==x0+100&&!/仲間/.test(G.over),[GR.xp-x0]);
+ expStart();CRS.xp=100;CRS.box=[{id:'x'}];G={over:'敗北…'};xpLose();ok('負けるとスカウトした仲間は連れ帰れない(案内を出す)',/仲間/.test(G.over)&&(CRS.box||[]).length==1);
+ ok('カード強化のNP(コモン2→4から)',GR.npc.common.join()=='4,6,8,10,12'&&GR.npc.rare.join()=='6,8,10,12,14');return out}],
 ['画面',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
