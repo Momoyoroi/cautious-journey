@@ -121,7 +121,8 @@ const SECS=[
 ['育成',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  const g=grOf(0);g.lv=5;g.ns.atk=2;grApply(0);const a5=val(CH[0].atk);g.lv=10;grApply(0);const a10=val(CH[0].atk);
  ok('NP強化: 倍率=1+coef×npVal×使ったNP÷(npVal×npLv×上限Lv)',Math.abs(grSpec(0,'atk')-(1+val(GR.coef)*val(GR.npVal)*2/(val(GR.npVal)*val(GR.npLv)*grCap())))<1e-9,grSpec(0,'atk'));
- ok('NP1点で+1.5%(旧方式の3回分)',Math.abs(grSpec(0,'atk',1)-1.015)<1e-9&&Math.abs(grSpec(0,'atk',20)-1.3)<1e-9,[grSpec(0,'atk',1),grSpec(0,'atk',20)]);
+ ok('レベル上限30。NP1点で+1%、上限までのNP30点を1つに振ると1.3倍',grCap()==30&&Math.abs(grSpec(0,'atk',1)-1.01)<1e-9&&Math.abs(grSpec(0,'atk',30)-1.3)<1e-9,[grCap(),grSpec(0,'atk',1),grSpec(0,'atk',30)]);
+ ok('必要XPは増え続け、合計は約780',GR.lvCost.every((v,i)=>i==0||v>=GR.lvCost[i-1])&&Math.abs(GR.lvCost.reduce((a,b)=>a+b,0)-781)<1,GR.lvCost.reduce((a,b)=>a+b,0));
  ok('レベルを上げると1Lvにつき得るNPは1',grNpAll(0,10)==10&&val(GR.npLv)==1,grNpAll(0,10));
  ok('NP強化: レベルを上げても倍率は変わらず、ステータスは上がる',a10>a5&&grSpec(0,'atk')==1+val(GR.coef)*val(GR.npVal)*2/grNmax(),[a5,a10]);
  g.lv=0;g.ns.atk=0;grApply(0);
