@@ -431,8 +431,8 @@ const FR={k:{hp:{n:'HPの果実',p:V(10)},atk:{n:'攻撃力の果実',p:V(8)},de
 /* 個体ごとの状態は UNITS[i].gr {lv:レベル, ns:{hp,atk,def}=ステータスに使ったNP, cl:{カードID:強化回数}, cc:{カードID:設定枚数}, cs:カード強化に使ったNP}。育成後のステータスは CH[i][hp/atk/def].m に入れて、基準値(b)と分けている */
 const GR={xp:0,from:'home',
  lvCost:[10,12,14,16,18,20,23,26,29,32,36,40,44,48,53,58,63,68,74,80],   // Lv0→1, 1→2 … の必要XP。表の長さがレベル上限(仮20)
- g:V(1.05),npLv:V(3),coef:V(.3),   // g=1Lvごとの HP・攻撃力・防御力の倍率(仮) / npLv=1Lvごとに得るNP(仮) / coef=NP強化の特化係数(ステータスの倍率=1+coef×(そのステータスに使ったNP÷上限レベルまでに得られるNP合計(定数)))
- npc:{common:[4,6,8,10,12],rare:[6,8,10,12,14]}};   // カード強化の必要NP(その個体のカード強化の合計回数の順。表の長さが上限。仮)。2026-12-22 に全部2倍(変更前 common 2,3,4,5,6 / rare 3,4,5,6,7)
+ g:V(1.05),npLv:V(1),npVal:V(3),coef:V(.3),   // g=1Lvごとの HP・攻撃力・防御力の倍率(仮) / npLv=1Lvごとに得るNP(仮) / npVal=ステータス強化でNP1点が何「強化点」になるか(1強化点=旧方式のNP1点。2026-12-22 に価値を3倍) / coef=NP強化の特化係数(ステータスの倍率=1+coef×(npVal×そのステータスに使ったNP)÷(npVal×npLv×上限Lv))
+ npc:{common:[2,3,4,5,6],rare:[3,4,5,6,7],own:1}};   // カード強化の必要NP(その個体のカード強化の合計回数の順。表の長さが上限)。基準は2NP。レアは+1。own=専用カード(いずれかのキャラの plus に入っているカード)は全段階で+1。T[id].npc で1枚だけ上書きできる(仮)
 /* ===== 【システム系 7/9】ボタマーチャ(商人)SHOP =====
    調整: slots=枠の数 / spread=値段のばらつき / rareP・uncP=レア・アンコモンの出る確率 / uncN=アンコモンの1セットの枚数 / price=値段 / rm=カード除去の値段。 */
 /* ボタマーチャ(商人): 設定はすべて可変値。item=アイテム枠(未実装)。値段は基準±spreadの一様乱数。カード除去は、基本+加算×これまでの除去回数(遠征全体) */
@@ -475,6 +475,7 @@ const UTX={
  遠征一覧:{見出し:'遠征ステージ',コース:'コース',遠征:'遠征(試作)'},
  アヴェンジ:'アヴェンジ',
  チーム:{見出し:'チーム',編成:'編成',育成:'育成'},
+ 育成:{専用:'専用カード(強化のNP+1)'},
  アイテム:{見出し:'アイテム',行:'{名前} × {数}'},
  NR:{あと:'あと{数}{単位}',回数:'{分類} {数}回'},
  詳細案内:{長押し:'カードを長押しで詳細',タップ:'カード名をタップで詳細',カード:'カードをタップで詳細'},   // カード詳細の開き方の案内   // 状況のナチュリファクト欄: 累計系の残り / 分類ごとのプレイ回数
@@ -1166,21 +1167,22 @@ const scoutScr=()=>{const v=G.scv,b=CRS.box=CRS.box||[],n=val(SCOUT.box),bt=(t,f
  if(v.t=='swap')return h+'<div class="lg">外す個体を選ぶ(新しい個体: '+indTxt(G.sct[v.i])+')</div>'+b.map((d,j)=>bt(indTxt(d),'scSwap('+j+')')).join('')+bt('やめる',"scGo({t:'det',src:'c',i:"+v.i+"})");
  return h+'<div class="lg">ボックス '+b.length+'/'+n+'</div>'+b.map((d,j)=>bt(indN(d),"scGo({t:'det',src:'b',i:"+j+"})")).join('')+'<div class="lg">倒した敵</div>'+G.sct.map((d,i)=>b.includes(d)?'':bt(indN(d),"scGo({t:'det',src:'c',i:"+i+"})")).join('')+'<button class="end" onclick="scDone()">スカウトを終えて次へ</button>'};
 /* 育成の数値表GRは src/data/4_system/46_growth.js(個体ごとの状態は UNITS[i].gr) */
-const grOf=i=>{const u=UNITS[i];if(!u.gr||typeof u.gr.lv!='number')u.gr={lv:0,ns:{hp:0,atk:0,def:0},cl:{},cc:{},cs:0};return u.gr};   // 古い形(ステータスごとのLv)は捨てて作り直す
+const grOf=i=>{const u=UNITS[i];if(!u.gr||typeof u.gr.lv!='number')u.gr={lv:0,ns:{hp:0,atk:0,def:0},cl:{},cc:{},cs:0,npv:2};if(u.gr.npv!==2)Object.assign(u.gr,{ns:{hp:0,atk:0,def:0},cl:{},cc:{},cs:0,npv:2});return u.gr};   // 古い形(ステータスごとのLv)は捨てて作り直す。npv=NPの方式の版: 古い版(NP1点の価値が今の3分の1)のセーブは、振り分けを全部戻す(NPは返る)
 const grCap=()=>GR.lvCost.length;
 const grNpAll=(i,lv=grOf(i).lv)=>val(GR.npLv)*lv;   // これまでに得た全NP
 const grNpUsed=i=>{const g=grOf(i);return g.ns.hp+g.ns.atk+g.ns.def+g.cs};
 const grNp=i=>grNpAll(i)-grNpUsed(i);   // 使えるNP
 const grBaseSt=(i,k)=>Math.round(val(SPECIES[UNITS[i].sp][k])*UNITS[i].mul[k]);
 /* ステータス=基準値×g^Lv×(1+coef×ns/全NP)を、最後に1回だけ四捨五入。ns=そのステータスに使ったNP */
-const grNmax=()=>val(GR.npLv)*grCap();   // 上限レベルまでに得られるNPの合計(定数)
-const grSpec=(i,k,ns=grOf(i).ns[k])=>1+val(GR.coef)*ns/grNmax();   // NP強化の倍率: 1+coef×(そのステータスに使ったNP÷上限レベルまでのNP合計)。レベルを上げても倍率は下がらない
+const grNmax=()=>val(GR.npVal)*val(GR.npLv)*grCap();   // 上限レベルまでに得られる強化点の合計(定数)
+const grSpec=(i,k,ns=grOf(i).ns[k])=>1+val(GR.coef)*val(GR.npVal)*ns/grNmax();   // NP強化の倍率: 1+coef×(そのステータスに使ったNP÷上限レベルまでのNP合計)。レベルを上げても倍率は下がらない
 const grStat=(i,k,lv=grOf(i).lv,ns=grOf(i).ns[k])=>Math.round(grBaseSt(i,k)*Math.pow(val(GR.g),lv)*grSpec(i,k,ns));
 const grApply=i=>['hp','atk','def'].forEach(k=>CH[i][k].m=[grStat(i,k)-grBaseSt(i,k)]);
 const grLvCost=i=>{const l=grOf(i).lv;return l<grCap()?GR.lvCost[l]:null};   // null=上限
 const grRar=id=>T[id].lab&&T[id].lab.includes('レア')?'rare':'common';
 const grCdN=i=>Object.values(grOf(i).cl).reduce((a,x)=>a+x,0);   // カード強化の合計回数
-const grCdCost=(i,id)=>{const a=T[id].npc||GR.npc[grRar(id)],n=grCdN(i);return n<a.length?a[n]:null};   // null=上限
+const grOwn=id=>SPECIES.some(s=>(s.plus||[]).includes(id));   // 専用カード(いずれかのキャラの plus=必ず出るカード に入っている)
+const grCdCost=(i,id)=>{const a=T[id].npc||GR.npc[grRar(id)],n=grCdN(i);return n<a.length?a[n]+(!T[id].npc&&grOwn(id)?GR.npc.own:0):null};   // null=上限。必要NP=強化回数の表+(専用なら+own)
 const grBase=(o,id)=>{const f=CH[o].cards.find(([x])=>x==id);return f?val(f[1]):0};
 const grRange=(o,id)=>{const n=grOf(o).cl[id]||0,b=grBase(o,id);return [Math.max(0,b-n),b+n]};   // 強化n回 → 基準±n枚の範囲(下限0)
 const grCnt=(o,id)=>{const [a,b]=grRange(o,id),c=grOf(o).cc[id];return c==null?grBase(o,id):Math.min(b,Math.max(a,c))};
@@ -1196,10 +1198,10 @@ function growUnit(i,from){if(from)GR.from=from;const c=CH[i],g=grOf(i),lc=grLvCo
  h+='<div class="lg" style="margin-top:8px"><b>ステータス強化</b>(NP 1点ごとに強化)</div>';
  h+=['hp','atk','def'].map(k=>{const nx=grStat(i,k,g.lv,g.ns[k]+1);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1">'+SN[k]+' <b>'+val(c[k])+'</b>'+(grNp(i)>=1?' → <b>'+nx+'</b>(+'+(nx-grStat(i,k))+')':'')+'<br><small>使ったNP '+g.ns[k]+'(×'+grSpec(i,k).toFixed(3)+')</small></div>'+bt(grNp(i)>=1,'grStUp('+i+',\''+k+'\')','強化 1NP')+'</div>'}).join('');
  h+='<div class="lg" style="margin-top:8px"><b>カード枚数の強化</b>(強化した合計 '+cn+'回)</div><div class="lg">'+UTX.詳細案内.タップ+'</div>';
- h+=c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id),cc=grCdCost(i,id);const cc0=mk(id,i);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1"><button class="c '+(cc0.cc||cc0.k)+'" style="width:auto;padding:2px 8px;margin:0" onclick="cdOpenK('+cdKey(cc0)+')"><b>'+T[id].n+'</b> '+(cc0.allE?'ALL':val(cc0.co)+'E')+'</button> '+m+'枚<br><small>基準'+grBase(i,id)+' / 強化'+n+'回 / 範囲'+a+'〜'+b+'枚</small></div>'+bt(m>a,'grSet('+i+',\''+id+'\',-1)','−')+bt(m<b,'grSet('+i+',\''+id+'\',1)','＋')+bt(cc!=null&&grNp(i)>=cc,'grCdUp('+i+',\''+id+'\')',cc==null?'上限':'強化 '+cc+'NP')+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
+ h+=c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id),cc=grCdCost(i,id);const cc0=mk(id,i);return '<div style="display:flex;gap:4px;margin:3px 0;align-items:center"><div style="flex:1"><button class="c '+(cc0.cc||cc0.k)+'" style="width:auto;padding:2px 8px;margin:0" onclick="cdOpenK('+cdKey(cc0)+')"><b>'+T[id].n+'</b> '+(cc0.allE?'ALL':val(cc0.co)+'E')+'</button> '+m+'枚<br><small>基準'+grBase(i,id)+' / 強化'+n+'回 / 範囲'+a+'〜'+b+'枚'+(grOwn(id)&&!T[id].npc?' / '+UTX.育成.専用:'')+'</small></div>'+bt(m>a,'grSet('+i+',\''+id+'\',-1)','−')+bt(m<b,'grSet('+i+',\''+id+'\',1)','＋')+bt(cc!=null&&grNp(i)>=cc,'grCdUp('+i+',\''+id+'\')',cc==null?'上限':'強化 '+cc+'NP')+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
  document.getElementById('app').innerHTML=h}
 const grSetXp=(v,el)=>{const n=Number(v);if(String(v).trim()!==''&&Number.isInteger(n)&&n>=0)GR.xp=n;if(el)el.value=GR.xp;const e=document.getElementById('grx');if(e)e.textContent=GR.xp},grAddXp=n=>{GR.xp=Math.max(0,GR.xp+n);devGr()},grSetV=(k,v,el)=>{const n=Number(v);if(String(v).trim()!==''&&n>=0){GR[k].b=n;UNITS.forEach((_,i)=>grApply(i))}if(el)el.value=val(GR[k])};
-function devGr(){document.getElementById('app').innerHTML=bar('dev()','育成(XP・設定)')+'<div class="lg">所持XP: <b id="grx">'+GR.xp+'</b></div><div style="display:flex">'+dLb('所持XPを直接入力',dIn(GR.xp,0,'grSetXp(this.value,this)',1))+'</div><div class="g3">'+[100,1000,10000].map(n=>'<button class="p" style="text-align:center" onclick="grAddXp('+n+')">+'+n+'</button>').join('')+'</div>'+dB('XPを0にする','grAddXp(-GR.xp)')+'<div class="lg" style="margin-top:8px">数値の設定(必要XPやカード強化のNPの表は、コード内の GR の表)</div><div style="display:flex;gap:6px">'+dLb('1Lvの倍率',dIn(val(GR.g),0,'grSetV(\'g\',this.value,this)','any'))+dLb('1Lvで得るNP',dIn(val(GR.npLv),0,'grSetV(\'npLv\',this.value,this)','any'))+dLb('特化係数',dIn(val(GR.coef),0,'grSetV(\'coef\',this.value,this)','any'))+'</div>'}
+function devGr(){document.getElementById('app').innerHTML=bar('dev()','育成(XP・設定)')+'<div class="lg">所持XP: <b id="grx">'+GR.xp+'</b></div><div style="display:flex">'+dLb('所持XPを直接入力',dIn(GR.xp,0,'grSetXp(this.value,this)',1))+'</div><div class="g3">'+[100,1000,10000].map(n=>'<button class="p" style="text-align:center" onclick="grAddXp('+n+')">+'+n+'</button>').join('')+'</div>'+dB('XPを0にする','grAddXp(-GR.xp)')+'<div class="lg" style="margin-top:8px">数値の設定(必要XPやカード強化のNPの表は、コード内の GR の表)</div><div style="display:flex;gap:6px">'+dLb('1Lvの倍率',dIn(val(GR.g),0,'grSetV(\'g\',this.value,this)','any'))+dLb('1Lvで得るNP',dIn(val(GR.npLv),0,'grSetV(\'npLv\',this.value,this)','any'))+dLb('NPの価値',dIn(val(GR.npVal),0,'grSetV(\'npVal\',this.value,this)','any'))+dLb('特化係数',dIn(val(GR.coef),0,'grSetV(\'coef\',this.value,this)','any'))+'</div>'}
 /* ジェム・ガチャの表GEM/GACHAは src/data/4_system/49_gacha.js */
 const OWN={};let GRES=null;   // GRES=直近の結果
 const gItems=()=>Object.entries(GACHA.pool).flatMap(([k,a])=>a.map(x=>({...x,k})));

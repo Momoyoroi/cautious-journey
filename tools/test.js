@@ -119,13 +119,22 @@ const SECS=[
 
  return out}],
 ['育成',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- const g=grOf(0);g.lv=5;g.ns.atk=6;grApply(0);const a5=val(CH[0].atk);g.lv=10;grApply(0);const a10=val(CH[0].atk);
- ok('NP強化の倍率: 上限レベルまでのNP合計(定数)が分母',Math.abs(grSpec(0,'atk')-(1+val(GR.coef)*6/(val(GR.npLv)*grCap())))<1e-9,grSpec(0,'atk'));
- ok('NP強化: レベルを上げても倍率は変わらず、ステータスは上がる',a10>a5&&grSpec(0,'atk')==1+val(GR.coef)*6/grNmax(),[a5,a10]);
+ const g=grOf(0);g.lv=5;g.ns.atk=2;grApply(0);const a5=val(CH[0].atk);g.lv=10;grApply(0);const a10=val(CH[0].atk);
+ ok('NP強化: 倍率=1+coef×npVal×使ったNP÷(npVal×npLv×上限Lv)',Math.abs(grSpec(0,'atk')-(1+val(GR.coef)*val(GR.npVal)*2/(val(GR.npVal)*val(GR.npLv)*grCap())))<1e-9,grSpec(0,'atk'));
+ ok('NP1点で+1.5%(旧方式の3回分)',Math.abs(grSpec(0,'atk',1)-1.015)<1e-9&&Math.abs(grSpec(0,'atk',20)-1.3)<1e-9,[grSpec(0,'atk',1),grSpec(0,'atk',20)]);
+ ok('レベルを上げると1Lvにつき得るNPは1',grNpAll(0,10)==10&&val(GR.npLv)==1,grNpAll(0,10));
+ ok('NP強化: レベルを上げても倍率は変わらず、ステータスは上がる',a10>a5&&grSpec(0,'atk')==1+val(GR.coef)*val(GR.npVal)*2/grNmax(),[a5,a10]);
  g.lv=0;g.ns.atk=0;grApply(0);
+ const own=Object.keys(T).find(id=>grOwn(id)&&!T[id].npc&&!(T[id].lab||[]).includes('レア')),com=Object.keys(T).find(id=>!grOwn(id)&&!T[id].npc&&!(T[id].lab||[]).includes('レア')&&grRar(id)=='common'),rare=Object.keys(T).find(id=>!grOwn(id)&&!T[id].npc&&grRar(id)=='rare');
+ ok('カード強化の必要NP: コモン2から+1ずつ',[0,1,2,3,4].map(n=>{grOf(0).cl={x:n};return grCdCost(0,com)}).join()=='2,3,4,5,6',com);
+ ok('カード強化の必要NP: レアはコモン+1',rare?[0,1].map(n=>{grOf(0).cl={x:n};return grCdCost(0,rare)}).join()=='3,4':true,rare);
+ ok('カード強化の必要NP: 専用カードは全段階で+1',[0,1,2,3,4].map(n=>{grOf(0).cl={x:n};return grCdCost(0,own)}).join()=='3,4,5,6,7',own);
+ grOf(0).cl={};
+ ok('古い方式のセーブは、振り分けを戻してNPが返る',(()=>{UNITS[0].gr={lv:4,ns:{hp:3,atk:3,def:0},cl:{poke:1},cc:{},cs:2};const q=grOf(0);return q.ns.atk==0&&q.cs==0&&grNp(0)==4&&q.lv==4})());
+ UNITS[0].gr=null;
  expStart();CRS.xp=100;CRS.box=[];const x0=GR.xp;G={over:'敗北…'};xpLose();ok('負けてもXPは減らない',GR.xp==x0+100&&!/仲間/.test(G.over),[GR.xp-x0]);
  expStart();CRS.xp=100;CRS.box=[{id:'x'}];G={over:'敗北…'};xpLose();ok('負けるとスカウトした仲間は連れ帰れない(案内を出す)',/仲間/.test(G.over)&&(CRS.box||[]).length==1);
- ok('カード強化のNP(コモン2→4から)',GR.npc.common.join()=='4,6,8,10,12'&&GR.npc.rare.join()=='6,8,10,12,14');return out}],
+ return out}],
 ['画面',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
