@@ -335,9 +335,9 @@ const ENEMY={
      when: 'gim'=ギミックがダメージを受けた / 'hp'=HPが at% 以下になった / 'turn'=ターン at になった。hp と turn は、戦闘中1回だけ(ボスの形態変化用) */
  panel10:{n:'十文字パネル',gim:1,noScout:1,hp:0,atk:0,def:0,pt:0,face:'攻撃を当てると、砲塔のモードが切り替わる(1ターンに1回まで)',acts:[]},
  turret:{n:'遺棄された二曹砲塔',hp:500,atk:900,def:100,pt:10,md0:'seiatsu',
-  modes:{seiatsu:{n:'制圧モード',txt:'効果なし'},kenji:{n:'堅持モード',txt:'攻撃力60%減・障壁12(攻撃を1回受けるごとに、ダメージを12減らす)',atk:-60,wall:12}},
+  modes:{seiatsu:{n:'制圧モード',txt:'効果なし'},kenji:{n:'堅持モード',txt:'攻撃力と反動が60%減・障壁12(攻撃を1回受けるごとに、ダメージを12減らす)',atk:-60,wall:12}},
   mdTr:[{when:'gim',to:{seiatsu:'kenji',kenji:'seiatsu'},per:1}],
-  acts:[{n:'攻撃',pw:70,ops:HIT},{n:'攻撃',pw:100,ops:HIT},{n:'妨害',ops:[['ench','recoil20','全','1段目']]}]},
+  acts:[{n:'攻撃',pw:70,ops:HIT},{n:'攻撃',pw:100,ops:HIT},{n:'妨害',ops:[['recoil',20,'全','1段目']]}]},
  sw:{n:'メイシアコウ',elite:1,hp:360,atk:600,def:0,pt:12,acts:[{n:'攻撃大',pw:100,ops:HIT},{n:'攻撃小',pw:75,ops:HIT}],onDefPlayed:['mult',.1]},
  /* フェレア四兄弟(1層の強敵。セット FSET で4体そろって出る)。風だけが強敵(elite)で、部下は雑魚扱い。風が倒れると部下も倒れる(特性 leader/minion。引数=グループ名) */
  fSora:{n:'空フェレア',noScout:1,hp:30,atk:190,def:410,pt:2,tr:[['minion','ferea']],acts:[{n:'攻撃',pw:100,times:3,ops:HIT},{n:'全体防御',ops:[['block','敵全体',100]]}]},
@@ -937,7 +937,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='block'){if(q[2]!=null||a.pw)p.push((q[1]=='敵全体'?'全体に':'')+'バリアを張る +'+pow(e.def,q[2]!=null?V(q[2]):a.pw,barBox(e)))}
   else if(k=='drain')p.push('ドレイン '+pow(e.atk,V(160),mulBox(e,null),e.xa||0)+'(HPに入る分を吸収)')
   else if(k=='eheal')p.push(/^id:/.test(q[1])?(E=>E.n+'を'+rd(E.hp*q[2]/100)+'回復')(ENEMY[q[1].slice(3)]):'回復 '+q[2]+'%');
-  else if(k=='ench')p.push((q[3]=='1段目'?'フィールド1段目の':q[3]&&q[3]!='全'?'フィールドの'+q[3]+'カード':'フィールドの')+(q[2]=='全'?'カード全てに':(q[3]&&q[3]!='全'?'':'カード')+q[2]+'枚に')+ENCH[q[1]].n+'を付与');
+  else if(k=='recoil'||k=='ench')p.push((q[3]=='1段目'?'フィールド1段目の':q[3]&&q[3]!='全'?'フィールドの'+q[3]+'カード':'フィールドの')+(q[2]=='全'?'カード全てに':(q[3]&&q[3]!='全'?'':'カード')+q[2]+'枚に')+(k=='recoil'?'反動'+rcAmt(e,q[1]):ENCH[q[1]].n)+'を付与');
   else if(k=='add'||k=='addDeck')p.push(T[q[1]].n+(q[2]||1)+'枚');
   else if(k=='st')p.push((q[1]=='ritual'?'毎ターン攻撃力+':q[1]+'+')+q[2]);
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
@@ -987,6 +987,11 @@ on('killed',e=>{const a=minionsOf(e);if(!a.length)return;a.forEach(m=>{if(m.dead
 const mirMates=e=>{const q=trOf(e,'mirror');return q?alive().filter(m=>m!==e&&(trOf(m,'mirror')||[])[1]==q[1]):[]};
 on('killed',e=>{const q=trOf(e,'mirror');if(q)mirMates(e).forEach(m=>lvAdd(m,'up',q[2],Infinity));
  if(!alive().some(m=>m.id==e.id))alive().forEach(m=>{const a=trOf(m,'aide');if(a&&a[1]==e.id)m.acts=m.acts.filter(x=>!x.aid)})});
+/* 反動の付与 ['recoil',基本の量,'全'か枚数,絞り込み]: 量は、行動した敵の攻撃力の増減(モード・増強・弱化)と同じ割合で変わる。量は付けた時に決まり、あとで敵のモードが変わっても、付いた反動は変わらない。
+   付与ID recoilN は、必要な量のものをその場で作る。もう反動が付いているカード(維持など)には足さず、大きい方だけ残す */
+const rcAmt=(e,n)=>rd(nv(n)*mulBox(e,null)),rcId=n=>{const id='recoil'+n,nm='反動'+n;if(!ENCH[id])ENCH[id]={n:nm,rc:n,tmp:1};if(!CTX.KW[nm])CTX.KW[nm]=CTX.KW.反動20.replace('20ダメージ',n+'ダメージ');return id};
+OPS.recoil=(x,n,m,f)=>{const v=rcAmt(x.e,n);if(v<=0)return;const id=rcId(v),old=k=>/^recoil\d+$/.test(k),cs=LVL().flat(),keep=new Map(cs.map(c=>[c,c.en.filter(old)]));OPS.ench(x,id,m,f);
+ cs.forEach(c=>{const o=keep.get(c);if(!o.length||o.includes(id)||!c.en.includes(id))return;const drop=o.some(k=>ENCH[k].rc>=v)?[id]:o;c.en=c.en.filter(k=>!drop.includes(k))})};
 /* ===== モード(敵の形態)。表の書き方は ENEMY の turret の上 ===== */
 function setMode(e,id){const M=ENEMY[e.id].modes[id];if(!M||e.dead||e.md==id)return;e.md=id;
  if(M.acts){e.acts=M.acts.map(a=>({...a,pw:a.pw&&V(a.pw)}));e.bag=e.nx=e.last=null;e.fired=0;roll1(e)}   // 行動が変わるモード: 次の行動も、その場で引き直す
