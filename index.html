@@ -309,7 +309,7 @@ const CTX={
   式バリア:'(防御力 {防御力}) × 威力 {威力}% × バリア倍率 {倍率}',式回復:'最大HP {最大HP} × {割合}%',式Lv:'Lv{Lv}: {種類} {符号}{割合}%'},
  LV種類:{up:['与ダメージ','+'],down:['与ダメージ','-'],ddown:['被ダメージ','+'],dred:['被ダメージ','-'],bup:['バリアを得る量','+'],bdown:['バリアを得る量','-'],fatigue:['ターン開始時のスタミナ','-']},   // 詳細の計算式「Lv2: 与ダメージ -20%」の名前と符号
  /* キーワードの説明(カード詳細の下に出る)。増強などの6種は {1}{2}{3}=Lv1〜3の割合 */
- KW:{'山札の1番奥':'普通の山札が全部なくなった後に出てくる。シャッフルしても奥に残る','威力':'ダメージ・バリアの強さ(%)。攻撃力または防御力に掛けて計算する','バリア':'ダメージをHPより先に受け止める','持続バリア':'通常のバリアの後に削られ、指定ターン(または破壊されるまで)残る',
+ KW:{'山札の1番奥':'普通の山札が全部なくなった後に、レーンごとに決まったカードが落ちてくる。シャッフルしても奥に残る','威力':'ダメージ・バリアの強さ(%)。攻撃力または防御力に掛けて計算する','バリア':'ダメージをHPより先に受け止める','持続バリア':'通常のバリアの後に削られ、指定ターン(または破壊されるまで)残る',
   '増強':'与ダメージが増える。Lv1〜3で+{1}% / +{2}% / +{3}%','弱化':'与ダメージが減る。Lv1〜3で-{1}% / -{2}% / -{3}%','被ダメージ増加':'受けるダメージが増える。Lv1〜3で+{1}% / +{2}% / +{3}%','被ダメージ減少':'受けるダメージが減る。Lv1〜3で-{1}% / -{2}% / -{3}%','バリア強化':'バリアを得る量が増える。Lv1〜3で+{1}% / +{2}% / +{3}%','バリア脆化':'バリアを得る量が減る。Lv1〜3で-{1}% / -{2}% / -{3}%',
   '消滅':'使った時、または捨てられた時に、ゲームから取り除かれる(戦闘中は戻らない)','使い捨て':'使った後に取り除かれる(捨てられた時は捨て札へ行く)','維持':'ターン終了のスライドで捨てられず、全シャッフルでも山札に戻らない','維持(1ターン)':'次のターン終了のスライドでは捨てられない。そのスライドの後に維持は外れる','コスト減少':'このカードを取る時のコストが下がる',
   '誘爆':'カードの効果(スライドを除く)で捨てられると、スタミナを使わずにプレイされ、捨てられる。消滅が付いていれば消滅する','パッシブ':'使うとその戦闘中ずっと有効になる。重ねると別々に発動する','デブリ':'効果のない妨害カード。場や山札を圧迫する','スタミナ(E)':'カードを取る(使う)ための資源','シャッフル':'捨て札と場のカードを山札に戻して混ぜる(維持付きは戻らない)','盟約':'次に使う攻撃カードのダメージが増える(回数制)',
@@ -641,7 +641,7 @@ function move(c,to,col){if(to=='deck'||((to=='disc'||to=='gone')&&!c._u))stripTm
 const sealed=j=>!!(G&&G.seal&&G.seal[j]>0),LVL=()=>Z.lane.map((L,j)=>sealed(j)?[]:L),lackLane=()=>Z.lane.some((L,j)=>!sealed(j)&&L.length<val(CFG.rows));
 const sealTick=()=>{Object.keys(G.seal).forEach(j=>{if(--G.seal[j]<=0)delete G.seal[j]})};   // スライドのあと、1ターン分減る
 const hasE=(c,f)=>(c.en||[]).some(k=>ENCH[k][f]),cd=c=>(c.en||[]).reduce((a,k)=>a+(ENCH[k].cd||0),0);
-const fillLane=j=>{if(sealed(j))return;const L=Z.lane[j];while(L.length<val(CFG.rows)){if(Z.up[j].length)move(Z.up[j][0],'lane',j);else if(Z.deck.length)move(Z.deck[Z.deck.length-1],'lane',j);else break}};   // 補充: 隠れ列が先、なければ山札
+const fillLane=j=>{if(sealed(j))return;const L=Z.lane[j];while(L.length<val(CFG.rows)){if(Z.up[j].length)move(Z.up[j][0],'lane',j);else if(dkTop(j))move(dkTop(j),'lane',j);else break}};   // 補充: 隠れ列が先、なければ山札
 const labLv=(c,l)=>isLab(c,l)?((c.lv||{})[l]||1):0,labTxt=c=>labShow(c).map(l=>c.lv&&c.lv[l]?l+' Lv'+c.lv[l]:l);   // ラベルのレベル(lv に書いていないラベルは Lv1 として扱う。0=そのラベルを持たない) / 表示用(lv に書いたものだけ「名前 Lvn」)
 const isLab=(c,l)=>(c.lab||[]).includes(l);   // カードが指定のラベルを持つか(例: '妨害')
 const toDisc=c=>move(c,hasE(c,'dv')?'gone':'disc');   // スライド・身構えで捨てる(消滅付きは消える)
@@ -649,10 +649,12 @@ const toDisc=c=>move(c,hasE(c,'dv')?'gone':'disc');   // スライド・身構�
 const toUsed=c=>{c._u=1;move(c,hasE(c,'ex')?'gone':'disc')};
 const snap=()=>({z:Object.fromEntries(Object.entries(Z).map(([k,a])=>[k,k=='lane'||k=='up'?a.map(x=>[...x]):[...a]])),p:G.pend});
 function restore(s){Z=s.z;G.pend=s.p;Z.lane.forEach((a,i)=>a.forEach(c=>{c.z='lane';c.col=i}));Z.up.forEach((a,i)=>a.forEach(c=>{c.z='up';c.col=i}));['deck','hand','disc','gone'].forEach(k=>Z[k].forEach(c=>{c.z=k}))}
-function refill(l){if(sealed(l))return;if(Z.up[l].length)move(Z.up[l][0],'lane',l);else if(Z.deck.length)move(Z.deck[Z.deck.length-1],'lane',l);else{G.pend=1;emit('vacancy',l)}}
+function refill(l){if(sealed(l))return;if(Z.up[l].length)move(Z.up[l][0],'lane',l);else if(dkTop(l))move(dkTop(l),'lane',l);else{G.pend=1;emit('vacancy',l)}}
 /* 山札の1番奥: カードの btm:1 は、山札の中で必ず最後に出る(配列では先頭側)。山札を混ぜた後・途中に入れた後に呼んで、奥へ集める */
-const dkBtm=()=>{const b=Z.deck.filter(c=>c.btm);if(b.length)Z.deck.splice(0,Z.deck.length,...b,...Z.deck.filter(c=>!c.btm))},dkShuf=()=>{sh(Z.deck);dkBtm()},dkTxt=()=>{const b=Z.deck.filter(c=>c.btm).length;return Z.deck.length-b+(b?'(奥'+b+')':'')};
-function fillVac(){const R=val(CFG.rows);for(;;){const a=[];Z.lane.forEach((L,j)=>{if(!sealed(j)&&L.length<R&&(Z.up[j].length||Z.deck.length))a.push(j)});if(!a.length)break;refill(a[rand()*a.length|0])}if(!Z.lane.some(L=>L.length<R))G.pend=0}   // 空き枠のある列へ、ランダムに1枚ずつ補充(山札・隠れ列の在庫がある間)
+const dkBtm=()=>{const b=Z.deck.filter(c=>c.btm);b.forEach(c=>{if(c.bl==null)c.bl=rand()*Z.lane.length|0});if(b.length)Z.deck.splice(0,Z.deck.length,...b,...Z.deck.filter(c=>!c.btm))},dkShuf=()=>{sh(Z.deck);dkBtm()},dkTxt=()=>{const b=Z.deck.filter(c=>c.btm).length;return Z.deck.length-b+(b?'(奥'+b+')':'')};
+/* レーンjに次に落ちてくる山札のカード。普通の山札が先。なくなったら、1番奥のカードのうち、そのレーンの分(c.bl=レーン番号)だけが落ちてくる(ほかのレーンの分は落ちてこない) */
+const dkTop=j=>{const d=Z.deck,t=d[d.length-1];return t&&!t.btm?t:d.filter(c=>c.btm&&c.bl==j).pop()};
+function fillVac(){const R=val(CFG.rows);for(;;){const a=[];Z.lane.forEach((L,j)=>{if(!sealed(j)&&L.length<R&&(Z.up[j].length||dkTop(j)))a.push(j)});if(!a.length)break;refill(a[rand()*a.length|0])}if(!Z.lane.some(L=>L.length<R))G.pend=0}   // 空き枠のある列へ、ランダムに1枚ずつ補充(山札・隠れ列の在庫がある間)
 /* ===== コスト(1本の関数) ===== */
 /* ウスノロ: ディフェンスカードのコスト+1。P.st.slow=付与した敵の一覧で、1体でも生きている間だけ効く(何体いても+1) */
 const slowOn=()=>!!(P&&P.st&&(P.st.slow||[]).some(e=>!e.dead)),slowAdd=c=>c.cat=='ディフェンス'&&!c.allE&&slowOn()?1:0;
@@ -717,7 +719,7 @@ const OPS={
  put:(x,id,n,tier,tg)=>{const m=Math.min(nv(n),Z.lane.length),r=Math.max(0,nv(tier)-1);for(let j=0;j<m;j++){if(sealed(j))continue;const L=Z.lane[j],c=mk(id,x.c.o);c.en.push('exhaust');c.z='lane';c.col=j;L.splice(Math.min(r,L.length),0,c);if(L.length>val(CFG.rows)){const t=L.pop();t.z='up';t.col=j;Z.up[j].unshift(t)}emit('moved',{c,to:'lane'})}},   // 配置(カードID,枚数,段): 各列の指定段へ使い捨て付きで割り込ませ、上のカードを1段押し上げる。はみ出したカードは隠れ列へ
  add:(x,id,n=1)=>{for(let i=0;i<n;i++)move(mk(id,null),'disc')},   // 捨て札にカードを加える(カードID,枚数)
  addDeck:(x,id,n=1)=>{for(let i=0;i<n;i++){const c=mk(id,null);move(c,'deck');const d=Z.deck;d.splice(d.indexOf(c),1);d.splice(rand()*(d.length+1)|0,0,c);dkBtm()}},
- addBtm:(x,id,n,d)=>{for(let i=0;i<n;i++){const c=mk(id,null);if(d!=null)c.ops=[['flick',d]];move(c,'deck')}dkBtm()},   // 山札の1番奥に加える(カードID(btm:1のもの),枚数,ターン終了時のダメージ)
+ addBtm:(x,id,n,d)=>{for(let i=0;i<n;i++){const c=mk(id,null);if(d!=null)c.ops=[['flick',d]];c.bl=i%Z.lane.length;move(c,'deck')}dkBtm()},   // 山札の1番奥に加える(カードID(btm:1のもの),枚数,ターン終了時のダメージ)。左のレーンから順に1枚ずつ分ける(5レーンに10枚なら、2枚ずつ)
  flick:()=>{},   // 明滅: プレイしても効果なし。ターン終了時の処理は endTurn の flickFire   // addDeck=山札のランダムな位置にカードを加える(カードID,枚数)。場に出るのは普通の補充のとき
  repeat:x=>{if(!x.e.last){G.msg='直前の行動がありません';return 0}x.e.act=x.e.last},   // 対象の敵の次の行動を、直前の行動と同じにする
  block:(x,t,p)=>TG(x,t,'パーティ').forEach(o=>gain(o,x.en?pow(x.e.def,p!=null?V(p):x.c.pw,barBox(x.e)):amt(x.c,true))),   // バリア: 敵の行動は、その敵の防御力×pwで計算する
@@ -861,7 +863,7 @@ function init(fid){
   es:[],sc:{},q:[]};
  Z={deck:[],lane:Array.from({length:val(CFG.cols)},()=>[]),up:Array.from({length:val(CFG.cols)},()=>[]),hand:[],disc:[],gone:[]};
  (CRS?CRS.deck.map(c=>mk(c.id,c.o)):buildDeck()).forEach(c=>move(c,'deck'));dkShuf();
- for(let r=0;r<val(CFG.rows);r++)Z.lane.forEach((_,l)=>{if(Z.deck.length)move(Z.deck[Z.deck.length-1],'lane',l)});
+ for(let r=0;r<val(CFG.rows);r++)Z.lane.forEach((_,l)=>{if(dkTop(l))move(dkTop(l),'lane',l)});
  FIGHT[fid].es.forEach(id=>G.es.push(mkE(id)));G.kind=G.es.some(e=>e.boss)?'boss':G.es.some(e=>e.elite)?'elite':'normal';G.nrF={};G.tc={};   // kind=戦闘の種類(ボス戦・中ボス戦・雑魚戦)。nrF=戦闘ごとの「初めて」の印。tc=このターンにプレイした分類
 G.pts=G.es.reduce((a,e)=>a+(e.ptv!=null?e.ptv:val(ENEMY[e.id].pt)),0);{const sl=CRS?SPT[stT()].lab:[];G.es.forEach(e=>e.lab=sl);G.noRw=sl.length?1:0}   // 中ボス・ボスは報酬減少なし
  G.es.forEach(e=>[e,...(e.members||[])].forEach(m=>dexAdd('enemy',m.id,CRS?(SPT[stT()]||{}).n||'戦闘':'戦闘','seen')));emit('battleStart');roll();start();render();if(!foes().length)setTimeout(()=>A('z'))}
@@ -931,7 +933,7 @@ async function endTurn(idle){if(!idle)await stringsFire();emit('turnEnd');const 
    emit('enemyAfter',v);if(P.hp<=0)break}
   await beat('enemy',e,e.n+': '+eviews(e).map(v=>v.act.n).join(' / '));if(P.hp<=0)return}
  G.es.forEach(lvTick);
- if(SHUF.mode=='btn'&&!Z.lane.flat().length&&!Z.deck.length&&Z.disc.length)G.sf=2;   // 保険(2=自動。ボタンのターン終了式は1): フィールドも山札も空なら、次のターン開始時に自動で全シャッフル
+ if(SHUF.mode=='btn'&&!Z.lane.flat().length&&!Z.lane.some((_,j)=>!sealed(j)&&dkTop(j))&&Z.disc.length)G.sf=2;   // 保険(2=自動。ボタンのターン終了式は1): フィールドも山札も空なら、次のターン開始時に自動で全シャッフル
  roll();start();
  if(G.meIdle&&P.hp>0&&foes().length){G.meIdle=0;render();await endTurn(1)}}   // 自分が行動不能のターン: 何もせずに敵ターンへ
 const A=(t,i,m,back)=>{if(busy||G.over)return;busy=true;(async()=>{try{G.msg='';
@@ -964,7 +966,7 @@ const actTxt=(e,a)=>{const p=[];(a.ops||[]).forEach(q=>{const k=q[0];
   else if(k=='drain')p.push('ドレイン '+pow(e.atk,V(160),mulBox(e,null),e.xa||0)+'(HPに入る分を吸収)')
   else if(k=='eheal')p.push(/^id:/.test(q[1])?(E=>E.n+'を'+rd(E.hp*q[2]/100)+'回復')(ENEMY[q[1].slice(3)]):'回復 '+q[2]+'%');
   else if(k=='recoil'||k=='ench')p.push((q[3]=='1段目'?'フィールド1段目の':q[3]&&q[3]!='全'?'フィールドの'+q[3]+'カード':'フィールドの')+(q[2]=='全'?'カード全てに':(q[3]&&q[3]!='全'?'':'カード')+q[2]+'枚に')+(k=='recoil'?'反動'+rcAmt(e,q[1]):ENCH[q[1]].n)+'を付与');
-  else if(k=='addBtm')p.push('山札の1番奥に'+T[q[1]].n+q[2]+'枚を加える');
+  else if(k=='addBtm')p.push('山札の1番奥に'+T[q[1]].n+q[2]+'枚を加える'+(q[2]%Z.lane.length?'':'(各レーンに'+q[2]/Z.lane.length+'枚)'));
   else if(k=='add'||k=='addDeck')p.push(T[q[1]].n+(q[2]||1)+'枚');
   else if(k=='st')p.push((q[1]=='ritual'?'毎ターン攻撃力+':q[1]+'+')+q[2]);
   else if(k=='lv')p.push(lvLine(q[1],q[2],q[3],q[4]))});
