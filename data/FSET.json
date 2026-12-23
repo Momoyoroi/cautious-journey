@@ -15,7 +15,7 @@
    "beatra"
   ]
  },
- "twin": {
+ "twins": {
   "n": "鏡写しの双子",
   "es": [
    "twin",
@@ -27,6 +27,13 @@
   "es": [
    "hosan",
    "otake"
+  ]
+ },
+ "houto": {
+  "n": "十文字パネルと二曹砲塔",
+  "es": [
+   "panel10",
+   "turret"
   ]
  }
 }

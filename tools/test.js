@@ -216,10 +216,10 @@ const SECS=[
  return out}],
 ['双子・胞散師と弟茸',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,go=k=>{home();init(k)},hit=async()=>{P.hp=maxHp();P.bl=0;const h=P.hp;await endTurn();return h-P.hp},st=()=>G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join();
- go('twin');ok('双子: ステータス・強さ点8',st()=='180/400/200,180/400/200'&&G.pts==8);const a=[];for(let i=0;i<6;i++){a.push(G.es.map(e=>e.act.n).join('-'));const d=await hit();if(d!=40)a.push('dmg'+d)}
+ go('twins');ok('双子: ステータス・強さ点8',st()=='180/400/200,180/400/200'&&G.pts==8);const a=[];for(let i=0;i<6;i++){a.push(G.es.map(e=>e.act.n).join('-'));const d=await hit();if(d!=40)a.push('dmg'+d)}
  ok('双子: 毎ターン入れ替わって40ダメージ',new Set(a).size==2&&a.every((x,i)=>/攻撃/.test(x)&&/防御/.test(x)&&(!i||x!=a[i-1])),a);ok('双子: 防御した方だけバリア20',G.es.map(e=>e.bl).sort().join()=='0,20',G.es.map(e=>e.bl));
  recv(G.es[0],9999);render();ok('双子: 残りがLv6増強(残∞)',/Lv6増強\(残∞\)/.test(app()),lvTxts(G.es[1]));await hit();const b=[];for(let i=0;i<5;i++)b.push(await hit());ok('双子: 残りは毎ターン64',b.every(x=>x==64),b);render();ok('増強は切れない',lvTop(G.es[1],'up')==6);
- go('twin');recv(G.es[1],9999);await hit();ok('双子: どちらが残っても同じ',await hit()==64);go('twin');G.es.slice().forEach(e=>recv(e,9999));ok('双子: 同時に倒しても終わる',!alive().length);
+ go('twins');recv(G.es[1],9999);await hit();ok('双子: どちらが残っても同じ',await hit()==64);go('twins');G.es.slice().forEach(e=>recv(e,9999));ok('双子: 同時に倒しても終わる',!alive().length);
  go('spore');const [m,t]=G.es;ok('胞散師・弟茸: ステータス・強さ点8',st()=='260/180/200,175/200/100'&&G.pts==8);m.act={n:'x',ops:[]};m.acts=[m.act];m.bag=null;m.hp=200;
  ok('弟茸: 1ターン目は攻撃20',await hit()==20&&m.hp==200);render();ok('予告「胞散師を30回復」',/胞散師を30回復/.test(app()));ok('弟茸: 2ターン目は30回復',await hit()==0&&m.hp==230,m.hp);await hit();m.hp=250;await hit();ok('最大HPを超えない',m.hp==260,m.hp);
  go('spore');recv(G.es[0],9999);const c=[];for(let i=0;i<5;i++)c.push(await hit());ok('胞散師が倒れたら、弟茸は攻撃だけ',c.every(x=>x==20),c);
@@ -228,7 +228,32 @@ const SECS=[
  go('cult');{const r=[];for(let i=0;i<4;i++)r.push(await hit());ok('エクストリー: HP340・16→32→48→64',G.es[0].mhp==340&&r.join()=='16,32,48,64',r)}
  go('B');ok('ケチャラガー: 30ダメージ',await hit()==30*G.es.length);go('spore');G.es.forEach((e,i)=>{e.act=i?{n:'x',ops:[]}:e.acts[0]});ok('胞散師: 18ダメージ',await hit()==18);
  go('slime');recv(G.es[0],9999);while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}ok('サイボート・selles: HP75・攻撃21が3体',alive().length==3&&alive().every(e=>e.hp==75&&pow(e.atk,V(100))==21),alive().map(e=>[e.id,e.hp]));
- {expStart();CRS.ex.t='b';fight(['twin']);ok('スカウト: 双子は1候補',scCand().map(c=>c.id).join()=='twin');fight(['spore']);ok('スカウト: 胞散師と弟茸',scCand().map(c=>c.id).join()=='hosan,otake');render();ok('画面に undefined なし',!/undefined|NaN|\[2\]/.test(app()))}
+ {expStart();CRS.ex.t='b';fight(['twins']);ok('スカウト: 双子は1候補',scCand().map(c=>c.id).join()=='twin');fight(['spore']);ok('スカウト: 胞散師と弟茸',scCand().map(c=>c.id).join()=='hosan,otake');render();ok('画面に undefined なし',!/undefined|NaN|\[2\]/.test(app()))}
+ return out}],
+['十文字パネルと二曹砲塔',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('houto')};
+ const drain=()=>{while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}},act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<200&&busy;k++)await new Promise(r=>setTimeout(r,1))};
+ const put=(id,j=0)=>{const c=mk(id,0),o=Z.lane[j][0];if(o)move(o,'disc');move(c,'lane',j);const L=Z.lane[j];L.unshift(L.splice(L.indexOf(c),1)[0]);return c},hitOn=async(e,id)=>{put(id);G.en=6;PRE=e;await act('t',0,'u')};
+ ok('セットのIDが敵のIDと重ならない',Object.keys(FSET).every(k=>!ENEMY[k]));
+ {expStart();CRS.ex.t='b';const bad=[...EXP.enc[1].f,...EXP.enc[1].b].filter(g=>{fight([...g]);return G.es.length!=g.length});ok('遠征の1層: どの組も、表のとおりの体数で出る(双子は2体)',!bad.length,bad);
+  const S={};for(let i=0;i<800;i++){const g=exEnc(()=>'B',1,'b').join();S[g]=(S[g]||0)+1}ok('1層後半に、この2体だけの組で出る',S['panel10,turret']>50&&!Object.keys(S).some(k=>/turret|panel10/.test(k)&&k!='panel10,turret'),S);ok('前半には出ない',!Array.from({length:300},()=>exEnc(()=>'B',1,'f').join()).some(k=>/turret/.test(k)))}
+ go();let t=by('turret'),p=by('panel10');ok('ステータス・強さ点10・雑魚戦',t.hp==500&&val(t.atk)==900&&val(t.def)==100&&G.pts==10&&G.kind=='normal',G.pts);ok('最初は制圧モード',t.md=='seiatsu'&&/制圧モード/.test(app())&&/ギミック/.test(app())&&!/HP 0\/0/.test(app()));
+ ok('制圧: 63と90',t.acts.slice(0,2).map(a=>eatk(t,a)).join()=='63,90');await hitOn(t,'poke');ok('制圧: 通常攻撃15がそのまま入る',t.hp==485&&t.md=='seiatsu',t.hp);
+ await hitOn(p,'poke');ok('パネルに攻撃 → 堅持モード',t.md=='kenji'&&!p.dead&&t.hp==485&&/堅持モードになった/.test(G.msg),[t.md,G.msg]);ok('画面: 障壁12(残X)・切り替え済み',/障壁12\(残X\)/.test(app())&&/切り替え済み/.test(app()));ok('堅持: 25と36',t.acts.slice(0,2).map(a=>eatk(t,a)).join()=='25,36');
+ await hitOn(t,'poke');ok('堅持: 15は3になる',t.hp==482,t.hp);await hitOn(p,'poke');ok('同じターンの2回目は切り替わらない',t.md=='kenji');
+ {const h=t.hp;recv(t,20,'nonAtk');ok('非アタック性ダメージは減らない',t.hp==h-20);const g=t.hp;t.bl=5;recv(t,20);ok('障壁で減ってからバリアで受ける(20→8→3)',t.hp==g-3&&t.bl==0,[g-t.hp]);t.bl=0;const k=t.hp;OPS.hit({c:{...mk('poke',0)},e:t},'敵',4);ok('多段は1ヒットごとに減る(3×4)',t.hp==k-12,k-t.hp)}
+ t.act=t.acts[1];P.bl=0;{const h=P.hp;ok('予告も36',/ダメージ 36/.test(actTxt(t,t.act))&&eTotal()==36);await act('e');ok('堅持で受けるダメージは36',h-P.hp==36,h-P.hp)}
+ ok('ターンが変わっても堅持のまま',t.md=='kenji'&&!/切り替え済み/.test(app()));await hitOn(p,'poke');ok('次のターンは切り替えられる → 制圧',t.md=='seiatsu'&&!/障壁12/.test(app()));
+ go();t=by('turret');p=by('panel10');put('rain');G.en=6;await act('t',0,'u');ok('全体攻撃: 砲塔は制圧のまま受けて、終わってから切り替わる・「1体だけ」でダメージ2倍',t.md=='kenji'&&t.hp==500-24,[t.md,500-t.hp]);
+ go();t=by('turret');p=by('panel10');{let n=0;for(let i=0;i<60;i++)TG({},'敵ランダム').forEach(e=>{if(e.gim)n++});ok('ランダム攻撃はパネルを狙わない',!n);nrHit(5);drain();ok('ナチュリファクトなど自動のダメージでは切り替わらない',t.md=='seiatsu'&&t.hp==495)}
+ lvAdd(p,'down',3,3);addSt(p,'stun');gain(p,30);ok('パネルに状態異常・バリアは付かない',!lvTxts(p).length&&!Object.keys(p.st).length&&!p.bl,p.st);recv(p,99999);ok('パネルは倒れない',!p.dead);G.q=[];
+ t.act=t.acts[2];ok('妨害の予告',actTxt(t,t.act)=='妨害 フィールド1段目のカード全てに反動20を付与',actTxt(t,t.act));await act('e');{const r1=Z.lane.map(L=>L[0]),up=Z.lane.flatMap(L=>L.slice(1));ok('妨害: 次のターンの1段目5枚だけに反動20',r1.every(c=>c.en.includes('recoil20'))&&!up.some(c=>c.en.includes('recoil20')),[r1.map(c=>c.en),up.length]);
+  const c=put('poke',1);c.en.push('recoil20');const h=P.hp;P.bl=50;G.en=6;PRE=t;await act('t',1,'u');ok('使うと20ダメージ(バリア無視)・使ったら外れる',h-P.hp==20&&!c.en.includes('recoil20'),h-P.hp)}
+ {const seen={};go();t=by('turret');for(let i=0;i<30;i++){roll();const k=t.acts.indexOf(t.act);seen[k]=(seen[k]||0)+1}ok('3つの行動が袋どおり均等',[0,1,2].every(k=>Math.abs(seen[k]-10)<=1),seen)}
+ go();t=by('turret');t.hp=10;await hitOn(t,'poke');ok('砲塔を倒せば勝利(パネルが残っていても)',G.over=='勝利!',G.over);
+ {expStart();CRS.ex.t='b';fight(['houto']);ok('スカウトは砲塔だけ',scCand().map(c=>c.id).join()=='turret');recv(by('turret'),9999);await act('z');render();ok('遠征でも勝利・画面に undefined なし',G.over=='勝利!'&&!/undefined|NaN/.test(app()),G.over);ok('図鑑の倒した数は砲塔だけ',DEX.enemy.turret.n.kill>=1&&!(DEX.enemy.panel10.n.kill));ok('図鑑の文',/モード/.test(dexEnemyRow('turret',1))&&/ギミック/.test(dexEnemyRow('panel10',1))&&!/undefined/.test(dexEnemyRow('turret',1)+dexEnemyRow('panel10',1)))}
+ {ENEMY.zzB={n:'テストボス',hp:100,atk:100,def:100,pt:V(1),md0:'a',modes:{a:{n:'第1',txt:''},b:{n:'第2',txt:'',atk:50,acts:[{n:'大技',pw:200,ops:HIT}],on:[['lv','up',1,3,'敵'],['wall',4,2]]},c:{n:'第3',txt:'',def:100}},mdTr:[{when:'hp',at:50,to:'b'},{when:'turn',at:3,to:'c'}],acts:[{n:'小技',pw:100,ops:HIT}]};FIGHT.zzB={n:'t',es:['zzB']};home();init('zzB');const b=G.es[0];
+  recv(b,49);drain();ok('ボス用: HP51%ではそのまま',b.md=='a');recv(b,1);drain();ok('ボス用: HP50%で形態変化(行動・攻撃力・入った時の効果が変わる)',b.md=='b'&&b.act.n=='大技'&&lvTop(b,'up')==1&&eatk(b,b.act)>=30&&wallOf(b)==4,[b.md,b.act.n,wallOf(b)]);P.hp=maxHp();await act('e');ok('ターン数のある障壁は1減る',walls(b)[0].t==1);P.hp=maxHp();await act('e');ok('切れる・ターン3で次の形態',wallOf(b)==0&&b.md=='c',[wallOf(b),b.md]);b.hp=30;recv(b,1);drain();ok('HPの形態変化は1回だけ',b.md=='c');delete ENEMY.zzB;delete FIGHT.zzB}
  return out}],
 ['カードの選択',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const w=()=>new Promise(r=>setTimeout(r,20)),bar=()=>($i('tpBar')||{}).textContent||'',b=t=>[...document.querySelectorAll('#tpSkip button')].find(x=>x.textContent.includes(t)),el=c=>document.querySelector('#app [data-uid="'+c.uid+'"]');
