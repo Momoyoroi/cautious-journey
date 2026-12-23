@@ -57,10 +57,6 @@
     ],
     [
      "LJ"
-    ],
-    [
-     "panel10",
-     "turret"
     ]
    ]
   }
@@ -108,7 +104,8 @@
  "elite": {
   "1": [
    "sw",
-   "ferea"
+   "ferea",
+   "houto"
   ],
   "2": [
    "party",

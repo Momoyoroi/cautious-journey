@@ -45,7 +45,7 @@ const SECS=[
  bt(['B'],['tornado']);{G.en=3;doShuffle();const e0=G.en;OPS.shuf({});const e1=G.en;ok('トルネード: 効果のシャッフル+1、内部のシャッフルは0',e0==3&&e1==4,[e0,e1]);G.sh=-1;G.en=3;for(let i=0;i<20;i++)if(LVL().flat().length>val(CFG.shufN)){const c=LVL().flat()[0];move(c,'disc')}await shufBtn();ok('トルネード: ボタン+1',G.en==4,G.en)}
  // さすまた
  bt(['B','B'],['sasumata']);ok('警察さすまた: 雑魚1体が行動不能',G.es.filter(e=>e.sk).length==1);
- bt(['sw'],['sasumata']);ok('警察さすまた: 強敵には効かない',G.es.filter(e=>e.sk).length==0);
+ bt(['sw'],['sasumata']);ok('警察さすまた: 中ボスには効かない',G.es.filter(e=>e.sk).length==0);
  bt(['boss'],['sasumata']);ok('警察さすまた: ボスには効かない',G.es.filter(e=>e.sk).length==0);
  // 機構腕時計・快速シューズ・ポン
  bt(['B'],['watch','shoes']);{const e1=G.en;start();ok('快速シューズ1T+1・機構腕時計2T+1',e1==val(CFG.en)+1&&G.en==val(CFG.en)+1,[e1,G.en])}
@@ -53,7 +53,7 @@ const SECS=[
  // イオンジュース
  bt(['B'],['ion']);{OPS.lv({en:1,e:G.es[0]},'fatigue',1,1,'パーティ');const f1=lvTop(P,'fatigue');OPS.lv({en:1,e:G.es[0]},'fatigue',1,1,'パーティ');ok('イオンジュース: 初めての疲労だけ無効',f1==0&&lvTop(P,'fatigue')==1,[f1,lvTop(P,'fatigue')])}
  // 地層の脂身
- bt(['sw'],['fat']);ok('地層の脂身: 強敵にLv2弱化2T',lvTop(G.es[0],'down')==2,G.es[0].st.lv);
+ bt(['sw'],['fat']);ok('地層の脂身: 中ボスにLv2弱化2T',lvTop(G.es[0],'down')==2,G.es[0].st.lv);
  bt(['B'],['fat']);ok('地層の脂身: 雑魚戦は無し',!lvTop(G.es[0],'down'));
  bt(['boss'],['fat']);ok('地層の脂身: ボス戦は無し',!lvTop(G.es[0],'down'));
  // 多重コンデンサ
@@ -64,7 +64,7 @@ const SECS=[
  ex([]);{FIGHT.t={n:'t',es:['B']};init('t');const c0=mk('flameEdge',0);staSync(c0);const a0=amt(c0);nrGet('whetstone','t');const c=mk('flameEdge',0);staSync(c);ok('集熱砥石: 炎の刃角×1.1',amt(c)==pow(V(statv(0,'atk')),c.pw[0],mulBox(P,c)*1.1),[a0,amt(c)])}
  // 肉切り包丁・手配書集・トレジャーハンド
  bt(['boss'],['cleaver','wanted','thand','cat']);{CRS.ex.t='boss';P.hp=50;G.es[0].hp=0;G.es[0].dead=1;G.over='勝利!';const c0=CRS.coin;courseEnd();ok('肉切り包丁: ボス戦後HP12%',CRS.hp==50+rd(maxHp()*.12),CRS.hp);ok('手配書集: ボスの養貨×1.5+まねきネコ2',CRS.coin-c0==rd(G.pts*val(RW.coef)*1.5)+2,[CRS.coin-c0]);ok('トレジャーハンド: ボス戦後に1択',G.rew2&&G.rew2.length==1&&G.rew2[0].t=='nr',G.rew2);const id=G.rew2[0].id;pickRew2(0);ok('トレジャーハンド: 取るとスカウトへ',hasNR(id)&&G.scv,G.scv)}
- bt(['sw'],['thand']);{CRS.ex.t='sw';G.es[0].dead=1;G.over='勝利!';courseEnd();ok('強敵戦: 通常の報酬',!!G.rew);pickRew(-1);ok('強敵戦: 追加の3択が必ず出る',!!G.rew2);pickRew2(-1);ok('トレジャーハンド: 強敵戦の報酬の後に1択',G.rew2&&G.rew2.length==1&&G.rew2[0].t=='nr',G.rew2);pickRew2(-1);ok('取らない→スカウト',G.scv&&!G.rew2)}
+ bt(['sw'],['thand']);{CRS.ex.t='sw';G.es[0].dead=1;G.over='勝利!';courseEnd();ok('中ボス戦: 通常の報酬',!!G.rew);pickRew(-1);ok('中ボス戦: 追加の3択が必ず出る',!!G.rew2);pickRew2(-1);ok('トレジャーハンド: 中ボス戦の報酬の後に1択',G.rew2&&G.rew2.length==1&&G.rew2[0].t=='nr',G.rew2);pickRew2(-1);ok('取らない→スカウト',G.scv&&!G.rew2)}
  bt(['B'],['thand']);{CRS.ex.t='b';G.es[0].dead=1;G.over='勝利!';courseEnd();pickRew(-1);if(G.rew2)pickRew2(-1);ok('トレジャーハンド: 雑魚戦は無し',G.scv&&!G.rew2)}
  // パイルバンカー・ブラックマント・ダイヤル
  bt(['B'],['pile','mantle','dial']);{for(let i=0;i<24;i++)emit('used',mk('poke',0));ok('パイルバンカー: 24回では無し',!lvTop(P,'up'),nrLeft(nrRow('pile')));emit('used',mk('poke',0));ok('パイルバンカー: 25回でLv3増強',lvTop(P,'up')==3);const b0=P.bl;for(let i=0;i<12;i++)emit('used',mk('wit',0));ok('ブラックマント: 12回でバリア300',P.bl-b0==pow(V(pst('def')),V(300),1),P.bl-b0);const e0=G.en;for(let i=0;i<50;i++)emit('used',mk('dfS',0));ok('壊れたダイヤル: 50回でスタミナ4',G.en-e0==4,G.en-e0);ok('累計は戦闘をまたぐ',(FIGHT.t={n:'t',es:['B']},init('t'),CRS.nrc['pile:0']==25),CRS.nrc);ok('状況: あと〇と回数',uiNR().includes('あと25')&&uiNR().includes('オフェンス 25回'),uiNR().slice(0,300))}
@@ -115,14 +115,14 @@ const SECS=[
 
  expStart();CRS.ex.t='b';{const N=20000,sl={nr:0,up:0,fr:0};let dup=0;for(let i=0;i<N;i++){const o=mkRew2();o.forEach(x=>sl[x.t]++);if(new Set(o.map(x=>x.key)).size!=o.length)dup++}
   ok('追加の3択: 1枠ごとの割合(ナチュリファクト70・強化15・イースト菌15。強化は候補が少ないと下がる)',Math.abs(sl.nr/N/3-.70)<.05&&Math.abs(sl.fr/N/3-.15)<.03,[sl.nr/N/3,sl.up/N/3,sl.fr/N/3]);ok('追加の3択: 同じものが重ならない',!dup)}
- {let el=0;for(let i=0;i<100;i++){FIGHT.t={n:'t',es:['sw']};CRS.ex.t='sw';init('t');G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();pickRew(-1);if(G.rew2)el++}ok('強敵戦のあとは追加の3択が必ず出る',el==100,el)}
+ {let el=0;for(let i=0;i<100;i++){FIGHT.t={n:'t',es:['sw']};CRS.ex.t='sw';init('t');G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();pickRew(-1);if(G.rew2)el++}ok('中ボス戦のあとは追加の3択が必ず出る',el==100,el)}
 
  return out}],
 ['育成',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  const g=grOf(0);g.lv=5;g.ns.atk=2;grApply(0);const a5=val(CH[0].atk);g.lv=10;grApply(0);const a10=val(CH[0].atk);
  ok('NP強化: 倍率=1+coef×npVal×使ったNP÷(npVal×npLv×上限Lv)',Math.abs(grSpec(0,'atk')-(1+val(GR.coef)*val(GR.npVal)*2/(val(GR.npVal)*val(GR.npLv)*grCap())))<1e-9,grSpec(0,'atk'));
  ok('レベル上限30。NP1点で+1%、上限までのNP30点を1つに振ると1.3倍',grCap()==30&&Math.abs(grSpec(0,'atk',1)-1.01)<1e-9&&Math.abs(grSpec(0,'atk',30)-1.3)<1e-9,[grCap(),grSpec(0,'atk',1),grSpec(0,'atk',30)]);
- ok('必要XPは増え続け、合計は約780',GR.lvCost.every((v,i)=>i==0||v>=GR.lvCost[i-1])&&Math.abs(GR.lvCost.reduce((a,b)=>a+b,0)-781)<1,GR.lvCost.reduce((a,b)=>a+b,0));
+ ok('必要XPは増え続け、合計は78100',GR.lvCost.every((v,i)=>i==0||v>=GR.lvCost[i-1])&&Math.abs(GR.lvCost.reduce((a,b)=>a+b,0)-78100)<1,GR.lvCost.reduce((a,b)=>a+b,0));
  ok('レベルを上げると1Lvにつき得るNPは1',grNpAll(0,10)==10&&val(GR.npLv)==1,grNpAll(0,10));
  ok('NP強化: レベルを上げても倍率は変わらず、ステータスは上がる',a10>a5&&grSpec(0,'atk')==1+val(GR.coef)*val(GR.npVal)*2/grNmax(),[a5,a10]);
  g.lv=0;g.ns.atk=0;grApply(0);
@@ -177,8 +177,8 @@ const SECS=[
   ok('状況のデッキにほこりが出る',/その他/.test(uiDeck())&&/ほこり×2/.test(uiDeck()));bt('進む').click();const t=saveText();ok('ほこり入りでもセーブできる',loadText(t)&&CRS.deck.filter(c=>c.id=='dust').length==2);CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');const d=[...Z.deck,...Z.lane.flat()].find(c=>c.id=='dust');G.en=9;render();await useCard(d);toUsed(d);ok('ほこりを使うと消滅',d.z=='gone');G=null}
  go('grind');{const p=()=>CRS.deck.filter(c=>c.id=='pokeP').length;bt('強化').click();bt('通常攻撃').click();ok('研ぎ場: 強化',p()==val(UPG.max),p())}
  go('grind');{const n=CRS.deck.length,r=rmCost();bt('除去').click();CRS.ev.pick.on(0);ok('研ぎ場: 1枚除去・ボタマーチャの値段はそのまま',CRS.deck.length==n-1&&rmCost()==r)}
- go('portal');CRS.ev.es=['sw'];evUI();ok('ポータル: 敵の名前が見える',/メイシアコウ/.test(app()));bt('強敵と戦って').click();ok('ポータル: 強敵戦になる',G&&G.kind=='elite'&&stT()=='sw');G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();ok('ポータル: 報酬が出る',!!G.rew);pickRew(-1);ok('ポータル: 追加の3択も出る(強敵と同じ)',!!G.rew2);pickRew2(-1);scDone();ok('ポータル: 終わるとマップへ',onMap());
- go('portal');CRS.ex.L=2;CRS.ev=null;{const S=new Set();for(let i=0;i<30;i++){const e={};EVFX.elite.init(e);S.add(e.es[0])}ok('2層のポータルは2層の強敵',[...S].sort().join()=='SU,party',[...S])}
+ go('portal');CRS.ev.es=['sw'];evUI();ok('ポータル: 敵の名前が見える',/メイシアコウ/.test(app()));bt('中ボスと戦って').click();ok('ポータル: 中ボス戦になる',G&&G.kind=='elite'&&stT()=='sw');G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();ok('ポータル: 報酬が出る',!!G.rew);pickRew(-1);ok('ポータル: 追加の3択も出る(中ボスと同じ)',!!G.rew2);pickRew2(-1);scDone();ok('ポータル: 終わるとマップへ',onMap());
+ go('portal');CRS.ex.L=2;CRS.ev=null;{const S=new Set();for(let i=0;i<30;i++){const e={};EVFX.elite.init(e);S.add(e.es[0])}ok('2層のポータルは2層の中ボス',[...S].sort().join()=='SU,party',[...S])}
  go('tv');{const c=CRS.ev.card,n=CRS.deck.length;ok('テレビ: 渡すカードの名前が出る',app().includes(T[c.id].n+'を1枚渡して'));bt('渡して').click();const L=CRS.ev.pick.list.length;ok('テレビ: 渡したカードが減って、レアの選択',!CRS.deck.includes(c)&&CRS.deck.length==n-1&&L>=1&&L<=3,L);out.push('OK  (初期の編成で出るレアの数 '+rewSets(true).length+')');CRS.ev.pick.on(0);ok('テレビ: レア枠(RPOOL)のカードを得た',RPOOL.some(r=>r.id==CRS.deck[CRS.deck.length-1].id))}
  go('tv');bt('断る').click();ok('テレビ: 断るとマップへ',onMap());
  go('spring');{CRS.hp=100;evUI();const m=M();bt('回復').click();ok('湧き水: HP15%回復',CRS.hp==100+Math.round(m*.15),CRS.hp)}
@@ -186,14 +186,14 @@ const SECS=[
  return out}],
 ['フェレア四兄弟',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('ferea')},only=(id,n)=>{G.es.forEach(e=>e.act={n:'x',ops:[]});by(id).act=by(id).acts.find(a=>a.n==n)};
- {expStart();const m={};let N=2000;for(let i=0;i<N;i++){const k=spotEs('sw',1).join();m[k]=(m[k]||0)+1}ok('1層の強敵: メイシアコウと四兄弟が半々・必ず4体',Object.keys(m).length==2&&Math.abs(m.sw/N-.5)<.05&&!!m['fSora,fRiku,fUmi,fKaze'],m);
-  const S=new Set();for(let i=0;i<200;i++)S.add(spotEs('sw',2).join());ok('2層の強敵はそのまま',[...S].sort().join()=='SU,party')}
+ {expStart();const m={};let N=2000;for(let i=0;i<N;i++){const k=spotEs('sw',1).join();m[k]=(m[k]||0)+1}ok('1層の中ボス: メイシアコウ・四兄弟・砲塔が同じ確率',Object.keys(m).length==3&&Object.values(m).every(v=>Math.abs(v/N-1/3)<.05)&&!!m['fSora,fRiku,fUmi,fKaze']&&!!m['panel10,turret'],m);
+  const S=new Set();for(let i=0;i<200;i++)S.add(spotEs('sw',2).join());ok('2層の中ボスはそのまま',[...S].sort().join()=='SU,party')}
  go();ok('ステージで4体',G.es.map(e=>e.n).join()=='空フェレア,陸フェレア,海フェレア,風フェレア');ok('HP・攻撃力・防御力',G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join()=='30/190/410,25/315/220,35/100/20,400/300/300');
- ok('部下だけに被ダメージ減少Lv8を12ターン',G.es.map(e=>((e.st.lv||{}).dred||[]).map(x=>x.L+'x'+x.t).join()).join('|')=='8x12|8x12|8x12|');ok('強敵戦・強敵の印は風だけ・強さ点14',G.kind=='elite'&&G.es.filter(e=>e.elite).map(e=>e.id).join()=='fKaze'&&G.pts==14,G.pts);
+ ok('部下だけに被ダメージ減少Lv8を12ターン',G.es.map(e=>((e.st.lv||{}).dred||[]).map(x=>x.L+'x'+x.t).join()).join('|')=='8x12|8x12|8x12|');ok('中ボス戦・中ボスの印は風だけ・強さ点14',G.kind=='elite'&&G.es.filter(e=>e.elite).map(e=>e.id).join()=='fKaze'&&G.pts==14,G.pts);
  {const h=by('fSora').hp;recv(by('fSora'),50);ok('部下への50ダメージは10',by('fSora').hp==h-10,by('fSora').hp)}
  only('fSora','全体防御');render();ok('予告に「全体に」',/全体にバリアを張る \+41/.test(app()));await endTurn();ok('全体防御: 4体ともバリア41が残る',G.es.every(e=>e.bl==41),G.es.map(e=>e.bl));only('fSora','攻撃');await endTurn();ok('次の敵ターンでバリアは消える',G.es.every(e=>e.bl==0));
  go();only('fRiku','ラッシュ');render();P.bl=0;{const h=P.hp;await endTurn();ok('ラッシュ: 5×10',h-P.hp==50,h-P.hp)}
- go();only('fUmi','幻惑');await endTurn();const g=Z.disc.filter(c=>c.id=='genwaku');ok('幻惑を捨て札に2枚(反動が残っている)',g.length==2&&g.every(c=>c.en.includes('recoil20k')&&c.en.includes('vanish')),g.map(c=>c.en));{const c=g[0],h=P.hp;P.bl=99;move(c,'deck');move(c,'lane',0);toUsed(c);await useCard(c);ok('幻惑を使うと、バリアを無視して20ダメージ・消滅',h-P.hp==20&&c.z=='gone',[h-P.hp,c.z])}ok('幻惑の説明',/反動20/.test(fx(g[1]))&&/消滅/.test(fx(g[1])),fx(g[1]));
+ go();only('fUmi','幻惑');await endTurn();const g=Z.disc.filter(c=>c.id=='genwaku');ok('幻惑を捨て札に2枚(反動が残っている)',g.length==2&&g.every(c=>c.en.includes('recoil20k')&&c.en.includes('vanish')),g.map(c=>c.en));{const c=g[0],h=P.hp;P.bl=5;move(c,'deck');move(c,'lane',0);toUsed(c);await useCard(c);ok('幻惑を使うと20ダメージ・消滅(バリア5で防いで15)',h-P.hp==15&&P.bl==0&&c.z=='gone',[h-P.hp,c.z])}ok('幻惑の説明',/反動20/.test(fx(g[1]))&&/消滅/.test(fx(g[1])),fx(g[1]));
  go();only('fUmi','妨害');await endTurn();ok('妨害: 弱化Lv2を1ターン',lvTop(P,'down')==2);emit('turnEnd');ok('1ターンで切れる',lvTop(P,'down')==0);
  go();recv(by('fRiku'),9999);ok('部下が倒れても、ほかは残る',alive().length==3);recv(by('fKaze'),9999);ok('風が倒れると全員倒れる',!alive().length&&DEX.enemy.fSora.n.kill>=1,alive().map(e=>e.n));
  {expStart();CRS.ex.t='sw';const T0=()=>G.es[3].acts.map(a=>val(a.pw)).join();fight(['ferea']);ok('風の威力 100・60・70・110',T0()=='100,60,70,110');ok('スカウトは風だけ',scCand().map(c=>c.id).join()=='fKaze',scCand().map(c=>c.id));recv(by('fKaze'),9999);G.over='勝利!';courseEnd();ok('養貨の基本は42',G.cn==42,G.cn);render();ok('画面に undefined なし',!/undefined|NaN/.test(app()));G=null}
@@ -236,27 +236,47 @@ const SECS=[
  const put=(id,j=0)=>{const c=mk(id,0),o=Z.lane[j][0];if(o)move(o,'disc');move(c,'lane',j);const L=Z.lane[j];L.unshift(L.splice(L.indexOf(c),1)[0]);return c},hitOn=async(e,id)=>{put(id);G.en=6;PRE=e;await act('t',0,'u')};
  ok('セットのIDが敵のIDと重ならない',Object.keys(FSET).every(k=>!ENEMY[k]));
  {expStart();CRS.ex.t='b';const bad=[...EXP.enc[1].f,...EXP.enc[1].b].filter(g=>{fight([...g]);return G.es.length!=g.length});ok('遠征の1層: どの組も、表のとおりの体数で出る(双子は2体)',!bad.length,bad);
-  const S={};for(let i=0;i<800;i++){const g=exEnc(()=>'B',1,'b').join();S[g]=(S[g]||0)+1}ok('1層後半に、この2体だけの組で出る',S['panel10,turret']>50&&!Object.keys(S).some(k=>/turret|panel10/.test(k)&&k!='panel10,turret'),S);ok('前半には出ない',!Array.from({length:300},()=>exEnc(()=>'B',1,'f').join()).some(k=>/turret/.test(k)))}
- go();let t=by('turret'),p=by('panel10');ok('ステータス・強さ点10・雑魚戦',t.hp==500&&val(t.atk)==900&&val(t.def)==100&&G.pts==10&&G.kind=='normal',G.pts);ok('最初は制圧モード',t.md=='seiatsu'&&/制圧モード/.test(app())&&/ギミック/.test(app())&&!/HP 0\/0/.test(app()));
+  ok('通常の敵スポットには出ない',!['f','b'].some(h=>Array.from({length:300},()=>exEnc(()=>'B',1,h).join()).some(k=>/turret/.test(k))))}
+ go();let t=by('turret'),p=by('panel10');ok('ステータス・強さ点13・中ボス戦',t.hp==500&&val(t.atk)==900&&val(t.def)==100&&G.pts==13&&G.kind=='elite',G.pts);ok('最初は制圧モード',t.md=='seiatsu'&&/制圧モード/.test(app())&&/ギミック/.test(app())&&!/HP 0\/0/.test(app()));
  ok('制圧: 63と90',t.acts.slice(0,2).map(a=>eatk(t,a)).join()=='63,90');await hitOn(t,'poke');ok('制圧: 通常攻撃15がそのまま入る',t.hp==485&&t.md=='seiatsu',t.hp);
  await hitOn(p,'poke');ok('パネルに攻撃 → 堅持モード',t.md=='kenji'&&!p.dead&&t.hp==485&&/堅持モードになった/.test(G.msg),[t.md,G.msg]);ok('画面: 障壁12(残X)・切り替え済み',/障壁12\(残X\)/.test(app())&&/切り替え済み/.test(app()));ok('堅持: 25と36',t.acts.slice(0,2).map(a=>eatk(t,a)).join()=='25,36');
  await hitOn(t,'poke');ok('堅持: 15は3になる',t.hp==482,t.hp);await hitOn(p,'poke');ok('同じターンの2回目は切り替わらない',t.md=='kenji');
  {const h=t.hp;recv(t,20,'nonAtk');ok('非アタック性ダメージは減らない',t.hp==h-20);const g=t.hp;t.bl=5;recv(t,20);ok('障壁で減ってからバリアで受ける(20→8→3)',t.hp==g-3&&t.bl==0,[g-t.hp]);t.bl=0;const k=t.hp;OPS.hit({c:{...mk('poke',0)},e:t},'敵',4);ok('多段は1ヒットごとに減る(3×4)',t.hp==k-12,k-t.hp)}
  t.act=t.acts[1];P.bl=0;{const h=P.hp;ok('予告も36',/ダメージ 36/.test(actTxt(t,t.act))&&eTotal()==36);await act('e');ok('堅持で受けるダメージは36',h-P.hp==36,h-P.hp)}
  ok('ターンが変わっても堅持のまま',t.md=='kenji'&&!/切り替え済み/.test(app()));await hitOn(p,'poke');ok('次のターンは切り替えられる → 制圧',t.md=='seiatsu'&&!/障壁12/.test(app()));
- go();t=by('turret');p=by('panel10');put('rain');G.en=6;await act('t',0,'u');ok('全体攻撃: 砲塔は制圧のまま受けて、終わってから切り替わる・「1体だけ」でダメージ2倍',t.md=='kenji'&&t.hp==500-24,[t.md,500-t.hp]);
+ go();t=by('turret');p=by('panel10');put('rain');G.en=6;await act('t',0,'u');ok('全体攻撃はパネルに当たらず、切り替わらない・「1体だけ」でダメージ2倍',t.md=='seiatsu'&&t.hp==500-24,[t.md,500-t.hp]);
  go();t=by('turret');p=by('panel10');{let n=0;for(let i=0;i<60;i++)TG({},'敵ランダム').forEach(e=>{if(e.gim)n++});ok('ランダム攻撃はパネルを狙わない',!n);nrHit(5);drain();ok('ナチュリファクトなど自動のダメージでは切り替わらない',t.md=='seiatsu'&&t.hp==495)}
  lvAdd(p,'down',3,3);addSt(p,'stun');gain(p,30);ok('パネルに状態異常・バリアは付かない',!lvTxts(p).length&&!Object.keys(p.st).length&&!p.bl,p.st);recv(p,99999);ok('パネルは倒れない',!p.dead);G.q=[];
  t.act=t.acts[2];ok('妨害の予告',actTxt(t,t.act)=='妨害 フィールド1段目のカード全てに反動20を付与',actTxt(t,t.act));await act('e');{const r1=Z.lane.map(L=>L[0]),up=Z.lane.flatMap(L=>L.slice(1));ok('妨害: 次のターンの1段目5枚だけに反動20',r1.every(c=>c.en.includes('recoil20'))&&!up.some(c=>c.en.includes('recoil20')),[r1.map(c=>c.en),up.length]);
-  const c=put('poke',1);c.en.push('recoil20');const h=P.hp;P.bl=50;G.en=6;PRE=t;await act('t',1,'u');ok('使うと20ダメージ(バリア無視)・使ったら外れる',h-P.hp==20&&!c.en.includes('recoil20'),h-P.hp)}
+  const c=put('poke',1);c.en.push('recoil20');const h=P.hp;P.bl=5;G.en=6;PRE=t;await act('t',1,'u');ok('使うと20ダメージ(バリアで防げる)・使ったら外れる',h-P.hp==15&&!c.en.includes('recoil20'),h-P.hp)}
  {go();t=by('turret');t.act=t.acts[2];const r1=()=>Z.lane.map(L=>L[0]),rc=c=>c.en.filter(k=>/^recoil/.test(k)).join();setMode(t,'kenji');ok('堅持: 妨害の予告は反動8',/反動8を付与/.test(actTxt(t,t.act)),actTxt(t,t.act));await act('e');ok('堅持: 1段目5枚に反動8だけ',r1().every(c=>rc(c)=='recoil8'),r1().map(rc));render();ok('カード面と説明に反動8',/反動8/.test(clF(r1()[0]))&&/8ダメージ/.test(cdHtml(r1()[0],true))&&!/20ダメージを受ける/.test(cdHtml(r1()[0],true)));
-  setMode(t,'seiatsu');ok('付いたあとにモードを変えても8のまま',rc(r1()[0])=='recoil8');{const c=put('poke',2);c.en.push('recoil8');const h=P.hp;P.bl=50;G.en=6;PRE=t;await act('t',2,'u');ok('使うと8ダメージ(バリア無視)・使ったら外れる',h-P.hp==8&&!rc(c),h-P.hp)}
+  setMode(t,'seiatsu');ok('付いたあとにモードを変えても8のまま',rc(r1()[0])=='recoil8');{const c=put('poke',2);c.en.push('recoil8');const h=P.hp;P.bl=5;G.en=6;PRE=t;await act('t',2,'u');ok('使うと8ダメージ(バリアで防げる)・使ったら外れる',h-P.hp==3&&!rc(c),h-P.hp)}
   OPS.recoil({e:t},20,'全','1段目');ok('重ねても大きい方だけ(8→20)',r1().every(c=>rc(c)=='recoil20'),r1().map(rc));setMode(t,'kenji');OPS.recoil({e:t},20,'全','1段目');ok('20のカードに8は付かない',r1().every(c=>rc(c)=='recoil20'));go();t=by('turret');lvAdd(t,'down',3,3);ok('砲塔に弱化が付くと反動も同じ割合で下がる',rcAmt(t,20)==rd(20*(1-LVT.down[3])),rcAmt(t,20))}
  {const seen={};go();t=by('turret');for(let i=0;i<30;i++){roll();const k=t.acts.indexOf(t.act);seen[k]=(seen[k]||0)+1}ok('3つの行動が袋どおり均等',[0,1,2].every(k=>Math.abs(seen[k]-10)<=1),seen)}
  go();t=by('turret');t.hp=10;await hitOn(t,'poke');ok('砲塔を倒せば勝利(パネルが残っていても)',G.over=='勝利!',G.over);
  {expStart();CRS.ex.t='b';fight(['houto']);ok('スカウトは砲塔だけ',scCand().map(c=>c.id).join()=='turret');recv(by('turret'),9999);await act('z');render();ok('遠征でも勝利・画面に undefined なし',G.over=='勝利!'&&!/undefined|NaN/.test(app()),G.over);ok('図鑑の倒した数は砲塔だけ',DEX.enemy.turret.n.kill>=1&&!(DEX.enemy.panel10.n.kill));ok('図鑑の文',/モード/.test(dexEnemyRow('turret',1))&&/ギミック/.test(dexEnemyRow('panel10',1))&&!/undefined/.test(dexEnemyRow('turret',1)+dexEnemyRow('panel10',1)))}
  {ENEMY.zzB={n:'テストボス',hp:100,atk:100,def:100,pt:V(1),md0:'a',modes:{a:{n:'第1',txt:''},b:{n:'第2',txt:'',atk:50,acts:[{n:'大技',pw:200,ops:HIT}],on:[['lv','up',1,3,'敵'],['wall',4,2]]},c:{n:'第3',txt:'',def:100}},mdTr:[{when:'hp',at:50,to:'b'},{when:'turn',at:3,to:'c'}],acts:[{n:'小技',pw:100,ops:HIT}]};FIGHT.zzB={n:'t',es:['zzB']};home();init('zzB');const b=G.es[0];
   recv(b,49);drain();ok('ボス用: HP51%ではそのまま',b.md=='a');recv(b,1);drain();ok('ボス用: HP50%で形態変化(行動・攻撃力・入った時の効果が変わる)',b.md=='b'&&b.act.n=='大技'&&lvTop(b,'up')==1&&eatk(b,b.act)>=30&&wallOf(b)==4,[b.md,b.act.n,wallOf(b)]);P.hp=maxHp();await act('e');ok('ターン数のある障壁は1減る',walls(b)[0].t==1);P.hp=maxHp();await act('e');ok('切れる・ターン3で次の形態',wallOf(b)==0&&b.md=='c',[wallOf(b),b.md]);b.hp=30;recv(b,1);drain();ok('HPの形態変化は1回だけ',b.md=='c');delete ENEMY.zzB;delete FIGHT.zzB}
+ return out}],
+['まとめて調整(12-23)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<200&&busy;k++)await new Promise(r=>setTimeout(r,1))},$=i=>document.getElementById(i);
+ const put=(id,j=0)=>{const c=mk(id,0),o=Z.lane[j][0];if(o)move(o,'disc');move(c,'lane',j);const L=Z.lane[j];L.unshift(L.splice(L.indexOf(c),1)[0]);return c},drain=()=>{while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}};
+ ok('マップの表記: 四兄弟はまとめる・ほかは今までどおり',esTxt(FSET.ferea.es)=='フェレア四兄弟'&&esTxt(['twin','twin'])=='鏡写しの双子×2'&&esTxt(['B','buta','buta'])=='ケチャラガー、ブタルカン×2',esTxt(FSET.ferea.es));
+ {expStart();const e=CRS.ex;let n=e.M.flat().find(x=>x.t=='sw');n.es=[...FSET.ferea.es];const f=e.M.findIndex(r=>r.includes(n)),q=spotInfo(e,f,e.M[f].indexOf(n));ok('スポット名は中ボス・層ボス',q.name=='中ボススポット'&&q.lines.join()=='敵: フェレア四兄弟'&&SPT.boss.n=='層ボススポット',q);mapUI();const tx=app().replace(/<[^>]*>/g,'');ok('画面に「強敵」が残っていない',!/強敵/.test(tx+NR.map(r=>r.d).join()+JSON.stringify([UTX,EVT,CTX]))&&/層ボス/.test(tx))}
+ home();init('houto');{const p=G.es[0],t=G.es[1];ok('パネル: 全体攻撃無効と書いてある',/全体攻撃を受けない/.test(app()));OPS.hit({c:mk('rain',0)},'敵全体');drain();ok('全体攻撃では切り替わらない',t.md=='seiatsu'&&t.hp<500);OPS.hit({c:mk('poke',0),e:p},'敵');drain();ok('単体攻撃では切り替わる',t.md=='kenji');put('rain');ok('通り雨の表記: 砲塔戦は敵1体扱いで24',/24ダメージ/.test(clF(Z.lane[0][0]))&&/適用中/.test(clF(Z.lane[0][0])),clF(Z.lane[0][0]))}
+ home();init('chain');{const c=put('rain');ok('通り雨の表記: 2体なら12',/12ダメージ/.test(clF(c))&&!/適用中/.test(clF(c)),clF(c));recv(G.es[0],9999);ok('1体になると24(面・詳細)',/24ダメージ/.test(clF(c))&&/24ダメージ/.test(cdHtml(c,true)),clF(c));ok('ホームのカード面は12のまま',/12ダメージ/.test(cl(c)));const e=G.es[1],h=e.hp;G.en=6;await act('t',0,'u');ok('表記どおり24ダメージ(二重にかからない)',h-e.hp==24,h-e.hp);const b=mk('beam',0),a1=clF(b);G.turn=20;ok('万事解決ビームも、20ターン目から表記が変わる',a1!=clF(b)&&/適用中/.test(clF(b)))}
+ ok('身構え60',T.brace.pw[0]==60||val(T.brace.pw[0])==60);{const c=mk('eruption',0);ok('イラプション310・310・Lv1バリア強化3T',val(c.pw[0])==310&&c.ops.map(q=>q[0]).join()=='hit,block,lv'&&c.ops[2].join()=='lv,bup,1,3')}
+ home();init('B');{const c=put('inspire');ok('ひらめきは使い捨て',/使い捨て/.test(clF(c))&&!/消滅/.test(clF(c)));toDisc(c);ok('捨てられたら捨て札に行く',c.z=='disc');const d=put('inspire');await act('t',0,'u');ok('使うとなくなる',d.z=='gone',d.z)}
+ {const c=put('dfS');c.en.push('recoil10');P.bl=0;G.en=6;const h=P.hp;await act('t',0,'u');ok('反動つきの防御: 得たバリア15で反動10を防ぐ',P.hp==h&&P.bl==5,[h-P.hp,P.bl]);ok('反動の説明',['反動10','反動20'].every(k=>/バリアで防げる/.test(CTX.KW[k])&&!/無視/.test(CTX.KW[k])))}
+ home();init('B');{G.en=3;Z.lane.forEach((L,j)=>{while(L.length>1)move(L[1],'disc')});render();const b=()=>document.querySelector('.ends').children;ok('左がシャッフル・右がターン終了',/全シャッフル/.test(b()[0].textContent)&&/ターン終了/.test(b()[1].textContent));ok('できる時は光る',b()[0].classList.contains('glow')&&!b()[0].disabled);
+  b()[0].click();ok('スタミナが残っていると確認が出る',!!$('ovShuf')&&/3残って/.test($('ovShuf').textContent)&&G.sh!=G.turn);$('ovShuf').querySelectorAll('button')[0].click();ok('やめると何も起きない',!$('ovShuf')&&G.sh!=G.turn);b()[0].click();$('ovShuf').querySelectorAll('button')[1].click();await new Promise(r=>setTimeout(r,30));ok('シャッフルを選ぶと実行',G.sh==G.turn&&fldN()==15);ok('できない時は暗い・使用済み',b()[0].classList.contains('off')&&b()[0].disabled&&/使用済み/.test(b()[0].textContent));
+  await act('e');G.en=0;Z.lane.forEach(L=>{while(L.length>1)move(L[1],'disc')});render();b()[0].click();await new Promise(r=>setTimeout(r,30));ok('スタミナ0なら確認なしで実行',!$('ovShuf')&&G.sh==G.turn)}
+ {expStart();exEnter(0);CRS.ex.t='ev';CRS.ev={id:'depot'};evUI();evGo(1);const id=CRS.nr[CRS.nr.length-1],r=nrRow(id);ok('集積所: 何をもらったか、大きな窓で出る',!!$('ovGot')&&$('ovGot').textContent.includes(r.n),r.n);$('ovGot').querySelector('button').click();ok('閉じても結果に残る',!$('ovGot')&&app().includes(r.n))}
+ home();init('boss');ok('ノースリーバー: 96ダメージ',eatk(G.es[0],G.es[0].acts[0])==96);
+ home();init('QS');{const e=G.es[0];ok('イルニュール: 名前・行動4つ',e.n=='イルニュール'&&e.acts.length==4&&e.acts.some(a=>a.n=='何もしない')&&e.acts.some(a=>val(a.pw||0)==40));const idle={n:'x',ops:[]};e.act=e.acts[0];render();ok('予告に2ターン',/2ターン残るバリアを張る \\+53/.test(app())||/2ターン残るバリア/.test(app()),actTxt(e,e.act));await act('e');const v=e.pb[0].n;ok('バリアを得る',v>0&&/持続バリア/.test(app()),v);e.act=idle;await act('e');ok('次の自分のターンにも残る',e.pb.length==1&&e.pb[0].n==v);const h=e.hp;recv(e,10);ok('ダメージを受け止める',e.hp==h&&e.pb[0].n==v-10);e.act=idle;await act('e');ok('2ターンで消える',!e.pb.length);const c={};for(let i=0;i<40;i++){roll();c[e.act.n]=(c[e.act.n]||0)+1}ok('4つが均等',Object.keys(c).length==4&&Object.values(c).every(v=>Math.abs(v-10)<=1),c)}
+ {const lose=(x)=>{};expStart();CRS.ex.t='b';fight(['B','B']);G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();ok('XP: ケチャラガー2体で760',G.xg==760,G.xg);CRS.ex.t='boss';fight(['boss']);G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();ok('XP: 1層の層ボスは2300',G.xg==2300,G.xg);G=null}
+ {const r=()=>'B',R={};for(const L of [1,2,3]){let s=0;const n=700;for(let k=0;k<n;k++){const M=genMapEs(L);CRS={ex:{L}};let i=rand()*M[0].length|0;const u={};for(let f=0;f<M.length;f++){const q=M[f][i],es=q.t=='b'?exEnc(r,L,exHalf(f),id=>u[id]||0,f):q.t=='sw'?q.es:[];[...new Set(es)].forEach(x=>u[x]=(u[x]||0)+1);es.forEach(x=>s+=x=='party'?18.6:val(ENEMY[x].pt));if(q.nx.length)i=q.nx[rand()*q.nx.length|0]}}R[L]=Math.round(s/n*val(FR.coef[L])/val(FR.boss[L])*100)/100}CRS=null;ok('XP: どの層も、ボス以外の合計が層ボスの2倍ちょい',Object.values(R).every(v=>v>2&&v<2.6),R);out.push('OK  (参考)倍率 '+JSON.stringify(R))}
+ {expStart();CRS.xp=1234;const o=saveAll();o.grXp=12;o.crs.xp=9;delete o.xu;ok('古いセーブのXPは100倍で読む',loadText(JSON.stringify(o))&&GR.xp==1200&&CRS.xp==900,[GR.xp,CRS.xp]);const t=saveText();loadText(t);ok('新しいセーブは2重に増えない',GR.xp==1200&&CRS.xp==900)}
  return out}],
 ['カードの選択',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const w=()=>new Promise(r=>setTimeout(r,20)),bar=()=>($i('tpBar')||{}).textContent||'',b=t=>[...document.querySelectorAll('#tpSkip button')].find(x=>x.textContent.includes(t)),el=c=>document.querySelector('#app [data-uid="'+c.uid+'"]');
