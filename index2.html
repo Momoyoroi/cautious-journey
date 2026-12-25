@@ -200,7 +200,7 @@ button.cL:active:not(:disabled){transform:translateY(3px) scale(.985)}
 #fx{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}#fx>*{position:absolute}
 .full{position:fixed;inset:0;z-index:55;overflow:auto;overscroll-behavior:contain;background:linear-gradient(#0e3140,#071c26)}#cdPanel{z-index:70}
 #stBtn{position:fixed;top:calc(5px + var(--sat));right:calc(max(0px,(100vw - 480px)/2) + 8px);z-index:9;height:34px;padding:0 11px 3px;font-size:12.5px;font-weight:800}
-.btl{--g:5px;--s:clamp(43px,6.700dvh,64px);--m:clamp(92px,15.600dvh,134px);position:relative;display:flex;flex-direction:column;gap:var(--g);height:100vh;height:100dvh;min-height:560px;margin:0 -5px calc(-24px - var(--sab));padding:calc(5px + var(--sat)) 0 calc(8px + var(--sab))}
+.btl{overflow-x:clip;--g:5px;--s:clamp(43px,6.700dvh,64px);--m:clamp(92px,15.600dvh,134px);position:relative;display:flex;flex-direction:column;gap:var(--g);height:100vh;height:100dvh;min-height:560px;margin:0 -5px calc(-24px - var(--sab));padding:calc(5px + var(--sat)) 0 calc(8px + var(--sab))}
 .btT{flex:none;display:flex;align-items:center;gap:7px;height:34px;padding-right:70px}
 .tn{flex:none;white-space:nowrap;display:flex;align-items:baseline;gap:4px;font-weight:900;font-size:22px;line-height:1}.tn small{font-size:11px;font-weight:800;color:var(--tx2)}.ch.kd{background:var(--mn);color:var(--ink);font-weight:900}
 .tot{display:inline-flex;align-items:center;gap:3px;height:27px;padding:0 9px 0 6px;border-radius:9px;background:var(--at);color:#fff;font-weight:900;font-size:17px;line-height:1}.tot small{font-size:10px;font-weight:800;margin-right:2px}.tot svg{font-size:14px}.tot{white-space:nowrap}.ch.kd+.tot small{display:none}.tot.z{background:#24434f;color:var(--tx3)}
@@ -276,6 +276,12 @@ body.usm .fos{position:relative;border-radius:20px;outline:3px dashed #ffd23a88;
 .trn{left:50%;width:120%;padding:7px 0 9px;text-align:center;background:linear-gradient(90deg,#0000,var(--at) 22%,var(--at) 78%,#0000);transform:translate(-50%,-50%)}.trn b{display:inline-block;transform:skewX(10deg);font-size:30px;color:#fff;text-shadow:0 3px 0 #0007}.trn.me{background:linear-gradient(90deg,#0000,var(--mn) 22%,var(--mn) 78%,#0000)}.trn.me b{color:var(--ink);text-shadow:none}
 .gt{margin:14px 0 0;width:100%}.gtL{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:9px}.gtL>div{display:grid;justify-items:center;gap:4px;font-weight:800;font-size:13px}
 @media (max-height:760px){.cM .kv:has(span+span){font-size:14.5px!important;padding:1px 0 0;line-height:1.08}.cM .cn{min-height:28px;padding:2px 1px 1px}}
+/* 背の低い画面(古い小型スマホ、ブラウザの帯が出ている時): 全部の段を少しずつ低くして、スクロールなしに収める */
+@media (max-height:690px){.n4 .fs .ch,.n5 .fs .ch{height:15px;font-size:9.5px}.n4 .fs,.n5 .fs{gap:1px;bottom:3px}}
+@media (max-height:622px){.btl{--g:4px;--s:clamp(37px,6.900dvh,43px);--m:clamp(84px,16.400dvh,96px);min-height:496px}.btT{height:32px}.fos{min-height:100px}.foe>.fa{min-height:30px}.fa>.art{--ms:26px!important}.fi{margin-bottom:-11px}.it{min-height:26px;font-size:18px;padding:1px 9px 2px}.foe{gap:2px}.fn{font-size:12px}.ft{font-size:10px;line-height:1.15}
+.tip{height:37px;font-size:11.3px;line-height:1.3;padding:2px 10px}.tip .lng{font-size:10px;line-height:1.25}.hd{height:46px;border-radius:24px 14px 14px 24px}.pie{width:46px;height:46px}.hd .m{gap:2px}.hd .hpb{height:20px}.hd .hpr .shd{width:32px;height:34px}.fld{padding:5px 5px 6px;gap:4px 5px}
+.cS .cn,.c.cS.ra .cn{font-size:9.8px;line-height:1.06;max-height:21px;padding-top:1px}.cS .kv{font-size:11.5px;padding:0 2px 2px;max-height:14px}.cM .cn{min-height:26px;font-size:10.8px;line-height:1.08;padding:1px}.cM .kv{font-size:15px;min-height:19px;padding:2px 1px 1px}.cM .mk{height:11px;margin-bottom:0}.cM .art{min-height:8px;margin-top:2px;--ms:12px}.cM .kv:has(span+span){font-size:13.5px!important;line-height:1.04}.cM .kv span+span:last-child{margin-right:11px}.hand{height:clamp(42px,8dvh,50px)}.cH .cn,.cH .cn.nl1{font-size:10.5px;line-height:1.08}.cH .kv{font-size:13px;line-height:1.1}.cH .art{min-height:0}.skO{width:22px;height:22px;font-size:12px}.skb b{font-size:10px}.skb small{font-size:9px;line-height:1.05}.end{min-height:44px;padding:2px 8px 7px;font-size:15px}.end small{font-size:10px;line-height:1.1}}
+@media (max-width:359px){.tot small{display:none}.tot{font-size:15px;padding:0 7px 0 4px}.btT{gap:4px;padding-right:60px}.tn{font-size:19px;gap:2px}.tn small{font-size:9.5px}.ch.kd{padding:0 4px;font-size:10px}.pil{gap:6px;padding:0 6px;font-size:12.5px}#stBtn{padding:0 8px 3px}.ends .end{padding-left:4px;padding-right:4px;gap:4px}.ends .end:first-child{font-size:13.5px;letter-spacing:-.04em}.ends .end:first-child small{font-size:9px;white-space:nowrap}}
 /* ===== 報酬・スカウト ===== */
 .ov{position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:radial-gradient(120% 46% at 50% 47%,#04131be6,#04131bcc);display:flex;flex-direction:column;align-items:center;padding:calc(58px + var(--sat)) max(14px,calc((100vw - 452px)/2)) calc(104px + var(--sab));text-align:center}
 .ov.md1{background:radial-gradient(110% 40% at 50% 0,#3d6a3a 0,#3d6a3a00 72%),linear-gradient(#0b2a37,#06171f)}.ov.md1.lsB{background:linear-gradient(#0b2a37,#06171f)}
@@ -1972,7 +1978,7 @@ const cdR=(c,o={})=>withN(()=>{HF=1;try{const s=cdSplit(c,1),T1=o.t||'button';re
 /* --- 下から出る板 sheet / 窓 ovAsk --- */
 function shClose(){const a=$i('sht'),b=$i('shb');[a,b].forEach(o=>{if(!o)return;o.id='';if(mo()){o.style.pointerEvents='none';o.animate(o.classList.contains('sht')?[{transform:'translate(-50%,0)'},{transform:'translate(-50%,102%)'}]:[{opacity:1},{opacity:0}],{duration:ms(150),easing:'ease-in'}).onfinish=()=>o.remove()}else o.remove()})}
 function sheet(h,cls=''){const old=$i('sht');if(old){old.innerHTML=h;return old}
- const b=eId('div','shb','shb'),s=eId('div','sht','sht '+cls);b.onclick=shClose;s.innerHTML=h;document.body.append(b,s);
+ const b=eId('div','shb','shb'),s=eId('div','sht','sht '+cls);b.setAttribute('onclick','shClose()');s.innerHTML=h;document.body.append(b,s);
  if(mo()){b.animate([{opacity:0},{opacity:1}],{duration:ms(160)});s.animate([{transform:'translate(-50%,60%)',opacity:.3},{transform:'translate(-50%,0)',opacity:1}],{duration:ms(230),easing:'cubic-bezier(.2,.9,.3,1)'})}return s}
 /* 画面内の確認の窓(ブラウザの confirm は、埋め込み表示などでは出ないことがあるため使わない)。bs=[[ボタンの文字, 押した時の関数(省略=閉じるだけ), ボタンのid]]。最後のボタンが決定(ovRm・ovQuit は危険の色) */
 function ovAsk(id,t,sub,bs){if($i(id))return;const o=eId('div',id,'ovbk'),bad=/ovRm|ovQuit/.test(id);
@@ -2250,7 +2256,7 @@ function tipUp(){const t=$i('tipC'),m=$i('gmsg');if(!t||!m)return;const c=SEL2&&
 let PEEK=null;   // 上の段のカードを押した時、説明だけを帯に出す
 const useSel=()=>{if(SEL2)playSel(null)},unSel=()=>{SEL2=null;applySel()};
 const tgBtn=()=>alive().map(e=>'<button class="tgB" data-en="'+e.uid+'" style="--k:'+hue(e.id)+'"><i>'+mono(e.n)+'</i><span><b>'+e.n+'</b><small>'+(e.gim?UTX.ギミック.印:'HP '+e.hp)+'</small></span></button>').join('');
-function actUp(){const a=$i('act');if(!a)return;const W=UTZ.戦闘,c=SEL2&&selC();a.className='n'+alive().length;
+function actUp(){const a=$i('act');if(!a)return;const W=UTZ.戦闘,c=SEL2&&selC();a.className='n'+Math.min(5,alive().length);
  if(TP&&TP.mode=='enemy'){a.hidden=false;a.innerHTML='<button class="b g x1" onclick="tpCancel()" aria-label="'+W.やめる+'">'+ico('x')+'</button>'+tgBtn();return}
  if(TP||!c||busy||G.over){a.hidden=true;a.innerHTML='';return}
  const no=SEL2.t=='f'&&(c.allE?G.en<1:G.en<cost('take',c)),ng=!canUse(c),mt=needsTgt(c);a.hidden=false;
@@ -2298,16 +2304,19 @@ function tap(t){
  if(t.closest('button,summary,details,#ch,#stBtn,#fld,[data-slot]')){SEL2=null;applySel();return}   // ほかのボタン・場・ストックで解除
  playSel(null)}   // ストックと場以外の場所 → 使う
 const hov=en=>{setHover(en);if(en)document.querySelectorAll('[data-en="'+en.dataset.en+'"]').forEach(o=>o.classList.add('tg'))};   // 敵と、下の敵ボタンの両方に印を付ける
-function onDown(e){if(cdOn()||(e.pointerType=='mouse'&&e.button))return;tapFx(e);
+/* 指を離した時に何かが動くと画面が変わり、同じ指の「クリック」が、下に新しく出たボタンまで押してしまう。それを止めるための控え: DNB=指を置いた場所のボタン(ボタンの外ならnull) / UPA=離した時に動作を済ませた時刻 */
+let DNB=1,UPA=0;const CLK='button,summary,a,input,label,select,[onclick]';
+const ghost=e=>{if(!e.detail||!e.target.closest)return;if((UPA&&Date.now()-UPA<700)||!DNB){e.stopPropagation();e.preventDefault()}DNB=1;UPA=0};
+function onDown(e){DNB=e.target.closest?e.target.closest(CLK):1;UPA=0;if(cdOn()||(e.pointerType=='mouse'&&e.button))return;tapFx(e);
  const lp=e.target.closest&&e.target.closest('[data-lp],[data-cdk]');PR={x:e.clientX,y:e.clientY,lp:0,mv:0,hv:0,tm:0};
  if(lp)PR.tm=setTimeout(()=>{if(!PR)return;PR.lp=1;LPAT=Date.now();setHover(null);const c=lp.dataset.cdk?CDK.get(+lp.dataset.cdk):byUid(lp.dataset.lp);if(c)cdOpen(c)},LPMS);   // 長押し0.5秒で詳細(戦闘のカード=data-lp、それ以外の画面=data-cdk)
  if(!lp&&enemyMode()){const en=enAt(e.clientX,e.clientY);if(en){PR.hv=1;hov(en)}}}
 function onMove(e){if(!PR)return;
  if(Math.hypot(e.clientX-PR.x,e.clientY-PR.y)>12){PR.mv=1;clearTimeout(PR.tm)}
  if(PR.hv)hov(enAt(e.clientX,e.clientY))}
-function onUp(e){const p=PR;PR=null;if(!p)return;clearTimeout(p.tm);if(p.lp||cdOn())return;
+function onUp(e){const p=PR;PR=null;if(!p)return;clearTimeout(p.tm);if(p.lp){UPA=Date.now();return}if(cdOn())return;
  if(p.hv){const en=enAt(e.clientX,e.clientY);setHover(null);   // 離した位置の敵で決定(敵の外で離したら何も起きない)
-  if(en){const t=G.es.find(x=>String(x.uid)==en.dataset.en);if(TP&&TP.mode=='enemy')tpEnd(t);else playSel(t)}return}
+  if(en){UPA=Date.now();const t=G.es.find(x=>String(x.uid)==en.dataset.en);if(TP&&TP.mode=='enemy')tpEnd(t);else playSel(t)}return}
  if(p.mv)return;tap(e.target)}
 /* ===== 画面 9/12: 報酬・追加の3択・スカウト・チュートリアルの報酬(戦闘が終わった後の画面 .ov の中身) ===== */
 let RSEL=-1;   // 報酬で、いま選んでいる番号(決定する前)
@@ -2473,7 +2482,7 @@ document.addEventListener('pointerdown',onDown,true);
 document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
 document.addEventListener('pointercancel',()=>{if(PR){clearTimeout(PR.tm);setHover(null);PR=null}});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-lp],[data-cdk],[data-en]'))e.preventDefault()});
-document.addEventListener('click',e=>{if(Date.now()-LPAT<800&&e.target.closest&&e.target.closest('[data-cdk]')){e.stopPropagation();e.preventDefault()}},true);   // 長押しで詳細を開いた直後のクリックは、ボタンに渡さない
+document.addEventListener('click',ghost,true);
 if(RM.addEventListener)RM.addEventListener('change',()=>fxClr());
 optLoad();
 NRAUG.on=1;   // ここからカードへのナチュリファクトの効果の追加を行う
