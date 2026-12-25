@@ -1,6 +1,8 @@
 // 回帰テスト(画面なし)。使い方: node tools/test.js   (playwright が必要)。NGが1つでもあれば終了コード1
+// 対象のファイル: 何も書かなければ index.html。新しい画面の版は node tools/test.js index2.html(.html で終わる引数が対象のファイル)
 // 新しい仕様を足したら、ここにも確認を足す。各セクションは新しいページで動く(前のセクションの状態を持ち越さない)
 const {chromium}=require('playwright');const path=require('path');
+const ARGS=process.argv.slice(2),FILE=ARGS.find(a=>a.endsWith('.html'))||'index.html';
 const SECS=[
 ['説明文',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
@@ -81,7 +83,7 @@ const SECS=[
  bt(['B'],['banana']);{CRS.ex.t='b';P.hp=50;G.es[0].dead=1;G.over='勝利!';courseEnd();ok('圧縮バナナ: 戦闘終了時20回復',CRS.hp==70,CRS.hp)}
  
  return out}],
-['戦闘の通し',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+['戦闘の通し',async(pt,pn)=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
@@ -90,17 +92,18 @@ const SECS=[
  const wait=async()=>{for(let i=0;i<400&&busy;i++)await new Promise(r=>setTimeout(r,5))};
  const all=NR.filter(r=>!r.tut).map(r=>r.id);let n=0,bad=[];
  // ポン 7ターン目
- expStart();CRS.ex.t='b';nrGet('pon','t');FIGHT.t={n:'t',es:['A']};init('t');for(let t=1;t<7;t++){A('e');await wait()}ok('ポン: 7ターン目は自動で敵ターンへ(8ターン目になる)',G.turn==8,G.turn);
- for(const id of Object.keys(ENEMY).filter(k=>!ENEMY[k].tut&&k!='A')){expStart();CRS.ex.t=ENEMY[id].boss?'boss':'b';CRS.deck.push(mk('thunderUp',1),mk('rain',0),mk('flameEdge',0),mk('chain',0),mk('lbolt',0),mk('brace',0),mk('discard',0),mk('wit',0),mk('moon',0));all.forEach(x=>nrGet(x,'t'));
+ if(!pt){expStart();CRS.ex.t='b';nrGet('pon','t');FIGHT.t={n:'t',es:['A']};init('t');for(let t=1;t<7;t++){A('e');await wait()}ok('ポン: 7ターン目は自動で敵ターンへ(8ターン目になる)',G.turn==8,G.turn)}
+ for(const id of Object.keys(ENEMY).filter(k=>!ENEMY[k].tut&&k!='A').filter((_,i)=>i%pn==pt)){expStart();CRS.ex.t=ENEMY[id].boss?'boss':'b';CRS.deck.push(mk('thunderUp',1),mk('rain',0),mk('flameEdge',0),mk('chain',0),mk('lbolt',0),mk('brace',0),mk('discard',0),mk('wit',0),mk('moon',0));all.forEach(x=>nrGet(x,'t'));
   FIGHT.t={n:'t',es:[id]};try{init('t');for(let k=0;k<40&&!G.over;k++){const r=Math.random();if(r<.15)A('e');else if(r<.25)A('t',rand()*val(CFG.cols)|0,'h');else if(r<.35&&Z.hand.length)A('h',0);else if(r<.4)A('x');else A('t',rand()*val(CFG.cols)|0);await wait();
    const h=document.getElementById('app').innerHTML;if(/undefined|NaN/.test(h.replace(/data-[a-z]+="[^"]*"/g,''))){bad.push(id+':'+(h.match(/.{30}(undefined|NaN).{30}/)||[''])[0]);break}}n++}catch(e){bad.push(id+' '+e.message)}}
  ok('全ナチュリファクト所持で全敵と戦闘('+n+'種)',!bad.length,bad.slice(0,5));
+ if(pt)return out;
  // status panel
  try{stOpen&&stOpen();stGo&&stGo(1);ok('状況パネル(持ち物タブ)が開ける',/オフェンス \d+回/.test(document.body.innerHTML))}catch(e){ok('状況パネル '+e.message,false)}
  // dex & shop & reward text
  try{CRS.ex.t='shop';CRS.shop=null;nextStage();ok('ボタマーチャ画面',/ボタマーチャ/.test(document.getElementById('app').innerHTML))}catch(e){ok('ボタマーチャ '+e.message,false)}
  
- return out}],
+ return out},4],
 ['チュートリアル・セーブ',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
@@ -436,12 +439,12 @@ const SECS=[
  CRS.ex.t='shop';CRS.shop=null;nextStage();ok('ボタマーチャ: 長押し詳細の印',document.querySelectorAll('[data-cdk]').length>0);
 
  return out}]];
-(async()=>{const b=await chromium.launch();let ng=0;const only=process.argv[2];
- // 各セクションは別のページなので同時に動かす。60秒で終わらなければNG(選択待ちで止まった時など)
- const run=async([name,f])=>{const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(300);
-  let r,tm;try{r=await Promise.race([p.evaluate('('+f.toString()+')()'),new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('60秒で終わらない')),60000)})])}catch(e){r=['NG  例外: '+e.message]}clearTimeout(tm);
-  if(errs.length)r.push('NG  ページのエラー: '+[...new Set(errs)].slice(0,3).join(' / '));await p.close().catch(()=>{});return [name,r]};
- for(const [name,r] of await Promise.all(SECS.filter(([n])=>!only||n.includes(only)).map(run))){
+(async()=>{const b=await chromium.launch();let ng=0;const only=ARGS.find(a=>a!=FILE&&a!='-v');
+ // 各セクションは別のページなので同時に動かす(長いものは、3つ目の数だけ分けて同時に動かす)。60秒で終わらなければNG(選択待ちで止まった時など)
+ const run=async([name,f,pn=1,pt=0])=>{const p=await b.newPage();await p.route(u=>u.protocol!='file:',r=>r.abort());const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('file://'+path.resolve(__dirname,'..',FILE));await p.waitForTimeout(300);
+  let r,tm;try{r=await Promise.race([p.evaluate('('+f.toString()+')('+pt+','+pn+')'),new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('60秒で終わらない')),60000)})])}catch(e){r=['NG  例外: '+e.message]}clearTimeout(tm);
+  if(errs.length)r.push('NG  ページのエラー: '+[...new Set(errs)].slice(0,3).join(' / '));await p.close().catch(()=>{});return [name+(pn>1?' '+(pt+1)+'/'+pn:''),r]};
+ for(const [name,r] of await Promise.all(SECS.filter(([n])=>!only||n.includes(only)).flatMap(([n,f,k=1])=>Array.from({length:k},(_,i)=>run([n,f,k,i]))))){
   const n=r.filter(x=>x.startsWith('NG')).length;ng+=n;console.log('== '+name+' ('+(r.length-n)+' OK / '+n+' NG)');r.filter(x=>x.startsWith('NG')||process.argv.includes('-v')).forEach(x=>console.log(x))}
- await b.close();console.log(ng?'NG '+ng+'件':'全部OK');process.exit(ng?1:0)})();
+ await b.close();console.log(FILE+': '+(ng?'NG '+ng+'件':'全部OK'));process.exit(ng?1:0)})();
