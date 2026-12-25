@@ -5,9 +5,6 @@
  "vul": {
   "stack": "add"
  },
- "ritual": {
-  "stack": "set"
- },
  "taunt": {
   "stack": "none",
   "end": [
