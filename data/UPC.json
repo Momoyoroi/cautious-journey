@@ -1,0 +1,67 @@
+{
+ "flameEdge": {
+  "pw": [
+   325
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "staPw",
+    650
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "oneMag": {
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "staMul",
+    234
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "escape": {
+  "ops": [
+   [
+    "blockPlayed",
+    260
+   ]
+  ]
+ },
+ "inspire": {
+  "ops": [
+   [
+    "st",
+    "disc",
+    3
+   ]
+  ]
+ },
+ "moon": {
+  "ops": [
+   [
+    "hpCost",
+    3
+   ],
+   [
+    "gainEn",
+    2
+   ]
+  ]
+ },
+ "flip": {
+  "en": [
+   "keep"
+  ]
+ }
+}

@@ -8,7 +8,7 @@
  "spread": 0.1,
  "rareP": 0.3,
  "uncP": 0.4,
- "uncN": 2,
+ "uncN": 4,
  "price": {
   "common": 15,
   "uncommon": 30,
