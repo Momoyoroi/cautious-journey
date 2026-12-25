@@ -30,7 +30,7 @@ const SECS=[
  // 瞑想ディスク
  bt(['B'],['disk']);{const b0=P.bl,c=mk('chain',0);await useCard(c);const d1=P.bl-b0,exp=pow(V(pst('def')),V(100),1);await useCard(mk('chain',0));ok('瞑想ディスク: 初めてのパッシブでバリア(パーティ防御力×100)',d1==exp&&P.bl-b0==exp,[d1,exp,P.bl-b0])}
  // ホルダーボム
- bt(['B','B'],['hbomb']);{const h0=G.es.map(e=>e.hp);G.en=9;await take(0,'h');const h1=G.es.map(e=>e.hp);await take(1,'h');const h2=G.es.map(e=>e.hp),d=pow(V(pst('atk')),V(75));ok('ホルダーボム: 初めてのストックで全体ダメージ、2回目は無し',h0[0]-h1[0]==d&&h0[1]-h1[1]==d&&h1[0]==h2[0],[h0,h1,h2,d])}
+ bt(['B','B'],['hbomb']);[0,1].forEach(l=>{const c=mk('poke',0);c.z='lane';c.col=l;Z.lane[l][0]=c});{const h0=G.es.map(e=>e.hp);G.en=9;await take(0,'h');const h1=G.es.map(e=>e.hp);await take(1,'h');const h2=G.es.map(e=>e.hp),d=pow(V(pst('atk')),V(75));ok('ホルダーボム: 初めてのストックで全体ダメージ、2回目は無し',h0[0]-h1[0]==d&&h0[1]-h1[1]==d&&h1[0]==h2[0],[h0,h1,h2,d])}
  // 硬質ペンダント
  bt(['B'],['pendant']);{const b0=P.bl;emit('turnEnd');const d1=P.bl-b0;G.tc['ディフェンス']=1;const b1=P.bl;emit('turnEnd');ok('硬質ペンダント: ディフェンスなしでバリア50、ありで無し',d1==pow(V(pst('def')),V(50),1)&&P.bl==b1,[d1])}
  // 吸血ストロー
