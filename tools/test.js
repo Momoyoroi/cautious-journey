@@ -141,7 +141,7 @@ const SECS=[
  return out}],
 ['ガチャ・装備',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
- const app=()=>document.getElementById('app').innerHTML,all=NR.filter(r=>!r.tut).map(r=>r.id);
+ const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),all=NR.filter(r=>!r.tut).map(r=>r.id);
  ok('通常プール=ダミー以外の全ナチュリファクト',GACHA.pool.norm.map(x=>x.id).join()==all.join()&&all.includes('whetstone')&&!all.includes('tutDummy'),all.length);
  ok('提供割合の合計が100%',Math.abs(gItems().reduce((a,x)=>a+gRate(x),0)-100)<1e-9);
  const N=30000,m={},k={norm:0,arch:0};for(let i=0;i<N;i++){const r=gachaOnce();k[r.k]++;m[r.id]=(m[r.id]||0)+1}
@@ -168,7 +168,7 @@ const SECS=[
  natuTap('papiyo');ok('装備中をタップで外れる',!eqAll().length);teamUI();itemsUI();gachaUI();ok('画面に undefined なし',!/undefined|NaN/.test(app()));
  return out}],
 ['イベント',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML;
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,'');
  const go=id=>{expStart();exEnter(0);CRS.ex.t='ev';const e={id};EVT[id].op.forEach(o=>{const f=EVFX[o.fx];if(f&&f.init)f.init(e,o)});CRS.ev=e;evUI()},bt=t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.includes(t)),onMap=()=>CRS.ex.scr=='map'&&!CRS.ev;
  ok('6種のイベント',Object.keys(EVT).length==6);
  {expStart();CRS.ex.t='ev';const a=[];for(let i=0;i<6;i++){nextStage();a.push(CRS.ev.id);if(/undefined|NaN|\{/.test(app().replace(/style="[^"]*"/g,'')))a.push('表示NG');CRS.ev=null}ok('遠征の中で、全種類を1回ずつ見てから2周目になる',new Set(a).size==6&&a.length==6,a)}
@@ -188,7 +188,7 @@ const SECS=[
  go('spring');{const m=M(),h=CRS.hp;bt('最大HP').click();ok('湧き水: 最大HP+5%・今のHPも同じだけ',M()==m+Math.round(m*.05)&&CRS.hp==h+M()-m,[m,M()]);const m1=M();bt('進む').click();const t=saveText();loadText(t);ok('最大HPはセーブに残り、遠征が終わると戻る',M()==m1);home();ok('ホームで元の最大HP',M()==m)}
  return out}],
 ['フェレア四兄弟',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('ferea')},only=(id,n)=>{G.es.forEach(e=>e.act={n:'x',ops:[]});by(id).act=by(id).acts.find(a=>a.n==n)};
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('ferea')},only=(id,n)=>{G.es.forEach(e=>e.act={n:'x',ops:[]});by(id).act=by(id).acts.find(a=>a.n==n)};
  {expStart();const m={};let N=2000;for(let i=0;i<N;i++){const k=spotEs('sw',1).join();m[k]=(m[k]||0)+1}ok('1層の中ボス: メイシアコウ・四兄弟・砲塔が同じ確率',Object.keys(m).length==3&&Object.values(m).every(v=>Math.abs(v/N-1/3)<.05)&&!!m['fSora,fRiku,fUmi,fKaze']&&!!m['panel10,turret'],m);
   const S=new Set();for(let i=0;i<200;i++)S.add(spotEs('sw',2).join());ok('2層の中ボスはそのまま',[...S].sort().join()=='SU,party')}
  go();ok('ステージで4体',G.es.map(e=>e.n).join()=='空フェレア,陸フェレア,海フェレア,風フェレア');ok('HP・攻撃力・防御力',G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join()=='30/190/410,25/315/220,35/100/20,400/300/300');
@@ -203,7 +203,7 @@ const SECS=[
  go();{const c={};G.es.forEach(e=>{e.bag=null});for(let i=0;i<40;i++){roll();G.es.forEach(e=>{const k=e.id+e.act.n+(e.act.pw?val(e.act.pw):'');c[k]=(c[k]||0)+1})}ok('袋: 空は3対1、陸・風は均等',c['fSora攻撃100']==30&&c['fSora全体防御']==10&&['fRiku攻撃100','fRiku攻撃小70','fRiku怠け攻撃30','fRikuラッシュ15','fKaze攻撃100','fKaze攻撃60','fKaze攻撃70','fKaze攻撃110'].every(k=>c[k]==10),c)}
  return out}],
 ['鉄鎖ヘッドとベアトラテール',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('chain')},hit=async b=>{P.hp=maxHp();P.bl=b;const h=P.hp;await endTurn();return h-P.hp};
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('chain')},hit=async b=>{P.hp=maxHp();P.bl=b;const h=P.hp;await endTurn();return h-P.hp};
  {expStart();const m={};for(let i=0;i<1000;i++){const k=exEnc(()=>'B',1,'f').join();m[k]=(m[k]||0)+1}ok('1層前半に7組が同じくらい出る',Object.keys(m).length==7&&Object.values(m).every(v=>v>90&&v<200),m);ok('後半には出ない',!Array.from({length:300},()=>exEnc(()=>'B',1,'b').join()).some(k=>/tessa/.test(k)))}
  go();ok('ステータス・強さ点8・雑魚戦',G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join()=='100/325/100,110/140/150'&&G.pts==8&&G.kind=='normal',G.pts);
  ok('予告 33 と 5×3',/ダメージ 33/.test(app())&&/ダメージ 5×3/.test(app()));ok('バリアなし: 48',await hit(0)==48);ok('防げなければ行動不能にならない',!by('tessa').sk);
@@ -218,7 +218,7 @@ const SECS=[
  init('B');ok('次の戦闘に残らない',cost('take',D)==1);
  return out}],
 ['双子・胞散師と弟茸',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,go=k=>{home();init(k)},hit=async()=>{P.hp=maxHp();P.bl=0;const h=P.hp;await endTurn();return h-P.hp},st=()=>G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join();
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),go=k=>{home();init(k)},hit=async()=>{P.hp=maxHp();P.bl=0;const h=P.hp;await endTurn();return h-P.hp},st=()=>G.es.map(e=>[e.hp,val(e.atk),val(e.def)].join('/')).join();
  go('twins');ok('双子: ステータス・強さ点8',st()=='155/480/200,155/480/200'&&G.pts==8);const a=[];for(let i=0;i<6;i++){a.push(G.es.map(e=>e.act.n).join('-'));const d=await hit();if(d!=48)a.push('dmg'+d)}
  ok('双子: 毎ターン入れ替わって48ダメージ',new Set(a).size==2&&a.every((x,i)=>/攻撃/.test(x)&&/防御/.test(x)&&(!i||x!=a[i-1])),a);ok('双子: 防御した方だけバリア20',G.es.map(e=>e.bl).sort().join()=='0,20',G.es.map(e=>e.bl));
  recv(G.es[0],9999);render();ok('双子: 残りがLv6増強(残∞)',/Lv6増強\(残∞\)/.test(app()),lvTxts(G.es[1]));await hit();const b=[];for(let i=0;i<5;i++)b.push(await hit());ok('双子: 残りは毎ターン77',b.every(x=>x==77),b);render();ok('増強は切れない',lvTop(G.es[1],'up')==6);
@@ -234,7 +234,7 @@ const SECS=[
  {expStart();CRS.ex.t='b';fight(['twins']);ok('スカウト: 双子は1候補',scCand().map(c=>c.id).join()=='twin');fight(['spore']);ok('スカウト: 胞散師と弟茸',scCand().map(c=>c.id).join()=='hosan,otake');render();ok('画面に undefined なし',!/undefined|NaN|\[2\]/.test(app()))}
  return out}],
 ['十文字パネルと二曹砲塔',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('houto')};
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),by=id=>G.es.find(e=>e.id==id),go=()=>{home();init('houto')};
  const drain=()=>{while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}},act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<200&&busy;k++)await new Promise(r=>setTimeout(r,1))};
  const put=(id,j=0)=>{const c=mk(id,0),o=Z.lane[j][0];if(o)move(o,'disc');move(c,'lane',j);const L=Z.lane[j];L.unshift(L.splice(L.indexOf(c),1)[0]);return c},hitOn=async(e,id)=>{put(id);G.en=6;PRE=e;await act('t',0,'u')};
  ok('セットのIDが敵のIDと重ならない',Object.keys(FSET).every(k=>!ENEMY[k]));
@@ -262,7 +262,7 @@ const SECS=[
   recv(b,49);drain();ok('ボス用: HP51%ではそのまま',b.md=='a');recv(b,1);drain();ok('ボス用: HP50%で形態変化(行動・攻撃力・入った時の効果が変わる)',b.md=='b'&&b.act.n=='大技'&&lvTop(b,'up')==1&&eatk(b,b.act)>=30&&wallOf(b)==4,[b.md,b.act.n,wallOf(b)]);P.hp=maxHp();await act('e');ok('ターン数のある障壁は1減る',walls(b)[0].t==1);P.hp=maxHp();await act('e');ok('切れる・ターン3で次の形態',wallOf(b)==0&&b.md=='c',[wallOf(b),b.md]);b.hp=30;recv(b,1);drain();ok('HPの形態変化は1回だけ',b.md=='c');delete ENEMY.zzB;delete FIGHT.zzB}
  return out}],
 ['まとめて調整(12-23)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<200&&busy;k++)await new Promise(r=>setTimeout(r,1))},$=i=>document.getElementById(i);
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<200&&busy;k++)await new Promise(r=>setTimeout(r,1))},$=i=>document.getElementById(i);
  const put=(id,j=0)=>{const c=mk(id,0),o=Z.lane[j][0];if(o)move(o,'disc');move(c,'lane',j);const L=Z.lane[j];L.unshift(L.splice(L.indexOf(c),1)[0]);return c},drain=()=>{while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}};
  ok('マップの表記: 四兄弟はまとめる・ほかは今までどおり',esTxt(FSET.ferea.es)=='フェレア四兄弟'&&esTxt(['twin','twin'])=='鏡写しの双子×2'&&esTxt(['B','buta','buta'])=='ケチャラガー、ブタルカン×2',esTxt(FSET.ferea.es));
  {expStart();const e=CRS.ex;let n=e.M.flat().find(x=>x.t=='sw');n.es=[...FSET.ferea.es];const f=e.M.findIndex(r=>r.includes(n)),q=spotInfo(e,f,e.M[f].indexOf(n));ok('スポット名は中ボス・層ボス',q.name=='中ボススポット'&&q.lines.join()=='敵: フェレア四兄弟'&&SPT.boss.n=='層ボススポット',q);mapUI();const tx=app().replace(/<[^>]*>/g,'');ok('画面に「強敵」が残っていない',!/強敵/.test(tx+NR.map(r=>r.d).join()+JSON.stringify([UTX,EVT,CTX]))&&/層ボス/.test(tx))}
@@ -282,7 +282,7 @@ const SECS=[
  {expStart();CRS.xp=1234;const o=saveAll();o.grXp=12;o.crs.xp=9;delete o.xu;ok('古いセーブのXPは100倍で読む',loadText(JSON.stringify(o))&&GR.xp==1200&&CRS.xp==900,[GR.xp,CRS.xp]);const t=saveText();loadText(t);ok('新しいセーブは2重に増えない',GR.xp==1200&&CRS.xp==900)}
  return out}],
 ['キドシアとエルドラドーク',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<200&&busy;k++)await new Promise(r=>setTimeout(r,1))},idle=()=>({n:'x',ops:[]}),go=id=>{home();init(id);P.bl=0;return G.es[0]};
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<200&&busy;k++)await new Promise(r=>setTimeout(r,1))},idle=()=>({n:'x',ops:[]}),go=id=>{home();init(id);P.bl=0;return G.es[0]};
  const put=(id,j=0,r=0)=>{const c=mk(id,0),o=Z.lane[j][r];if(o)move(o,'disc');move(c,'lane',j);const L=Z.lane[j];L.splice(r,0,L.splice(L.indexOf(c),1)[0]);return c};
  let e=go('ZP');ok('キドシア: 40・24・96',e.n=='キドシア多足トンボ'&&e.acts.map(a=>eatk(e,a)).join()=='40,24,96',e.acts.map(a=>eatk(e,a)));e.act=e.acts[1];{const h=P.hp;await act('e');ok('攻撃24のあとLv2増強',h-P.hp==24&&lvTop(e,'up')==2&&eatk(e,e.acts[2])==115,[h-P.hp,eatk(e,e.acts[2])])}
  e=go('ZP');e.hp=e.mhp=9999;e.act=e.acts[2];render();ok('「あと4回」と出る',/あと4回攻撃/.test(app()));for(let i=0;i<3;i++){put('poke');G.en=6;await act('t',0,'u')}ok('3回では止まらない(あと1回)',!e.sk&&/あと1回/.test(app()));put('poke');G.en=6;await act('t',0,'u');ok('4回で行動不能・表示も変わる',e.sk==1&&/行動不能/.test(app())&&!/あと/.test(eNext(e))&&/止めた/.test(G.msg));{const h=P.hp;P.bl=0;await act('e');ok('集中攻撃を受けない',P.hp==h&&!e.sk,h-P.hp)}
@@ -299,7 +299,7 @@ const SECS=[
  {expStart();CRS.ex.t='b';fight(['EV','ZP']);ok('スカウトは2体とも',scCand().map(c=>c.id).join()=='EV,ZP');ok('エルドラドーク2体の組はない',!EXP.enc[1].b.some(g=>g.filter(x=>x=='EV').length>1)&&EXP.enc[1].b.some(g=>g.join()=='EV'));render();ok('画面に undefined なし',!/undefined|NaN/.test(app()+dexCardRow('meimetsu',1)))}
  return out}],
 ['オオヨイヤミガエリ',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<300&&busy;k++)await new Promise(r=>setTimeout(r,1))},idle=()=>({n:'x',ops:[]});
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<300&&busy;k++)await new Promise(r=>setTimeout(r,1))},idle=()=>({n:'x',ops:[]});
  const put=(id,j=0)=>{const c=mk(id,0),o=Z.lane[j][0];if(o)move(o,'disc');move(c,'lane',j);const L=Z.lane[j];L.unshift(L.splice(L.indexOf(c),1)[0]);return c},go=()=>{home();init('TR');P.bl=0;return G.es[0]},safe=()=>{P.hp=maxHp();P.bl=0},an=(e,n)=>ENEMY.TR.acts.map((a,i)=>e.acts[i]).find(a=>a.n==n);
  ok('2層の層ボスだけ',spotEs('boss',1)[0]=='boss'&&spotEs('boss',2)[0]=='TR'&&spotEs('boss',3)[0]=='boss3');ok('2層の通常には出ない',!JSON.stringify(EXP.pick).includes('"TR"'));{expStart();const S=new Set();for(let i=0;i<200;i++)S.add(exEnc(()=>'B',2,'b',()=>0,7).sort().join());ok('2層後半は3種から2種',[...S].sort().join('/')=='BR,merry/BR,rokuro/merry,rokuro',[...S])}
  let e=go();ok('ステータス・ボス戦・25点',[e.hp,val(e.atk),val(e.def)].join()=='900,700,330'&&G.kind=='boss'&&G.pts==25);const h0=P.hp,a=[e.act.n];await act('e');a.push(e.act.n);await act('e');a.push(e.act.n);ok('最初の2ターンは何もしない・3ターン目から動く',a[0]=='何もしない'&&a[1]=='何もしない'&&a[2]!='何もしない'&&P.hp==h0,a);{const c={};for(let i=0;i<40;i++){roll();c[e.act.n]=(c[e.act.n]||0)+1}ok('4つが均等',Object.keys(c).length==4&&Object.values(c).every(v=>Math.abs(v-10)<=1),c)}
@@ -312,7 +312,7 @@ const SECS=[
  e=go();e.hp=1;P.hp=5;P.bl=0;{const c=put('poke');c.en.push('recoil20');G.en=6;await act('t',0,'u');ok('相打ちなら敗北',G.over=='敗北…',G.over)}
  return out}],
 ['2層の通常4種と破棄の予告',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<300&&busy;k++)await new Promise(r=>setTimeout(r,1))},idle=()=>({n:'x',ops:[]}),safe=()=>{P.hp=maxHp();P.bl=0};
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<300&&busy;k++)await new Promise(r=>setTimeout(r,1))},idle=()=>({n:'x',ops:[]}),safe=()=>{P.hp=maxHp();P.bl=0};
  const put=(id,j=0,r=0)=>{const c=mk(id,0),L=Z.lane[j],o=L[r];if(o)move(o,'disc');move(c,'lane',j);L.splice(r,0,L.splice(L.indexOf(c),1)[0]);return c},go=(...es)=>{expStart();CRS.ex.L=2;CRS.ex.t='b';fight(es);safe();return G.es[0]},an=(e,n)=>e.acts.find(a=>a.n==n),reds=()=>[...document.querySelectorAll('.c.aim')].map(b=>b.dataset.uid);
  let e=go('BR','merry');ok('4種の数値',['BR','rokuro','neko','blinker'].map(k=>[ENEMY[k].n,ENEMY[k].hp,ENEMY[k].atk,ENEMY[k].def]).join('/')=='ジャックメイト,255,700,260/ロクロリア,230,350,200/踊り子ネコ,150,300,270/ヘヴィ・ブリンカー,220,550,220');ok('ジャックメイト 70・42×2',e.acts.slice(1).map(a=>eatk(e,a)).join()=='70,42',e.acts.map(a=>a.pw&&eatk(e,a)));G.es[1].act=idle();
  const solo=(j,r)=>{Z.lane.forEach((L,a)=>L.forEach((c,b)=>{put('dfS',a,b)}));return put('poke',j,r)};
@@ -347,7 +347,7 @@ const SECS=[
  e=go(['BR']);e.act=idle();const btn=()=>[...document.querySelectorAll('button.end')].find(b=>/ターン終了/.test(b.textContent)),w=()=>new Promise(r=>setTimeout(r,40)),ov=()=>document.getElementById('ovEnd');render();{const T0=G.turn;btn().click();ok('スタミナが残っていると、ターン終了の確認',!!ov()&&/スタミナが6残って/.test(ov().textContent)&&G.turn==T0,ov()&&ov().textContent);ov().querySelectorAll('button')[0].click();await w();ok('やめると続けられる',!ov()&&G.turn==T0);btn().click();ov().querySelectorAll('button')[1].click();await w();ok('選ぶと終わる',G.turn==T0+1&&!ov());e.act=idle();G.en=0;render();btn().click();await w();ok('0なら確認なし',G.turn==T0+2&&!ov())}
  return out}],
 ['デッキ・報酬・強化・マップ',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<300&&busy;k++)await new Promise(r=>setTimeout(r,1))},btn=t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.includes(t)),num=(a,id)=>a.filter(c=>c.id==id).length;
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<300&&busy;k++)await new Promise(r=>setTimeout(r,1))},btn=t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.includes(t)),num=(a,id)=>a.filter(c=>c.id==id).length;
  expStart();ok('最初のデッキ36枚: 通常攻撃11・防御9・防御大3・タックルなし',CRS.deck.length==36&&num(CRS.deck,'poke')==11&&num(CRS.deck,'dfS')==9&&num(CRS.deck,'dfL')==3&&!num(CRS.deck,'tackle'),CRS.deck.length);
  const win=async(L,t,es)=>{expStart();CRS.ex.L=L;CRS.ex.t=t;fight(es);G.es.forEach(e=>{e.hp=0;e.dead=1});await act('z');render()};
  await win(1,'b',['B']);ok('報酬は3枚セット(レアと決めたカードは表のとおり)',G.rew.length>1&&G.rew.every(r=>r.rare?r.n==RPOOL.find(q=>q.id==r.id).n.b:r.n==({aqua:1,inspire:1,oneMag:1,raid:1,jab:2,antis:2,flip:2,escape:2,moon:2,flock:2}[r.id]||(T[r.id].pas?1:3))),G.rew.map(r=>r.id+r.n));{const n=CRS.deck.length,r=G.rew[0];pickRew(0);ok('選ぶとセットの枚数だけ増える',CRS.deck.length==n+r.n)}
@@ -361,7 +361,7 @@ const SECS=[
  {const a=Object.keys(ENEMY).filter(id=>ENEMY[id].pty);ok('敵パーティの強さは変わらない',a.length==6&&a.map(id=>ENEMY[id].pty.hp+'/'+ENEMY[id].pty.atk).join()=='120/300,340/160,70/270,220/350,75/100,80/245',a.map(id=>ENEMY[id].pty))}
  return out}],
 ['個体値・強化版・固定表示',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,W=()=>new Promise(r=>setTimeout(r,5)),wait=async()=>{for(let k=0;k<300&&busy;k++)await W()};
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),W=()=>new Promise(r=>setTimeout(r,5)),wait=async()=>{for(let k=0;k<300&&busy;k++)await W()};
  const go=(...es)=>{expStart();CRS.ex.t='b';fight(es);G.es.forEach(e=>{e.act={n:'x',ops:[]}});P.bl=0;return G.es[0]};
  const put=(id,o,l=0)=>{const c=mk(id,o),L=Z.lane[l];move(c,'lane',l);L.unshift(L.pop());while(L.length>3)move(L[L.length-1],'deck');return c};
  // 最初の4体
@@ -391,7 +391,7 @@ const SECS=[
   expStart();CRS.ex.t='b';fight(['B']);G.es[0].hp=0;G.es[0].dead=1;A('z');await wait();render();const t=document.querySelector('.ovt');ok('報酬の画面でも残る',t&&/HP/.test(t.textContent)&&/養貨/.test(t.textContent)&&getComputedStyle(t).position=='fixed',app().slice(-300))}
  return out}],
 ['弱い敵・マップ・戦闘画面',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
- FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML,W=()=>new Promise(r=>setTimeout(r,2)),act=async(...a)=>{A(...a);for(let k=0;k<300&&busy;k++)await W()},go=(...es)=>{expStart();CRS.ex.t='b';fight(es);return G.es[0]};
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),W=()=>new Promise(r=>setTimeout(r,2)),act=async(...a)=>{A(...a);for(let k=0;k<300&&busy;k++)await W()},go=(...es)=>{expStart();CRS.ex.t='b';fight(es);return G.es[0]};
  // マップ
  ok('1層は 弱3・前半3・後半3、2・3層は今まで通り',[1,2,3].map(l=>Array.from({length:exRows(l)},(_,f)=>exHalf(f,l)).join('')).join()=='wwwfffbbb,ffffbbbb,ffffbbbb',[1,2,3].map(l=>Array.from({length:exRows(l)},(_,f)=>exHalf(f,l)).join('')));
  {const bad=[],W0=new Set(),kinds=EXP.enc[1].w.map(a=>a.join());for(let k=0;k<150;k++){const M=genMapEs(1);if(M.length!=11||M[9][0].t!='rest'||M[10][0].t!='boss')bad.push('段'+M.length);const c=t=>M.flat().filter(n=>n.t==t).length;if(c('sw')!=3||c('shop')!=3||c('rest')!=2)bad.push('数');if(M.slice(0,5).flat().some(n=>['sw','shop','rest'].includes(n.t)))bad.push('早い');if(genMapEs(2).length!=10)bad.push('2層')}for(let i=0;i<200;i++)W0.add(exEnc(()=>'B',1,'w',()=>0,1).join());ok('1層のマップ: 1段多く、店・中ボスは最後の4段だけ',!bad.length,bad.slice(0,5));ok('弱い敵は5組・全部出る',W0.size==5&&kinds.every(k=>W0.has(k)),[...W0])}

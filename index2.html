@@ -28,7 +28,7 @@
  --pop:cubic-bezier(.2,1.5,.4,1);--out:cubic-bezier(.2,.8,.3,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--b0);scroll-padding-top:calc(60px + var(--sat));overscroll-behavior-y:none}
-body{margin:0 auto;max-width:480px;min-height:100vh;min-height:100dvh;background:none;color:var(--tx);font:500 14px/1.5 var(--ft);-webkit-text-size-adjust:100%;line-break:strict;font-feature-settings:"palt" 0}
+body{margin:0 auto;max-width:480px;min-height:100vh;min-height:100dvh;background:none;color:var(--tx);font:500 14px/1.5 var(--ft);-webkit-text-size-adjust:100%;line-break:strict;text-wrap:pretty;font-feature-settings:"palt" 0}
 button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--mn);outline-offset:2px}
@@ -70,7 +70,7 @@ body[data-scr="battle"][data-kind="elite"]{--tint:#7a3a63}body[data-scr="battle"
 /* --- 面: 板 pn(暗い・情報) / 札 fd(明るい・選ぶもの) --- */
 .pn{position:relative;padding:12px;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(#17495cee,#103847ee);box-shadow:inset 0 0 0 1.5px #ffffff14,0 4px 0 #0004}
 .pn+.pn,.pn+.sec,.sec+.pn{margin-top:10px}
-.sec{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-weight:800;font-size:15px;color:var(--tx)}.sec::before{content:"";width:7px;height:18px;border-radius:3px;background:var(--mn);transform:skewX(-14deg)}.sec small{font-size:12px;font-weight:700;color:var(--tx2)}
+.sec{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-weight:800;font-size:15px;color:var(--tx)}.sec::before{content:"";width:7px;height:18px;border-radius:3px;background:var(--mn);transform:skewX(-14deg)}.sec{white-space:nowrap}.sec small{white-space:normal;font-size:12px;font-weight:700;color:var(--tx2)}
 .fd{--c:#5b7f8a;position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:8px 12px 11px 8px;border:3px solid var(--ink);border-radius:17px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,var(--pa)) 0,var(--pa) 44%);color:var(--pt);box-shadow:inset 0 -5px 0 var(--pa2),0 3px 0 #0004;transition:transform .06s,filter .12s;user-select:none;-webkit-user-select:none}
 button.fd:active:not(:disabled){transform:translateY(3px);filter:brightness(1.05)}
 .fd .lg{color:var(--pt2)}.fd b{font-weight:800}.fd .n1{font-weight:800;font-size:16px;line-height:1.25}.fd>.g{flex:1;min-width:0}.fd>.g>.n1,.fd>.g>.lg{display:block}
@@ -89,7 +89,7 @@ button.fd:active:not(:disabled){transform:translateY(3px);filter:brightness(1.05
 .str{display:inline-flex;align-items:center;gap:1px;margin-left:5px;color:#c98a00;font-weight:900;font-size:.86em;vertical-align:baseline;white-space:nowrap}.str svg{width:1em;height:1em;vertical-align:-.1em}
 .dk .str,.top .str,.pn .str,.ov .str{color:var(--rr)}
 .new{display:inline-block;padding:1px 7px;border-radius:7px;background:var(--at);color:#fff;font-size:11px;font-weight:900;transform:rotate(-5deg)}
-.emp{display:grid;place-items:center;gap:8px;min-height:180px;padding:24px;text-align:center;color:var(--tx2);border:3px dashed var(--b3);border-radius:20px;background:#0003}.emp svg{font-size:40px;color:var(--b3)}
+.emp{display:grid;place-items:center;gap:8px;min-height:180px;padding:24px;text-align:center;color:var(--tx2);border:3px dashed var(--b3);border-radius:20px;background:#0003}.emp svg{font-size:40px;color:var(--b3)}#app>.emp{align-content:center;gap:16px;min-height:calc(100vh - 176px - var(--sat) - var(--sab));min-height:calc(100dvh - 176px - var(--sat) - var(--sab));font-size:15px;font-weight:700}#app>.emp svg{font-size:72px}
 /* 切り替えの並び */
 .seg{display:flex;gap:5px;padding:5px;border-radius:17px;background:#04131bcc;box-shadow:inset 0 0 0 1.5px var(--b3)}
 .seg button{flex:1 1 0;min-width:max-content;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:42px;padding:4px 5px;border-radius:12px;color:var(--tx2);font-weight:800;font-size:13px;line-height:1.15;text-align:center;transition:transform .06s}
@@ -116,8 +116,8 @@ input[type=range]{width:100%;accent-color:var(--mn);height:34px}
 .ka{color:#d2261b}.kb{color:#1368b5}.kh{color:#148038}.ks{color:#a55c00}.kd{color:#7436b5}.kn{color:#40606a}
 .c.ra{border-color:#7a5200;box-shadow:0 0 0 2px var(--rr) inset}.c.ra .cn{background:linear-gradient(100deg,var(--c) 52%,color-mix(in srgb,var(--c) 40%,var(--rr)))}
 /* L: 一覧・報酬・確認 */
-.cn>b,.cn>span{word-break:keep-all;overflow-wrap:anywhere}.n1,.lg.ct{text-wrap:balance}.cL{padding:0 0 7px;text-align:left}.cL .cn.ln5{font-size:11.6px;letter-spacing:-.06em!important}.cL .cn.ln6{font-size:10.2px;letter-spacing:-.06em!important}.cL .cn{padding:6px 7px 5px 25px;font-size:13px;line-height:1.2;min-height:28px;display:flex;align-items:center}.cL:has(>.ow) .cn{padding-right:20px;letter-spacing:-.03em}.cL:has(>.cx) .tx:last-of-type:not(:has(+.kw)){padding-bottom:15px}.cL:has(>.cx) .kw{padding-right:26px}.cL .art{margin:6px 6px 5px;height:46px;border-radius:9px;border-width:2px;--ms:20px}
-.cL .kv{font-size:16px;margin:0 6px 3px}.cL .tx{padding:0 8px;font-weight:500;font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}.cL .tx br{display:none}.cL .tx i{display:block;font-style:normal;padding-left:.75em;text-indent:-.75em}.cL .tx i::before{content:"・"}.cL .co{min-width:29px;height:29px;font-size:18px}.cL .co.al{font-size:11px}
+.wrp,.cn>b,.cn>span{word-break:keep-all;overflow-wrap:anywhere}.nb{white-space:nowrap}.n1,.lg.ct{text-wrap:balance}.cL{padding:0 0 7px;text-align:left}.cL .cn.ln5{font-size:11.6px;letter-spacing:-.06em!important}.cL .cn.ln6{font-size:10.2px;letter-spacing:-.06em!important}.cL .cn.ln7{font-size:9.2px;letter-spacing:-.07em!important}.cL .cn{padding:6px 7px 5px 25px;font-size:13px;line-height:1.2;min-height:28px;display:flex;align-items:center}.cL:has(>.ow) .cn{padding-right:20px;letter-spacing:-.03em}.cL:has(>.cx) .tx:last-of-type:not(:has(+.kw)){padding-bottom:15px}.cL:has(>.cx) .kw{padding-right:26px}.cL .art{margin:6px 6px 5px;height:46px;border-radius:9px;border-width:2px;--ms:20px}
+.cL .kv{font-size:16px;margin:0 6px 3px}.cL .tx{padding:0 8px;font-weight:500;font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}.cL .tx br{display:none}.cL .tx i{position:relative;display:block;font-style:normal;padding-left:.75em}.cL .tx i::before{content:"・";position:absolute;left:-.12em}.cL .co{min-width:29px;height:29px;font-size:18px}.cL .co.al{font-size:11px}
 .cL .kw{display:flex;flex-wrap:wrap;gap:3px;margin:auto 6px 0;padding-top:5px}.cL .kw span{white-space:nowrap;padding:1px 6px;border-radius:6px;background:var(--pa2);color:var(--pt2);font-size:10px;font-weight:700;line-height:1.5}
 .cL .cx{position:absolute;right:-5px;bottom:-6px;min-width:32px;padding:2px 7px;border:2.5px solid var(--ink);border-radius:10px;background:var(--b1);color:var(--tx);font-weight:900;font-size:14px;line-height:1.1;text-align:center}
 button.cL:active:not(:disabled){transform:translateY(3px) scale(.985)}
@@ -139,10 +139,10 @@ button.cL:active:not(:disabled){transform:translateY(3px) scale(.985)}
 .hmT{display:flex;align-items:center;gap:7px}.icb.tx{display:flex;align-items:center;gap:5px;width:auto;padding:0 10px 3px;font-size:12px;font-weight:800}
 .hmL{padding:12px 0 8px;text-align:center;font-size:25px;line-height:1;letter-spacing:.05em}.hmL span{color:var(--mn);text-shadow:0 3px 0 var(--ink),0 0 1px var(--ink)}
 .hmP{flex:1;display:flex;gap:7px;min-height:220px;max-height:600px;width:100%;padding:4px 20px 14px}
-.hp4{position:relative;flex:1;min-width:0;overflow:hidden;border:3px solid var(--ink);border-radius:16px;background:var(--k);transform:skewX(-7deg);box-shadow:0 6px 0 #0006,inset 0 0 0 2px #ffffff40;transition:transform .1s}.hmP:active .hp4{transform:skewX(-7deg) translateY(3px)}
-.hp4:nth-child(2),.hp4:nth-child(4){margin:22px 0 -8px}.hp4 .art{--ms:44px;inset:0 -38px;transform:skewX(7deg)}.hp4 .art>b{margin-top:-30px}
-.hn{position:absolute;left:0;right:0;bottom:0;padding:22px 2px 9px;text-align:center;background:linear-gradient(transparent,#04131bd9 45%);line-height:1.2}.hn b{display:block;font-weight:900;font-size:12.5px;letter-spacing:-.03em;transform:skewX(7deg);overflow-wrap:anywhere}.hn small{font-weight:800;font-size:11.5px;color:var(--mn)}.hn .str{color:var(--rr);margin-left:3px}
-.hp4.no{display:grid;place-items:center;background:#0004;border-style:dashed;border-color:var(--b3);box-shadow:none;color:var(--b3);font-size:26px}.hp4.no i{transform:skewX(7deg)}
+.hp4{position:relative;flex:1;min-width:0;overflow:hidden;border:3px solid var(--ink);border-radius:16px;background:var(--k);transform:skewX(-5.5deg);box-shadow:0 6px 0 #0006,inset 0 0 0 2px #ffffff40;transition:transform .1s}.hmP:active .hp4{transform:skewX(-5.5deg) translateY(3px)}
+.hp4:nth-child(2),.hp4:nth-child(4){margin:22px 0 -8px}.hp4 .art{--ms:44px;inset:0 -38px;transform:skewX(5.5deg)}.hp4 .art>b{margin-top:-30px}
+.hn{position:absolute;left:0;right:0;bottom:0;padding:22px 2px 9px;text-align:center;background:linear-gradient(transparent,#04131bd9 45%);line-height:1.2}.hn b{display:block;font-weight:900;font-size:12.5px;letter-spacing:-.03em;transform:skewX(5.5deg);overflow-wrap:anywhere}.hn small{font-weight:800;font-size:11.5px;color:var(--mn)}.hn .str{color:var(--rr);margin-left:3px}
+.hp4.no{display:grid;place-items:center;background:#0004;border-style:dashed;border-color:var(--b3);box-shadow:none;color:var(--b3);font-size:26px}.hp4.no i{transform:skewX(5.5deg)}
 .hmB{padding-top:12px}.hmG{width:100%;min-height:76px;border-radius:22px;font-size:30px;gap:12px}.hmG span{font-size:32px;letter-spacing:.12em}.hmG svg{font-size:30px}
 .hmN{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.hmN.one{grid-template-columns:1fr}
 .nv{display:grid;justify-items:center;gap:4px;padding:8px 0 8px;border:3px solid var(--ink);border-radius:17px;background:linear-gradient(#1f6177,#123e4f);box-shadow:inset 0 1.5px 0 #ffffff30,inset 0 -4px 0 #0b2a37,0 3px 0 #0004;font-size:11.5px;font-weight:800;line-height:1.2;text-align:center;letter-spacing:-.02em;transition:transform .06s}.nv span{font-size:22px;line-height:1;color:var(--mn)}.nv:active{transform:translateY(3px);filter:brightness(1.15)}
@@ -154,6 +154,7 @@ button.cL:active:not(:disabled){transform:translateY(3px) scale(.985)}
 .bnG{position:absolute;right:14px;bottom:16px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--ink);background:var(--mn);color:var(--ink);font-size:16px}
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}.stg .fd{padding:7px 8px 10px 7px;gap:8px}.stg .n1{font-size:13px}.stg .a48{width:46px;height:46px;--ms:21px}
 .hw{display:flex;gap:12px;align-items:flex-start}.hw .hx{margin-top:2px}.hw b{font-weight:800;font-size:15.5px}
+@media (max-width:359px){.nv{font-size:9.8px;letter-spacing:-.07em;white-space:nowrap}.hn b{font-size:11px;letter-spacing:-.06em}}
 /* ===== 編成・装備・育成 ===== */
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tmT{margin:-10px -12px 0;padding:2px 12px 13px;background:#04131b8c;border-bottom:3px solid var(--ink)}.tmT .sec{margin:10px 0 6px;font-size:13.5px}
@@ -180,6 +181,7 @@ button.cL:active:not(:disabled){transform:translateY(3px) scale(.985)}
 .gsr .b,.gcr .b{min-width:66px;min-height:46px;line-height:1.05}
 .gcr{display:flex;align-items:center;gap:10px;padding:9px;border:3px solid var(--ink);border-radius:17px;background:#123e4fe0;box-shadow:inset 0 0 0 1.5px #ffffff12}.gcr>.g{flex:1;min-width:0}.gcr .c{flex:none;width:82px;min-height:66px;margin:3px 0 0 3px;display:block;background:var(--c)}.gcr .c .cn{display:grid;place-items:center;height:60px;padding:8px 3px 3px;font-size:11.5px;line-height:1.2;border-radius:9px}.gcr .lg{font-size:11px;line-height:1.35;margin-top:3px}
 .gcN{display:flex;align-items:center;gap:8px}.gcN b{min-width:44px;text-align:center;font-weight:900;font-size:22px;line-height:1}.gcN b small{font-size:12px;font-weight:700}.gcN .icb{width:40px;height:34px;font-size:13px}.icb:disabled{opacity:.35}
+@media (max-width:359px){.gcr{gap:6px;padding:7px}.gcr .c{width:72px}.gcr .icb{width:33px;height:36px}.gcr .b{min-width:56px;padding-left:6px;padding-right:6px}.icN b{font-size:11px;letter-spacing:-.06em}}
 /* ===== 遠征マップ ===== */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .stk h1{font-size:17px}.stk .icb.tx{height:36px}
@@ -282,6 +284,7 @@ body.usm .fos{position:relative;border-radius:20px;outline:3px dashed #ffd23a88;
 .tip{height:37px;font-size:11.3px;line-height:1.3;padding:2px 10px}.tip .lng{font-size:10px;line-height:1.25}.hd{height:46px;border-radius:24px 14px 14px 24px}.pie{width:46px;height:46px}.hd .m{gap:2px}.hd .hpb{height:20px}.hd .hpr .shd{width:32px;height:34px}.fld{padding:5px 5px 6px;gap:4px 5px}
 .cS .cn,.c.cS.ra .cn{font-size:9.8px;line-height:1.06;max-height:21px;padding-top:1px}.cS .kv{font-size:11.5px;padding:0 2px 2px;max-height:14px}.cM .cn{min-height:26px;font-size:10.8px;line-height:1.08;padding:1px}.cM .kv{font-size:15px;min-height:19px;padding:2px 1px 1px}.cM .mk{height:11px;margin-bottom:0}.cM .art{min-height:8px;margin-top:2px;--ms:12px}.cM .kv:has(span+span){font-size:13.5px!important;line-height:1.04}.cM .kv span+span:last-child{margin-right:11px}.hand{height:clamp(42px,8dvh,50px)}.cH .cn,.cH .cn.nl1{font-size:10.5px;line-height:1.08}.cH .kv{font-size:13px;line-height:1.1}.cH .art{min-height:0}.skO{width:22px;height:22px;font-size:12px}.skb b{font-size:10px}.skb small{font-size:9px;line-height:1.05}.end{min-height:44px;padding:2px 8px 7px;font-size:15px}.end small{font-size:10px;line-height:1.1}}
 @media (max-width:359px){.tot small{display:none}.tot{font-size:15px;padding:0 7px 0 4px}.btT{gap:4px;padding-right:60px}.tn{font-size:19px;gap:2px}.tn small{font-size:9.5px}.ch.kd{padding:0 4px;font-size:10px}.pil{gap:6px;padding:0 6px;font-size:12.5px}#stBtn{padding:0 8px 3px}.ends .end{padding-left:4px;padding-right:4px;gap:4px}.ends .end:first-child{font-size:13.5px;letter-spacing:-.04em}.ends .end:first-child small{font-size:9px;white-space:nowrap}}
+@media (max-width:359px){#act.n5 .tgB{padding:1px 1px 5px}#act.n5 .tgB b{font-size:9px;letter-spacing:-.05em}#act.n5 .tgB small{font-size:9px}}
 /* ===== 報酬・スカウト ===== */
 .ov{position:fixed;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;background:radial-gradient(120% 46% at 50% 47%,#04131be6,#04131bcc);display:flex;flex-direction:column;align-items:center;padding:calc(58px + var(--sat)) max(14px,calc((100vw - 452px)/2)) calc(104px + var(--sab));text-align:center}
 .ov.md1{background:radial-gradient(110% 40% at 50% 0,#3d6a3a 0,#3d6a3a00 72%),linear-gradient(#0b2a37,#06171f)}.ov.md1.lsB{background:linear-gradient(#0b2a37,#06171f)}
@@ -308,6 +311,8 @@ body.usm .fos{position:relative;border-radius:20px;outline:3px dashed #ffd23a88;
 .shB{margin-bottom:2px}.shB .cR,.shB .rwN{pointer-events:auto}
 .orow{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 4px}.oar{color:var(--mn);font-size:20px}.bgC{width:136px;text-align:left}.bgC .c{min-height:196px}.upd{box-shadow:0 0 0 3px var(--gd)}.co b.good{color:inherit;font-weight:900}.co .good{font-size:13px}.opr{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:12px;font-weight:800;font-size:16px;color:var(--co)}
 .gotN{display:grid;justify-items:center;gap:8px;margin-top:6px;color:var(--tx)}.gotN .art{width:104px;height:104px;--ms:50px;border-radius:22px}.gotN b{font-weight:900;font-size:21px;color:var(--mn)}
+#app:has(.ov) .tip{visibility:hidden}.nwI{margin-top:14px;text-align:left;box-shadow:0 0 0 3px var(--mn)}.nwI small{display:block;font-weight:800;font-size:11.5px;color:var(--pt2)}.swT{margin-top:18px}
+@media (max-width:359px){.rwS{gap:5px}.rwS span{min-width:66px;padding-left:5px;padding-right:5px}}
 /* ===== ガチャ・図鑑 ===== */
 .gcM{position:relative;height:max(230px,36vh);margin:-10px -12px 6px;overflow:hidden;border-bottom:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16px;text-align:center;isolation:isolate}.gcM .art{z-index:-1;--ms:96px}.gcM b{font-size:29px;line-height:1.2;text-shadow:0 3px 0 #0008}.gcM small{font-weight:700;color:#dff3f1}
 .ng{color:#ff9d90}.lg.ct{text-align:center;margin-top:8px}
@@ -319,6 +324,8 @@ body.usm .fos{position:relative;border-radius:20px;outline:3px dashed #ffd23a88;
 .stkT{position:sticky;top:calc(59px + var(--sat));z-index:6;margin:0 -12px 10px;padding:4px 12px 10px;background:linear-gradient(#071c26f2 80%,#071c2600)}.stkT .br{margin-top:8px;height:8px}
 .dxR{display:flex;gap:11px;align-items:flex-start;padding:9px 11px 11px 9px;border:3px solid var(--ink);border-radius:17px;background:linear-gradient(#17495cee,#103847ee);box-shadow:inset 0 0 0 1.5px #ffffff12;font-size:12.5px;line-height:1.5}.dxR .g{flex:1;min-width:0}.dxR .g>b:first-child{font-weight:800;font-size:15.5px;line-height:1.3}.dxR .lg{font-size:12px}.dxR.off{align-items:center;opacity:.62;padding:6px 10px 7px 7px;background:#04131b99}.dxR.off .a48{width:38px;height:38px;--ms:16px;--k:#35545f}.dxR.off .g>b:first-child{font-size:14px;font-weight:700}.dxR .good{color:#7fe08c}.dxR .bad{color:#ff9d90}
 .dxR .cRa{width:66px;height:66px}.dxR .cRa .art{width:66px;height:66px;--ms:28px}.dxR .cRa.ra .art{border-color:#6d5200;box-shadow:inset 0 0 0 2px var(--rr)}.dxR .co{left:-7px;top:-7px}
+@media (max-width:359px){.cL .cn{font-size:11.6px}.cL .cn.ln5{font-size:10.2px}.cL .cn.ln6{font-size:9.2px}.cL .cn.ln7{font-size:8.4px}}
+@media (max-width:359px){.foot{gap:7px;padding-left:9px;padding-right:9px}.foot .b{padding-left:8px;padding-right:8px;gap:6px}.foot .b small{white-space:nowrap}}
 /* ===== 状況パネル・カード詳細・開発専用 ===== */
 .fuI{max-width:480px;margin:0 auto;padding:0 12px calc(26px + var(--sab))}#cdPanel .fuI{padding-bottom:calc(98px + var(--sab))}
 .fuT{display:flex;align-items:center;gap:9px;padding:calc(9px + var(--sat)) 0 8px}.fuT h1{font:400 20px/1.15 var(--dl)}
@@ -1916,13 +1923,22 @@ const UTZ={
  案内:{選ぶ:'光っている段のカードを押してみよう',使う:'敵か、下の「使う」を押そう',ストック:'カードを選んで、ストックにも入れられる',終:'スタミナがなくなったら、ターン終了'},
  状況欄:['状態','持ち物','デッキ','技・カード'],
  詳細:{拡大:'カード',本文:'効果'}};
-/* カードの名前を2行にする時の切れ目(|)。ここに無い名前は nmB が決める。強化後の「＋」は書かなくてよい */
-const NBR=new Map('ビラ|スター ブーム|ガン クラッ|シュ ロケット|パンチ テール|ストライク ハード|クラッシュ パルプ|フォビア チェーン|ライトニング スルー|スキル フェイダ|ウェイ イラプ|ション ワン・|マガジン ジャンプ|‼︎ 増強|Lv1(試) 増強|Lv2(試) 弱化|Lv1(試) 月月火|月水木月 万事解決|ビーム 川の流れ|のように 世紀の|逃避行 自己連続|性の破棄'.split(' ').map(s=>[s.replace('|',''),s.indexOf('|')]));
-const nmB=n=>{const a=[...n],m=NBR.get(n.replace(/[+＋]$/,'')),L=a.length;if(m)return n.slice(0,m)+'<wbr>'+n.slice(m);if(L<5)return n;
+/* 名前を2行以上にする時の切れ目(|)。ここに無い名前は nmB が決める。末尾の「＋」・番号・英字1文字は書かなくてよい */
+const NBR=new Map(('ビラ|スター ブーム|ガン クラッ|シュ ロケット|パンチ テール|ストライク ハード|クラッシュ パルプ|フォビア チェーン|ライトニング スルー|スキル フェイダ|ウェイ イラプ|ション ワン・|マガジン ジャンプ|‼︎ 増強|Lv1(試) 増強|Lv2(試) 弱化|Lv1(試) 月月火|月水木月 万事解決|ビーム 川の流れ|のように 世紀の|逃避行 自己連続|性の破棄 通常|攻撃 電荷|分離 ひら|めき 炎の|刃角 水素|爆鳴 カチ|コミ 実力|行使 恒久|研磨 冷凍|保存 引き|裂き 風棘の|尾 星座の|鉤 未の|群れ 常温|メテオ 寧起性|錬金の翼 ライトニング|ボルト '+
+ '圧縮|バナナ 快速|シューズ まねき|ネコ マッチング|アプリング 癒しの|風鈴 蝶霊|パピヨ 蛍霊|ルシフ 瞑想|ディスク ホルダー|ボム 硬質|ペンダント 吸血|ストロー スタンプ|ラリー 大容量|水筒 採果|バサミ トルネード|ポテト状|トルネード 警察|さすまた 機構|腕時計 イオン|ジュース 地層の|脂身 多重|コンデンサ 肉切り|包丁 バネ式|パイルバンカー ブラック|マント 壊れた|ダイヤル 業務用|シュレッダー 遅刻|クッション 精錬|手裏剣 トレジャー|ハンド 倍々|ファイター ダミー|アーキ '+
+ 'ハリセン|ボンド ケチャ|ラガー エクス|トリー サイボート・|selles ベアトラ|テール 鏡写しの|双子 十文字|パネル 遺棄された|二曹砲塔 メイシア|コウ エルドラ|ドーク ナマクラ|マキリ キドシア|多足トンボ 先端性|スパイダラス メリー|バッド 電堆貝|ボルタ イル|ニュール ジャック|メイト ヘヴィ・|ブリンカー オオヨイヤミ|ガエリ 環形霊象|ムイ SUの|召喚体(仮) ノース|リーバー ヨロイ|モグラ クラゲ|ランタン オーバー|グロウ ブタル|カン コロ|ダンゴ').split(' ').map(s=>[s.replace(/\|/g,''),s.replace(/\|/g,'<wbr>')]));
+const nmB=(n,only)=>{const x=/[A-Z]?[+＋0-9]*$/.exec(n)[0],m=NBR.get(n.slice(0,n.length-x.length)),a=[...n],L=a.length;if(m)return m+x;if(only||L<5)return n;   // only=表にある名前だけ
  const ty=c=>/[ァ-ヶー]/.test(c)?1:/[ぁ-ん]/.test(c)?2:/[一-龥々]/.test(c)?3:4;let b=0,s=99;   // 文字の種類の変わり目を優先し、2行の長さをそろえる
  for(let k=2;k<=Math.min(5,L-2);k++){if(/[ァィゥェォッャュョーンぁぃぅぇぉっゃゅょん!！+＋)）・]/.test(a[k])||/[(（]/.test(a[k-1]))continue;const v=Math.abs(k-(L-k))-(ty(a[k-1])!=ty(a[k])?1.5:0)-(a[k-1]=='の'?1:0);if(v<s){s=v;b=k}}
  return b?a.slice(0,b).join('')+'<wbr>'+a.slice(b).join(''):n};
 const nmL=n=>Math.max(...nmB(n).split('<wbr>').map(t=>[...t.replace(/\ufe0e/g,'')].length));   // 2行にした時の、長い方の文字数
+const nmX=n=>'<span class="wrp">'+nmB(n,1)+'</span>';   // 敵・ナチュリファクトの名前
+/* 説明の文を、言葉の切れ目で折り返す(最後の行が「る」だけになるのを防ぐ)。切れ目=ひらがな・句読点の後で、漢字・カタカナ・数字が始まる所。途中で切らない言葉は PHK に足す */
+const PHK='捨て札|使い捨て|引き裂き|取り引き|切り替|入れ替|受け取|持ち帰|持ち物|打ち捨て|組み合|繰り返|引き起|付け替|消し去|振り直|選び直|張り直|取り除|打ち消|巻き込|割り込|置き換|引き継|出かけ|通り雨|炎の刃角|陽に滲む刃角|生け簀|回れ右|風棘の尾|未の群れ|川の流れのように|世紀の逃避行|星座の鉤|癒しの風鈴|地層の脂身|肉切り包丁|壊れたダイヤル|わき出';
+const PHR=new RegExp('<[^>]+>|'+PHK+'|を(?=[ぁ-ん])|に(?=ある)|[ぁ-ん、。)）・…](?=[一-龥々ァ-ヶA-Za-z0-9「(（])','g'),PHL=/被ダメージ|[ァ-ヶー](?=[0-9一-龥]|する|した)|[一-龥](?=[ァ-ヶ])|分(?=付与)/g;
+const wrp=(s,nb)=>'<span class="wrp">'+String(s).replace(PHR,m=>m.length==1?m+'<wbr>':m).split('<wbr>').map(t=>(t.length>7&&!t.includes('<')?t.replace(PHL,'$&<wbr>'):t)).map(t=>nb?t.replace(/[0-9.]+%[一-龥ぁ-ん]+/g,'<span class="nb">$&</span>'):t).join('<wbr>')+'</span>';
+const wrC=t=>wrp(t,1);   // カードの説明(幅が狭いので「40%分の」なども切らない)
+const nrT=r=>wrp(nrD(r));   // ナチュリファクトの説明
 /* ===== 画面 3/12: 共通の部品(枠・ボタン・カードの面・窓・画面の切り替え)。どの画面もここの部品だけで組み立てる ===== */
 const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 const mo=()=>FX.sc[FX.speed]>0&&!RM.matches,ms=t=>t*(FX.sc[FX.speed]||0);   // mo=動きを出してよいか / ms=速さの設定を掛けた時間
@@ -1979,9 +1995,9 @@ const CATI={cOff:'atk',cDef:'blk',cPas:'pas',cAbi:'abi',cJam:'jam'},cdArt=c=>art
 const cdSplit=(c,home)=>{const kw=kwLines(c),L=(home?fxHome(c):fx(c)).split('<br>');return {tx:kw.length&&L.length>=kw.length?L.slice(0,L.length-kw.length):L,kw}};   // 効果の文と、付与の行に分ける
 /* L: 一覧・報酬・店・確認で使う、文の入ったカード。o={t:'button',a:属性,n:枚数,cls,co:コストの差し替え,tx:文の差し替え,in:下に足すもの} */
 const cdL=(c,o={})=>withN(()=>{HF=1;try{const T1=o.t||'div',s=cdSplit(c,1),n=val(c.co)-cd(c);HF=1;
- return '<'+T1+' class="c cL '+(c.cc||c.k)+(isRa(c)?' ra':'')+(o.cls?' '+o.cls:'')+'"'+(o.a||'')+'>'+(o.co||coH(c,n,val(c.co)))+'<div class="cn'+(c.n.length==5||nmL(c.n)==5?' ln5':nmL(c.n)>5?' ln6':'')+'"><span>'+(c.n.length==5?c.n:nmB(c.n))+'</span></div>'+owH(c)+cdArt(c)+'<div class="kv">'+kvH(c)+'</div><div class="tx">'+(o.tx||s.tx).map(t=>'<i>'+t+'</i>').join('')+'</div>'+(s.kw.length?'<div class="kw">'+s.kw.map(k=>'<span>'+k+'</span>').join('')+'</div>':'')+(o.in||'')+(o.n>1?'<span class="cx">×'+o.n+'</span>':'')+'</'+T1+'>'}finally{HF=0}});
+ return '<'+T1+' class="c cL '+(c.cc||c.k)+(isRa(c)?' ra':'')+(o.cls?' '+o.cls:'')+'"'+(o.a||'')+'>'+(o.co||coH(c,n,val(c.co)))+'<div class="cn'+(c.n.length==5||nmL(c.n)==5?' ln5':nmL(c.n)>6?' ln7':nmL(c.n)>5?' ln6':'')+'"><span>'+(c.n.length==5?c.n:nmB(c.n))+'</span></div>'+owH(c)+cdArt(c)+'<div class="kv">'+kvH(c)+'</div><div class="tx">'+(o.tx||s.tx.map(wrC)).map(t=>'<i>'+t+'</i>').join('')+'</div>'+(s.kw.length?'<div class="kw">'+s.kw.map(k=>'<span>'+k+'</span>').join('')+'</div>':'')+(o.in||'')+(o.n>1?'<span class="cx">×'+o.n+'</span>':'')+'</'+T1+'>'}finally{HF=0}});
 /* 横長のカード(店・持ちカード): 左に数字、右に文 */
-const cdR=(c,o={})=>withN(()=>{HF=1;try{const s=cdSplit(c,1),T1=o.t||'button';HF=1;return '<'+T1+' class="fd cR '+(c.cc||c.k)+(isRa(c)?' ra':'')+'"'+(o.a||'')+'>'+'<span class="cRa">'+coH(c,val(c.co)-cd(c),val(c.co))+cdArt(c)+owH(c)+'</span><span class="g"><span class="n1">'+c.n+(o.n?' <small>×'+o.n+'</small>':'')+'</span><span class="kv">'+kvH(c)+'</span><span class="tx">'+s.tx.join('　')+(s.kw.length?'　<em>'+s.kw.join('・')+'</em>':'')+'</span></span>'+(o.r||'')+'</'+T1+'>'}finally{HF=0}});
+const cdR=(c,o={})=>withN(()=>{HF=1;try{const s=cdSplit(c,1),T1=o.t||'button';HF=1;return '<'+T1+' class="fd cR '+(c.cc||c.k)+(isRa(c)?' ra':'')+'"'+(o.a||'')+'>'+'<span class="cRa">'+coH(c,val(c.co)-cd(c),val(c.co))+cdArt(c)+owH(c)+'</span><span class="g"><span class="n1">'+nmX(c.n)+(o.n?' <small>×'+o.n+'</small>':'')+'</span><span class="kv">'+kvH(c)+'</span><span class="tx">'+s.tx.map(wrC).join('　')+(s.kw.length?'　<em>'+s.kw.map(k=>'<span class="nb">'+k+'</span>').join('・')+'</em>':'')+'</span></span>'+(o.r||'')+'</'+T1+'>'}finally{HF=0}});
 /* --- 下から出る板 sheet / 窓 ovAsk --- */
 function shClose(){const a=$i('sht'),b=$i('shb');[a,b].forEach(o=>{if(!o)return;o.id='';if(mo()){o.style.pointerEvents='none';o.animate(o.classList.contains('sht')?[{transform:'translate(-50%,0)'},{transform:'translate(-50%,102%)'}]:[{opacity:1},{opacity:0}],{duration:ms(150),easing:'ease-in'}).onfinish=()=>o.remove()}else o.remove()})}
 function sheet(h,cls=''){const old=$i('sht');if(old){old.innerHTML=h;return old}
@@ -2117,15 +2133,15 @@ function sortie(){const S=UTX.出撃,Z2=UTZ.出撃;put('sortie',bar('home()',S.�
 function expeditionList(){const S=UTX.遠征一覧,Z2=UTZ.遠征一覧;put('expList',bar('sortie()',S.見出し,'boss')+'<div class="ls bns">'+bn('course',S.コース,Z2.コース,'courseStart()',{k:'#2c8f78',i:'b',g:!!TUTP,c:'lgB'})+(TUTP?'':bn('exp3',S.遠征,tf(Z2.遠征,{層:EXP.layers}),'expStart()',{k:'#c98a1c',i:'boss',c:'lgB'}))+'</div>')}
 function avenge(){put('avenge',bar('sortie()',UTX.アヴェンジ,'sw')+emp('sw',UTZ.空.アヴェンジ))}
 function missionUI(){put('mission',bar('home()',UTX.ミッション,'mission')+emp('mission',UTZ.空.ミッション))}
-function itemsUI(){const ks=Object.keys(OWN).filter(k=>OWN[k]>0);put('items',bar('home()',UTX.アイテム.見出し,'item')+(ks.length?'<div class="ls">'+ks.map(k=>{const x=gItem(k)||{n:k};return '<div class="fd" style="--c:'+hue(k)+'">'+nrArt(k,'a48')+'<span class="g"><span class="n1">'+tf(UTX.アイテム.行,{名前:x.n,数:OWN[k]})+'</span><span class="lg">'+(gNr(k)?nrD(gNr(k)):UTX.装備.仮)+'</span></span></div>'}).join('')+'</div>':emp('item',UTZ.空.アイテム)))}
+function itemsUI(){const ks=Object.keys(OWN).filter(k=>OWN[k]>0);put('items',bar('home()',UTX.アイテム.見出し,'item')+(ks.length?'<div class="ls">'+ks.map(k=>{const x=gItem(k)||{n:k};return '<div class="fd" style="--c:'+hue(k)+'">'+nrArt(k,'a48')+'<span class="g"><span class="n1">'+tf(UTX.アイテム.行,{名前:x.n,数:OWN[k]})+'</span><span class="lg">'+(gNr(k)?nrT(gNr(k)):UTX.装備.仮)+'</span></span></div>'}).join('')+'</div>':emp('item',UTZ.空.アイテム)))}
 const gNr=id=>NR.find(r=>r.id==id);
 /* ステージ: 敵を選んで1戦だけ戦う */
-function menu(){$i('ch').innerHTML='';scr('menu',bar('sortie()',UTZ.ステージ.見出し,'b')+'<div class="lg">'+UTZ.ステージ.案内+'</div><div class="stg">'+Object.entries(FIGHT).filter(([k])=>k!='c').map(([k,f])=>'<button class="fd" style="--c:'+hue(f.es[0])+'" onclick="init(\''+k+'\')">'+enArt(f.es[0],'a48')+'<span class="g"><span class="n1">'+f.n.replace(/\(\d+体\)$/,'')+'</span><span class="lg">'+tf(UTZ.ステージ.体,{数:f.es.length})+'</span></span></button>').join('')+'</div>')}
+function menu(){$i('ch').innerHTML='';scr('menu',bar('sortie()',UTZ.ステージ.見出し,'b')+'<div class="lg">'+UTZ.ステージ.案内+'</div><div class="stg">'+Object.entries(FIGHT).filter(([k])=>k!='c').map(([k,f])=>'<button class="fd" style="--c:'+hue(f.es[0])+'" onclick="init(\''+k+'\')">'+enArt(f.es[0],'a48')+'<span class="g"><span class="n1">'+nmX(f.n.replace(/\(\d+体\)$/,''))+'</span><span class="lg">'+tf(UTZ.ステージ.体,{数:f.es.length})+'</span></span></button>').join('')+'</div>')}
 /* 設定: 演出の速さ・画面のゆれ・遊び方・開発専用 */
 const setSp=k=>{FX.speed=k;optSave();SCR=='set'?settings():$i('stPanel').style.display!='none'&&stRender()},setSk=v=>{OPT.shake=v;optSave();settings()};
 const spSeg=()=>seg(Object.keys(FX.sc).map(k=>[k,FXN[k],k=='off'?'x':k=='fast'?'next':'play']),FX.speed,k=>"setSp('"+k+"')");
 function settings(){const S=UTZ.設定;scr('set',bar('home()',S.見出し,'gear')+sec(S.速さ)+spSeg()+'<div class="lg" style="margin-top:6px">'+S.速さ案内+'</div>'+sec(S.ゆれ)+seg([[1,S.入],[0,S.切]],OPT.shake,k=>'setSk('+k+')')+'<div class="ls" style="margin-top:22px"><button class="fd" style="--c:#4fae74" onclick="howTo()"><span class="hx">'+ico('dex')+'</span><span class="g"><span class="n1">'+S.遊び方+'</span></span>'+ico('chev')+'</button><button class="fd" style="--c:#7d8f98" onclick="dev()"><span class="hx" style="background:#9fb3ba">'+ico('dev')+'</span><span class="g"><span class="n1">'+S.開発+'</span><span class="lg">'+S.開発案内+'</span></span>'+ico('chev')+'</button></div>')}
-const howL=()=>'<div class="ls">'+UTZ.遊び方.map(([i,t,s])=>'<div class="pn hw"><span class="hx">'+ico(i)+'</span><div><b>'+t+'</b><div class="lg">'+s+'</div></div></div>').join('')+'</div>';
+const howL=()=>'<div class="ls">'+UTZ.遊び方.map(([i,t,s])=>'<div class="pn hw"><span class="hx">'+ico(i)+'</span><div><b>'+t+'</b><div class="lg">'+wrp(s)+'</div></div></div>').join('')+'</div>';
 function howTo(){scr('how',bar('settings()',UTZ.設定.遊び方,'dex')+howL())}
 /* ===== 画面 6/12: チーム(編成・キャラ詳細・装備)と育成 ===== */
 function teamHub(){const S=UTX.チーム,Z2=UTZ.チーム;put('teamHub',bar('home()',S.見出し,'team')+'<div class="ls bns">'+bn('team',S.編成,Z2.編成,'team()',{k:'#2c8f78',i:'team',g:tutPh()=='team'&&TUTP.gr,c:'lgB'})+bn('grow',S.育成,Z2.育成,(TUTP?'tutGr();':'')+'growHome()',{k:'#7757b8',i:'xp',g:!!TUTP&&!TUTP.gr,c:'lgB'})+'</div>')}
@@ -2133,8 +2149,8 @@ const chBtn=(t,f,dis)=>btn('w',t,f,{dis});
 /* 絵とアイコンの付いた小さい札(枠・仲間・ナチュリファクトで共通)。o={f:押した時,art:絵の枠,sw:選ばれている,chk:出撃中・装備中,dim:暗くする} */
 const iCard=(nm,sub,o)=>'<button class="ic'+(o.sw?' sw':'')+(o.dim?' dim':'')+(nm?'':' no')+'" onclick="'+o.f+'">'+(o.art||'<span class="art">'+ico('plus')+'</span>')+(o.chk?'<span class="icK">'+ico('ok')+'</span>':'')+'<span class="icN">'+(nm?'<b>'+nm+'</b>':'')+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
 const g4='<div class="g4">';
-const eqRow=f=>'<div class="eqr">'+GACHA.kinds.flatMap(kd=>EQ[kd.k].map((id,j)=>{const o=f(kd.k,j);return '<button class="eq '+kd.k+(o.sw?' sw':'')+(id?'':' no')+'" onclick="'+o.f+'">'+(id?nrArt(id,''):'<span class="art">'+ico('plus')+'</span>')+'<small>'+(id?gItem(id).n:kd.n)+'</small></button>'})).join('')+'</div>';   // 装備枠の並び(通常3+アーキ2)
-const gDesc=id=>{const x=gItem(id),r=gNr(id);return x?'<div class="pn nrD">'+nrArt(id,'a48')+'<div><b>'+x.n+'</b><span class="ch">'+knd(x.k).n+'</span><div class="lg">'+(r?nrD(r):UTX.装備.仮)+'</div></div></div>':''};   // 名前・種類・説明
+const eqRow=f=>'<div class="eqr">'+GACHA.kinds.flatMap(kd=>EQ[kd.k].map((id,j)=>{const o=f(kd.k,j);return '<button class="eq '+kd.k+(o.sw?' sw':'')+(id?'':' no')+'" onclick="'+o.f+'">'+(id?nrArt(id,''):'<span class="art">'+ico('plus')+'</span>')+'<small>'+(id?nmX(gItem(id).n):kd.n)+'</small></button>'})).join('')+'</div>';   // 装備枠の並び(通常3+アーキ2)
+const gDesc=id=>{const x=gItem(id),r=gNr(id);return x?'<div class="pn nrD">'+nrArt(id,'a48')+'<div><b>'+x.n+'</b><span class="ch">'+knd(x.k).n+'</span><div class="lg">'+(r?nrT(r):UTX.装備.仮)+'</div></div></div>':''};   // 名前・種類・説明
 function teamUI(){if(CHI>=0)return charaUI(CHI);const Z2=UTZ.編成,sn=SWAP>=0;
  const slots=[0,1,2,3].map(k=>{const o=SEL[k],c=o!=null?CH[o]:null;return iCard(c?esc(c.n):'',c?'Lv'+grOf(o).lv+starT(c.star||0):Z2.空,{f:'slotTap('+k+')',sw:sn,art:c?chArt(o,''):''})}).join('');
  const grid=CH.map((c,i)=>{const s=SEL.includes(i);return iCard(esc(c.n),'Lv'+grOf(i).lv+starT(c.star||0),{f:'charaTap('+i+')',dim:s,chk:s,art:chArt(i,''),sw:SWAP==i||(tutPh()=='team'&&i==TUTP.b&&SWAP<0)})}).join('');
@@ -2151,7 +2167,7 @@ function charaUI(i){const c=CH[i],Z2=UTZ.編成,a=ASK[i],sk=a&&mk(a.card,i);
 const chCards=i=>{const a=CH[i].cards.map(([id])=>({c:mk(id,i),n:grCnt(i,id)})).filter(x=>x.n>0);return sec('持ちカード',UTX.詳細案内.カード)+(a.length?'<div class="ls">'+a.map(x=>cdR(x.c,{n:x.n,a:' onclick="cdOpenK('+cdKey(x.c)+')"'})).join('')+'</div>':'<div class="lg">なし</div>')};   // キャラ詳細: 持ちカード(遠征のデッキに入る枚数)。タップで詳細
 /* 装備: 下から選んで、枠に付ける */
 function natuOpen(){const own=gItems().filter(x=>OWN[x.id]),sk=NSW&&gItem(NSW).k,Z2=UTZ.装備;
- const grid=own.map(x=>{const e=eqAll().includes(x.id);return iCard(x.n,knd(x.k).n+' ×'+OWN[x.id],{f:'natuTap(\''+x.id+'\')',dim:e,chk:e,sw:NSW==x.id,art:nrArt(x.id,'')})}).join('');
+ const grid=own.map(x=>{const e=eqAll().includes(x.id);return iCard(nmX(x.n),knd(x.k).n+' ×'+OWN[x.id],{f:'natuTap(\''+x.id+'\')',dim:e,chk:e,sw:NSW==x.id,art:nrArt(x.id,'')})}).join('');
  scr('equip',bar('natuBack()',UTX.装備.見出し,'nr')+'<div class="tmT">'+sec(Z2.枠,NSW?'<span class="hl">'+tf(Z2.入替中,{名前:gItem(NSW).n})+'</span>':'')+eqRow((k,j)=>({f:'natuSlot(\''+k+'\','+j+')',sw:sk==k}))+(NSEE?gDesc(NSEE):'<div class="lg" style="margin-top:8px">'+UTX.装備.案内.split('\n').join('<br>')+'</div>')+'</div>'+
   sec(Z2.持ち物)+(own.length?g4+grid+'</div>':emp('nr',UTX.装備.なし)))}
 /* 育成: 仲間を選ぶ */
@@ -2216,7 +2232,7 @@ const cnH=n=>'<span class="cn'+(n.length>10?' nl2':n.length>8?' nl1':nmB(n).spli
 const cdFx=(c,cls,at,in1)=>'<button data-uid="'+c.uid+'" data-lp="'+c.uid+'"'+at+' class="c '+cls+' '+(c.cc||c.k)+(isRa(c)?' ra':'')+'">'+in1+'</button>';
 const cdS=(c,cls,at='',x='')=>cdFx(c,'cS'+cls,at,coB(c)+cnH(c.n)+'<span class="kv">'+kvH(c,2)+'</span>'+x);
 const cdM=(c,cls,at='',x='')=>cdFx(c,'cM'+cls,at,coB(c)+owH(c)+cnH(c.n)+cdArt(c)+'<span class="kv'+(kvL(c).some(v=>String(v[2]).length>3)?' sm1':'')+'">'+kvH(c,4)+'</span><span class="mk">'+enMk(c)+'</span>'+x);
-const cdH=(c,cls,at='')=>cdFx(c,'cH'+cls,at,owH(c)+cdArt(c)+'<span class="g"><span class="cn'+(c.n.length>8?' nl1':'')+'">'+c.n+'</span><span class="kv">'+kvH(c,2)+'</span></span>');
+const cdH=(c,cls,at='')=>cdFx(c,'cH'+cls,at,owH(c)+cdArt(c)+'<span class="g"><span class="cn'+(c.n.length>8?' nl1':'')+'">'+nmX(c.n)+'</span><span class="kv">'+kvH(c,2)+'</span></span>');
 const askBar=()=>PARTY.filter(o=>ASK[o]).map(o=>{const k=ASK[o],n=RUN.ask[o]||0,m=val(k.need),full=n>=m;return '<button class="c skb'+(full?' rdy':'')+'" '+(full?'data-sel="p:'+o+'"':'disabled')+' style="--p:'+n/m*100+'%"><span class="skO">'+ico('skill')+'</span><b>'+k.n+'</b><small>'+(full?UTZ.戦闘.使える:n+'/'+m)+'</small></button>'}).join('');   // アクティブスキル。チャージが満タンの時だけ押せる
 const shufLabel=()=>'<span>全シャッフル'+(SHUF.cost=='en'?'(E1)':SHUF.cost=='end'?'(ターン終了)':'')+'<small>'+(SHUF.cost=='free'&&G.sh==G.turn?UTZ.戦闘.使用済み:tf(UTZ.戦闘.場,{今:fldN(),数:val(CFG.shufN)}))+'</small></span>';
 /* 山札・捨て札の中身。並びは分類の順(引く順番は分からない) */
@@ -2256,13 +2272,13 @@ const ovUI=()=>{const run=CRS&&CRS.tut==null,mid=G.tr||G.tp||G.tq||G.ts?tutRewUI
 const rwSkip=f=>{RSEL=-1;f(-1)};
 const ovIn=o=>{if(!mo()||!o)return;const k=[...o.querySelectorAll('.ovm,.rwT,.rwS,.rwC>*,.rwL>*,.inD,.bx,.gt')];k.forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(22px) scale(.94)'},{opacity:1,transform:'none'}],{duration:ms(300),delay:ms(i*55),easing:'cubic-bezier(.2,1.4,.4,1)',fill:'backwards'}))};
 /* --- 選んだカードの説明の帯と、下の「使う」 --- */
-const cdLine=c=>{const s=cdSplit(c),k=c.en&&c.en.length?s.kw:[];return '<b>'+c.n+'</b> '+s.tx.join('　')+(k.length?'　<em>'+k.join('・')+'</em>':'')};
+const cdLine=c=>{const s=cdSplit(c),k=c.en&&c.en.length?s.kw:[];return '<b>'+c.n+'</b> '+s.tx.map(wrC).join('　')+(k.length?'　<em>'+k.map(x=>'<span class="nb">'+x+'</span>').join('・')+'</em>':'')};
 const tipDef=()=>{if(TUT){const g=UTZ.案内;return G.en<1?g.終:val(CFG.hand)&&G.turn>1?g.ストック:g.選ぶ}return UTZ.戦闘.案内};
 function tipUp(){const t=$i('tipC'),m=$i('gmsg');if(!t||!m)return;const c=SEL2&&selC(),pk=PEEK&&byUid(PEEK);
  t.className=(c||pk?'on':'');if(c||pk){m.hidden=true;t.innerHTML=cdLine(c||pk);t.classList.toggle('lng',t.textContent.length>44)}else{m.hidden=!m.textContent;t.innerHTML=m.textContent?'':'<span class="df">'+tipDef()+'</span>'}}
 let PEEK=null;   // 上の段のカードを押した時、説明だけを帯に出す
 const useSel=()=>{if(SEL2)playSel(null)},unSel=()=>{SEL2=null;applySel()};
-const tgBtn=()=>alive().map(e=>'<button class="tgB" data-en="'+e.uid+'" style="--k:'+hue(e.id)+'"><i>'+mono(e.n)+'</i><span><b>'+e.n+'</b><small>'+(e.gim?UTX.ギミック.印:'HP '+e.hp)+'</small></span></button>').join('');
+const tgBtn=()=>alive().map(e=>'<button class="tgB" data-en="'+e.uid+'" style="--k:'+hue(e.id)+'"><i>'+mono(e.n)+'</i><span><b>'+nmX(e.n)+'</b><small>'+(e.gim?UTX.ギミック.印:'HP '+e.hp)+'</small></span></button>').join('');
 function actUp(){const a=$i('act');if(!a)return;const W=UTZ.戦闘,c=SEL2&&selC();a.className='n'+Math.min(5,alive().length);
  if(TP&&TP.mode=='enemy'){a.hidden=false;a.innerHTML='<button class="b g x1" onclick="tpCancel()" aria-label="'+W.やめる+'">'+ico('x')+'</button>'+tgBtn();return}
  if(TP||!c||busy||G.over){a.hidden=true;a.innerHTML='';return}
@@ -2285,7 +2301,7 @@ function tpShow(msg){tpHide();const b=eId('div','tpBar');b.textContent=(PLAYING&
  applySel();tpMark()}
 function tpHide(){['tpBar','tpPeek','tpSkip'].forEach(id=>{const o=$i(id);if(o)o.remove()});setHover(null)}
 /* --- 拡大表示 / 2枚から選ぶ --- */
-const cdBig=(c,o={})=>withP(()=>{const s=cdSplit(c);return '<div class="c cL cB '+(c.cc||c.k)+(isRa(c)?' ra':'')+'">'+(o.nc?'':coB(c))+'<div class="cn'+(c.n.length>8?' ln1':'')+'"><span>'+c.n+'</span></div>'+owH(c)+cdArt(c)+'<div class="kv">'+kvH(c)+'</div><div class="tx">'+s.tx.map(t=>'<i>'+t+'</i>').join('')+'</div>'+(s.kw.length?'<div class="kw">'+s.kw.map(k=>'<span>'+k+'</span>').join('')+'</div>':'')+'</div>'});
+const cdBig=(c,o={})=>withP(()=>{const s=cdSplit(c);return '<div class="c cL cB '+(c.cc||c.k)+(isRa(c)?' ra':'')+'">'+(o.nc?'':coB(c))+'<div class="cn'+(c.n.length>8?' ln1':'')+'"><span>'+c.n+'</span></div>'+owH(c)+cdArt(c)+'<div class="kv">'+kvH(c)+'</div><div class="tx">'+s.tx.map(t=>'<i>'+wrC(t)+'</i>').join('')+'</div>'+(s.kw.length?'<div class="kw">'+s.kw.map(k=>'<span>'+k+'</span>').join('')+'</div>':'')+'</div>'});
 function bigShow(c,canc){bigHide();XC[c.uid]=c;const o=eId('div','ovBig','ovbk');o.dataset.close=1;
  o.innerHTML='<div class="ocard" data-lp="'+c.uid+'">'+cdBig(c,{nc:1})+'</div><div class="orow">'+btn('w',UTX.詳細案内?'詳細':'',"cdOpen(byUid('"+c.uid+"'))",{i:'info'})+(canc?btn('r','使用をやめる','bigHide();tpCancel()'):'')+'</div>';
  document.body.append(o);OV={kind:'big'}}
@@ -2333,12 +2349,12 @@ const rwGo=f=>{const i=RSEL;RSEL=-1;f(i)};
 const rwPick=(t,sub,cards,take,skip,wide)=>'<div class="rwT">'+t+'</div>'+(sub?'<div class="lg">'+sub+'</div>':'')+'<div class="'+(wide?'rwL':'rwC n'+cards.length)+'">'+cards.map((f,i)=>f(' onclick="rwSel('+i+')"',RSEL==i?'on':RSEL>=0?'off':'')).join('')+'</div>';
 const rwFoot=(take,skip,home)=>'<div class="ovF">'+(skip?btn('g',UTZ.報酬.取らない,skip,{s:'flex:1'}):'')+(take?btn('y',UTZ.報酬.もらう,'rwGo('+take+')',{dis:RSEL<0,s:'flex:1.6'}):'')+(home||'')+'</div>';
 const rwCard=(c,n)=>(a,cls)=>cdL(c,{t:'button',a:cdA(c)+a,n,cls});
-const rwNr=(id)=>(a,cls)=>{const r=gNr(id);return '<button class="fd rwN '+cls+'" style="--c:'+hue(id)+'"'+a+'>'+nrArt(id,'a64')+'<span class="g"><span class="n1">'+r.n+'</span><span class="lg">'+nrD(r)+'</span></span></button>'};
+const rwNr=(id)=>(a,cls)=>{const r=gNr(id);return '<button class="fd rwN '+cls+'" style="--c:'+hue(id)+'"'+a+'>'+nrArt(id,'a64')+'<span class="g"><span class="n1">'+r.n+'</span><span class="lg">'+nrT(r)+'</span></span></button>'};
 /* 追加の3択・店・イベントで共通の中身: ナチュリファクト nr / 強化 up / イースト菌 fr */
 /* 店で強化を買って、元のカードがデッキに1枚も残っていない時(売り切れの札)は、強化後のカードの持ち主で文を作る(元の版は、ここで描き直しに失敗していた) */
 const upIn=x=>x.t!='up'||CRS.deck.some(c=>c.id==x.id);
 const upTx=x=>{if(upIn(x))return clUp(x.id);const c=CRS.deck.find(q=>q.id==T[x.id].up);return c?withN(()=>fxHome(mk(c.id,c.o))):''};
-const r2txt=x=>x.t=='nr'?'<b>'+gNr(x.id).n+'</b><br>'+nrD(gNr(x.id)):x.t=='up'?'<b>強化</b><br>'+T[x.id].n+'×'+x.k+' → '+T[T[x.id].up].n+'×'+x.k+'<div class="lg">'+upTx(x)+'</div>':'<b>'+FR.k[x.k].n+'</b><br>'+frD(x.k);
+const r2txt=x=>x.t=='nr'?'<b>'+gNr(x.id).n+'</b><br>'+nrT(gNr(x.id)):x.t=='up'?'<b>強化</b><br>'+'<span class="nb">'+T[x.id].n+'×'+x.k+'</span> <span class="nb">→ '+T[T[x.id].up].n+'×'+x.k+'</span><div class="lg">'+wrp(upTx(x))+'</div>':'<b>'+FR.k[x.k].n+'</b><br>'+frD(x.k);
 const FRI={hp:['hp','gd'],atk:['atk','at'],def:['blk','bl'],xp:['xp','xp']};
 const r2art=(x,c)=>x.t=='nr'?nrArt(x.id,c):x.t=='up'?art('card',T[x.id].up,{c,i:'forge',k:'#3f9a55'}):art('fr',x.k,{c,i:'fr',k:'var(--'+FRI[x.k][1]+')'});
 const r2row=(x,a,cls='',r='')=>'<button class="fd rwN '+cls+'" style="--c:'+(x.t=='nr'?hue(x.id):x.t=='up'?'#4fae74':'#c9a04a')+'"'+(upIn(x)?r2cd(x):'')+a+'>'+r2art(x,'a64')+'<span class="g rx">'+r2txt(x)+'</span>'+r+'</button>';
@@ -2350,9 +2366,9 @@ const indDet=d=>'<div class="inD">'+enArt(d.id,'a64')+'<div class="g"><div class
 const inRow=(d,f,x='')=>'<button class="fd" style="--c:'+hue(d.id)+'" onclick="'+f+'">'+enArt(d.id,'a48')+'<span class="g"><span class="n1">'+indN(d)+'</span>'+(x?'<span class="lg">'+x+'</span>':'')+'</span>'+ico('chev')+'</button>';
 /* スカウト画面: カード・ナチュリファクトの選択が終わったあとに出る(G.scv=画面の状態)。一覧 → 詳細(入れる/入れ替える/外す/入れない)。入れ替えは、外す個体を選ぶ画面を挟む */
 const scoutScr=()=>{const v=G.scv,b=CRS.box=CRS.box||[],n=val(SCOUT.box),R=UTZ.報酬,h='<div class="rwT">'+R.スカウト+'</div>',L="scGo({t:'list'})",F=x=>'<div class="ovF">'+x+'</div>',st=d=>'HP'+sg(d.up.hp)+' 攻'+sg(d.up.atk)+' 防'+sg(d.up.def);
- if(v.t=='go')return '<div class="rwT">'+tf(R.層,{層:CRS.ex.L})+'</div><div class="lg">'+R.層文+'</div><div class="rwS"><span><small>'+R.ボックス+'</small>'+b.length+'/'+n+'</span><span class="co1"><small>'+R.養貨+'</small>'+CRS.coin+'</span><span class="xp1"><small>'+R.XP+'</small>'+(CRS.xp||0)+'</span></div>'+F(btn('w',R.帰還,'courseFin()',{s:'flex:1'})+btn('y',tf(R.進む,{層:CRS.ex.L+1}),'exNext()',{s:'flex:1.4'}));
+ if(v.t=='go')return '<div class="rwT">'+tf(R.層,{層:CRS.ex.L})+'</div><div class="lg">'+wrp(R.層文)+'</div><div class="rwS"><span><small>'+R.ボックス+'</small>'+b.length+'/'+n+'</span><span class="co1"><small>'+R.養貨+'</small>'+CRS.coin+'</span><span class="xp1"><small>'+R.XP+'</small>'+(CRS.xp||0)+'</span></div>'+F(btn('w',R.帰還,'courseFin()',{s:'flex:1'})+btn('y',tf(R.進む,{層:CRS.ex.L+1}),'exNext()',{s:'flex:1.4'}));
  if(v.t=='det'){const d=v.src=='b'?b[v.i]:G.sct[v.i];return h+indDet(d)+F(v.src=='b'?btn('g',UTZ.戻る,L,{s:'flex:1'})+btn('r',R.外す,'scOut('+v.i+')',{s:'flex:1.6'}):btn('g',R.入れない,L,{s:'flex:1'})+(b.length>=n?btn('y',R.入替,"scGo({t:'swap',i:"+v.i+"})",{s:'flex:1.6'}):btn('y',R.入れる,'scAdd('+v.i+')',{s:'flex:1.6'})))}
- if(v.t=='swap')return h+'<div class="lg">'+R.外す個体+'('+R.新しい+': '+indTxt(G.sct[v.i])+')</div><div class="ls rwL">'+b.map((d,j)=>inRow(d,'scSwap('+j+')',st(d))).join('')+'</div>'+F(btn('g',R.やめる,"scGo({t:'det',src:'c',i:"+v.i+"})",{s:'flex:1'}));
+ if(v.t=='swap')return h+'<div class="fd nwI" style="--c:'+hue(G.sct[v.i].id)+'">'+enArt(G.sct[v.i].id,'a48')+'<span class="g"><small>'+R.新しい+'</small><span class="n1">'+indN(G.sct[v.i])+'</span><span class="lg">'+st(G.sct[v.i])+'</span></span></div><div class="lg swT">'+R.外す個体+'</div><div class="ls rwL">'+b.map((d,j)=>inRow(d,'scSwap('+j+')',st(d))).join('')+'</div>'+F(btn('g',R.やめる,"scGo({t:'det',src:'c',i:"+v.i+"})",{s:'flex:1'}));
  const c=G.sct.map((d,i)=>b.includes(d)?'':inRow(d,"scGo({t:'det',src:'c',i:"+i+"})")).join('');
  return h+'<div class="bxT"><b>'+R.ボックス+' '+b.length+'/'+n+'</b></div><div class="bx">'+Array.from({length:n},(_,j)=>{const d=b[j];return d?'<button class="ic" onclick="scGo({t:\'det\',src:\'b\',i:'+j+'})">'+enArt(d.id,'')+'<span class="icN"><b>'+d.n+'</b><small>'+starT(d.star)+'</small></span></button>':'<span class="ic no"><span class="art">'+ico('plus')+'</span><span class="icN"><small>'+R.空き+'</small></span></span>'}).join('')+'</div>'+(c?'<div class="bxT"><b>'+R.倒した+'</b></div><div class="ls rwL">'+c+'</div>':'')+F(btn('y',R.終える,'scDone()',{s:'flex:1'}))};
 /* チュートリアルの報酬: カード3択 G.tp / ナチュリファクト3択 G.tq / スカウト G.ts / 必ずもらうカード G.tr */
@@ -2371,7 +2387,7 @@ const upAsk=(q,go)=>{const U=UTX.強化確認,n=mk(T[q.c.id].up,q.c.o),bd=c=>cl(
  const co=val(n.co)!=val(q.c.co)?'<span class="co dn" aria-label="'+val(n.co)+'E"><b class="good">'+val(n.co)+'E</b></span>':'';
  ovAsk('ovUp',tf(U.見出し,{名前:q.c.n,枚:q.x.k}),'<div class="orow">'+bigCd(q.c)+'<span class="oar">'+ico('next')+'</span>'+bigCd(n,{tx,co,cls:'upd'})+'</div>',[[U.やめる],[U.する,go]])};
 const rmAsk=(q,go,cost)=>{const U=UTX.除去確認;ovAsk('ovRm',tf(U.見出し,{名前:q.c.n}),'<div class="orow">'+bigCd(q.c)+'</div>'+(cost?'<div class="opr">'+ico('coin')+tf(U.値段,{数:cost})+'</div>':''),[[U.やめる],[U.する,go]])};
-const nrShow=r=>ovAsk('ovGot',UTX.入手.見出し,'<div class="gotN">'+nrArt(r.id,'')+'<b>'+r.n+'</b><div>'+nrD(r)+'</div></div>',[[UTX.入手.閉じる]]);   // ランダムに手に入れたナチュリファクトを、大きな窓で見せる(どこからでも呼べる)
+const nrShow=r=>ovAsk('ovGot',UTX.入手.見出し,'<div class="gotN">'+nrArt(r.id,'')+'<b>'+r.n+'</b><div>'+nrT(r)+'</div></div>',[[UTX.入手.閉じる]]);   // ランダムに手に入れたナチュリファクトを、大きな窓で見せる(どこからでも呼べる)
 /* 休憩所: 回復か、カードの強化を1つ選ぶ */
 const restUI=pk=>{const U=UTX.休憩所,L=upList(),bt=(f,i,k,t,x='')=>'<button class="bn sp1" style="--k:'+k+'"'+x+' onclick="'+f+'">'+art('banner',i,{c:'fill',i,k})+'<span class="bnT">'+t.replace('<b>','<b class="dl">').replace('<br>','<small>')+'</small></span></button>';
  if(pk)return panel(stk(U.選ぶ,'restUI()','','forge')+cdGrid(upCards(),'restPick')+foot('restUI()'),'restPick');
@@ -2384,7 +2400,7 @@ const evUI=()=>{const e=CRS.ev||(CRS.ev=evNew()),R=EVT[e.id],U=UTX.イベント;
  if(e.done)h+='<div class="scW">'+sc+'<div class="pn evT">'+e.done.map(t=>'<div class="evD">'+ico('ok')+'<div>'+t+'</div></div>').join('')+'</div></div>'+foot('',btn('y',U.進む,'evOut()',{i:'next',s:'flex:1'}));
  else if(e.pick){const p=e.pick;h+=sec(p.t)+(p.hint?'<div class="lg">'+UTX.詳細案内.長押し+'</div>':'')+(p.grid?cdGrid(p.list,'CRS.ev.pick.on'):p.hint?'<div class="dg">'+p.list.map((x,i)=>{const c=CDK.get(+(/data-cdk="(\d+)"/.exec(x.a||'')||[])[1]),n=+(/×(\d+)$/.exec(x.h)||[])[1];return cdL(c,{t:'button',a:x.a+' onclick="CRS.ev.pick.on('+i+')"',n})}).join('')+'</div>':'<div class="ls">'+p.list.map((x,i)=>'<button class="fd rwN" style="--c:#c9a04a"'+(x.a||'')+' onclick="CRS.ev.pick.on('+i+')"><span class="hx">'+ico('fr')+'</span><span class="g rx">'+x.h+'</span></button>').join('')+'</div>')+
    (p.skip?foot('',btn('g',U.取らない,'CRS.ev.pick.skip()',{s:'flex:1'})):foot('CRS.ev.pick=null;evUI()'))}
- else h+='<div class="scW">'+sc+'<div class="pn evT">'+R.tx+'</div><div class="ls evL">'+R.op.map((o,i)=>{const f=EVFX[o.fx]||{},ok=!f.can||f.can(e,o),L=tf(o.n,f.txt?f.txt(e,o):{}).split('\n');const I=EVI[o.fx]||(o.fx?['info','--mn']:['next','--tx2']);return evOp('evGo('+i+')','<i class="evI" style="--k:var('+I[1]+')">'+ico(I[0])+'</i><span><b>'+L[0]+'</b>'+L.slice(1).map(t=>'<small>'+t+'</small>').join('')+(ok?'':'<small class="ng">'+o.ng+'</small>')+'</span>','',!ok)}).join('')+'</div></div>';
+ else h+='<div class="scW">'+sc+'<div class="pn evT">'+wrp(R.tx)+'</div><div class="ls evL">'+R.op.map((o,i)=>{const f=EVFX[o.fx]||{},ok=!f.can||f.can(e,o),L=tf(o.n,f.txt?f.txt(e,o):{}).split('\n');const I=EVI[o.fx]||(o.fx?['info','--mn']:['next','--tx2']);return evOp('evGo('+i+')','<i class="evI" style="--k:var('+I[1]+')">'+ico(I[0])+'</i><span><b>'+wrp(L[0])+'</b>'+L.slice(1).map(t=>'<small>'+wrp(t)+'</small>').join('')+(ok?'':'<small class="ng">'+o.ng+'</small>')+'</span>','',!ok)}).join('')+'</div></div>';
  panel(h,e.done?'evDone':e.pick?'evPick':'ev')};
 /* ボタマーチャ: 商品を押すと、下に説明と「買う」が出る */
 const shPr=(x,c)=>x.sold?'<span class="prc sld">'+UTZ.店.売切+'</span>':'<span class="prc'+(CRS.coin<c?' ng':'')+'">'+ico('coin')+'<b>'+c+'</b></span>';
@@ -2398,7 +2414,7 @@ const shopAsk=i=>{const x=CRS.shop[i];if(!x||x.sold||CRS.coin<x.price)return;con
 /* ガチャ: 上=ジェムと結果、中=持っているもの・提供割合、下=1回 / 10連 */
 let GRX=null;   // 直前に見せた結果(新しい結果の時だけ、めくる動きを付ける)
 function gachaUI(){const c1=val(GEM.one),c10=val(GEM.ten),Z2=UTZ.ガチャ,G1=UTX.ガチャ,op=(x,at)=>GSEE&&GSEE[0]==x.id&&GSEE[1]==at,neu=GRES&&GRES!==GRX,
-  cell=(x,at,b)=>'<button class="gcC'+(op(x,at)?' on':'')+(x.k=='arch'?' arch':'')+'" onclick="gSee(\''+x.id+'\',\''+at+'\')">'+nrArt(x.id,'')+'<span>'+x.n+'</span>'+b+'</button>',
+  cell=(x,at,b)=>'<button class="gcC'+(op(x,at)?' on':'')+(x.k=='arch'?' arch':'')+'" onclick="gSee(\''+x.id+'\',\''+at+'\')">'+nrArt(x.id,'')+'<span>'+nmX(x.n)+'</span>'+b+'</button>',
   grid=(L,at,b,w)=>{const j=L.findIndex((x,i)=>op(x,typeof at=='function'?at(i):at));const cl1=L.map((x,i)=>cell(x,typeof at=='function'?at(i):at,b(x,i)));if(j>=0)cl1.splice(Math.min(L.length,(Math.floor(j/w)+1)*w),0,'<div class="gcS">'+gDesc(L[j].id)+'</div>');return '<div class="gcG">'+cl1.join('')+'</div>'};   // w=1行の数。説明は、押した物のある行のすぐ下に出す
  const own=gItems().filter(x=>OWN[x.id]),tw=GACHA.kinds.reduce((s,z)=>s+val(z.w),0),pr=(n,c)=>btn('y',n==1?Z2.回:Z2.連,'gachaRoll('+n+')',{i:'gem',dis:GEM.n<c,s:'flex:1',sub:'ジェム '+c});
  scr('gacha',bar('home()','ナチュリファクトガチャ'.replace('ナチュリファクト',''),'gacha',pl('gem',GEM.n,'gm','ジェム'),pr(1,c1)+pr(10,c10))+
@@ -2414,7 +2430,7 @@ const dexUnk=n=>dexBox('<b>'+tf(DX().不明,{番号:n})+'</b>',false,'<span clas
 const dexEnemyRow=(id,n)=>{const r=DEX.enemy[id];if(!r)return dexUnk(n);const E=ENEMY[id],X=DX();
  return dexBox('<b>'+dexNm(n,E.n)+'</b>'+(E.gim?'<div>'+X.ギミック+'</div><div class="lg">'+E.face+'</div>':'<div class="lg">'+tf(X.ステータス,{HP:E.hp,攻撃力:E.atk,防御力:E.def})+'</div><div>'+tf(X.行動,{行動:E.acts.map(a=>a.n).join(X.区切り)})+'</div>'+Object.values(E.modes||{}).map(m=>'<div class="lg">'+tf(X.モード,{名前:m.n,説明:m.txt})+'</div>').join(''))+((E.tr||[]).length?'<div>'+tf(X.特性,{特性:E.tr.map(t=>ETR[t[0]].n).join(X.区切り)})+'</div>':'')+'<div class="lg">'+tf(X.回数敵,{出会った:r.n.seen||0,倒した:r.n.kill||0})+'</div>',true,enArt(id,'a64'))};
 const dexNrRow=(id,n)=>{const r=DEX.nr[id];if(!r)return dexUnk(n);const x=gNr(id);
- return dexBox('<b>'+dexNm(n,x.n)+'</b><div>'+nrD(x)+'</div><div class="lg">'+tf(DX().入手回数,{数:r.n.got||0})+'</div>',true,nrArt(id,'a64'))};
+ return dexBox('<b>'+dexNm(n,x.n)+'</b><div>'+nrT(x)+'</div><div class="lg">'+tf(DX().入手回数,{数:r.n.got||0})+'</div>',true,nrArt(id,'a64'))};
 const dexAllyRow=(i,n)=>{if(!dexAllyHas(i))return dexUnk(n);const s=SPECIES[i],X=DX();
  return dexBox('<b>'+dexNm(n,esc(s.n))+'</b><div class="lg">'+tf(X.ステータス,{HP:val(s.hp),攻撃力:val(s.atk),防御力:val(s.def)})+'</div><div>'+tf(X.持ちカード,{カード:s.cards.filter(c=>val(c[1])>0).map(c=>tf(X.カード枚数,{名前:T[c[0]].n,数:val(c[1])})).join(X.区切り)})+'</div>',true,art('chara',i,{c:'a64',m:mono(s.n),k:PAL[i%PAL.length]}))};
 const dexCardRow=(id,n)=>{const r=DEX.card[id];if(!r)return dexUnk(n);const c=mk(id,0),k=cdReg(c);
@@ -2432,7 +2448,7 @@ const uiBuff=()=>{if(!inBt())return '<div class="lg">戦闘中に表示されま
 const RESI={養貨:['coin','co'],遠征XP:['xp','xp'],ボックス:['box',''],育成XP:['xp','xp'],ジェム:['gem','gm']};
 const uiRes=()=>'<div class="stR">'+RES.map(r=>({n:r.n,v:r.v()})).filter(r=>r.v!=null).map(r=>{const q=RESI[r.n]||['item',''];return '<div>'+'<i'+(q[1]?' style="color:var(--'+q[1]+')"':'')+'>'+ico(q[0])+'</i><small>'+r.n+'</small> <b>'+r.v+'</b></div>'}).join('')+'</div><div class="lg">素材: なし(準備中)</div>';
 const uiFr=()=>'<div class="pn">'+(CRS&&frTxt()?ico('fr')+' '+frTxt():'<span class="lg">なし</span>')+'</div>';
-const uiNR=()=>(nh()&&(nh().nr||[]).length?'<div class="ls">'+nh().nr.map(id=>{const r=gNr(id),a=nrLeft(r);return '<div class="dxR">'+nrArt(id,'a48')+'<div class="g"><b>'+r.n+'</b>'+(a.length?' <span class="ch">'+a.join(' ')+'</span>':'')+'<div>'+nrD(r)+'</div></div></div>'}).join('')+'</div>':'<div class="lg">なし</div>')+uiPlays();   // あと〇=累計系の残り回数
+const uiNR=()=>(nh()&&(nh().nr||[]).length?'<div class="ls">'+nh().nr.map(id=>{const r=gNr(id),a=nrLeft(r);return '<div class="dxR">'+nrArt(id,'a48')+'<div class="g"><b>'+r.n+'</b>'+(a.length?' <span class="ch">'+a.join(' ')+'</span>':'')+'<div>'+nrT(r)+'</div></div></div>'}).join('')+'</div>':'<div class="lg">なし</div>')+uiPlays();   // あと〇=累計系の残り回数
 const uiPlays=()=>nh()?'<div class="chs" style="margin-top:9px">'+Object.keys(CAT_CC).map(k=>'<span class="ch pcc '+CAT_CC[k]+'">'+tf(UTX.NR.回数,{分類:k,数:(nh().plays||{})[k]||0})+'</span>').join('')+'</div>':'';   // 分類ごとのプレイ回数(この遠征。ストックは含まない)
 const uiDeck=()=>{const d=deckCards();return '<div class="lg">合計 '+d.length+'枚'+(inBt()?'(山札 '+dkTxt()+' / 捨て札 '+Z.disc.length+')':'')+'　カード名をタップで詳細</div>'+[...PARTY,...(d.some(c=>c.o==null)?[null]:[])].map(o=>{const m={};let n=0;d.filter(c=>o==null?c.o==null:c.o===o).forEach(c=>{n++;(m[c.n]=m[c.n]||{c,n:0}).n++});
   return '<div class="pn dkP"><div class="dkH">'+(o==null?'':chArt(o,''))+'<b>'+(o==null?'その他':esc(CH[o].n))+'</b><small>'+n+'枚</small></div><div class="pcs">'+(Object.values(m).map(x=>'<button class="pc '+(x.c.cc||x.c.k)+'" onclick="cdOpen('+cdReg(x.c)+')"><i>'+(x.c.allE?'ALL':val(x.c.co))+'</i>'+x.c.n+'×'+x.n+'</button>').join('')||'<span class="lg">なし</span>')+'</div></div>'}).join('')};
@@ -2470,7 +2486,7 @@ const dvI=(t,h)=>sec(t)+h;
 function dev(){scr('dev',bar('settings()','開発専用','dev')+'<div class="ls dv2">'+dB('カード一覧','devCards()')+dB('キャラ一覧','devChars()')+dB('育成(XP・設定)','devGr()')+dB('ジェム','devGem()')+'</div>'+dvI('演出の速さ',spSeg().replace(/setSp\('(\w+)'\)/g,"setSp('$1');dev()"))+dvI('遠征の開始層','<div class="lg">2・3層からは、初期デッキ・HP満タン・養貨0で始まる</div>'+seg([1,2,3].map(n=>[n,n+'層']),EXSL,n=>'EXSL='+n+';dev()'))+dvI('レーン数(枠 '+val(CFG.cols)*val(CFG.rows)+')',seg([3,4,5].map(n=>[n,n+'レーン']),val(CFG.cols),n=>'CFG.cols.b='+n+';dev()'))+dvI('スタミナ(毎ターン): <b id="enV">'+val(CFG.en)+'</b>','<input type="range" min="1" max="15" value="'+val(CFG.en)+'" oninput="CFG.en.b=+this.value;document.getElementById(\'enV\').textContent=this.value">')+devShuf()+'<div class="lg" style="margin-top:12px">編成: '+PARTY.map(i=>esc(CH[i].n)).join('・')+'</div>')}
 function devShuf(){const sg2=(t,k,o)=>dvI(t,seg(o,SHUF[k],v=>'SHUF.'+k+'=\''+v+'\';dev()'));
  return sg2('シャッフル方式','mode',[['btn','全シャッフル(ボタン)'],['old','現行']])+(SHUF.mode=='btn'?sg2('押すコスト','cost',[['free','無料(1ターン1回)'],['en','E1'],['end','ターン終了']])+dvI('押せる条件: フィールドが <b id="spV">'+val(CFG.shufN)+'</b>枚以下','<input type="range" min="0" max="15" step="1" value="'+val(CFG.shufN)+'" oninput="CFG.shufN.b=+this.value;document.getElementById(\'spV\').textContent=this.value">'):'')}
-const dvC=(t,n,f,x='')=>'<button class="dvC '+(t.cc||t.k)+'"'+x+' onclick="'+f+'"><b>'+t.n+'</b><small>'+n+'</small></button>';
+const dvC=(t,n,f,x='')=>'<button class="dvC '+(t.cc||t.k)+'"'+x+' onclick="'+f+'"><b>'+nmX(t.n)+'</b><small>'+n+'</small></button>';
 function devCards(){const ids=devIds();scr('devCards',bar('dev()','カード一覧','card','<span class="pl">'+ids.length+'種</span>')+'<div class="dvG">'+ids.map(id=>dvC(T[id],'コスト'+(T[id].allE?'ALL':T[id].co),'devCard(\''+id+'\')')).join('')+'</div>')}
 function devCard(id,v){v=v||'face';const t=T[id],ok=!!t.ops;   // カード一覧→カードをタップ: まずカード面を拡大。上の切り替えで詳細
  const info='<div class="pn" style="margin-top:16px">コスト: '+(t.allE?'ALL':t.co)+'<br>ラベル・付与: '+lbl(t)+'<br>使用条件: '+(t.req?NEED[t.req].msg:'なし')+'</div>';
