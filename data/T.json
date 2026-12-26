@@ -461,19 +461,17 @@
  "focus": {
   "n": "盟約",
   "k": "sm",
-  "noRew": 1,
   "lab": [
-   "コモン",
-   "試作",
-   "プラズマ火炎"
+   "コモン"
   ],
   "co": 1,
-  "pw": [],
+  "pw": [
+   130
+  ],
   "ops": [
    [
     "nx",
-    "focus",
-    1
+    "focus"
    ]
   ],
   "up": "focusP",
@@ -1488,6 +1486,235 @@
   "cat": "オフェンス",
   "cc": "cOff"
  },
+ "beast": {
+  "n": "ビーストバースト",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "a",
+  "pw": [
+   220
+  ],
+  "ops": [
+   [
+    "hpCost",
+    1.5
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "up": "beastP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "roar": {
+  "n": "魂吼",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "pw": [],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "lv",
+    "down",
+    4,
+    1,
+    "敵"
+   ]
+  ],
+  "up": "roarP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "sutemi": {
+  "n": "捨て身の構え",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "b",
+  "pw": [
+   400
+  ],
+  "ops": [
+   [
+    "hpCost",
+    3
+   ],
+   [
+    "block"
+   ]
+  ],
+  "up": "sutemiP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "weight": {
+  "n": "ウエイトショット",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   100
+  ],
+  "ops": [
+   [
+    "cntPw",
+    100,
+    5
+   ],
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "weightP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "hunt": {
+  "n": "狩りの執念",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "pw": [],
+  "ops": [
+   [
+    "laneCut"
+   ]
+  ],
+  "up": "huntP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "closeIn": {
+  "n": "懐へ",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "lv",
+    "up",
+    4,
+    2
+   ],
+   [
+    "lv",
+    "ddown",
+    4,
+    2,
+    "パーティ"
+   ]
+  ],
+  "up": "closeInP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "bite": {
+  "n": "噛みつき",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   150
+  ],
+  "req": "lock",
+  "lock": 1,
+  "ops": [
+   [
+    "lockTg"
+   ],
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "biteP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "stormWind": {
+  "n": "雷風",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 6,
+  "t": "a",
+  "pw": [
+   220
+  ],
+  "ops": [
+   [
+    "coBy",
+    "オフェンス"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "up": "stormWindP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "discharge": {
+  "n": "自然放電",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "t": "a",
+  "pw": [
+   130
+  ],
+  "en": [
+   "noPlay",
+   "noStock"
+  ],
+  "ops": [
+   [
+    "onSlide"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "up": "dischargeP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
  "biri": {
   "n": "ビリビリ",
   "k": "jk",
@@ -1968,22 +2195,21 @@
  "focusP": {
   "n": "盟約＋",
   "k": "sm",
-  "noRew": 1,
   "lab": [
-   "コモン",
-   "試作",
-   "プラズマ火炎"
+   "コモン"
   ],
-  "co": 0,
-  "pw": [],
+  "co": 1,
+  "pw": [
+   200
+  ],
   "ops": [
    [
     "nx",
-    "focus",
-    1
+    "focus"
    ]
   ],
   "upOf": "focus",
+  "noRew": 1,
   "cat": "アビリティ",
   "cc": "cAbi"
  },
@@ -2932,6 +3158,244 @@
    ]
   ],
   "upOf": "fall",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "beastP": {
+  "n": "ビーストバースト＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "a",
+  "pw": [
+   600
+  ],
+  "ops": [
+   [
+    "hpCost",
+    4
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "upOf": "beast",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "roarP": {
+  "n": "魂吼＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "pw": [],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "lv",
+    "down",
+    5,
+    1,
+    "敵"
+   ]
+  ],
+  "upOf": "roar",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "sutemiP": {
+  "n": "捨て身の構え＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "b",
+  "pw": [
+   500
+  ],
+  "ops": [
+   [
+    "hpCost",
+    4
+   ],
+   [
+    "block"
+   ]
+  ],
+  "upOf": "sutemi",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "weightP": {
+  "n": "ウエイトショット＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   100
+  ],
+  "ops": [
+   [
+    "cntPw",
+    100,
+    7
+   ],
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "weight",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "huntP": {
+  "n": "狩りの執念＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "laneCut"
+   ]
+  ],
+  "upOf": "hunt",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "closeInP": {
+  "n": "懐へ＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "lv",
+    "up",
+    6,
+    2
+   ],
+   [
+    "lv",
+    "ddown",
+    6,
+    2,
+    "パーティ"
+   ]
+  ],
+  "upOf": "closeIn",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "biteP": {
+  "n": "噛みつき＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   225
+  ],
+  "req": "lock",
+  "lock": 1,
+  "ops": [
+   [
+    "lockTg"
+   ],
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "bite",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "stormWindP": {
+  "n": "雷風＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 8,
+  "t": "a",
+  "pw": [
+   400
+  ],
+  "ops": [
+   [
+    "coBy",
+    "オフェンス"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "upOf": "stormWind",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "dischargeP": {
+  "n": "自然放電＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "t": "a",
+  "pw": [
+   195
+  ],
+  "en": [
+   "noPlay",
+   "noStock"
+  ],
+  "ops": [
+   [
+    "onSlide"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "upOf": "discharge",
   "noRew": 1,
   "cat": "オフェンス",
   "cc": "cOff"

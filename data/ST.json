@@ -40,9 +40,6 @@
   ]
  },
  "nx": {
-  "stack": "none",
-  "end": [
-   "turnEnd"
-  ]
+  "stack": "none"
  }
 }

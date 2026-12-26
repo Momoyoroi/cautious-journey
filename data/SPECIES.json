@@ -9,7 +9,14 @@
    "rend",
    "raid",
    "taunt",
-   "flameEdge"
+   "flameEdge",
+   "focus",
+   "beast",
+   "roar",
+   "sutemi",
+   "weight",
+   "hunt",
+   "closeIn"
   ],
   "minus": [],
   "blv": {},
@@ -57,7 +64,10 @@
   ],
   "rank": 1,
   "plus": [
-   "thunderUp"
+   "thunderUp",
+   "bite",
+   "stormWind",
+   "discharge"
   ],
   "minus": [],
   "blv": {},
