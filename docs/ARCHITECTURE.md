@@ -115,7 +115,7 @@
 | `tools/export_data.js` | `node tools/export_data.js` | 表を `data/*.json` に書き出す |
 | `tools/sync2.js` | `node tools/sync2.js`（`--check` で確かめるだけ） | `index.html` の表とルールを `index2.html` と `index3.html` に写す |
 | `tools/test.js` | `node tools/test.js index3.html`（または `index2.html`） | 同じ回帰テストを、作り直した版で走らせる |
-| `tools/ui3.js` | `node tools/ui3.js` / `node tools/ui3.js shots 保存先 844x390 戦闘` | `index3.html` の全画面を8つの大きさで開き、はみ出し・重なりと、つまむ操作を調べる / 画像を保存する |
+| `tools/ui3.js` | `node tools/ui3.js` / `node tools/ui3.js shots 保存先 844x390 戦闘` | `index3.html` の全画面を9つの大きさで開き、はみ出し・重なりと、つまむ操作を調べる / 画像を保存する |
 | `tools/ui2.js` | `node tools/ui2.js` / `node tools/ui2.js shots 保存先 390x844` | `index2.html` の全画面を7つの大きさで開いて、エラー・はみ出し・スクロールを探す / 全画面の画像を保存する |
 | `tools/parity.js` | `node tools/parity.js`（`index2.html`・`始めの種 種の数` を足せる） | `index.html` と `index3.html` を同じ種で自動で遊ばせ、1手ごとの状態が同じかを比べる |
 
