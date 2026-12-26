@@ -16,7 +16,9 @@
    "sutemi",
    "weight",
    "hunt",
-   "closeIn"
+   "closeIn",
+   "gyaku",
+   "yake"
   ],
   "minus": [],
   "blv": {},
@@ -67,7 +69,11 @@
    "thunderUp",
    "bite",
    "stormWind",
-   "discharge"
+   "discharge",
+   "yobi",
+   "devil",
+   "outr",
+   "ohiki"
   ],
   "minus": [],
   "blv": {},
@@ -116,7 +122,12 @@
   "plus": [
    "flip",
    "escape",
-   "rain"
+   "rain",
+   "mizukiri",
+   "kasa",
+   "teppo",
+   "sink",
+   "mashi"
   ],
   "minus": [],
   "blv": {},
@@ -155,7 +166,12 @@
    "rocket",
    "moon",
    "hook",
-   "flock"
+   "flock",
+   "serifu",
+   "bflip",
+   "tama",
+   "midare",
+   "yoi"
   ],
   "minus": [],
   "blv": {},
