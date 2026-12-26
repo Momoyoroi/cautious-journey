@@ -1,9 +1,10 @@
-// 画面を作り直した版(index2.html=縦画面・index3.html=横画面)の「表とルール」を、index.html から写す道具。
-//   node tools/sync2.js          … 2つの版の <script id="game"> を、index.html の今の内容に更新する
+// 【今は使わない】前の2つの版(index.html・index2.html)は更新を止めた。本体の index3.html は写しの相手に入れない(古い表で上書きしてしまうため)。
+// index2.html(縦画面)の「表とルール」を、index.html から写す道具。
+//   node tools/sync2.js          … index2.html の <script id="game"> を、index.html の今の内容に更新する
 //   node tools/sync2.js --check  … 写し忘れがないかだけ確かめる(違いがあれば終了コード1)
 // 画面の関数(下の UI)は写さない。それは各版の <script id="ui"> に、新しく書いたものがある。
 // index.html に新しい「画面の関数」を足した時は、UI に名前を足し、各版の <script id="ui"> にも書く。
-const fs=require('fs'),path=require('path'),R=f=>path.resolve(__dirname,'..',f),FILES=['index2.html','index3.html'];
+const fs=require('fs'),path=require('path'),R=f=>path.resolve(__dirname,'..',f),FILES=['index2.html'];
 // (tutBtn と BOXS は、作り直した版では使っていない)
 const UI=`bar dB dIn dLb dev devCards devCard devChars devTile devEdit devCnt devChar menu iCard g4 chBtn teamUI charaUI chCards
 gDesc eqRow natuOpen shufLabel devShuf choose askBar trTxt cdnTxt svgI IC shdH hpBar pieSvg itRow itH render

@@ -1,8 +1,8 @@
 // 回帰テスト(画面なし)。使い方: node tools/test.js   (playwright が必要)。NGが1つでもあれば終了コード1
-// 対象のファイル: 何も書かなければ index.html。新しい画面の版は node tools/test.js index2.html(.html で終わる引数が対象のファイル)
+// 対象のファイル: 何も書かなければ本体の index3.html。前の版は node tools/test.js index.html(.html で終わる引数が対象のファイル)
 // 新しい仕様を足したら、ここにも確認を足す。各セクションは新しいページで動く(前のセクションの状態を持ち越さない)
 const {chromium}=require('playwright');const path=require('path');
-const ARGS=process.argv.slice(2),FILE=ARGS.find(a=>a.endsWith('.html'))||'index.html';
+const ARGS=process.argv.slice(2),FILE=ARGS.find(a=>a.endsWith('.html'))||'index3.html';
 const SECS=[
 ['説明文',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;

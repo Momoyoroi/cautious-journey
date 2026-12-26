@@ -1,11 +1,11 @@
 # 仕組みの地図（本格版へ移る時のための資料）
 
-`index.html` 1ファイルに、表（データ）とコード（ルール・画面）が入っている。上から順に「表 → ルール → 画面」。
-`index2.html` は、表とルールが同じで、画面だけが新しい版（7章の後半）。
+本体は `index3.html` 1ファイル。中は `<style>`（色と形）→ `<script id="game">`（表とルール）→ `<script id="ui">`（画面）の3つ。どれも直接直す。
+前の版 `index.html`・`index2.html` は更新を止めた（残してあるだけ）。
 本格版（別のエンジン・別の言語）へ移る時は、**表は `data/*.json` をそのまま読み込み、ルールはこの資料の「できごと」と「部品」の形をそのまま写す**。
 
 ## 1. 表（データ）
-- 一覧は `data/_index.json`。`node tools/export_data.js` で `index.html` から書き出す（手で直さない）。
+- 一覧は `data/_index.json`。`node tools/export_data.js` で `index3.html` から書き出す（手で直さない）。
 - 主な表: `T`(カード) `ENEMY`(敵) `NR`(ナチュリファクト) `SPECIES`(種族) `EXP`(遠征マップ) `R2`(追加の3択) `SHOP` `GR`(育成) `TUTD`(チュートリアル) `CTX`(カードの説明文の言葉) `UTX`(画面の言葉) `TIMING`(できごとの順番)。
 - 数値は可変値 `V(x)={b:基準,m:[補正]}`、実際の値は `val(v)`。JSONでは今の値（数値）になる。
 - 攻撃力・防御力は表記が10倍。ダメージ・バリアは `pow()` で÷10する。
@@ -77,9 +77,8 @@
 - 戦闘の操作は `A(種類,…)` 1か所に集まっている（取る・ストック・使う・シャッフル・ターン終了）。本格版では、この `A` を入力から呼べばルールはそのまま動く。
 - 演出の「間」は `beat(名前,データ,表示)`。本格版のアニメーションはここに差し込む。
 
-### 新しい画面の版 `index2.html`
-中は3つに分かれている。`<style>`（色と形）→ `<script id="game">`（表とルール。`tools/sync2.js` が `index.html` から写す）→ `<script id="ui">`（画面。ここだけに新しく書いたコードがある）。
-ルールと画面のつなぎ目は、元の版と同じ名前の関数（`render`・`mapUI`・`shopUI`・`tap`・`tpShow` など。一覧は `tools/sync2.js` の `UI`）。ルール側は、どちらの版かを知らない。
+### 画面のコードの区切り
+ルール側（`game`）は、画面の関数（`render`・`mapUI`・`shopUI`・`tap`・`tpShow` など）を名前で呼ぶだけで、中身を知らない。画面の関数は `ui` にだけ書く。
 
 | `<script id="ui">` の区切り | 中身 |
 |---|---|
@@ -97,11 +96,11 @@
 | 12 いつでも開く板 | 状況 `stOpen`・カード詳細 `cdOpen`・開発専用 |
 
 - 画面は `scr(画面の名前, HTML)` で出す。名前が変わった時だけ、切り替えの動きが付く。戻る・進むの向きは表 `DEPTH` で決まる。
-- 戦闘の動きは、できごと（3章）を `on` で聞いて、値を読むだけ。動きがあってもなくても、結果は変わらない（`tools/parity.js` で確かめる）。
+- 戦闘の動きは、できごと（3章）を `on` で聞いて、値を読むだけ。動きがあってもなくても、結果は変わらない（`tools/parity.js` で、直す前の版と比べて確かめる）。
 
-### 横画面版 `index3.html`
-作りは `index2.html` と同じ3つ分け。`<script id="ui">` の先頭に区切り「0 舞台」が増え、8（戦闘）と5（入口）が横向き用になっている。
-- **舞台**：`body` を1枚の横長の画面（横 `--W` 720〜980、縦 `--H` 390〜560）にして、`fit()` が窓に合わせて丸ごと拡大・縮小する。スマホを縦に持つと90度回す（`body.rot`）。`position:fixed` の部品も、窓ではなく舞台が基準になる。
+### 横画面の舞台
+`<script id="ui">` の先頭に区切り「0 舞台」がある。8（戦闘）と5（入口）は横向き用、ほかの画面はまだ縦長のまま真ん中に出る。
+- **舞台**：`body` を1枚の横長の画面（横 `--W` 720〜980、縦 `--H` 360〜560）にして、`fit()` が窓に合わせて丸ごと拡大・縮小する。スマホを縦に持つと90度回す（`body.rot`）。`position:fixed` の部品も、窓ではなく舞台が基準になる。
 - **座標**：指の位置は `sp(x,y)`、要素の位置は `rc(要素)` で舞台の座標に直して使う。`getBoundingClientRect` と `clientX` をそのまま位置に使わない（`elementFromPoint` に渡す時だけ、そのまま）。`vh`・`vw` は使わず `var(--H)`・`var(--W)` で書く。
 - **スクロール**は `#app` の中が動く（窓は動かない）。回している時は、舞台の区切りにある自前のスクロールが動かす。
 - **つまむ操作**：`onDown` で控え、12px動いたら `dgStart`、動く間は `dgMove`、離したら `dgDrop`。使う・ストックに入れるは、押す操作と同じ `playSel`・`doStock` を呼ぶ。
@@ -110,14 +109,13 @@
 ## 8. 道具
 | 道具 | 使い方 | 何をするか |
 |---|---|---|
-| `tools/test.js` | `node tools/test.js`（`-v` で全部表示、引数で区切りを絞る） | 回帰テスト（説明文・ナチュリファクト全種・全敵との通し戦闘・チュートリアル・セーブ・追加の3択・画面） |
+| `tools/test.js` | `node tools/test.js`（`-v` で全部表示、引数で区切りを絞る。`index.html` などと書くと前の版を調べる） | 回帰テスト（説明文・ナチュリファクト全種・全敵との通し戦闘・チュートリアル・セーブ・追加の3択・画面） |
 | `tools/gen_lists.js` | `node tools/gen_lists.js` | `LISTS.md`（カード・敵・キャラの一覧）を作る |
 | `tools/export_data.js` | `node tools/export_data.js` | 表を `data/*.json` に書き出す |
-| `tools/sync2.js` | `node tools/sync2.js`（`--check` で確かめるだけ） | `index.html` の表とルールを `index2.html` と `index3.html` に写す |
-| `tools/test.js` | `node tools/test.js index3.html`（または `index2.html`） | 同じ回帰テストを、作り直した版で走らせる |
+| `tools/sync2.js` | 今は使わない | `index.html` の表とルールを `index2.html` に写す（どちらも更新を止めた版） |
 | `tools/ui3.js` | `node tools/ui3.js` / `node tools/ui3.js shots 保存先 844x390 戦闘` | `index3.html` の全画面を9つの大きさで開き、はみ出し・重なりと、つまむ操作を調べる / 画像を保存する |
-| `tools/ui2.js` | `node tools/ui2.js` / `node tools/ui2.js shots 保存先 390x844` | `index2.html` の全画面を7つの大きさで開いて、エラー・はみ出し・スクロールを探す / 全画面の画像を保存する |
-| `tools/parity.js` | `node tools/parity.js`（`index2.html`・`始めの種 種の数` を足せる） | `index.html` と `index3.html` を同じ種で自動で遊ばせ、1手ごとの状態が同じかを比べる |
+| `tools/ui2.js` | `node tools/ui2.js` | 前の版 `index2.html` の全画面の点検 |
+| `tools/parity.js` | `node tools/parity.js`（比べる元・`始めの種 種の数` を足せる） | `index3.html` の、最後に保存した版（`HEAD`）と今の版を同じ種で自動で遊ばせ、1手ごとの状態が同じかを比べる。画面だけを直した時に使う |
 
 ## 9. 敵の仕組み（表 `ENEMY` に書くだけで使えるもの）
 | 書き方 | 意味 |

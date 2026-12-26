@@ -1,7 +1,7 @@
-// カード・敵の一覧(LISTS.md)を index.html から作る。使い方: node tools/gen_lists.js  (playwright が必要)
+// カード・敵の一覧(LISTS.md)を本体の index3.html から作る。使い方: node tools/gen_lists.js  (playwright が必要)
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 (async()=>{const b=await chromium.launch();const p=await b.newPage();
-await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(400);
+await p.goto('file://'+path.resolve(__dirname,'../index3.html'));await p.waitForTimeout(400);
 const d=await p.evaluate(()=>{
  const strip=h=>h.replace(/<br\s*\/?>/g,' / ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
  const cards=Object.keys(T).map(id=>{const t=T[id];let fxs='';try{fxs=strip(withP(()=>fx(mk(id,0))))}catch(e){fxs='?'}
@@ -17,7 +17,7 @@ const d=await p.evaluate(()=>{
  const chars=SPECIES.map((s,i)=>({n:s.n,big:s.big.join('・'),plus:s.plus.map(id=>T[id].n).join('・'),minus:s.minus.map(id=>T[id].n).join('・'),deck:s.cards.map(([id,n])=>T[id].n+'×'+val(n)).join('・')}));
  return {cards,enemies,chars,STAGE:STAGE_N}});
 const L=[];const t=new Date().toISOString().slice(0,10);
-L.push('# カード・敵 一覧','','自動生成(node tools/gen_lists.js)。index.html の内容から作っています。手で直さないでください。','','生成日: '+t,'');
+L.push('# カード・敵 一覧','','自動生成(node tools/gen_lists.js)。index3.html の内容から作っています。手で直さないでください。','','生成日: '+t,'');
 L.push('## キャラ(技適正と例外)','','| キャラ | 技適正 | +(必ず出る) | -(出ない) | 初期デッキ |','|---|---|---|---|---|');
 d.chars.forEach(c=>L.push(`| ${c.n} | ${c.big} | ${c.plus||'—'} | ${c.minus||'—'} | ${c.deck} |`));
 L.push('',`## カード(${d.cards.length}枚)`,'','| 名前 | ID | コスト | 分類 | レア度 | 技適正・ラベル | 効果 | 出るキャラ | 備考 |','|---|---|---|---|---|---|---|---|---|');

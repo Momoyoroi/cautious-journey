@@ -1,5 +1,5 @@
 {
- "note": "node tools/export_data.js で作成。手で直さない(元は index.html の表)",
+ "note": "node tools/export_data.js で作成。手で直さない(元は index3.html の表)",
  "tables": [
   "T",
   "ENEMY",

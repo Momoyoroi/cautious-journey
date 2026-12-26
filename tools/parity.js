@@ -1,7 +1,8 @@
-// index.html と、画面を作り直した版(何も書かなければ index3.html)を同じ種で自動で遊ばせ、1手ごとの状態が完全に同じかを比べる(新しい画面が数値・ルール・乱数に触っていない証明)
-// 使い方: node tools/parity.js [index2.html] [始めの種] [種の数]   違いが1つでもあれば終了コード1。何も書かなければ 1 から 12 個
-const {chromium}=require('playwright');const path=require('path');
-const AG=process.argv.slice(2),F2=AG.find(a=>a.endsWith('.html'))||'index3.html',[S0,N]=(q=>[+q[0]||1,+q[1]||12])(AG.filter(a=>!a.endsWith('.html'))),W=4;
+// 本体 index3.html の「直す前」と「今」を同じ種で自動で遊ばせ、1手ごとの状態が完全に同じかを比べる(画面だけを直した時に、数値・ルール・乱数に触っていない証明)。数値やルールを変えた時は、違って当たり前
+// 使い方: node tools/parity.js [比べる元] [始めの種] [種の数]   比べる元=Gitの版(何も書かなければ HEAD=最後に保存した版)か、ファイル(index.html など)。   違いが1つでもあれば終了コード1。何も書かなければ 1 から 12 個
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs'),os=require('os'),cp=require('child_process');
+const AG=process.argv.slice(2),isN=a=>/^\d{1,6}$/.test(a),F2='index3.html',BASE=AG.find(a=>!isN(a))||'HEAD',[S0,N]=(q=>[+q[0]||1,+q[1]||12])(AG.filter(isN)),W=4,D=path.resolve(__dirname,'..');
+let TMP='';const F1=BASE.endsWith('.html')?path.resolve(D,BASE):(TMP=fs.mkdtempSync(path.join(os.tmpdir(),'parity-')),fs.writeFileSync(path.join(TMP,'base.html'),cp.execFileSync('git',['show',BASE+':'+F2],{cwd:D,maxBuffer:1<<26})),path.join(TMP,'base.html'));   // 比べる元
 const play=async([s0,N])=>{FX.speed='off';document.body.style.display='none';const out=[];   // 描く手間を省く(中身のHTMLは作られる)
  const mkR=s=>()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};   // 手を選ぶための乱数(ゲームの乱数 rand() とは別)
  const ids=l=>(l||[]).map(c=>c&&c.id+(c.en||[]).join());
@@ -30,10 +31,10 @@ const play=async([s0,N])=>{FX.speed='off';document.body.style.display='none';con
   try{for(;n<3000;n++){const a=await step();log.push(hs(st()));txt.push(a);if(document.getElementById('app').innerHTML.match(/undefined|NaN/)&&!seen.bad)seen.bad=n;if(a==null){why=G&&G.over?String(G.over).replace(/<[^>]*>/g,' ').slice(0,14):'終わり';break}}}catch(e){why='エラー '+e.message}
   out.push({s,n,why,bad:seen.bad,log,txt,fights,se});se=0}
  return out};
-(async()=>{const b=await chromium.launch(),D=path.resolve(__dirname,'..'),T0=Date.now();
- const go=async(F,s,n)=>{const p=await b.newPage({viewport:{width:390,height:844}}),er=[];p.on('pageerror',e=>er.push(e.message));await p.route(/^https?:/,r=>r.abort());await p.goto('file://'+D+'/'+F);const r=await p.evaluate(play,[s,n]);await p.close();return {r,er}};
- const q=Math.max(1,Math.ceil(N/(W/2))),jobs=[];for(let s=S0;s<S0+N;s+=q)for(const F of ['index.html',F2])jobs.push(go(F,s,Math.min(q,S0+N-s)).then(x=>({F,...x})));
- const R=await Promise.all(jobs),A=R.filter(x=>x.F=='index.html').flatMap(x=>x.r),B=R.filter(x=>x.F!='index.html').flatMap(x=>x.r);let ng=0,tot=0;
+(async()=>{const b=await chromium.launch(),T0=Date.now();
+ const go=async(F,s,n)=>{const p=await b.newPage({viewport:{width:390,height:844}}),er=[];p.on('pageerror',e=>er.push(e.message));await p.route(/^https?:/,r=>r.abort());await p.goto('file://'+(F=='元'?F1:path.join(D,F2)));const r=await p.evaluate(play,[s,n]);await p.close();return {r,er}};
+ const q=Math.max(1,Math.ceil(N/(W/2))),jobs=[];for(let s=S0;s<S0+N;s+=q)for(const F of ['元',F2])jobs.push(go(F,s,Math.min(q,S0+N-s)).then(x=>({F,...x})));
+ const R=await Promise.all(jobs),A=R.filter(x=>x.F=='元').flatMap(x=>x.r),B=R.filter(x=>x.F!='元').flatMap(x=>x.r);let ng=0,tot=0;
  A.forEach((a,i)=>{const c=B[i],d=a.log.findIndex((h,k)=>h!=c.log[k]),same=d<0&&a.log.length==c.log.length;tot+=a.log.length;if(!same||c.bad!=null||c.se||/エラー/.test(a.why+c.why)){ng++;console.log('NG 種'+a.s,same?'同じ':'違う: '+d+'手目 '+a.txt.slice(Math.max(0,d-3),d+1)+' / '+c.txt.slice(Math.max(0,d-3),d+1),'|',a.n,a.why,'|',c.n,c.why,c.bad!=null?'おかしな文字 '+c.bad+'手目':'',c.se?'店の描き直しの失敗 '+c.se:'')}});
  const er=R.flatMap(x=>x.er.map(e=>x.F+': '+e));if(er.length){ng++;console.log('NG ページのエラー',[...new Set(er)].slice(0,5))}
- console.log(ng?'NG '+ng+'件':'全部OK: '+N+'個の種・'+tot+'手・'+A.reduce((n,a)=>n+a.fights,0)+'スポットで、1手ごとの状態が完全に同じ(店の描き直しの失敗: index.html '+A.reduce((n,a)=>n+a.se,0)+'回、'+F2+' 0回)',Math.round((Date.now()-T0)/1000)+'秒');await b.close();process.exitCode=ng?1:0})();
+ console.log(ng?'NG '+ng+'件':'全部OK: '+N+'個の種・'+tot+'手・'+A.reduce((n,a)=>n+a.fights,0)+'スポットで、'+BASE+' と今の '+F2+' は、1手ごとの状態が完全に同じ',Math.round((Date.now()-T0)/1000)+'秒');await b.close();if(TMP)fs.rmSync(TMP,{recursive:true});process.exitCode=ng?1:0})();
