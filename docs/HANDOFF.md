@@ -2,12 +2,12 @@
 
 ## 作業の進め方
 - **ルールは `RULES.md`（リポジトリの一番上）だけ。最初に全部読む。** 仕組みの地図は `docs/ARCHITECTURE.md`。
-- 本体は `index.html`（1ファイル）。画面だけを作り直した版が `index2.html`（下の「新しい画面の版」）。
+- 本体は `index.html`（1ファイル）。画面だけを作り直した版が2つ: `index2.html`（縦画面）と `index3.html`（横画面。戦闘とホームを作り替えた、今の本命）。
 - 開発ブランチは、会話の最初に指定されたもの（作業が終わったら `main` にもプッシュする）。PRは依頼があるまで作らない。
-- 変更後: `node tools/test.js`（回帰テスト）→ `node tools/sync2.js`（表とルールを `index2.html` に写す）→ `node tools/test.js index2.html` → 必要なら `node tools/gen_lists.js`・`node tools/export_data.js` → commit・push → 公開ページを更新する。
+- 変更後: `node tools/test.js`（回帰テスト）→ `node tools/sync2.js`（表とルールを `index2.html`・`index3.html` に写す）→ `node tools/test.js index2.html`・`node tools/test.js index3.html` → 必要なら `node tools/gen_lists.js`・`node tools/export_data.js` → commit・push → 公開ページを更新する。
 
 ## 次にやること
-1. **スマホで新しい画面（`index2.html`）を見て、直したい所を決める**（ユーザー）。そのあと、どちらの版を本番にするかを決める。決まるまでは両方を残し、表とルールは同じに保つ。
+1. **スマホで横画面版（`index3.html`）の戦闘とホームを見て、直したい所を決める**（ユーザー）。よければ、残りの画面（マップ・店・編成・図鑑など。今は真ん中に縦長で出している）も横に作り替える。3つの版はすべて残し、表とルールは同じに保つ。
 2. **新カード案25種（`docs/CARD_IDEAS.md`）の「決めてほしいこと」5つに返事をもらう**（ユーザー）。返事が来たら、段階「アンコモン」とカードを足す。確かめてあるコードが、その資料の5章にある。
 3. **スマホで遊んで、レベルの上がり方・養貨の足り方を見る**（ユーザー）。早すぎる・遅すぎる時は `FR.coef`・`FR.clear`（XP）、`RW.coef`・`SHOP.price`（養貨）を調整する。前の値は `docs/BALANCE_LOG.md`。
 4. 敵の強さ・カードの強さは、ユーザーが調整する（Claudeは変えない）。
@@ -15,6 +15,14 @@
 ## 直近で実装済みのもの
 仕組みの書き方は `docs/ARCHITECTURE.md` の4・5・9章、数値の履歴は `docs/BALANCE_LOG.md`。消した細かい記録は、このファイルのGitの履歴にある。
 
+- **横画面版 `index3.html`（2026-12-26）**：ユーザーの手描き2枚（戦闘・ホーム）の配置で作った。`index2.html` の画面のコードから始め、戦闘・ホーム・タイトル・報酬を横向きにした。数値とルールは同じ。
+  - **見る場所**：Artifact「大技デッキ 横画面版」（slug `268de78c-f263-484f-b4a8-a411c391e8d3`、https://claude.ai/artifact/5m8WBZhm6pzK2kPygW7kWN ）。`index3.html` を変えたら、こちらを更新する。
+  - **ユーザーが決めたこと**：場は1段目が上で、2・3段目が手前に重なる。カードはつまんで動かす（敵1体を狙うカードは敵の上、ほかはフィールドより上、左下=ストック）。押して選ぶ操作も残す。山札・捨て札はスタミナの下。ホームの右側は空白のまま。「チーム」は「パーティ」と呼ぶ。チュートリアルは開発者モードの中。書体は凝らない（あとで変える）。UIを詰めすぎず、あとから足せるようにする。
+  - **Claudeが決めた仮**：敵の次の行動はHPバーの上。選んだカードの説明は味方と敵の間。スマホを縦に持つと90度回して出す。敵の大きさとHPバーの長さは最大HPで変わる。
+  - **準備中の画面**：マテリアル・お知らせ。
+  - **直す場所**：配置の数字は `docs/UI_DESIGN.md` の13章、舞台の仕組みは ARCHITECTURE の7章。
+  - **確かめ方**：`node tools/sync2.js --check` → `node tools/test.js index3.html` → `node tools/ui3.js`（全画面を8つの大きさで開き、つまむ操作も試す）→ ルールに近い所は `node tools/parity.js`。
+  - **確認した範囲**：パソコンの中の Chromium だけ。iPhone の Safari と実機の指では、まだ見ていない。
 - **新しい画面の版 `index2.html`（2026-12-25 その5）**：全画面の見た目・配置・動きを作り直した。カード・敵・報酬の数値とルールは `index.html` と同じ。`index.html` と、元の公開ページは変えていない。
   - **見る場所**：Artifact「大技デッキ 新画面版」（slug `4a14d96f-d61d-4a90-b5d1-60fd87a74eca`、https://claude.ai/artifact/A9aWabTQCcbLLiDNLLQFT7 ）。`index2.html` を変えたら、こちらを更新してリンクを渡す。`RULES.md` 3-6 の公開ページは `index.html` 用。
   - **直す場所**：画面は `index2.html` の `<style>` と `<script id="ui">`（決まりは `docs/UI_DESIGN.md`、中の区切りは ARCHITECTURE の7章）。表とルールは `index.html` を直して `node tools/sync2.js` で写す。`index2.html` の `<script id="game">` は手で直さない。

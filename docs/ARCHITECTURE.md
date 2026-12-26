@@ -99,16 +99,25 @@
 - 画面は `scr(画面の名前, HTML)` で出す。名前が変わった時だけ、切り替えの動きが付く。戻る・進むの向きは表 `DEPTH` で決まる。
 - 戦闘の動きは、できごと（3章）を `on` で聞いて、値を読むだけ。動きがあってもなくても、結果は変わらない（`tools/parity.js` で確かめる）。
 
+### 横画面版 `index3.html`
+作りは `index2.html` と同じ3つ分け。`<script id="ui">` の先頭に区切り「0 舞台」が増え、8（戦闘）と5（入口）が横向き用になっている。
+- **舞台**：`body` を1枚の横長の画面（横 `--W` 720〜980、縦 `--H` 390〜560）にして、`fit()` が窓に合わせて丸ごと拡大・縮小する。スマホを縦に持つと90度回す（`body.rot`）。`position:fixed` の部品も、窓ではなく舞台が基準になる。
+- **座標**：指の位置は `sp(x,y)`、要素の位置は `rc(要素)` で舞台の座標に直して使う。`getBoundingClientRect` と `clientX` をそのまま位置に使わない（`elementFromPoint` に渡す時だけ、そのまま）。`vh`・`vw` は使わず `var(--H)`・`var(--W)` で書く。
+- **スクロール**は `#app` の中が動く（窓は動かない）。回している時は、舞台の区切りにある自前のスクロールが動かす。
+- **つまむ操作**：`onDown` で控え、12px動いたら `dgStart`、動く間は `dgMove`、離したら `dgDrop`。使う・ストックに入れるは、押す操作と同じ `playSel`・`doStock` を呼ぶ。
+- 敵の置き場所は `foeSlots`（戦闘の間は動かない）と表 `FPOS`、味方は表 `PTPOS`。
+
 ## 8. 道具
 | 道具 | 使い方 | 何をするか |
 |---|---|---|
 | `tools/test.js` | `node tools/test.js`（`-v` で全部表示、引数で区切りを絞る） | 回帰テスト（説明文・ナチュリファクト全種・全敵との通し戦闘・チュートリアル・セーブ・追加の3択・画面） |
 | `tools/gen_lists.js` | `node tools/gen_lists.js` | `LISTS.md`（カード・敵・キャラの一覧）を作る |
 | `tools/export_data.js` | `node tools/export_data.js` | 表を `data/*.json` に書き出す |
-| `tools/sync2.js` | `node tools/sync2.js`（`--check` で確かめるだけ） | `index.html` の表とルールを `index2.html` に写す |
-| `tools/test.js` | `node tools/test.js index2.html` | 同じ回帰テストを、新しい画面の版で走らせる |
+| `tools/sync2.js` | `node tools/sync2.js`（`--check` で確かめるだけ） | `index.html` の表とルールを `index2.html` と `index3.html` に写す |
+| `tools/test.js` | `node tools/test.js index3.html`（または `index2.html`） | 同じ回帰テストを、作り直した版で走らせる |
+| `tools/ui3.js` | `node tools/ui3.js` / `node tools/ui3.js shots 保存先 844x390 戦闘` | `index3.html` の全画面を8つの大きさで開き、はみ出し・重なりと、つまむ操作を調べる / 画像を保存する |
 | `tools/ui2.js` | `node tools/ui2.js` / `node tools/ui2.js shots 保存先 390x844` | `index2.html` の全画面を7つの大きさで開いて、エラー・はみ出し・スクロールを探す / 全画面の画像を保存する |
-| `tools/parity.js` | `node tools/parity.js`（`始めの種 種の数` で広げる） | 2つの版を同じ種で自動で遊ばせ、1手ごとの状態が同じかを比べる |
+| `tools/parity.js` | `node tools/parity.js`（`index2.html`・`始めの種 種の数` を足せる） | `index.html` と `index3.html` を同じ種で自動で遊ばせ、1手ごとの状態が同じかを比べる |
 
 ## 9. 敵の仕組み（表 `ENEMY` に書くだけで使えるもの）
 | 書き方 | 意味 |

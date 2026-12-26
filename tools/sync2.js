@@ -1,9 +1,10 @@
-// index2.html(新しい画面の版)の「表とルール」を、index.html から写す道具。
-//   node tools/sync2.js          … index2.html の <script id="game"> を、index.html の今の内容に更新する
+// 画面を作り直した版(index2.html=縦画面・index3.html=横画面)の「表とルール」を、index.html から写す道具。
+//   node tools/sync2.js          … 2つの版の <script id="game"> を、index.html の今の内容に更新する
 //   node tools/sync2.js --check  … 写し忘れがないかだけ確かめる(違いがあれば終了コード1)
-// 画面の関数(下の UI)は写さない。それは index2.html の <script id="ui"> に、新しく書いたものがある。
-// index.html に新しい「画面の関数」を足した時は、UI に名前を足し、index2.html の <script id="ui"> にも書く。
-const fs=require('fs'),path=require('path'),R=f=>path.resolve(__dirname,'..',f);
+// 画面の関数(下の UI)は写さない。それは各版の <script id="ui"> に、新しく書いたものがある。
+// index.html に新しい「画面の関数」を足した時は、UI に名前を足し、各版の <script id="ui"> にも書く。
+const fs=require('fs'),path=require('path'),R=f=>path.resolve(__dirname,'..',f),FILES=['index2.html','index3.html'];
+// (tutBtn と BOXS は、作り直した版では使っていない)
 const UI=`bar dB dIn dLb dev devCards devCard devChars devTile devEdit devCnt devChar menu iCard g4 chBtn teamUI charaUI chCards
 gDesc eqRow natuOpen shufLabel devShuf choose askBar trTxt cdnTxt svgI IC shdH hpBar pieSvg itRow itH render
 stNum stk panel restUI tutBtn tutRewUI ICON cdGrid bigCd upAsk rmAsk nrShow evUI exSheet mapUI shopUI r2txt rewUI2 rewUI
@@ -44,13 +45,13 @@ function gameOf(src){const s=/<script>\n?([\s\S]*?)<\/script>/.exec(src)[1],u=ne
   if(rm.length==q.names.length){o+=keepC;continue}
   o+=(lead.includes('\n')?lead:'\n'+lead)+q.kind+q.parts.filter((_,k)=>!u.has(q.names[k])).join(',').replace(/^\s*/,' ')+';'}
  return {code:o.trim()+'\n',miss:UI.filter(k=>!seen.has(k))}}
-if(require.main===module){const chk=process.argv.includes('--check'),src=fs.readFileSync(R('index.html'),'utf8'),dst=fs.readFileSync(R('index2.html'),'utf8'),{code,miss}=gameOf(src);
- const m=/(<script id="game">\n)([\s\S]*?)(<\/script>)/.exec(dst);if(!m){console.log('index2.html に <script id="game"> がない');process.exit(1)}
- const ui=(/<script id="ui">\n([\s\S]*?)<\/script>/.exec(dst)||[])[1]||'',have=new Set(split(ui).flatMap(q=>q.names)),lack=UI.filter(k=>!have.has(k));
+if(require.main===module){const chk=process.argv.includes('--check'),{code,miss}=gameOf(fs.readFileSync(R('index.html'),'utf8'));let ng=miss.length;
  if(miss.length)console.log('index.html に無い名前(UI の表を直す): '+miss.join(' '));
- if(lack.length)console.log('index2.html の画面に無い関数: '+lack.join(' '));
- const same=m[2]===code;
- if(chk){console.log(same?'表とルールは index.html と同じ':'表とルールが index.html と違う(node tools/sync2.js で写す)');process.exit(same&&!miss.length&&!lack.length?0:1)}
- if(!same)fs.writeFileSync(R('index2.html'),dst.replace(m[0],()=>m[1]+code+m[3]));
- console.log(same?'変更なし':'index2.html の表とルールを更新した')}
+ for(const F of FILES){const dst=fs.readFileSync(R(F),'utf8'),m=/(<script id="game">\n)([\s\S]*?)(<\/script>)/.exec(dst);if(!m){console.log(F+' に <script id="game"> がない');ng++;continue}
+  const ui=(/<script id="ui">\n([\s\S]*?)<\/script>/.exec(dst)||[])[1]||'',have=new Set(split(ui).flatMap(q=>q.names)),lack=UI.filter(k=>!have.has(k)&&!/^(tutBtn|BOXS)$/.test(k)),same=m[2]===code;
+  if(lack.length){console.log(F+' の画面に無い関数: '+lack.join(' '));ng++}
+  if(chk){console.log(F+': 表とルールは index.html と'+(same?'同じ':'違う(node tools/sync2.js で写す)'));if(!same)ng++;continue}
+  if(!same)fs.writeFileSync(R(F),dst.replace(m[0],()=>m[1]+code+m[3]));
+  console.log(F+': '+(same?'変更なし':'表とルールを更新した'))}
+ if(chk)process.exit(ng?1:0)}
 module.exports={split,gameOf,UI};
