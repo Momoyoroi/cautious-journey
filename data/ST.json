@@ -39,7 +39,10 @@
    "turnStart"
   ]
  },
- "nx": {
-  "stack": "none"
+ "xd": {
+  "stack": "add",
+  "tag": [
+   "バフ"
+  ]
  }
 }

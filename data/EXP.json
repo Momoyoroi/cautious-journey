@@ -151,6 +151,11 @@
  "paths": 6,
  "rest": 2,
  "shop": 3,
+ "early": {
+  "shop": 1,
+  "rest": 1
+ },
+ "coin": 50,
  "sw": 3,
  "swFrom": 5,
  "evRate": 0.2,

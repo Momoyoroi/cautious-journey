@@ -18,7 +18,8 @@
    "hunt",
    "closeIn",
    "gyaku",
-   "yake"
+   "yake",
+   "mission"
   ],
   "minus": [],
   "blv": {},
@@ -73,7 +74,9 @@
    "yobi",
    "devil",
    "outr",
-   "ohiki"
+   "ohiki",
+   "orb",
+   "eternal"
   ],
   "minus": [],
   "blv": {},
@@ -127,7 +130,9 @@
    "kasa",
    "teppo",
    "sink",
-   "mashi"
+   "mashi",
+   "hone",
+   "obsid"
   ],
   "minus": [],
   "blv": {},
@@ -171,7 +176,8 @@
    "bflip",
    "tama",
    "midare",
-   "yoi"
+   "yoi",
+   "ransom"
   ],
   "minus": [],
   "blv": {},
