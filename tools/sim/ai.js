@@ -8,7 +8,10 @@ const cln=o=>structuredClone(o);
 const save=()=>({s:cln({P,G:{...G,q:[]},Z,C:CRS&&{coin:CRS.coin,nrc:CRS.nrc,plays:CRS.plays,kl:CRS.kl,hp:CRS.hp},R:RUN}),r:RNG.s,u:UID});
 const load=k=>{const s=cln(k.s);P=s.P;G=s.G;Z=s.Z;if(CRS)Object.assign(CRS,s.C);RUN=s.R;RNG.s=k.r;UID=k.u};
 const avgAtk=e=>{const a=(e.members||[e]).reduce((t,m)=>{const L=(m.acts||[]).filter(x=>x.ops&&x.ops.length);if(!L.length)return t;return t+L.reduce((u,x)=>u+x.ops.reduce((w,q)=>w+(q[0]=='hit'&&q[1]=='パーティ'&&(q[3]!=null||x.pw)?(()=>{try{return eDmg(m,q,x)*(typeof q[2]=='number'?q[2]:1)}catch(e){return 0}})():0),0),0)/L.length},0);return a};
-const lvS=(o,k,f)=>((o.st.lv||{})[k]||[]).reduce((m,x)=>Math.max(m,x.L*Math.min(6,x.t===Infinity?6:x.t)),0)*f;
+/* 本体(index3)に無い部品は、0 を返す代わりを置く。バフが合計で重なる版(LVCAP がある)は、残り6ターンぶんの合計(上限つき)で評価する */
+if(typeof pasN=='undefined')window.pasN=()=>0;if(typeof kabiN=='undefined')window.kabiN=()=>0;if(typeof atkPlan=='undefined')window.atkPlan=()=>1;if(typeof SWN=='undefined')window.SWN=()=>0;
+const lvS=(o,k,f)=>{const a=(o.st.lv||{})[k]||[];if(typeof LVCAP=='undefined'||!LVCAP[k])return a.reduce((m,x)=>Math.max(m,x.L*Math.min(6,x.t===Infinity?6:x.t)),0)*f;
+ let s=0;for(let i=1;i<=6;i++){const w=a.filter(x=>x.t>=i);if(w.length)s+=Math.max(Math.min(LVCAP[k],w.reduce((m,x)=>m+x.L,0)),...w.map(x=>x.L))}return s*f};
 const EV=()=>{if(P.hp<=0)return -1e6;const es=foes(),inc=eTotal(),bar=P.bl+pbSum(),hold=P.st.hold||pasN('tenshu')?.55:0;let s=P.hp-Math.max(0,inc-bar)*1.0+Math.max(0,bar-inc)*(.06+hold)+pbSum()*.3;
  es.forEach(e=>{const at=avgAtk(e),k=kabiN(e),dot=(e.st.dot||[]).reduce?0:0;const fu=k?Math.min(e.hp*.7,k*3.2+4):0;s-=(e.hp-fu)*.75+Math.min(e.bl,60)*.1+at*1.6;s+=lvS(e,'ddown',2.6)+lvS(e,'down',at*.075)+lvS(e,'bdown',.3)});
  if(typeof trOf=='function')es.forEach(e=>{if(trOf(e,'hole')&&e.holeT==G.turn&&G.en>0)s+=9});
