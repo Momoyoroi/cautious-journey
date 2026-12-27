@@ -640,6 +640,7 @@ const SECS=[
  ok('おまかせ版の味方8体が、最初から仲間にいる',SPECIES.filter(s=>s.ini).length==8&&[7,8,9,10,11,12,13,14].every(i=>CH[i]&&UNITS[i].sp==i));
  ok('おまかせ版の味方の個体値は、最初の4体と同じ',[7,8,9,10,11,12,13,14].every(i=>UNITS[i].star===UNITS[0].star&&JSON.stringify(UNITS[i].iv||0)==JSON.stringify(UNITS[0].iv||0)),[UNITS[0],UNITS[7]]);
  {const bad=[];[7,8,9,10,11,12,13,14].forEach(i=>{const s=SPECIES[i],n=s.cards.reduce((a,[,k])=>a+val(k),0),nw=s.plus.filter(id=>!s.cards.some(([c])=>c==id));if(n!=10)bad.push(s.n+'枚'+n);if(s.plus.length!=13||s.plus.some(id=>!T[id]))bad.push(s.n+' plus');if(!ASK[i]||!T[ASK[i].card])bad.push(s.n+' skill');if(s.plus.filter(id=>appear(id,i)).length!=13)bad.push(s.n+' appear')});ok('8体とも 初期デッキ10枚・報酬に出るカード13種・アクティブスキルあり',!bad.length,bad)}
+ {G=null;CRS=null;const bad=[],tx=()=>document.getElementById('app').textContent;[7,8,9,10,11,12,13,14].forEach(i=>{CHI=i;charaUI(i);if(!SPECIES[i].tx||!tx().includes(SPECIES[i].tx))bad.push(i)});CHI=0;charaUI(0);const o=!document.querySelector('.chD');CHI=-1;PARTY=[0,1,2,3];team();charaTap(9);ok('どんな味方かの1行が、詳細と入れ替えの案内に出る(最初の4体には出ない)',!bad.length&&o&&tx().includes(SPECIES[9].tx),[bad,o]);SWAP=-1}
  // カビバラ: カビ
  bt(['B','B']);{const c=mk('houshi',7),k=kabiV(c,AR('houshi','kabi',1));await use(c);ok('胞子まき: 敵全体にカビ',E().every(e=>kabiN(e)==k)&&k>=1,[k,E().map(kabiN)]);
   E()[0].bl=50;const h=E().map(e=>e.hp);kabiTick();ok('カビ: 数と同じダメージ・バリア無視・数+1',E().every((e,i)=>h[i]-e.hp==k&&kabiN(e)==k+1)&&E()[0].bl==50,[k,h,E().map(e=>[e.hp,kabiN(e)])]);
@@ -654,6 +655,7 @@ const SECS=[
   E().forEach(e=>{e.st={};e.st.kabi=6});const h=E().map(e=>e.hp),t=G.turn;await endTurn();ok('カビ: ターン終了のあと、敵が動く前にはたらく',G.turn==t+1&&E().every((e,i)=>h[i]-e.hp==6),[h,E().map(e=>e.hp),G.turn])}
  bt(['B','B']);{E().forEach(e=>{e.hp=5;e.st.kabi=9});const hp=P.hp;busy=false;A('e');for(let i=0;i<400&&busy;i++)await new Promise(r=>setTimeout(r,5));ok('カビ: 全員倒れたら、敵は動かずに勝ち',!foes().length&&P.hp>=hp&&!!(G.over||G.rew),[P.hp,hp,G.over])}
  bt(['B']);{const c=mk('mankai',7);await use(c);ok('満開: 全体カビ100%→2倍',kabiN(E()[0])==kabiV(c,AR('mankai','kabi',1))*2,kabiN(E()[0]))}
+ bt(['fSora','fRiku','fUmi','fKaze']);{const e=E()[0];['down','ddown','bdown'].forEach(k=>lvAdd(e,k,2,2));kabiAdd(e,3);P.st.xd=6;lvAdd(P,'up',2,2);lvAdd(P,'down',1,2);P.st.ret=[26];G.dFix=2;G.dsum=45;P.st.hold=3;render();const o=document.querySelector('.foe[data-uid="'+e.uid+'"] .fsi'),c=[...o.children].filter(x=>x.title),m=o.querySelector('.mo'),h=document.querySelector('.hd .chs'),hm=h.querySelector('.mo');ok('状態の札: 敵はカビが先・入り切らない分は「+数」で出る(自分も同じ)',c[0].title=='カビ3'&&!!m&&/^\+[1-9]$/.test(m.textContent)&&!!hm&&hm.offsetTop<h.clientHeight-3,[c.map(x=>x.title),m&&m.textContent,hm&&hm.textContent])}
  // シロアリ: バリア
  bt(['B','B']);{P.bl=0;await use('ishizumi',8);const b=P.bl;start();const b1=P.bl;start();ok('石積み: 次のターンだけバリアが消えない',b>0&&b1==b&&P.bl==0,[b,b1,P.bl])}
  bt(['B','B']);{P.bl=60;const c=mk('ishiotoshi',8),h=E().map(e=>e.hp),d=rd(60*nu(T.ishiotoshi.blm)*mulBox(P,null));await use(c);ok('石落とし: 敵全体にバリアの一部',E().every((e,i)=>h[i]-e.hp==d)&&P.bl==60,[d,E().map((e,i)=>h[i]-e.hp)]);
