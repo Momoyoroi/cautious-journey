@@ -629,7 +629,6 @@ const SECS=[
  CRS.ex.t='shop';CRS.shop=null;nextStage();ok('ボタマーチャ: 長押し詳細の印',document.querySelectorAll('[data-cdk]').length>0);
 
  return out}],
-/* ===== おまかせ版(index4.html)の確認 ここから。ほかの版では何もしない ===== */
 ['初期デッキとバフの重複(12-27)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!NB)return ['OK  (本体だけの確認)'];
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;PARTY=[0,1,2,3];const app=()=>document.getElementById('app').textContent;
  {const d={};buildDeck().forEach(c=>d[c.id]=(d[c.id]||0)+1);ok('最初のデッキは4種類24枚',JSON.stringify(d)==JSON.stringify({poke:11,dfS:9,dfL:3,thunderUp:1}),d)}
@@ -655,6 +654,114 @@ const SECS=[
  {bt('B','B');['up','ddown','bdown'].forEach(k=>{lvAdd(P,k,2,2);lvAdd(G.es[0],k,2,2)});lvAdd(P,'down',1,1);render();const f=[...document.querySelectorAll('.hd .chs,.foe .fs')];ok('自分と敵のバフの札が全部出て、2行目も切れない',f.reduce((a,o)=>a+o.querySelectorAll('.ch').length,0)==7&&f.every(o=>getComputedStyle(o).overflow=='visible'),f.map(o=>o.textContent))}
  {const bad=Object.keys(T).filter(id=>/Lv\d/.test(withP(()=>cdHtml(mk(id,0),true)))),b2=[...NR.filter(r=>/Lv\d/.test(r.d||'')).map(r=>r.id)];ok('カード・ナチュリファクトの文にLvが残っていない',!bad.length&&!b2.length,[bad,b2])}
  return out}],
+['補助カードと活かすカード20種(12-27)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!T.kiai)return ['OK  (本体だけの確認)'];
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+ const N20=['kiai','jaku','iya','yusa','ashiba','yoin','soko','oban','nikka','nori','zen','renda','iki','oi','rentai','nagi','yatsu','bin','nimai','shin'];
+ const nu=x=>x&&typeof x=='object'&&'b' in x?val(x):x,W=id=>nu(T[id].pw[0]),Q=(id,k)=>T[id].ops.find(q=>q[0]==k)||[];   // 数値は表から読む(調整しても、テストはそのままで通る)
+ const bt=(es,pt=[0,1,2,3])=>{PARTY=[...pt];expStart();CRS.ex.t='b';FIGHT.t={n:'t',es};init('t');G.es.forEach(e=>{e.act={n:'x',ops:[]}});P.bl=0;P.st={}},E=()=>G.es,use=async(id,o=0,e)=>{const c=typeof id=='string'?mk(id,o):id;c._u=0;if(e)PRE=e;const r=await useCard(c);PRE=null;return [r,c]};
+ const D=(o,p)=>pow(V(statv(o,'atk')),V(p),mulBox(P,null)),B=(o,p)=>pow(V(statv(o,'def')),V(p),val(CFG.bmul)*barBox(P)),sum=()=>E().reduce((a,e)=>a+e.hp,0),row=(...ids)=>ids.forEach((id,l)=>{const c=mk(id,0);c.z='lane';c.col=l;Z.lane[l][0]=c});
+ let pick=0;window.tpCard=async(m,a,c)=>a.length?pick:null;window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;
+ // 表
+ ok('20種とも、カード・強化版・文・印がある',N20.every(id=>T[id]&&T[T[id].up]&&withN(()=>fxHome(mk(id,0))).length>4&&withN(()=>kvL(mk(id,0))).length>0),N20.filter(id=>!T[id]||!T[T[id].up]));
+ ok('20種とも、はじめからの仲間のうち2体以上が持つ',N20.every(id=>SPECIES.filter(s=>s.plus.includes(id)).length>1),N20.filter(id=>SPECIES.filter(s=>s.plus.includes(id)).length<2));
+ ok('強化版は、元と違う(数字かコスト)',N20.every(id=>{const a=T[id],b=T[a.up];return JSON.stringify([a.co,a.pw,a.ops,a.en])!=JSON.stringify([b.co,b.pw,b.ops,b.en])}));
+ {const bad=[];[...N20,...N20.map(id=>T[id].up)].forEach(id=>{const h=withP(()=>cdHtml(mk(id,0),true));if(/undefined|NaN|\{[^}]*\}|\[object/.test(h.replace(/<[^>]+>/g,'')))bad.push(id)});ok('カード詳細に穴の空いた文が無い',!bad.length,bad)}
+ // 付けるカード
+ bt(['B','B']);{const q=Q('kiai','lv');await use('kiai');ok('気合い: 増強20%を3ターン',lvTop(P,'up')==q[2]&&P.st.lv.up[0].t==q[3],P.st.lv);await use('kiai');ok('気合い: 2枚で重なる',lvTop(P,'up')==q[2]*2)}
+ bt(['B','B']);{const q=Q('jaku','lv');await use('jaku',0,E()[1]);ok('弱点さがし: 選んだ敵だけ被ダメージ増加',lvTop(E()[1],'ddown')==q[2]&&!lvTop(E()[0],'ddown'))}
+ bt(['B','B']);{await use('iya',0,E()[0]);ok('いやがらせ: 弱化・被ダメージ増加・バリア脆化の3種類',lvKinds(E()[0],0)==3&&['down','ddown','bdown'].every(k=>lvTop(E()[0],k)==1&&E()[0].st.lv[k][0].t==2));ok('いやがらせ: カード面は1行にまとまる',/弱化・被ダメージ増加・バリア脆化10%を2ターン分/.test(fx(mk('iya',0)).replace(/<[^>]+>/g,'')),fx(mk('iya',0)))}
+ bt(['B']);{const h=E()[0].hp;await use('yusa',0,E()[0]);ok('揺さぶり: 攻撃して弱化',h-E()[0].hp==D(0,W('yusa'))&&lvTop(E()[0],'down')==Q('yusa','lv')[2])}
+ bt(['B']);{const b=B(0,W('ashiba'));await use('ashiba');ok('足場固め: バリアのあとにバリア強化が付く',P.bl==b&&lvTop(P,'bup')==Q('ashiba','lv')[2],[P.bl,b])}
+ bt(['B']);{const c=mk('yoin',0);ok('余韻: バフが無いと使えない',!canUse(c)&&/バフ/.test(noUse(c)));lvAdd(P,'up',2,1);lvAdd(P,'up',1,3);lvAdd(P,'bup',1,2);lvAdd(P,'down',1,1);ok('余韻: バフがあれば使える',canUse(c));await use(c);const n=Q('yoin','lvUp')[1];ok('余韻: バフ全部の残りターンが延び、デバフはそのまま',P.st.lv.up.map(q=>q.t).sort().join()==[1+n,3+n].sort().join()&&P.st.lv.bup[0].t==2+n&&P.st.lv.down[0].t==1,P.st.lv);
+  P.st={};lvAdd(P,'down',2,2);ok('余韻: デバフだけでは使えない',!canUse(c))}
+ bt(['B']);{const c=mk('soko',0);ok('底力: 増強が無いと使えない',!canUse(c));lvAdd(P,'bup',2,2);ok('底力: ほかのバフだけでも使えない',!canUse(c));lvAdd(P,'up',2,3);lvAdd(P,'up',1,1);await use(c);ok('底力: 今の増強が2倍になる',lvTop(P,'up')==6&&P.st.lv.up.some(q=>q.L==3&&q.t==Q('soko','lvDup')[2]),P.st.lv);await use('soko');ok('底力: 上限は+100%',lvTop(P,'up')==LVCAP.up)}
+ bt(['B']);{const co=id=>cost('take',mk(id,0)),a=[co('poke'),co('dfL'),co('nagi'),co('dfS')];await use('oban');ok('大盤振る舞い: コスト2以上だけ1下がる',co('dfL')==Math.max(1,a[1]-1)&&co('nagi')==a[2]-1&&co('poke')==a[0]&&co('dfS')==a[3]&&a[0]==1,[a,co('dfL'),co('nagi'),co('poke')]);await use('oban');ok('大盤振る舞い: 重ねると、さらに下がるが1まで',co('nagi')==Math.max(1,a[2]-2)&&co('dfL')==1,[co('nagi')]);render();ok('大盤振る舞い: 状態の一覧に出る',meSt().some(t=>/コスト2以上は-2/.test(typeof t=='string'?t:JSON.stringify(t))),meSt());start();ok('大盤振る舞い: 次のターンには戻る',co('nagi')==a[2]&&co('dfL')==a[1])}
+ // パッシブ
+ bt(['B','B']);{await use('nikka');ok('日課: 使ったターンには付かない',!lvTop(P,'up'));emit('turnStart');ok('日課: 自ターン開始時に増強10%を3ターン',lvTop(P,'up')==1&&P.st.lv.up[0].t==3,P.st.lv);lvTick(P);emit('turnStart');lvTick(P);emit('turnStart');lvTick(P);emit('turnStart');ok('日課: 毎ターン重なって、30%で落ち着く',lvTop(P,'up')==3,P.st.lv)}
+ bt(['B','B']);{await use('nori',2);const d=()=>D(2,Q('nori','pass')[2]);let h=sum();const w=d();lvGive('card','bup',1,2,[P]);ok('調子に乗る: バフを得るたび、ランダムな敵1体にダメージ',h-sum()==w,[h-sum(),w]);h=sum();const w0=d();lvGive('card','up',2,2,[P]);ok('調子に乗る: 増強のあとは、その増強もかかる',h-sum()==d()&&d()>w0,[h-sum(),w0,d()]);
+  h=sum();lvGive('enemy','down',1,2,[P]);lvGive('card','ddown',1,2,[E()[0]]);ok('調子に乗る: 自分のデバフ・敵への付与では動かない',h==sum());E()[0].bl=9999;E()[1].bl=9999;const b=E()[0].bl+E()[1].bl;lvGive('card','bup',1,2,[P]);ok('調子に乗る: 敵のバリアで防がれる',h==sum()&&E()[0].bl+E()[1].bl<b)}
+ // 活かすカード
+ bt(['B']);{let h=E()[0].hp;await use('zen',0,E()[0]);const a=h-E()[0].hp;ok('全力: 増強なし',a==D(0,W('zen')),a);lvAdd(P,'up',3,3);const c=mk('zen',0);E()[0].hp=h=900;await use(c,0,E()[0]);const q=Q('zen','pwBy');ok('全力: 増強10%ごとに威力が上がり、増強もかかる',h-E()[0].hp==D(0,q[2]+q[3]*3),[h-E()[0].hp,D(0,q[2]+q[3]*3)])}
+ bt(['B']);{E()[0].hp=900;await use('renda',0,E()[0]);ok('連打: 5回',900-E()[0].hp==5*D(0,W('renda'))&&Q('renda','hit')[2]==5)}
+ bt(['B']);{E()[0].hp=900;let e=G.en;await use('iki',0,E()[0]);const a=G.en-e;lvAdd(P,'up',1,2);e=G.en;await use('iki',0,E()[0]);ok('勢い: 増強がある時だけスタミナ1',a==0&&G.en-e==1,[a,G.en-e])}
+ bt(['B']);{E()[0].hp=900;const q=Q('oi','pwBy');await use('oi',0,E()[0]);const a=900-E()[0].hp;E()[0].hp=900;['down','ddown','bdown'].forEach(k=>lvAdd(E()[0],k,1,2));lvAdd(E()[0],'down',1,2);lvAdd(E()[0],'up',1,2);await use('oi',0,E()[0]);const w=rd(D(0,q[2]+q[3]*3)*1.1);ok('追い打ち: デバフの種類ごとに上がる(重なりとバフは数えない)',a==D(0,q[2])&&Math.abs(900-E()[0].hp-w)<=1,[a,900-E()[0].hp,w])}
+ bt(['B','B','B']);{E().forEach(e=>e.hp=900);const [x,y,z]=E();lvAdd(x,'down',2,2);lvAdd(x,'ddown',1,3);lvAdd(x,'up',3,3);lvAdd(y,'down',1,1);await use('rentai',0,x);ok('連帯責任: デバフだけが、同じ量と残りターンでほかの敵にも付く',lvTop(y,'down')==3&&lvTop(z,'down')==2&&z.st.lv.down[0].t==2&&z.st.lv.ddown[0].t==3&&!lvTop(z,'up')&&lvTop(x,'down')==2&&y.hp==900,[x.st.lv,y.st.lv,z.st.lv]);
+  x.hp=1;await use('rentai',0,x);ok('連帯責任: その攻撃で倒しても移る',x.dead&&lvTop(z,'down')==4,z.st.lv)}
+ bt(['B','B']);{E().forEach(e=>e.hp=900);await use('nagi');ok('なぎ払い: 敵全体に2回',E().every(e=>900-e.hp==2*D(0,W('nagi'))))}
+ bt(['B']);{const q=Q('yatsu','mvPw');E()[0].hp=900;row('poke','dfL','nagi','poke','poke');pick=2;const n=Z.disc.length;await use('yatsu',0,E()[0]);ok('八つ当たり: 捨てたカードのコスト×威力',900-E()[0].hp==D(0,q[1]+q[2]*nu(T.nagi.co))&&Z.disc.some(c=>c.id=='nagi')&&Z.lane[2][0]&&Z.lane[2][0].id!='nagi',[900-E()[0].hp,D(0,q[1]+q[2]*3)]);
+  const al=Object.keys(T).find(id=>T[id].allE&&T[id].ops&&!T[id].upOf);E()[0].hp=900;G.en=2;row(al,'poke','poke','poke','poke');pick=0;const c=mk('yatsu',0);await use(c,0,E()[0]);ok('八つ当たり: コストALLは残りスタミナの数',900-E()[0].hp==D(0,q[1]+q[2]*2),[al,900-E()[0].hp]);fx(c);ok('八つ当たり: 使ったあとは元の数字に戻る',val(c.pw[0])==q[1]);
+  pick=null;const h=E()[0].hp,[r]=await use('yatsu',0,E()[0]);ok('八つ当たり: 選ぶのをやめると、使わなかったことになる',!r&&E()[0].hp==h,r);pick=0;Z.lane.forEach(L=>L.length=0);Z.up.forEach&&Z.up.forEach(L=>L.length=0);Z.deck.length=0;const [r2]=await use('yatsu',0,E()[0]);ok('八つ当たり: 捨てるカードが無ければ、攻撃だけ',r2!==false&&h-E()[0].hp==D(0,q[1]),[r2,h-E()[0].hp])}
+ bt(['B']);{const q=Q('bin','pwBy');await use('bin');const a=P.bl;P.bl=0;lvAdd(P,'up',1,2);lvAdd(P,'up',1,2);lvAdd(P,'dred',1,2);lvAdd(P,'down',1,2);const w=B(0,q[2]+q[3]*2);await use('bin');ok('便乗: バフの種類ごとに上がる(重なりとデバフは数えない)',a==B(0,q[2])&&P.bl==w,[a,P.bl,w])}
+ bt(['B']);{const c=mk('nimai',0);ok('二枚重ね: バリアが無いと使えない',!canUse(c));P.bl=30;P.pb=[{n:12,t:2}];lvAdd(P,'bup',5,2);ok('二枚重ね: バリアがあれば使える',canUse(c));render();const t=fx(c);await use(c);ok('二枚重ね: 持続バリアも足した量を得る(バリア強化はかからない)',P.bl==72&&/42/.test(t.replace(/<[^>]+>/g,'')),[P.bl,t]);ok('二枚重ね: ディフェンスに分かれる',T.nimai.cat=='ディフェンス')}
+ bt(['B']);{lvAdd(P,'bdown',3,3);lvAdd(P,'down',2,2);lvAdd(P,'fatigue',1,2);lvAdd(P,'up',1,2);const c=mk('shin',0),t=amt(c);await use(c);ok('深呼吸: デバフと疲労を消してからバリア(表示と同じ量)',!lvKinds(P,0)&&!lvTop(P,'fatigue')&&lvTop(P,'up')==1&&P.bl==t&&t==B(0,W('shin')),[P.st.lv,P.bl,t]);await use('shin');ok('深呼吸: デバフが無くてもバリアは得る',P.bl==t*2)}
+ // 報酬
+ {const u=N20.filter(id=>!isRa(T[id]));PARTY=[0,1,2,3];const r=rewSets(false).map(s=>s.id);ok('報酬の3択に出る(最初の4体が出せるもの)',u.filter(id=>PARTY.some(o=>appear(id,o))).every(id=>r.includes(id)),u.filter(id=>!r.includes(id)));PARTY=[8,10,1,2];ok('底力はレアの3択にだけ出る',rewSets(true).some(s=>s.id=='soko')&&!rewSets(false).some(s=>s.id=='soko'))}
+ return out}],
+['敵キャラの味方版8体と特性(12-27)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof CTR=='undefined')return ['OK  (本体だけの確認)'];
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
+ const I8=[7,8,9,10,11,12,13,14],app=()=>document.getElementById('app').textContent,nu=x=>x&&typeof x=='object'&&'b' in x?val(x):x,TV=k=>nu(CTR[k].v);
+ const bt=(es,pt)=>{PARTY=[...pt];expStart();CRS.ex.t='b';FIGHT.t={n:'t',es};init('t');G.es.forEach(e=>{e.act={n:'x',ops:[]}});P.bl=0;P.st={}},E=()=>G.es,use=async(id,o=0,e)=>{const c=typeof id=='string'?mk(id,o):id;c._u=0;if(e)PRE=e;const r=await useCard(c);PRE=null;return [r,c]};
+ const D=(o,p)=>pow(V(statv(o,'atk')),V(p),mulBox(P,null)),sum=()=>E().reduce((a,e)=>a+e.hp,0),row=(...ids)=>ids.forEach((id,l)=>{const c=mk(id,0);c.z='lane';c.col=l;Z.lane[l][0]=c});
+ window.tpCard=async(m,a,c)=>a.length?0:null;window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;
+ // 表
+ ok('味方版の8体が、はじめから仲間にいる',SPECIES.filter(s=>s.ini).length==8&&I8.every(i=>CH[i]&&UNITS[i].sp==i&&ENEMY[SPECIES[i].src]&&ENEMY[SPECIES[i].src].n==SPECIES[i].n),I8.map(i=>CH[i]&&CH[i].n));
+ {const bad=[];I8.forEach(i=>{const s=SPECIES[i],n=s.cards.reduce((a,[,k])=>a+val(k),0);if(n!=6)bad.push(s.n+' 枚数'+n);if(!CTR[s.trt])bad.push(s.n+' 特性');if(s.plus.some(id=>!T[id]||!T[id].ops))bad.push(s.n+' plus');if(new Set(s.plus).size!=s.plus.length)bad.push(s.n+' plusの重なり');const m=Object.keys(T).filter(id=>T[id].ops&&!T[id].ask&&appear(id,i)).length;if(m<12)bad.push(s.n+' 出るカード'+m)});ok('8体とも デッキ6枚・特性あり・報酬に出るカード12種以上',!bad.length,bad)}
+ ok('特性は8体で全部違い、最初の4体には無い',new Set(I8.map(i=>SPECIES[i].trt)).size==8&&[0,1,2,3].every(i=>!chTr(i)));ok('アクティブスキルは2つだけ',Object.keys(ASK).join()=='1,7'&&!!T[ASK[7].card]);
+ ok('数値は表のまま(星の上振れは付かない)',I8.every(i=>!UNITS[i].star&&['hp','atk','def'].every(k=>val(CH[i][k])==val(SPECIES[i][k]))),I8.map(i=>[UNITS[i].star,val(CH[i].hp)]));ok('味方版の8体は、数値の表(SCSP)と二重になっていない',I8.every(i=>!SCSP[SPECIES[i].src]));
+ {const S=SPECIES.map((s,i)=>({n:s.n,p:Object.keys(T).filter(id=>T[id].ops&&!T[id].ask&&appear(id,i))})).slice(7,15),al=S.every(a=>S.every(b=>a===b||a.p.filter(x=>!b.p.includes(x)).length>=5));ok('8体の出るカードは、どの2体も5種以上違う',al)}
+ // 寝だめ・寝返り
+ bt(['B','B'],[7,0,2,3]);{RUN.ask={};G.en=0;emit('turnEnd');const a=RUN.ask[7]||0;G.en=3;emit('turnEnd');ok('寝だめ: 余ったスタミナの分だけチャージ',a==0&&RUN.ask[7]==3*TV('nedame'),RUN.ask);G.en=9;emit('turnEnd');ok('寝だめ: チャージは必要量まで',RUN.ask[7]==val(ASK[7].need),RUN.ask);E().forEach(e=>e.hp=900);await useAsk(7);ok('寝返り: 敵全体に攻撃して、チャージは0',E().every(e=>900-e.hp==D(7,nu(T.negaeri.pw[0])))&&RUN.ask[7]==0,[E().map(e=>e.hp),RUN.ask])}
+ // 前のめり
+ bt(['B'],[8,0,2,3]);{E()[0].hp=900;G.tc={};await endTurn();ok('前のめり: ディフェンスを使わないと、次の自分のターンに増強30%',lvTop(P,'up')==TV('maenome'),P.st.lv);G.tc={ディフェンス:1};await endTurn();ok('前のめり: 1ターンで切れ、使ったターンには付かない',!lvTop(P,'up'),P.st.lv)}
+ // 大物ねらい
+ bt(['B'],[9,0,2,3]);{E()[0].hp=900;const f=async id=>{const e=G.en;row(id,'poke','poke','poke','poke');G.en=9;await take(0,'u');return G.en-9+cost('take',mk(id,0))};const a=await f('dfL'),b=await f('nagi'),c=await f('nagi');ok('大物ねらい: コスト3以上でスタミナ1、1ターンに1回だけ',a==0&&b==TV('oomono')&&c==0,[a,b,c]);await endTurn();G.cut=1;const d=await f('nagi');ok('大物ねらい: 次のターンはまた働く。コストが下がっていても、元のコストで数える',d==TV('oomono'),d)}
+ // もう一曲
+ bt(['B'],[10,0,2,3]);{await use('kiai');ok('もう一曲: バフが1ターン長い',P.st.lv.up[0].t==T.kiai.ops[0][3]+TV('encore'));lvGive('enemy','down',1,2,[P]);await use('jaku',0,E()[0]);ok('もう一曲: デバフと敵への付与は、そのまま',P.st.lv.down[0].t==2&&E()[0].st.lv.ddown[0].t==T.jaku.ops[1][3]);await use('soko');ok('もう一曲: 底力で増えた分も長い',P.st.lv.up[1].t==T.soko.ops[0][2]+TV('encore'),P.st.lv.up)}
+ bt(['B'],[8,10,2,3]);{E()[0].hp=900;G.tc={};await endTurn();ok('前のめり+もう一曲: 特性で得たバフも延びる',lvTop(P,'up')==3&&P.st.lv.up[0].t==1+TV('encore'),P.st.lv)}
+ // ついで斬り
+ bt(['B','B'],[11,0,2,3]);{E().forEach(e=>e.hp=900);row('poke','poke','poke','poke','poke');let h=sum();await use('yatsu',11,E()[0]);const w=D(11,60+60*1)+D(11,TV('tsuide'));ok('ついで斬り: 効果で捨てた時にダメージ',h-sum()==w,[h-sum(),w]);h=sum();emit('turnEnd');G.tc={ディフェンス:1};const f=LVL().map(L=>L[0]).filter(Boolean).length;await endTurn();ok('ついで斬り: ターン終了のスライドでは働かない',f>0&&h==sum(),[h,sum()])}
+ // 鱗粉
+ bt(['B','B'],[12,0,2,3]);{E().forEach(e=>e.hp=900);const w=()=>rd(D(12,TV('rinpun'))*(1+lvTop(E()[0],'ddown')/10));let h=E().map(e=>e.hp);await use('yusa',0,E()[0]);ok('鱗粉: デバフを付けた敵にダメージ',h[0]-E()[0].hp==D(0,nu(T.yusa.pw[0]))+D(12,TV('rinpun'))&&E()[1].hp==h[1],[h[0]-E()[0].hp]);h=E().map(e=>e.hp);await use('iya',0,E()[1]);ok('鱗粉: 3種類付けると3回',h[1]-E()[1].hp>=3*D(12,TV('rinpun')),h[1]-E()[1].hp);
+  h=sum();lvGive('enemy','ddown',1,2,[E()[0]]);lvGive('card','up',1,2,[P]);ok('鱗粉: 敵が自分に付けたもの・自分のバフでは働かない',h==sum())}
+ // 漏電
+ bt(['B','B'],[13,0,2,3]);{E().forEach(e=>e.hp=900);const j=mk(Object.keys(T).find(id=>isLab(T[id],'妨害')&&T[id].k=='jk'),0);Z.disc.push(j);j.z='disc';move(j,'gone');ok('漏電: 妨害カードが消滅すると、敵全体にダメージ',E().every(e=>900-e.hp==D(13,TV('rouden'))),E().map(e=>e.hp));const h=sum(),k=mk('poke',0);Z.disc.push(k);k.z='disc';move(k,'gone');ok('漏電: ほかのカードの消滅では働かない',h==sum())}
+ // 重ね着
+ bt(['B'],[14,0,2,3]);{P.bl=41;start();ok('重ね着: 残ったバリアの50%が次のターンへ',P.bl==rd(41*TV('kasane')/100),P.bl);PARTY=[0,1,2,3];P.bl=40;start();ok('出撃していない仲間の特性は働かない',P.bl==0)}
+ // ターンの終わりに、特性・パッシブ・スライドで倒した時
+ {const w=async()=>{for(let i=0;i<400&&busy;i++)await new Promise(r=>setTimeout(r,5))};bt(['B'],[8,0,2,3]);await use('nori',8);E()[0].hp=1;const hp=P.hp,t=G.turn;busy=false;A('e');await w();ok('ターン終了時の特性とパッシブで全員倒したら、敵は動かずに勝ち',G.over=='勝利!'&&P.hp==hp&&G.turn==t&&!!G.rew,[G.over,hp-P.hp,G.turn-t]);
+  bt(['slime'],[1,0,2,3]);E()[0].hp=1;Z.lane.forEach((L,l)=>{const c=mk(l?'poke':'discharge',1);c.z='lane';c.col=l;L[0]=c});const t2=G.turn;busy=false;A('e');await w();ok('スライドで倒した敵が仲間を呼んだら、戦いは続き、次のターンになる',!G.over&&G.turn==t2+1&&foes().length==3&&Z.lane.every(L=>L.length==3),[G.over,G.turn-t2,foes().length,Z.lane.map(L=>L.length)])}
+ // スカウトした同じ敵も、同じカードと特性
+ const get=(id,up=0)=>gainInd({id,n:ENEMY[id].n,up:{hp:up,atk:up,def:up},tr:[],star:0});
+ G=null;CRS=null;{const m=get('mole'),n0=SPECIES.length;ok('スカウトした個体は、表の同じ行になる(種族は増えない)',UNITS[m].sp==14&&n0==SPECIES.length&&n0==15&&chTr(m)===CTR.kasane&&ctot(m)==6&&appear('nimai',m),[UNITS[m].sp,n0]);bt(['B'],[14,m,2,3]);P.bl=40;start();ok('重ね着が2体いると、残りの分にもう一度かかる',P.bl==30,P.bl)}
+ G=null;CRS=null;{const n=get('nemu',10);bt(['B','B'],[7,n,2,3]);RUN.ask={};G.en=2;emit('turnEnd');ok('寝だめ: 2体とも自分のチャージを得る',RUN.ask[7]==2&&RUN.ask[n]==2,RUN.ask);RUN.ask[n]=val(ASK[7].need);E().forEach(e=>e.hp=900);await useAsk(n);ok('スカウトした個体のアクティブスキルは、その個体の攻撃力で働く',RUN.ask[n]==0&&RUN.ask[7]==2&&E().every(e=>900-e.hp==D(n,nu(T.negaeri.pw[0])))&&D(n,600)>D(7,600),[E().map(e=>e.hp)]);render();ok('アクティブスキルのボタンが2体とも出る',document.querySelectorAll('#app .skb,#app [data-ask]').length>=2||(app().match(/寝返り/g)||[]).length>=2)}
+ G=null;CRS=null;{const b=get('buta');ok('味方版の行が無い敵は、今まで通り(カードと特性なし)',ctot(b)==0&&!chTr(b)&&UNITS[b].sp>=15)}
+ // 画面
+ PARTY=[0,1,2,3];{const bad=[];I8.forEach(i=>{CHI=i;charaUI(i);const t=app();if(!t.includes(chTr(i).n)||!t.includes(trTx(i).slice(0,8))||!t.includes('報酬で出るカード')||!t.includes(T[SPECIES[i].plus[0]].n))bad.push(i)});ok('キャラ詳細に、特性と報酬で出るカードが出る',!bad.length,bad);CHI=0;charaUI(0);ok('最初の4体は、特性の欄が無い',!/特性/.test(app())&&/報酬で出るカード/.test(app()));CHI=-1}
+ {team();charaTap(8);ok('入れ替えの案内に、選んだ仲間の特性が出る',app().includes(CTR.maenome.n)&&app().includes('ディフェンスカードを使わず'));SWAP=-1;const o=chOrd();ok('一覧の並び: 最初の4体→味方版の8体→それ以外',o.slice(0,12).join()=='0,1,2,3,7,8,9,10,11,12,13,14',o)}
+ {TUTP={b:CH.length-1};ok('チュートリアルで仲間にした子は、一覧の先頭に出る',chOrd()[0]==CH.length-1&&chOrd()[1]==0);TUTP=null}
+ ok('味方版の8体と、同じ敵の色は同じ',I8.every(i=>chC(i)==hue(SPECIES[i].src)));
+ {const c=I8.map(chC);ok('8体の色は、みな違う',new Set(c).size==8,c)}
+ {const d=rollInd('BR');ok('スカウトの詳細に特性が出る',indDet(d).includes(CTR.tsuide.n));ok('特性の無い敵には出ない',!/trN/.test(indDet(rollInd('buta'))))}
+ {bt(['B'],[7,8,9,10]);render();ok('状況の画面に、出撃中の特性が出る',I8.slice(0,4).every(i=>uiParty().includes(chTr(i).n)))}
+ // 専用カード
+ ok('専用カード: 1つの種族だけが持つもの',grOwn('flash')==(SPECIES.filter(s=>s.plus.includes('flash')).length==1)&&N1('hunt')&&!grOwn('kiai'));function N1(id){return !grOwn(id)}
+ return out}],
+['味方が増える前のセーブ(12-27)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof CTR=='undefined')return ['OK  (本体だけの確認)'];
+ const get=(id,up=0)=>gainInd({id,n:ENEMY[id].n,up:{hp:up,atk:up,def:up},tr:[],star:0});G=null;CRS=null;
+ const b=get('buta',5),n=get('nemu',10),k=get('koro');PARTY=[0,b,n,3];ADJ={'0:poke':1,[n+':poke']:1};grOf(b).lv=4;grApply(b);GR.xp=777;expStart();RUN.ask={1:3,[n]:2};CRS.ex.scr='map';CRS.deck.push(mk('beast',b));
+ const o=JSON.parse(saveText()),d=SPECIES.filter(s=>s.ini).length,old=JSON.parse(JSON.stringify(o)),g=i=>i==null?i:i>=7+d?i-d:i,key=m=>Object.fromEntries(Object.entries(m||{}).map(([q,v])=>{const [i,...r]=q.split(':');return [[g(+i),...r].join(':'),v]}));
+ ok('今のセーブには、最初からいる種族の数が入る',o.n0==15&&d==8,[o.n0,d]);
+ // 前の版の形に直す: 味方版の8体が無く、スカウトしたネムリダケは、表の外の行を持つ
+ delete old.n0;old.units.splice(7,d);const nr={...JSON.parse(JSON.stringify(SPECIES[7])),plus:[],cards:[],trt:undefined,ini:undefined};old.species=[old.species[0],nr,old.species[1]];old.units.forEach((u,i)=>{if(i>=7)u.sp=i});old.party=old.party.map(g);old.adj=key(old.adj);old.run.ask=key(old.run.ask);old.crs.deck.forEach(c=>{if(c.o!=null)c.o=g(c.o)});if(old.crs.sb)old.crs.sb=key(old.crs.sb);
+ const nm=PARTY.map(i=>CH[i].n+val(CH[i].atk)),lv=grLv(b);ok('前の形のセーブが読める',loadText(JSON.stringify(old)));
+ ok('編成・レベル・星がそのまま',PARTY.map(i=>CH[i].n+val(CH[i].atk)).join()==nm.join()&&grLv(b)==lv&&GR.xp==777,[PARTY,PARTY.map(i=>CH[i]&&CH[i].n),nm]);
+ ok('味方版の8体が仲間に加わる',CH.length==15+3&&[7,8,9,10,11,12,13,14].every(i=>UNITS[i].sp==i&&CH[i].n==SPECIES[i].n),CH.map(c=>c.n));
+ ok('前にスカウトしたネムリダケに、カードと特性が付く',UNITS[n].sp==7&&chTr(n)===CTR.nedame&&ctot(n)==6-val(SPECIES[7].cards[0][1])+ADJ[n+':poke'],[UNITS[n].sp,ctot(n)]);
+ ok('ほかのスカウトした仲間は、今まで通り',SPECIES[UNITS[b].sp].src=='buta'&&SPECIES[UNITS[k].sp].src=='koro'&&ctot(b)==0,[UNITS[b],UNITS[k]]);
+ ok('チャージと、デッキのカードの持ち主も合っている',RUN.ask[1]==3&&RUN.ask[n]==2&&CRS.deck[CRS.deck.length-1].id=='beast'&&CRS.deck[CRS.deck.length-1].o==b,[RUN.ask,CRS.deck[CRS.deck.length-1].o,b]);
+ const t=saveText();ok('もう一度保存して読んでも同じ',!!t&&loadText(t)&&saveText()==t&&CH.length==18);
+ return out}],
+/* ===== おまかせ版(index4.html)の確認 ここから。ほかの版では何もしない ===== */
 ['おまかせ版の味方1',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!T.houshi)return ['OK  (おまかせ版だけの確認)'];
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
  const nu=x=>x&&typeof x=='object'&&'b' in x?val(x):x,W=id=>nu(T[id].pw[0]),AR=(id,k,i)=>{const f=a=>{for(const q of a)if(Array.isArray(q)){if(q[0]==k)return q;const r=f(q);if(r)return r}return null};return nu(f(T[id].ops)[i])};   // 数値は表から読む(調整しても、テストはそのままで通る)

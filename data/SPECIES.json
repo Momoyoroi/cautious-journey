@@ -19,7 +19,12 @@
    "closeIn",
    "gyaku",
    "yake",
-   "mission"
+   "mission",
+   "kiai",
+   "zen",
+   "renda",
+   "yatsu",
+   "nimai"
   ],
   "minus": [],
   "blv": {},
@@ -83,7 +88,12 @@
    "outr",
    "ohiki",
    "orb",
-   "eternal"
+   "eternal",
+   "iki",
+   "yusa",
+   "renda",
+   "nikka",
+   "rentai"
   ],
   "minus": [],
   "blv": {},
@@ -146,7 +156,12 @@
    "sink",
    "mashi",
    "hone",
-   "obsid"
+   "obsid",
+   "ashiba",
+   "shin",
+   "nagi",
+   "jaku",
+   "oban"
   ],
   "minus": [],
   "blv": {},
@@ -195,7 +210,12 @@
    "tama",
    "midare",
    "yoi",
-   "ransom"
+   "ransom",
+   "yatsu",
+   "bin",
+   "nori",
+   "oi",
+   "iya"
   ],
   "minus": [],
   "blv": {},
@@ -328,6 +348,422 @@
     "flip",
     3,
     3
+   ]
+  ]
+ },
+ {
+  "big": [
+   "生命力"
+  ],
+  "rank": 1,
+  "plus": [
+   "yoi",
+   "yobi",
+   "kasa",
+   "discharge",
+   "yake",
+   "teppo",
+   "orb",
+   "roar",
+   "strings",
+   "wit",
+   "shin",
+   "yoin",
+   "iya",
+   "nagi",
+   "nikka",
+   "oban"
+  ],
+  "minus": [],
+  "blv": {},
+  "hp": 120,
+  "atk": 130,
+  "def": 100,
+  "n": "ネムリダケ",
+  "src": "nemu",
+  "ini": 1,
+  "trt": "nedame",
+  "col": "#5fcf7a",
+  "cards": [
+   [
+    "poke",
+    2,
+    2
+   ],
+   [
+    "dfS",
+    2,
+    2
+   ],
+   [
+    "dfL",
+    1,
+    1
+   ],
+   [
+    "yoi",
+    1,
+    2
+   ]
+  ]
+ },
+ {
+  "big": [
+   "爪"
+  ],
+  "rank": 1,
+  "plus": [
+   "closeIn",
+   "bite",
+   "beast",
+   "hunt",
+   "rocket",
+   "gyaku",
+   "kiai",
+   "iki",
+   "zen",
+   "renda",
+   "nori",
+   "soko",
+   "yusa"
+  ],
+  "minus": [],
+  "blv": {},
+  "hp": 90,
+  "atk": 200,
+  "def": 120,
+  "n": "ケチャラガー",
+  "src": "B",
+  "ini": 1,
+  "trt": "maenome",
+  "col": "#f0566a",
+  "cards": [
+   [
+    "poke",
+    4,
+    4
+   ],
+   [
+    "dfS",
+    1,
+    1
+   ],
+   [
+    "zen",
+    1,
+    2
+   ]
+  ]
+ },
+ {
+  "big": [
+   "天稟",
+   "ソード"
+  ],
+  "rank": 1,
+  "plus": [
+   "beam",
+   "tama",
+   "teppo",
+   "meteor",
+   "escape",
+   "dam",
+   "stormWind",
+   "eruption",
+   "sink",
+   "nagi",
+   "oban",
+   "yatsu",
+   "nimai",
+   "jaku",
+   "zen"
+  ],
+  "minus": [],
+  "blv": {},
+  "hp": 132,
+  "atk": 150,
+  "def": 150,
+  "n": "エルドラドーク",
+  "src": "EV",
+  "ini": 1,
+  "trt": "oomono",
+  "col": "#e9dfa6",
+  "cards": [
+   [
+    "poke",
+    2,
+    2
+   ],
+   [
+    "dfS",
+    2,
+    2
+   ],
+   [
+    "dfL",
+    1,
+    1
+   ],
+   [
+    "nagi",
+    1,
+    2
+   ]
+  ]
+ },
+ {
+  "big": [
+   "アクロバット",
+   "小回り"
+  ],
+  "rank": 1,
+  "plus": [
+   "closeIn",
+   "bflip",
+   "orb",
+   "eternal",
+   "serifu",
+   "outr",
+   "kiai",
+   "ashiba",
+   "yoin",
+   "bin",
+   "nikka",
+   "nori",
+   "soko"
+  ],
+  "minus": [],
+  "blv": {},
+  "hp": 90,
+  "atk": 120,
+  "def": 180,
+  "n": "踊り子ネコ",
+  "src": "neko",
+  "ini": 1,
+  "trt": "encore",
+  "col": "#ff8fc4",
+  "cards": [
+   [
+    "poke",
+    2,
+    2
+   ],
+   [
+    "dfS",
+    2,
+    2
+   ],
+   [
+    "dfL",
+    1,
+    1
+   ],
+   [
+    "kiai",
+    1,
+    2
+   ]
+  ]
+ },
+ {
+  "big": [
+   "爪",
+   "慧眼",
+   "戦略"
+  ],
+  "rank": 1,
+  "plus": [
+   "brace",
+   "hunt",
+   "serifu",
+   "boomgun",
+   "midare",
+   "discard",
+   "yatsu",
+   "iki",
+   "oi",
+   "yusa",
+   "jaku",
+   "rentai"
+  ],
+  "minus": [],
+  "blv": {},
+  "hp": 90,
+  "atk": 210,
+  "def": 120,
+  "n": "ジャックメイト",
+  "src": "BR",
+  "ini": 1,
+  "trt": "tsuide",
+  "col": "#a9b8c6",
+  "cards": [
+   [
+    "poke",
+    3,
+    3
+   ],
+   [
+    "dfS",
+    2,
+    2
+   ],
+   [
+    "flip",
+    1,
+    2
+   ]
+  ]
+ },
+ {
+  "big": [
+   "ウィング",
+   "群体"
+  ],
+  "rank": 1,
+  "plus": [
+   "lbolt",
+   "roar",
+   "serifu",
+   "aqua",
+   "ransom",
+   "mizukiri",
+   "hook",
+   "iya",
+   "jaku",
+   "yusa",
+   "oi",
+   "rentai",
+   "yoin"
+  ],
+  "minus": [],
+  "blv": {},
+  "hp": 90,
+  "atk": 150,
+  "def": 140,
+  "n": "ドクガヨウ",
+  "src": "moth",
+  "ini": 1,
+  "trt": "rinpun",
+  "col": "#c3e05a",
+  "cards": [
+   [
+    "poke",
+    3,
+    3
+   ],
+   [
+    "dfS",
+    2,
+    2
+   ],
+   [
+    "iya",
+    1,
+    2
+   ]
+  ]
+ },
+ {
+  "big": [
+   "電気全般",
+   "水"
+  ],
+  "rank": 1,
+  "plus": [
+   "crash",
+   "hardCrash",
+   "worm",
+   "discharge",
+   "oi",
+   "nagi",
+   "shin",
+   "rentai",
+   "nikka"
+  ],
+  "minus": [],
+  "blv": {},
+  "hp": 100,
+  "atk": 140,
+  "def": 150,
+  "n": "クラゲランタン",
+  "src": "jelly",
+  "ini": 1,
+  "trt": "rouden",
+  "col": "#5fe3df",
+  "cards": [
+   [
+    "poke",
+    2,
+    2
+   ],
+   [
+    "dfS",
+    2,
+    2
+   ],
+   [
+    "dfL",
+    1,
+    1
+   ],
+   [
+    "crash",
+    1,
+    2
+   ]
+  ]
+ },
+ {
+  "big": [
+   "体術",
+   "重攻撃術"
+  ],
+  "rank": 1,
+  "plus": [
+   "sutemi",
+   "dam",
+   "orb",
+   "yake",
+   "kasa",
+   "weight",
+   "strings",
+   "ashiba",
+   "nimai",
+   "bin",
+   "shin",
+   "kiai",
+   "zen"
+  ],
+  "minus": [],
+  "blv": {},
+  "hp": 110,
+  "atk": 120,
+  "def": 170,
+  "n": "ヨロイモグラ",
+  "src": "mole",
+  "ini": 1,
+  "trt": "kasane",
+  "col": "#b98d66",
+  "cards": [
+   [
+    "poke",
+    2,
+    2
+   ],
+   [
+    "dfS",
+    2,
+    2
+   ],
+   [
+    "dfL",
+    1,
+    1
+   ],
+   [
+    "tackle",
+    1,
+    2
    ]
   ]
  }
