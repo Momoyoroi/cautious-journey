@@ -142,7 +142,8 @@ const SECS=[
  return out}],
 ['ガチャ・装備',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
- const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),all=NR.filter(r=>!r.tut).map(r=>r.id);
+ const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,''),AR=T.houshi?'aRei':'dmA1',all=NR.filter(r=>!r.tut&&!r.arch).map(r=>r.id);   // AR=アーキの1つ(おまかせ版は中身がある)
+
  ok('通常プール=ダミー以外の全ナチュリファクト',GACHA.pool.norm.map(x=>x.id).join()==all.join()&&all.includes('whetstone')&&!all.includes('tutDummy'),all.length);
  ok('提供割合の合計が100%',Math.abs(gItems().reduce((a,x)=>a+gRate(x),0)-100)<1e-9);
  const N=30000,m={},k={norm:0,arch:0};for(let i=0;i<N;i++){const r=gachaOnce();k[r.k]++;m[r.id]=(m[r.id]||0)+1}
@@ -150,10 +151,10 @@ const SECS=[
  GEM.n=99;gachaRoll(10);ok('ジェム不足では回せない',GEM.n==99&&!GRES);GEM.n=100;gachaRoll(10);ok('10連',GEM.n==0&&GRES.length==10);
  gSee('whetstone','p');ok('ガチャ画面で説明が開く',app().includes(NR.find(r=>r.id=='whetstone').d));
  ok('装備枠: 通常3・アーキ2',EQ.norm.length==3&&EQ.arch.length==2);
- natuOpen();natuTap('papiyo');natuSlot('arch',0);ok('通常はアーキ枠に入らない',!EQ.arch[0]);natuSlot('norm',0);natuTap('dmA1');natuSlot('norm',1);ok('アーキは通常枠に入らない',!EQ.norm[1]);natuSlot('arch',1);natuTap('condenser');natuSlot('norm',2);
- ok('装備できた',eqAll().join()=='papiyo,condenser,dmA1',EQ);
- expStart();ok('遠征の最初から持っている(アーキのダミーは効果なし)',CRS.nr.join()=='papiyo,condenser',CRS.nr);ok('装備中のものは報酬に出ない',!nrPool().some(r=>r.id=='papiyo'));
- const t=saveText();EQ=newEq();ok('セーブで装備が残る',loadText(t)&&eqAll().join()=='papiyo,condenser,dmA1');
+ natuOpen();natuTap('papiyo');natuSlot('arch',0);ok('通常はアーキ枠に入らない',!EQ.arch[0]);natuSlot('norm',0);natuTap(AR);natuSlot('norm',1);ok('アーキは通常枠に入らない',!EQ.norm[1]);natuSlot('arch',1);natuTap('condenser');natuSlot('norm',2);
+ ok('装備できた',eqAll().join()=='papiyo,condenser,'+AR,EQ);
+ expStart();ok('遠征の最初から持っている(アーキのダミーは効果なし)',CRS.nr.join()=='papiyo,condenser'+(T.houshi?',aRei':''),CRS.nr);ok('装備中のものは報酬に出ない',!nrPool().some(r=>r.id=='papiyo'));
+ const t=saveText();EQ=newEq();ok('セーブで装備が残る',loadText(t)&&eqAll().join()=='papiyo,condenser,'+AR);
  const o=JSON.parse(t);delete o.eq;o.own={dmN1:3,cat:1};ok('古いセーブ: 装備は空・昔のダミーは消える',loadAll(o)&&!eqAll().length&&Object.keys(OWN).join()=='cat',OWN);
  CRS.ex.t='b';CRS.nr=[];CRS=null;OWN.papiyo=1;natuTap('papiyo');natuSlot('norm',1);expStart();CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');ok('装備の効果が戦闘で出る(蝶霊パピヨ バリア60)',P.bl==60,P.bl);G=null;
  courseStart();ok('コースでも装備が効く',hasNR('papiyo')&&P.bl==60,P.bl);G=null;
@@ -163,7 +164,7 @@ const SECS=[
  setEq('axe','condenser','pile');init('B');ok('ステージ: カードの威力と追加効果',amt(mk('poke',0))>n0&&Z.deck.concat(Z.lane.flat()).filter(c=>c.id=='thunderUp').every(c=>c.ops.length>o0)&&mk('thunderUp',1).ops.length>o0);
  G.en=9;await useCard(mk('poke',0));ok('ステージ: 回数を数えて「あと〇」に出る',STG.nrc['pile:0']==1&&/あと24/.test(uiNR())&&/オフェンス 1回/.test(uiNR()),uiNR());
  init('B');ok('ステージ: 回数は戦闘ごとに0から',!STG.nrc['pile:0']);home();ok('ホームに戻ると持ち物は消える',!nh()&&!hasNR('axe'));
- const bad=[];for(const id of all){for(const f of ['B','sw','boss']){try{setEq(id);init(f);for(let t=0;t<8&&!G.over;t++){P.hp=maxHp();for(const k of ['poke','dfS','rain','thunderUp','flameEdge','chain']){G.en=9;if(!G.over)await useCard(mk(k,0))}if(!G.over)await endTurn();if(/undefined|NaN/.test(app()+uiNR()))bad.push(id+':'+f+':表示')}if(!G.over){alive().forEach(e=>recv(e,99999))}await new Promise(r=>setTimeout(r))}catch(e){bad.push(id+':'+f+':'+e.message)}}}
+ const bad=[];for(const id of NR.filter(r=>!r.tut).map(r=>r.id)){for(const f of ['B','sw','boss']){try{setEq(id);init(f);for(let t=0;t<8&&!G.over;t++){P.hp=maxHp();for(const k of ['poke','dfS','rain','thunderUp','flameEdge','chain']){G.en=9;if(!G.over)await useCard(mk(k,0))}if(!G.over)await endTurn();if(/undefined|NaN/.test(app()+uiNR()))bad.push(id+':'+f+':表示')}if(!G.over){alive().forEach(e=>recv(e,99999))}await new Promise(r=>setTimeout(r))}catch(e){bad.push(id+':'+f+':'+e.message)}}}
  ok('ステージ: 全種類を1つずつ装備して3種の敵と戦ってもエラーなし',!bad.length,bad.slice(0,5));
  setEq('papiyo');
  natuTap('papiyo');ok('装備中をタップで外れる',!eqAll().length);teamUI();itemsUI();gachaUI();ok('画面に undefined なし',!/undefined|NaN/.test(app()));
@@ -171,7 +172,7 @@ const SECS=[
 ['イベント',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,'');
  const go=id=>{expStart();exEnter(0);CRS.ex.t='ev';const e={id};EVT[id].op.forEach(o=>{const f=EVFX[o.fx];if(f&&f.init)f.init(e,o)});CRS.ev=e;evUI()},bt=t=>[...document.querySelectorAll('#app button')].find(b=>b.textContent.includes(t)),onMap=()=>CRS.ex.scr=='map'&&!CRS.ev;
- const NW=!!T.obsid,EN=NW?7:6,DU=NW?'junk':'dust',DN=T[DU].n;ok('イベントの数',Object.keys(EVT).length==EN);
+ const NW=!!T.obsid,EN=T.houshi?14:NW?7:6,DU=NW?'junk':'dust',DN=T[DU].n;ok('イベントの数',Object.keys(EVT).length==EN);
  {expStart();CRS.ex.t='ev';const a=[];for(let i=0;i<EN;i++){nextStage();a.push(CRS.ev.id);if(/undefined|NaN|\{/.test(app().replace(/style="[^"]*"/g,'')))a.push('表示NG');CRS.ev=null}ok('遠征の中で、全種類を1回ずつ見てから2周目になる',new Set(a).size==EN&&a.length==EN,a)}
  const M=()=>maxHp();
  go('slimeCave');{const h=CRS.hp,c=Math.round(M()*.15);bt('イースト菌を1つ選んで').click();ok('粘菌窟: 4種から選べる・選ぶまでHPは減らない',CRS.ev.pick.list.length==4&&CRS.hp==h);bt('戻る').click();bt('イースト菌を1つ選んで').click();bt('攻撃力のイースト菌').click();ok('粘菌窟: HP15%を失ってイースト菌',CRS.hp==h-c&&CRS.fr.atk==1,[h,CRS.hp]);bt('進む').click();ok('終わるとマップへ',onMap())}
@@ -779,6 +780,89 @@ const SECS=[
   const a2=c(2,'f',300,1),b2=c(2,'b',300,7);ok('2層: 前半にメトロノームシ、後半にシャボンサイ・ニゲアシカ',a2.has('metro')&&b2.has('shabon')&&b2.has('nige'));const a3=c(3,'f',300,0),b3=c(3,'f',300,3),c3=c(3,'b',300,7);ok('3層: 3つのエリアに1種ずつ増えた',a3.has('ikari')&&b3.has('nuke')&&c3.has('kabuto'),[[...a3],[...b3],[...c3]]);
   const bs=L=>[...new Set(Array.from({length:80},()=>spotEs('boss',L)[0]))].sort().join(),sw=L=>new Set(Array.from({length:120},()=>spotEs('sw',L)[0]));ok('層ボスは2体から1体',bs(1)=='boss,bsaru'&&bs(2)=='TR,raimon'&&bs(3)=='boss3,ootori',[bs(1),bs(2),bs(3)]);ok('中ボスの候補',sw(1).has('onion')&&sw(2).has('taiko')&&sw(3).has('daida'))}
  {const s=esTxt(FSET.kanoke.es),m=esTxt(FSET.moyas.es);ok('マップの敵の名前',s=='カンオケストラ'&&/モヤシマイ/.test(m)&&/3/.test(m),[s,m])}
+ return out}],
+['おまかせ版のナチュリファクト',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!T.houshi)return ['OK  (おまかせ版だけの確認)'];
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const nap=()=>new Promise(r=>setTimeout(r,0));
+ window.tpCard=async(m,a,c)=>a.length?0:null;window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;window.tpMulti=async(m,a,n)=>Array.from({length:Math.min(n,a.length)},(_,i)=>i);
+ // nrs を持って戦闘を始める。敵は攻撃しないようにして、HP10000にする
+ const bt=(nrs,es=['B'],o={})=>{home();PARTY=o.pt||[0,1,2,3];expStart();CRS.ex.t=o.t||'b';CRS.coin=o.coin!=null?o.coin:50;nrs.forEach(id=>nrGet(id,null));if(o.hp)CRS.hp=o.hp;FIGHT.t={n:'t',es};init('t');G.es.forEach(e=>{e.hp0_=e.hp;if(!o.keep)e.act={n:'',ops:[]}})},E=()=>G.es,use=async(id,ow=0,e)=>{const c=mk(id,ow);c._u=1;if(e)PRE=e;await useCard(c);PRE=null;return c},
+  act=async t=>{A(t);for(let i=0;i<900&&busy;i++)await nap()},end=async()=>{E().forEach(e=>{if(!e.keepA)e.act={n:'',ops:[]}});await act('e')},r1=(...ids)=>ids.forEach((id,j)=>{const c=mk(id,0);c.z='lane';c.col=j;Z.lane[j][0]=c}),dmg=(e,f)=>{const h=e.hp;return Promise.resolve(f()).then(()=>h-e.hp)};
+ const NEW=NR.slice(NR.findIndex(r=>r.id=='kagami'),NR.findIndex(r=>r.id=='tutDummy')),ARC=NEW.filter(r=>r.arch);
+ ok('新しいナチュリファクト38種・アーキ14種',NEW.length==52&&ARC.length==14&&GACHA.pool.arch.length==14,[NEW.length,ARC.length]);
+ {const TR=['battleStart','turnStart','turnEnd','played','stocked','killed','effDisc','shufAct','cardEn','lvGive','meetShop','deckAdd','battleWon','got','skipRew','meHit','hurt','removed','askUsed','dice'],bad=[];NEW.forEach(r=>{(r.on||[]).forEach(s=>{if(!TR.includes(s.tr))bad.push(r.id+' '+s.tr);(s.fx||[]).forEach(f=>{if(!NRFX[f[0]])bad.push(r.id+' '+f[0])});if(s.if&&!NRIF[s.if[0]])bad.push(r.id+' '+s.if[0])});if(r.pwX&&!NRPX[r.pwX[0]])bad.push(r.id+' '+r.pwX[0]);if(/。/.test(r.d))bad.push(r.id+' 句点');if(!nmB(r.n,1).includes('<wbr>')&&[...r.n].length>5)bad.push(r.id+' 名前の切れ目')});ok('新しい行の書き方がそろっている(できごと・部品・条件・句点なし・名前の切れ目)',!bad.length,bad);ok('IDが重ならない',new Set(NR.map(r=>r.id)).size==NR.length)}
+ ok('アーキは報酬・店に出ない・図鑑には出る',(expStart(),!nrPool().some(r=>r.arch)&&dexNrIds().includes('aRei')));
+ {const a=DEX.nr.aRei;for(let i=0;i<4000&&!OWN.aRei;i++)gachaOnce();ok('アーキはガチャで引くと図鑑に載る',!!DEX.nr.aRei&&OWN.aRei>0,[!!a,OWN.aRei])}
+ // 出る条件
+ {PARTY=[0,2,3,3].slice(0,3);expStart();CRS.deck=[mk('poke',0)];const q=id=>nrPool().some(r=>r.id==id),a=[q('kashitsu'),q('namari'),q('juden')];CRS.deck.push(mk('kabipanP',0),mk('korokoro',0));const b=[q('kashitsu'),q('namari')];CRS.deck=[mk('poke',0)];nrGet('kagami');nrGet('enpitsu');const c=[q('kashitsu'),q('namari')];PARTY=[0,1,2,3];expStart();ok('出る条件: カード(強化版も)・関係するナチュリファクト・アクティブスキル',!a.some(x=>x)&&b.every(x=>x)&&c.every(x=>x)&&q('juden'),[a,b,c])}
+ // 1つずつ
+ bt(['kagami']);ok('カビガミ餅: 開幕に敵全体カビ5',E().every(e=>kabiN(e)==5),E().map(kabiN));bt(['kagami','kashitsu']);await end();ok('過湿器: カビが2ずつ増える',kabiN(E()[0])==7,kabiN(E()[0]));
+ bt(['shachi']);P.bl=100;await end();ok('シャチホコ: バリアの30%が残る',P.bl==30,P.bl);bt([]);P.bl=100;await end();ok('シャチホコが無ければ全部消える',P.bl==0,P.bl);
+ bt(['metro']);{const a=[];for(let i=0;i<6;i++){const n=G.en;await use('dfS');a.push(G.en-n)}ok('メトロノーム: 5枚目だけスタミナ1',a.join()=='0,0,0,0,1,0',a)}
+ bt(['bunbetsu']);{const n=G.en;await use('junk');ok('ゴミ箱: 妨害カードをプレイするとスタミナ1',G.en==n+1,G.en-n)}
+ bt(['suihei']);r1('poke','poke','poke','poke','dfS');G.en=0;nrFire('turnStart',{ly:'add'});const s4=G.en;r1('poke','poke','poke','dfS','dfS');G.en=0;nrFire('turnStart',{ly:'add'});ok('水平器: 同じ分類が4枚でスタミナ2・3枚なら無し',s4==2&&G.en==0,[s4,G.en]);
+ bt(['namari']);{const s=new Set();for(let i=0;i<400;i++)s.add(dice());ok('鉛入りサイコロ: 1が出ない',!s.has(1)&&s.size==5,[...s])}
+ {const s={};for(let i=0;i<60;i++){bt(['enpitsu']);const k=+/目 (\d)/.exec(G.msg||'目 0')[1]||0,d=ENEMY.B.hp-E()[0].hp;s[P.bl==80?'バ':G.en==8?'ス':d==50?'ダ':'?'+[P.bl,G.en,d]]=1}ok('えんぴつ: 目によってバリア80・スタミナ2・50ダメージ',Object.keys(s).sort().join()==['バ','ス','ダ'].sort().join(),s)}
+ bt(['kugi']);{const e=E()[0],h=e.hp;await use('wara',0,e);const d=h-e.hp;await use('houshi',0);const d2=h-e.hp-d;ok('恨みっこなしの釘: 悪い状態を付けると8ダメージ(カビでは出ない)',d==8&&d2==0,[d,d2])}
+ bt(['zenshin']);{const a=[];for(let i=0;i<8;i++){a.push(G.en);P.hp=maxHp();await end()}ok('ゼンマイ心臓: 4・8ターン目にスタミナ+2',a.join()=='6,6,6,8,6,6,6,8',a)}
+ bt(['hijou']);recv(P,Math.ceil(maxHp()*.4));const h0=P.bl;recv(P,Math.ceil(maxHp()*.2));const h1=P.bl;P.bl=0;P.hp=maxHp();recv(P,Math.ceil(maxHp()*.6));ok('走る非常口: 半分以下になった時に1回だけバリア150',h0==0&&h1==150&&P.bl==0,[h0,h1,P.bl]);
+ bt(['mezamashi']);ok('爆音目覚まし: 1ターン目にLv4被ダメージ増加',lvTop(E()[0],'ddown')==4,E()[0].st);await end();ok('爆音目覚まし: 1ターンで切れる',!lvTop(E()[0],'ddown'));
+ bt(['chokin']);CRS.coin=100;emit('meetShop');ok('貯金箱: 養貨の20%を得る',CRS.coin==120,CRS.coin);
+ bt(['juden']);ok('充電スタンド: 1体のチャージ+3',RUN.ask[1]==3,RUN.ask);
+ bt(['saboten'],['B','B']);{const e=E()[0],h=e.hp;meHit(e);ok('サボりサボテン: 攻撃してきた敵に6ダメージ',h-e.hp==6&&E()[1].hp==E()[1].hp0_,h-e.hp)}
+ bt(['denchi']);{G.en=5;await end();const a=G.en;G.en=1;await end();const b=G.en;G.en=0;await end();const c=G.en;P.st.carry=1;G.en=4;await end();ok('残り物バッテリー: 2まで持ち越す・予備電源とは重ならない',[a,b,c,G.en].join()=='8,7,6,10',[a,b,c,G.en])}
+ bt(['issho']);{ok('一升びん: 状況に「未使用」',uiNR().includes(UTX.NR.残り));recv(P,99999);const a=P.hp,u=uiNR().includes(UTX.NR.空);recv(P,99999);ok('一升びん: 1度だけ最大HPの30%で復活・「使用済み」',a==rd(maxHp()*.3)&&u&&P.hp==0,[a,u,P.hp]);const t=(P.hp=50,G.over='勝利!',CRS.hp=50,saveText());loadText(t);ok('一升びん: 使った印はセーブに残る',CRS&&CRS.nrc['issho:use']==1);CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');recv(P,99999);ok('一升びん: 次の戦闘でも復活しない',P.hp==0,P.hp)}
+ bt(['issho']);P.hp=1;OPS.hpCost({},5);ok('一升びん: カードでHPを失った時も復活する',P.hp==rd(maxHp()*.3),P.hp);
+ bt(['makizushi']);E().forEach(e=>recv(e,99999));await act('z');ok('虎の巻き寿司: カード報酬が4択・画面に4枚',G.rew.length==4&&document.querySelectorAll('.rwC .c').length==4,[G.rew.length,document.querySelectorAll('.rwC .c').length]);
+ bt(['aYoku']);ok('欲ばりエンジン: スタミナ7',G.en==7);E().forEach(e=>recv(e,99999));await act('z');ok('欲ばりエンジン: カード報酬が2択',G.rew.length==2,G.rew.length);bt(['aYoku','makizushi']);E().forEach(e=>recv(e,99999));await act('z');ok('両方で3択に戻る',G.rew.length==3);
+ {const avg=f=>{let s=0;for(let i=0;i<300;i++)s+=shopPrice(V(100));return s/300};bt([]);const a=avg();bt(['waribashi']);const b=avg(),r=rmCost();ok('割引割り箸: 値段が2割安い・除去は同じ',Math.abs(b/a-.8)<.03&&r==val(SHOP.rm.base),[a,b,r])}
+ bt(['akabeko']);{const c=mk('poke',0),x=amt(c),d=amt(mk('dfS',0));await use('dfS');const y=amt(mk('poke',0));await use('poke',0,E()[0]);const z=amt(mk('poke',0));ok('赤べこダルマ: 最初のオフェンスだけ2倍(ディフェンスは変わらない)',x==y&&Math.abs(x-2*z)<=1&&d==amt(mk('dfS',0)),[x,y,z])}
+ bt(['pen10']);{const z=amt(mk('poke',0)),a=[];E()[0].hp=99999;for(let i=0;i<11;i++){a.push(amt(mk('poke',0)));G.en=9;await use('poke',0,E()[0])}ok('十年筆: 10枚目だけ2倍・「あと9枚」',a.map((x,i)=>i==9?Math.abs(x-2*z)<=1:x==z).every(x=>x)&&uiNR().includes('あと9枚'),a)}
+ bt(['horn','sumika'],['B','B']);{const n=G.en,c=CRS.coin;recv(E()[0],99999);ok('ホルン・光り物の巣: 倒すとスタミナ2・養貨2',G.en==n+2&&CRS.coin==c+2,[G.en-n,CRS.coin-c])}
+ bt(['hanabi'],['B','B']);{const a=E().map(e=>e.hp0_-0);ok('線香花火: ターン開始時に敵全体6ダメージ',E().every(e=>{return ENEMY.B.hp-e.hp==6}),E().map(e=>e.hp));}
+ bt(['nikki']);await end();P.hp=maxHp();const nk=P.bl;await end();ok('日記帳: 3ターン目にバリア120',nk==0&&P.bl==120,[nk,P.bl]);
+ bt(['shukudai']);{E()[0].hp=5000;for(let i=0;i<6;i++){P.hp=maxHp();await end()}const h=E()[0].hp;P.hp=maxHp();await end();ok('夏休みの宿題: 7ターン目の終わりに200ダメージ',h==5000&&E()[0].hp==4800&&G.turn==8,[h,E()[0].hp])}
+ bt(['shirohata']);{await use('dfS');await end();const a=G.en;await use('poke',0,E()[0]);E()[0].hp=500;await end();ok('白旗: オフェンスを使わなかった次のターンだけスタミナ+2',a==8&&G.en==6,[a,G.en])}
+ bt(['dumbbell','tebukuro']);const xa=P.st.xd;bt(['dumbbell','tebukuro'],['sw'],{t:'sw'});ok('ダンベル・白手袋: 追加ダメージ2・中ボスなら6',xa==2&&P.st.xd==6,[xa,P.st.xd]);
+ bt(['tsugiki']);{const n=Z.disc.length;await use('chain');const c=mk('junk',null);move(c,'gone');ok('接ぎ木の枝: 取り除かれるたび捨て札に1枚(遠征のデッキは増えない)',Z.disc.length==n+1&&CRS.deck.length==buildDeck().length,[n,Z.disc.length])}
+ {let k=0;for(let i=0;i<80;i++){bt(['spoon']);const c=mk('inspire',1);Z.lane[0][0]=c;c.z='lane';c.col=0;A('t',0);for(let j=0;j<200&&busy;j++)await nap();if(c.z=='disc')k++}let v=0;for(let i=0;i<10;i++){bt(['spoon']);const c=mk('chain',0);toUsed(c);if(c.z=='gone')v++}ok('へそまがりスプーン: 使い捨ては約半分が捨て札へ・消滅は必ず消える',k>22&&k<58&&v==10,[k,v])}
+ bt(['maniau']);{E().forEach(e=>recv(e,99999));await act('z');const m=maxHp(),h=CRS.hp;pickRew(-1);ok('お断りの札: 取らないと最大HP+2%',maxHp()==m+rd(m*.02)&&CRS.hp==h+rd(m*.02),[m,maxHp()])}
+ {home();expStart();CRS.hp=10;const m=maxHp();nrGet('katsudon','t');ok('勝つ丼: 最大HP+8%で全回復',maxHp()==m+rd(m*.08)&&CRS.hp==maxHp(),[m,maxHp(),CRS.hp]);const c=CRS.coin;nrGet('maizou','t');ok('埋蔵金: 養貨40',CRS.coin==c+40);const n=CRS.deck.length;nrGet('kyouzai','t');ok('通信教育: 3枚が強化される・枚数は同じ',CRS.deck.filter(x=>/P$/.test(x.id)).length==3&&CRS.deck.length==n&&CRS.coin==c+40,CRS.deck.map(x=>x.id))}
+ {home();EQ=newEq();OWN.katsudon=1;OWN.aRei=1;EQ.norm[0]='katsudon';EQ.arch[0]='aRei';expStart();ok('装備して遠征を始めても効く(勝つ丼・闘魂ハチマキ)',CRS.hp==maxHp()&&CRS.mh>0&&hasNR('aRei'),[CRS.hp,maxHp()]);home();init('B');ok('ステージでも動く',P.hp==maxHp()&&P.st.xd==1,[P.hp,P.st.xd]);EQ=newEq();home()}
+ bt(['subako']);{P.hp=100;await use('chain');ok('巣箱: パッシブでHP2%回復',P.hp==100+rd(maxHp()*.02),P.hp)}
+ bt(['uchiwa','nabebuta']);{const e=E()[0];e.hp=5000;const b=[];for(let i=0;i<4;i++){const q=P.bl;await use('poke',0,e);b.push(P.bl-q)}const d=[];for(let i=0;i<3;i++){const h=e.hp;await use('dfS');d.push(h-e.hp)}ok('左うちわ: オフェンス3枚でバリア / なべぶた: ディフェンス3枚で全体ダメージ',b[0]==0&&b[1]==0&&b[2]>0&&b[3]==0&&d[0]==0&&d[1]==0&&d[2]==pow(V(pst('atk')),V(60)),[b,d])}
+ // アーキ
+ bt(['aRei']);{const a=[P.st.xd];for(let i=0;i<2;i++){P.hp=maxHp();await end();a.push(P.st.xd)}ok('闘魂ハチマキ: 毎ターン追加ダメージ+1',a.join()=='1,2,3',a)}
+ bt(['aCode'],['B'],{pt:[1,7,8,2]});{ok('ほぼ永久機関: 開幕に全員チャージ2',[1,7,8].every(o=>RUN.ask[o]==2),RUN.ask);RUN.ask[7]=99;const n=G.en;await act('z');A('p',7);for(let i=0;i<900&&busy;i++)await nap();ok('ほぼ永久機関: アクティブスキルでスタミナ2',G.en==n+2,[n,G.en])}
+ bt(['aNiwa'],['B','B']);{const a=amt(mk('meteor',0)),d=amt(mk('dfL',0));recv(E()[0],99999);ok('大物ねらい: 敵が1体になると攻撃+25%',Math.abs(amt(mk('meteor',0))/a-1.25)<.04&&d==amt(mk('dfL',0)),[a,amt(mk('meteor',0))])}
+ bt(['aTire']);{const a=[];const f=async n=>{G.en=n;await use('dfS');a.push(G.en)};await f(1);await f(0);await f(0);P.hp=maxHp();await end();await f(0);ok('スペアタイヤ: 1ターンに1回だけ',a.join()=='1,1,0,1',a)}
+ bt(['aKabi']);{const e=E()[0];const c=mk('houshi',0),v=kabiV(c,25);await use('houshi');const a=kabiN(e);await use('baiyou',0,e);ok('ぬか床: 付与が+2・倍にする時は足さない・文の数も合う',a==v+2&&kabiN(e)==2*a&&withN(()=>fx(c)).includes(String(v+2)),[v,a,kabiN(e)])}
+ bt(['aShiro']);{P.bl=100;const h=E()[0].hp;P.hp=maxHp();E()[0].hp=900;await end();ok('歩く一夜城: バリアの25%のダメージ',E()[0].hp==875,E()[0].hp)}
+ bt(['aTan']);{const a=beatN();const c=mk('solo',9);ok('イントロ太鼓: 3枚目から数える(ソロパートは1枚目の強さにならない)',a==3&&PWN.first()==0,a)}bt(['aTan','metro']);{const a=[];for(let i=0;i<4;i++){const n=G.en;await use('dfS');a.push(G.en-n)}ok('イントロ太鼓+メトロノーム: 3枚で5枚目',a.join()=='0,0,1,0',a)}
+ bt(['aKarasu'],['B','B']);{const h=E().map(e=>e.hp);await use('junk');ok('宝の山: 妨害カードで敵全体にダメージ',E().every((e,i)=>h[i]-e.hp==Math.min(h[i],pow(V(pst('atk')),V(70)))),E().map((e,i)=>h[i]-e.hp))}
+ bt(['aEbi']);{r1('poke','poke','dfS','poke','dfS');const L=Z.lane,f=j=>amt(L[j][0]),base=(bt([]),amt(mk('poke',0))),bd=amt(mk('dfS',0));bt(['aEbi']);r1('poke','poke','dfS','poke','dfS');const a=[0,1,2,3,4].map(j=>amt(Z.lane[j][0]));const hp=(E()[0].hp=900);A('t',0);for(let i=0;i<900&&busy;i++)await nap();ok('前へならえの笛: となりが同じ分類なら+20%(使う時も同じ数)',a[0]>base&&a[1]==a[0]&&a[2]==bd&&a[3]==base&&a[4]==bd&&900-E()[0].hp==a[0],[base,bd,a,900-E()[0].hp]);const k=mk('poke',0);k._ln=1;k.z='hand';ok('前へならえの笛: ストックのカードには効かない',amt(k)==base)}
+ bt(['aMiki']);{await end();const a=[G.en,lvTop(P,'up')];await dmg(E()[0],()=>0);G.hp0=P.hp+5;G.en=6;P.st.lv={};nrFire('turnStart',{ly:'add'});ok('心眼サングラス: HPが減らなければスタミナ1とLv2増強',a.join()=='7,2'&&G.en==6&&!lvTop(P,'up'),[a,G.en])}
+ bt(['aSai']);{const n=G.en;G.dFix=2;await use('korokoro',0,E()[0]);ok('黄金のフン玉: 6が出るとスタミナ1',G.en==n+1,G.en-n)}
+ bt(['aNoroi']);{const e=E()[0];e.hp=5000;const a=amt(mk('poke',0));lvAdd(e,'down',1,3);lvAdd(e,'bdown',1,3);kabiAdd(e,3);const d=await dmg(e,()=>use('poke',0,e));ok('丑の刻まいり: 悪い状態3種で受けるダメージ+24%',d==rd(a*1.24),[a,d])}
+ bt(['aRyuk']);{ok('底なしリュック: ストック3枠',handMax()==3&&/0\/3/.test(document.querySelector('.hand').textContent.replace(/\s/g,'')),document.querySelector('.hand')&&document.querySelector('.hand').textContent)}
+ return out}],
+['おまかせ版のイベント',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!T.houshi)return ['OK  (おまかせ版だけの確認)'];
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').innerHTML.replace(/<wbr>/g,'');
+ const go=(id,o={})=>{home();PARTY=[0,1,2,3];expStart();exEnter(0);CRS.ex.t='ev';CRS.coin=o.coin!=null?o.coin:100;CRS.hp=o.hp||100;const e={id};EVT[id].op.forEach(o=>{const f=EVFX[o.fx];if(f&&f.init)f.init(e,o)});CRS.ev=e;evUI()},onMap=()=>CRS.ex.scr=='map'&&!CRS.ev,bt=t=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes(t)),cls=()=>{const o=document.querySelector('.ovA,.ovK,[id^=ov]');[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()=='OK').forEach(b=>b.click())};
+ const NEW=['jizou','uranai','onsen','gakutai','tanuki','takara','jihanki'];ok('新しいイベント7種',NEW.every(id=>EVT[id])&&Object.keys(EVT).length==14);
+ {const bad=[];NEW.forEach(id=>{go(id);const h=app().replace(/style="[^"]*"/g,'');if(/undefined|NaN|\{/.test(h))bad.push(id);EVT[id].op.forEach(o=>{if(o.fx&&!EVFX[o.fx])bad.push(id+o.fx);if(o.fx&&!EVI[o.fx]&&!EVI[o.fx+val(o.v)])bad.push(id+' 印')});go(id);evGo(EVT[id].op.length-1);if(!onMap())bad.push(id+' 去れない')});ok('表示・印・去る',!bad.length,bad)}
+ {const r={win:0,draw:0,lose:0},bad=[];for(let i=0;i<90;i++){go('jizou');const n=(CRS.nr||[]).length,c=CRS.coin,h=CRS.hp;evGo(i%3);const t=CRS.ev.done[0],w=/勝ち/.test(t),d=/あいこ/.test(t),k=w?'win':d?'draw':'lose';r[k]++;if(w?CRS.nr.length!=n+1:d?CRS.coin!=c+15:CRS.hp!=h-Math.round(maxHp()*.1))bad.push(t);cls()}ok('じゃんけん地蔵: 勝ち・あいこ・負けが3分の1ずつ・結果も合う',!bad.length&&Object.values(r).every(x=>x>12),[r,bad.slice(0,3)])}
+ go('jizou',{hp:3});{let k=0;while(!/負け/.test(((CRS.ev||{}).done||[''])[0])&&k++<60){go('jizou',{hp:3});evGo(0);cls()}ok('じゃんけん地蔵: 負けてもHP1は残る',CRS.hp==1,CRS.hp)}
+ {const s={},bad=[];for(let i=0;i<120;i++){go('uranai');const q=[CRS.hp,CRS.coin,CRS.deck.length,(CRS.nr||[]).length],ups=CRS.deck.filter(c=>/P$/.test(c.id)).length;evGo(0);const e=CRS.ev,d=+/目は (\d)/.exec((e.done?e.done[0]:e.pick.t))[1];s[d]=(s[d]||0)+1;const n=[CRS.hp-q[0],CRS.coin-q[1],CRS.deck.length-q[2],(CRS.nr||[]).length-q[3]];
+  if(d==1?n[0]>=0:d==2?n[2]!=1:d==3?n[1]!=25:d==4?n[0]!=Math.round(maxHp()*.2):d==5?!e.pick||!e.pick.skip:n[3]!=1)bad.push([d,n]);if(d==5&&/戻る/.test(app()))bad.push('5で戻れる');cls()}ok('ヤドカリ占い: 6つの目が全部出て、結果も合う',Object.keys(s).length==6&&!bad.length,[s,bad.slice(0,4)])}
+ go('uranai');nrGet('namari');{let one=0;for(let i=0;i<40;i++){go('uranai');nrGet('namari');evGo(0);const e=CRS.ev;if(/目は 1/.test(e.done?e.done[0]:e.pick.t))one++;cls()}ok('ヤドカリ占い: 鉛入りサイコロを持っていると1が出ない',!one)}
+ go('onsen');evGo(0);ok('温泉: 養貨30で全回復',CRS.coin==70&&CRS.hp==maxHp(),[CRS.coin,CRS.hp]);go('onsen',{coin:10});evGo(0);ok('温泉: 養貨が足りないと選べない',CRS.coin==10&&CRS.hp==100&&!CRS.ev.done);evGo(1);ok('温泉: 足だけで10%回復',CRS.hp==100+Math.round(maxHp()*.1),CRS.hp);
+ go('gakutai');{const n=CRS.deck.length;evGo(0);ok('音楽隊: カードを選ぶ画面',!!CRS.ev.pick);const id=CRS.ev.pick.list[0].c.id,k=CRS.deck.filter(c=>c.id==id).length;CRS.ev.pick.on(0);ok('音楽隊: 同じカードが1枚増える',CRS.deck.length==n+1&&CRS.deck.filter(c=>c.id==id).length==k+1&&!!CRS.ev.done)}
+ {go('gakutai');CRS.deck.push(mk('mission',0));evGo(0);ok('音楽隊: 唯一のカードは写せない',!CRS.ev.pick.list.some(q=>q.c.id=='mission'))}
+ {const bad=[];for(let i=0;i<30;i++){go('tanuki');const n=CRS.deck.length,ra=i%3==0;if(ra)CRS.deck.unshift(mk('eternal',0));evGo(0);const j=ra?CRS.ev.pick.list.findIndex(q=>q.c.id=='eternal'):0,c0=CRS.ev.pick.list[j].c;CRS.ev.pick.on(j);const c=CRS.deck[CRS.deck.length-1];if(CRS.deck.length!=n+(ra?1:0)||c.id==c0.id||!appear(c.id,c.o)||(ra&&!RPOOL.some(r=>r.id==c.id)))bad.push([c0.id,c.id])}ok('化けダヌキ: 別のカードに変わる(レアはレアに)・枚数は同じ',!bad.length,bad.slice(0,3))}
+ go('tanuki');{const n=CRS.deck.length;evGo(1);ok('化けダヌキ: 3枚まとめて',CRS.deck.length==n&&CRS.ev.done.filter(Boolean).length==3,CRS.ev.done)}
+ go('takara');{const h=CRS.hp;evGo(0);ok('宝箱: HPを失ってナチュリファクト',CRS.hp==h-Math.round(maxHp()*.15)&&CRS.nr.length==1,[h,CRS.hp]);cls();go('takara',{hp:20});evGo(0);ok('宝箱: HPが足りないと選べない',CRS.hp==20&&!CRS.ev.done);evGo(1);ok('宝箱: 胞子まき2枚',CRS.deck.filter(c=>c.id=='houshi').length==2)}
+ {const s={},bad=[];for(let i=0;i<150;i++){go('jihanki');const q=[CRS.hp,CRS.deck.length,JSON.stringify(CRS.fr||{})];evGo(0);if(CRS.coin!=85)bad.push('養貨');const k=CRS.hp>q[0]?'ジュース':CRS.deck.length>q[1]?'カード':JSON.stringify(CRS.fr||{})!=q[2]?'イースト菌':'はずれ';s[k]=(s[k]||0)+1}ok('自動販売機: 4種類とも出る',Object.keys(s).length==4&&!bad.length,s)}
+ go('jihanki',{coin:40});evGo(0);{const b=bt('もう1回');ok('自動販売機: もう1回が出る',!!b&&!b.disabled);b.click();ok('自動販売機: もう1回で養貨がさらに減る',CRS.coin==10&&!!CRS.ev.done,CRS.coin);ok('自動販売機: 足りないと押せない',bt('もう1回').disabled);evOut();ok('進むとマップに戻る',onMap())}
  return out}],
 /* ===== おまかせ版の確認 ここまで ===== */
 ];
