@@ -34,7 +34,7 @@ const SECS=[
  // 硬質ペンダント
  bt(['B'],['pendant']);{const b0=P.bl;emit('turnEnd');const d1=P.bl-b0;G.tc['ディフェンス']=1;const b1=P.bl;emit('turnEnd');ok('硬質ペンダント: ディフェンスなしでバリア50、ありで無し',d1==pow(V(pst('def')),V(50),1)&&P.bl==b1,[d1])}
  // 吸血ストロー
- bt(['B','B'],['straw']);{P.hp=100;const m=maxHp();recv(G.es[0],9999);const h1=P.hp;recv(G.es[1],9999);ok('吸血ストロー: 初めて倒した時だけHP3%',h1==100+rd(m*.03)&&P.hp==h1,[h1,P.hp,m])}
+ bt(['B','B'],['straw']);{P.hp=100;const m=maxHp();recv(G.es[0],9999);const h1=P.hp;recv(G.es[1],9999);ok('吸血ストロー: 初めて倒した時だけHP4%',h1==100+rd(m*(T.obsid?.04:.03))&&P.hp==h1,[h1,P.hp,m])}
  // スタンプラリー
  ex(['stamp']);{const c0=CRS.coin,has=CRS.deck[0].id;deckAdd(has,0,'t');deckAdd('lbolt',0,'t');deckAdd('wit',0,'t');deckAdd('moon',0,'t');const c1=CRS.coin;deckAdd('pokeP',0,'t');deckAdd('lbolt',0,'t');const c2=CRS.coin;ok('スタンプラリー: 3種では0、強化版・既存・重複は数えない',c1==c0&&c2==c0,[c0,c1,c2,nrLeft(nrRow('stamp'))]);deckAdd('flip',0,'t');ok('スタンプラリー: 4種目で養貨30',CRS.coin==c0+(T.obsid?30:10),CRS.coin)}
  // 枝木の斧
@@ -42,7 +42,7 @@ const SECS=[
  // 大容量水筒
  ex(['bottle']);ok('大容量水筒: 休憩所37.5%',restPct()==37.5,restRate());{CRS.hp=10;doRest();ok('大容量水筒: 回復量',CRS.hp==10+Math.round(maxHp()*.375),CRS.hp)}
  // 採果バサミ・業務用シュレッダー
- ex(['scissors','shredder']);{CRS.hp=10;CRS.coin=999;CRS.ex.t='shop';nextStage();ok('採果バサミ: ボタマーチャでHP10%',CRS.hp==10+rd(maxHp()*.1),CRS.hp);ok('シュレッダー: 除去0',rmCost()==0);rmCard(CRS.deck[0].id);ok('シュレッダー: 無料は回数に数えない・2回目は有料',(CRS.rm||0)==0&&rmCost()>0&&CRS.coin==999,[CRS.rm,rmCost()])}
+ ex(['scissors','shredder']);{CRS.hp=10;CRS.coin=999;CRS.ex.t='shop';nextStage();ok('採果バサミ: ボタマーチャでHP16%',CRS.hp==10+rd(maxHp()*(T.obsid?.16:.1)),CRS.hp);ok('シュレッダー: 除去0',rmCost()==0);rmCard(CRS.deck[0].id);ok('シュレッダー: 無料は回数に数えない・2回目は有料',(CRS.rm||0)==0&&rmCost()>0&&CRS.coin==999,[CRS.rm,rmCost()])}
  // トルネード
  bt(['B'],['tornado']);{G.en=3;doShuffle();const e0=G.en;OPS.shuf({});const e1=G.en;ok('トルネード: 効果のシャッフル+1、内部のシャッフルは0',e0==3&&e1==4,[e0,e1]);G.sh=-1;G.en=3;for(let i=0;i<20;i++)if(LVL().flat().length>val(CFG.shufN)){const c=LVL().flat()[0];move(c,'disc')}await shufBtn();ok('トルネード: ボタン+1',G.en==4,G.en)}
  // さすまた
@@ -65,7 +65,7 @@ const SECS=[
  // 集熱砥石
  ex([]);{FIGHT.t={n:'t',es:['B']};init('t');const c0=mk('flameEdge',0);staSync(c0);const a0=amt(c0);nrGet('whetstone','t');const c=mk('flameEdge',0);staSync(c);ok('集熱砥石: 炎の刃角×1.2',amt(c)==pow(V(statv(0,'atk')),c.pw[0],mulBox(P,c)*1.2),[a0,amt(c)])}
  // 肉切り包丁・手配書集・トレジャーハンド
- bt(['boss'],['cleaver','wanted','thand','cat']);{CRS.ex.t='boss';P.hp=50;G.es[0].hp=0;G.es[0].dead=1;G.over='勝利!';const c0=CRS.coin;courseEnd();ok('肉切り包丁: ボス戦後HP18%',CRS.hp==50+rd(maxHp()*.18),CRS.hp);ok('手配書集: ボスの養貨×1.5+まねきネコ3',CRS.coin-c0==rd(G.pts*val(RW.coef)*1.5)+3,[CRS.coin-c0]);ok('層ボス: 先にレアの3択とナチュリファクトの3択',G.rew&&G.rew.length==3);pickRew(-1);pickRew2(-1);ok('トレジャーハンド: ボス戦後に1択',G.rew2&&G.rew2.length==1&&G.rew2[0].t=='nr',G.rew2);const id=G.rew2[0].id;pickRew2(0);ok('トレジャーハンド: 取るとスカウトへ',hasNR(id)&&G.scv,G.scv)}
+ bt(['boss'],['cleaver','wanted','thand','cat']);{CRS.ex.t='boss';P.hp=50;G.es[0].hp=0;G.es[0].dead=1;G.over='勝利!';const c0=CRS.coin;courseEnd();ok('肉切り包丁: ボス戦後HP25%',CRS.hp==50+rd(maxHp()*(T.obsid?.25:.18)),CRS.hp);ok('手配書集: ボスの養貨×1.5+まねきネコ3',CRS.coin-c0==rd(G.pts*val(RW.coef)*1.5)+3,[CRS.coin-c0]);ok('層ボス: 先にレアの3択とナチュリファクトの3択',G.rew&&G.rew.length==3);pickRew(-1);pickRew2(-1);ok('トレジャーハンド: ボス戦後に1択',G.rew2&&G.rew2.length==1&&G.rew2[0].t=='nr',G.rew2);const id=G.rew2[0].id;pickRew2(0);ok('トレジャーハンド: 取るとスカウトへ',hasNR(id)&&G.scv,G.scv)}
  bt(['sw'],['thand']);{CRS.ex.t='sw';G.es[0].dead=1;G.over='勝利!';courseEnd();ok('中ボス戦: 通常の報酬',!!G.rew);pickRew(-1);ok('中ボス戦: 追加の3択が必ず出る',!!G.rew2);pickRew2(-1);ok('トレジャーハンド: 中ボス戦の報酬の後に1択',G.rew2&&G.rew2.length==1&&G.rew2[0].t=='nr',G.rew2);pickRew2(-1);ok('取らない→スカウト',G.scv&&!G.rew2)}
  bt(['B'],['thand']);{CRS.ex.t='b';G.es[0].dead=1;G.over='勝利!';courseEnd();pickRew(-1);if(G.rew2)pickRew2(-1);ok('トレジャーハンド: 雑魚戦は無し',G.scv&&!G.rew2)}
  // パイルバンカー・ブラックマント・ダイヤル
@@ -80,7 +80,7 @@ const SECS=[
  bt(['B','B'],['needle']);{OPS.lv({c:{}},'down',2,1,'敵全体');const t1=G.es.map(e=>e.st.lv.down[0].t);OPS.lv({c:{}},'down',3,1,'敵全体');ok('仕込み針: 初めての弱化を全員2ターン延長',t1.every(t=>t==3)&&G.es[0].st.lv.down.find(x=>x.L==3).t==1,t1)}
  // 癒しの風鈴・マッチングアプリング・バナナ
  bt(['B'],['bell','ring']);{P.hp=50;G.hp0=50;start();ok('癒しの風鈴: HPが減らなければ2%回復',P.hp==58,P.hp);G.turn=5;const e0=val(CFG.en);start();ok('アプリング: 6ターン目+1',G.en==e0+1,G.en)}
- bt(['B'],['banana']);{CRS.ex.t='b';P.hp=50;G.es[0].dead=1;G.over='勝利!';courseEnd();ok('圧縮バナナ: 戦闘終了時、今のHPの5%',CRS.hp==(T.obsid?53:70),CRS.hp)}
+ bt(['B'],['banana']);{CRS.ex.t='b';P.hp=50;G.es[0].dead=1;G.over='勝利!';courseEnd();ok('圧縮バナナ: 戦闘終了時、減っている分の10%',CRS.hp==(T.obsid?50+rd((maxHp()-50)*.1):70),CRS.hp)}
  
  return out}],
 ['戦闘の通し',async(pt,pn)=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
@@ -123,12 +123,13 @@ const SECS=[
  return out}],
 ['育成',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  const g=grOf(0);g.lv=5;g.ns.atk=2;grApply(0);const a5=val(CH[0].atk);g.lv=10;grApply(0);const a10=val(CH[0].atk);
- ok('NP強化: 倍率=1+coef×npVal×使ったNP÷(npVal×npLv×上限Lv)',Math.abs(grSpec(0,'atk')-(1+val(GR.coef)*val(GR.npVal)*2/(val(GR.npVal)*val(GR.npLv)*grCap())))<1e-9,grSpec(0,'atk'));
- ok('レベル上限30。NP1点で+1%、上限までのNP30点を1つに振ると1.3倍',grCap()==30&&Math.abs(grSpec(0,'atk',1)-1.01)<1e-9&&Math.abs(grSpec(0,'atk',30)-1.3)<1e-9,[grCap(),grSpec(0,'atk',1),grSpec(0,'atk',30)]);
- ok('必要XPは増え続け、合計は78100',GR.lvCost.every((v,i)=>i==0||v>=GR.lvCost[i-1])&&Math.abs(GR.lvCost.reduce((a,b)=>a+b,0)-78100)<1,GR.lvCost.reduce((a,b)=>a+b,0));
+ ok('NP強化: 倍率=1+coef×使ったNP÷30',Math.abs(grSpec(0,'atk')-(1+val(GR.coef)*2/30))<1e-9,grSpec(0,'atk'));
+ ok('レベル上限30。NP1点で+1%、30点で1.3倍',(T.obsid?grTop()==30&&grCap()==29:grCap()==30)&&Math.abs(grSpec(0,'atk',1)-1.01)<1e-9&&Math.abs(grSpec(0,'atk',30)-1.3)<1e-9,[grCap(),grSpec(0,'atk',1),grSpec(0,'atk',30)]);
+ ok('必要XPは増え続ける・合計',GR.lvCost.every((v,i)=>i==0||v>=GR.lvCost[i-1])&&GR.lvCost.reduce((a,b)=>a+b,0)==(T.obsid?327600:78100),GR.lvCost.reduce((a,b)=>a+b,0));
  ok('レベルを上げると1Lvにつき得るNPは1',grNpAll(0,10)==10&&val(GR.npLv)==1,grNpAll(0,10));
  ok('NP強化: レベルを上げても倍率は変わらず、ステータスは上がる',a10>a5&&grSpec(0,'atk')==1+val(GR.coef)*val(GR.npVal)*2/grNmax(),[a5,a10]);
  g.lv=0;g.ns.atk=0;grApply(0);
+ if(T.obsid){ok('Lv1から始まり、10000XPでLv6',GR.lvCost.slice(0,5).reduce((a,b)=>a+b,0)==10000&&(g.lv=0,grLv(0)==1));g.lv=30;g.ns.hp=20;g.ns.atk=10;ok('前の上限まで上げたセーブは、Lv30になりNPも合う',grLv(0)==30&&grNp(0)==0&&grLvCost(0)==null&&g.ns.hp==20,[g,grNp(0)]);g.lv=0;g.ns.hp=g.ns.atk=0;GR.xp=10000;for(let k=0;k<9;k++)grLvUp(0);ok('画面のレベルは1多い',grLv(0)==6&&GR.xp==0&&/Lv 6</.test(document.getElementById('app').innerHTML)&&/\/ 30</.test(document.getElementById('app').innerHTML),[grLv(0),GR.xp]);g.lv=0;g.ns.hp=g.ns.atk=0;GR.xp=0;grApply(0)}
  const own=Object.keys(T).find(id=>grOwn(id)&&!T[id].npc&&!(T[id].lab||[]).includes('レア')),com=Object.keys(T).find(id=>!grOwn(id)&&!T[id].npc&&!(T[id].lab||[]).includes('レア')&&grRar(id)=='common'),rare=Object.keys(T).find(id=>!grOwn(id)&&!T[id].npc&&grRar(id)=='rare');
  ok('カード強化の必要NP: コモン2から+1ずつ',[0,1,2,3,4].map(n=>{grOf(0).cl={x:n};return grCdCost(0,com)}).join()=='2,3,4,5,6',com);
  ok('カード強化の必要NP: レアはコモン+1',rare?[0,1].map(n=>{grOf(0).cl={x:n};return grCdCost(0,rare)}).join()=='3,4':true,rare);
@@ -173,8 +174,8 @@ const SECS=[
  const NW=!!T.obsid,EN=NW?7:6,DU=NW?'junk':'dust',DN=T[DU].n;ok('イベントの数',Object.keys(EVT).length==EN);
  {expStart();CRS.ex.t='ev';const a=[];for(let i=0;i<EN;i++){nextStage();a.push(CRS.ev.id);if(/undefined|NaN|\{/.test(app().replace(/style="[^"]*"/g,'')))a.push('表示NG');CRS.ev=null}ok('遠征の中で、全種類を1回ずつ見てから2周目になる',new Set(a).size==EN&&a.length==EN,a)}
  const M=()=>maxHp();
- go('slimeCave');{const h=CRS.hp,c=NW?45:Math.round(M()*.15);bt('イースト菌を1つ選んで').click();ok('粘菌窟: 4種から選べる・選ぶまでHPは減らない',CRS.ev.pick.list.length==4&&CRS.hp==h);bt('戻る').click();bt('イースト菌を1つ選んで').click();bt('攻撃力のイースト菌').click();ok('粘菌窟: HP45を失ってイースト菌',CRS.hp==h-c&&CRS.fr.atk==1,[h,CRS.hp]);bt('進む').click();ok('終わるとマップへ',onMap())}
- go('slimeCave');CRS.hp=NW?45:Math.round(M()*.15);evUI();ok('粘菌窟: HPが足りないと選べない(死なない)',bt('イースト菌を1つ').disabled);bt('去る').click();ok('去るとマップへ',onMap());
+ go('slimeCave');{const h=CRS.hp,c=Math.round(M()*.15);bt('イースト菌を1つ選んで').click();ok('粘菌窟: 4種から選べる・選ぶまでHPは減らない',CRS.ev.pick.list.length==4&&CRS.hp==h);bt('戻る').click();bt('イースト菌を1つ選んで').click();bt('攻撃力のイースト菌').click();ok('粘菌窟: HP15%を失ってイースト菌',CRS.hp==h-c&&CRS.fr.atk==1,[h,CRS.hp]);bt('進む').click();ok('終わるとマップへ',onMap())}
+ go('slimeCave');CRS.hp=Math.round(M()*.15);evUI();ok('粘菌窟: HPが足りないと選べない(死なない)',bt('イースト菌を1つ').disabled);bt('去る').click();ok('去るとマップへ',onMap());
  go('depot');bt('養貨').click();ok('集積所: 養貨22',CRS.coin==22+(NW?50:0),CRS.coin);
  go('depot');{const n=CRS.deck.length;bt('ナチュリファクト').click();ok('集積所: ナチュリファクト1つと'+DN+'2枚',CRS.nr.length==1&&CRS.deck.length==n+2&&CRS.deck.filter(c=>c.id==DU).length==2);if(!NW)ok('ほこり=デブリと名前だけ違う',T.dust.n=='ほこり'&&Object.keys(T.junk).every(k=>k=='n'||JSON.stringify(T.junk[k])==JSON.stringify(T.dust[k])));
   ok('状況のデッキに'+DN+'が出る',/その他/.test(uiDeck())&&uiDeck().includes(DN+'×2'));bt('進む').click();const t=saveText();ok(DN+'入りでもセーブできる',loadText(t)&&CRS.deck.filter(c=>c.id==DU).length==2);CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');const d=[...Z.deck,...Z.lane.flat()].find(c=>c.id==DU);G.en=9;render();await useCard(d);toUsed(d);ok(DN+'を使うと消滅',d.z=='gone');G=null}
@@ -228,7 +229,7 @@ const SECS=[
  go('spore');recv(G.es[0],9999);const c=[];for(let i=0;i<5;i++)c.push(await hit());ok('胞散師が倒れたら、弟茸は攻撃だけ',c.every(x=>x==ot),c);
  go('spore');await hit();recv(G.es[0],9999);await hit();ok('回復の予告中に倒しても、次から攻撃だけ',(await hit())==ot&&(await hit())==ot);
  go('spore');{const q=G.es[0];q.act=q.acts[1];await endTurn();ok('胞子: 妨害カード2枚を捨て札に',Z.disc.filter(c=>c.id==(NW?'junk':'dust')).length==2)}
- go('cult');{const r=[];for(let i=0;i<6;i++){P.hp=maxHp();r.push(await hit())}ok('エクストリー: HP290・4回目で止まる',G.es[0].mhp==290&&r.join()==(NW?'21,42,63,84,84,84':'19,38,57,76,76,76'),r);render();ok('止まったら「最大」と出る',/ハイ・ヴォルテージ\(最大\)/.test(app()))}
+ go('cult');{const r=[];for(let i=0;i<6;i++){P.hp=maxHp();r.push(await hit())}ok('エクストリー: HP290・最大で止まる',G.es[0].mhp==290&&r.join()==(NW?'21,37,53,68,84,84':'19,38,57,76,76,76'),r);render();ok('止まったら「最大」と出る',/ハイ・ヴォルテージ\(最大\)/.test(app()))}
  go('B');ok('ケチャラガー: 36ダメージ',await hit()==36*G.es.length);go('spore');G.es.forEach((e,i)=>{e.act=i?{n:'x',ops:[]}:e.acts[0]});ok('胞散師: 攻撃',await hit()==(NW?24:22));
  go('slime');recv(G.es[0],9999);while(G.q.length){const d=G.q.shift();OPS[d[0]]({},...d.slice(1))}ok('サイボート・selles: HP75が3体',alive().length==3&&alive().every(e=>e.hp==75&&pow(e.atk,V(100))==(NW?28:25)),alive().map(e=>[e.id,e.hp]));
  {expStart();CRS.ex.t='b';fight(['twins']);ok('スカウト: 双子は1候補',scCand().map(c=>c.id).join()=='twin');fight(['spore']);ok('スカウト: 胞散師と弟茸',scCand().map(c=>c.id).join()=='hosan,otake');render();ok('画面に undefined なし',!/undefined|NaN|\[2\]/.test(app()))}
@@ -296,7 +297,7 @@ const SECS=[
  e=go('EV');e.act=idle();{const c=put('meimetsu',0,0),n1=Z.lane[0][1],c2=put('meimetsu',1,2),h=P.hp;ok('カードの文',/15ダメージ/.test(clF(c))&&/消滅/.test(clF(c))&&/ 0E/.test(clF(c))&&/山札の1番奥/.test(cdHtml(c,true)),clF(c));await act('e');ok('3段目でも受ける(2枚で30)',h-P.hp==30,h-P.hp);ok('1段目が明滅だった列は、次のカードが捨てられない',Z.lane[0][0]===n1)}
  {const c=put('meimetsu',2,0),en=G.en,h=P.hp;await act('t',2,'u');ok('0コストで使うと消えるだけ',c.z=='gone'&&G.en==en&&P.hp==h,[c.z,G.en])}{const c=put('meimetsu',0,0),h1=P.hp;P.bl=0;G.sh=0;doShuffle();ok('全シャッフルでも発動して消える',c.z=='gone'&&!Z.lane.flat().includes(c)&&h1-P.hp==15,[c.z,h1-P.hp]);G.sh=0;put('meimetsu',1,1);const h2=P.hp;CFG.shufN.m=[99];await act('x');CFG.shufN.m=[];ok('ボタンのシャッフルでも発動・結果が出る',h2-P.hp==15&&/明滅1枚/.test(G.msg),[h2-P.hp,G.msg])}
  {put('meimetsu',0,0);P.hp=10;P.bl=0;await act('e');ok('明滅で倒れると敗北',G.over=='敗北…',G.over)}
- {expStart();CRS.ex.t='b';fight(['KR','MN']);ok('ズシンガメ・ナマクラマキリ: HP・強さ点・スカウト',G.es.map(e=>e.n+e.hp).join()=='ズシンガメ225,ナマクラマキリ190'&&G.pts==15&&scCand().map(c=>c.id).join()=='KR,MN',G.pts);const u=mkSpecies({n:'x',src:'KR',cards:[],big:[],...SCSP.KR});ok('味方版の数値',val(u.hp)==130&&val(u.atk)==150&&val(u.def)==170);ok('1層に仮の名前が残っていない',![...EXP.enc[1].f,...EXP.enc[1].b,...EXP.elite[1].map(x=>setEs([x]))].flat().some(id=>/仮/.test(ENEMY[id].n)))}
+ {expStart();CRS.ex.t='b';fight(['KR','MN']);ok('ズシンガメ・ナマクラマキリ: HP・強さ点・スカウト',G.es.map(e=>e.n+e.hp).join()=='ズシンガメ225,ナマクラマキリ190'&&G.pts==15&&val(ENEMY.KR.pt)==(T.obsid?7:8)&&scCand().map(c=>c.id).join()=='KR,MN',G.pts);const u=mkSpecies({n:'x',src:'KR',cards:[],big:[],...SCSP.KR});ok('味方版の数値',val(u.hp)==130&&val(u.atk)==150&&val(u.def)==170);ok('1層に仮の名前が残っていない',![...EXP.enc[1].f,...EXP.enc[1].b,...EXP.elite[1].map(x=>setEs([x]))].flat().some(id=>/仮/.test(ENEMY[id].n)))}
  {expStart();CRS.ex.t='b';fight(['EV','ZP']);ok('スカウトは2体とも',scCand().map(c=>c.id).join()=='EV,ZP');ok('エルドラドーク2体の組はない',!EXP.enc[1].b.some(g=>g.filter(x=>x=='EV').length>1)&&EXP.enc[1].b.some(g=>g.join()=='EV'));render();ok('画面に undefined なし',!/undefined|NaN/.test(app()+dexCardRow('meimetsu',1)))}
  return out}],
 ['オオヨイヤミガエリ',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
@@ -335,7 +336,7 @@ const SECS=[
 ['処理の順番とターン終了の確認',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const act=async(t,i,m)=>{A(t,i,m);for(let k=0;k<300&&busy;k++)await new Promise(r=>setTimeout(r,1))},idle=()=>({n:'x',ops:[]}),hitA=()=>({n:'攻撃',pw:V(100),ops:[['hit','パーティ']]});
  const go=(es,nr=[])=>{expStart();nr.forEach(id=>nrGet(id,'t'));CRS.ex.t='b';fight(es);return G.es[0]};const dmgNr=NR.find(r=>(r.on||[]).some(o=>o.tr=='battleStart'&&o.fx.some(f=>f[0]=='dmg'))),barNr=NR.find(r=>(r.on||[]).some(o=>o.tr=='battleStart'&&o.fx.some(f=>f[0]=='bar'))),D=val(dmgNr.v),B=val(barNr.v);
- let e=go(['LJ'],[dmgNr.id]);ok('開始時の攻撃は、敵の開始時バリアに当たる',e.hp==100&&e.bl==75-D,[e.hp,e.bl]);e=go(['boss'],[dmgNr.id]);ok('毎ターンのバリアにも当たる',e.bl==Math.max(0,22-D)&&e.hp==400-Math.max(0,D-22),[e.hp,e.bl]);
+ let e=go(['LJ'],[dmgNr.id]);ok('開始時の攻撃は、敵の開始時バリアに当たる',e.hp==100-Math.max(0,D-(T.obsid?38:75))&&e.bl==Math.max(0,(T.obsid?38:75)-D),[e.hp,e.bl]);e=go(['boss'],[dmgNr.id]);ok('毎ターンのバリアにも当たる',e.bl==Math.max(0,22-D)&&e.hp==400-Math.max(0,D-22),[e.hp,e.bl]);
  ENEMY.tmpS={n:'仮',hp:100,atk:100,def:100,pt:V(1),start:[['hit','パーティ',1,100],['block','自身',100]],acts:[{n:'x',ops:[]}]};
  {e=go(['tmpS'],[dmgNr.id,barNr.id]);ok('敵の開始時: バリアが先、攻撃は味方のバリアに当たる',P.hp==CRS.hp&&P.bl==B-10&&e.bl==Math.max(0,10-D)&&e.hp==100-Math.max(0,D-10),[P.hp,P.bl,e.bl,e.hp]);const b=P.bl;ok('開始時のバリアは1ターン目に残る',G.turn==1&&b>0);await act('e');ok('2ターン目には消える',P.bl==0&&G.turn==2,P.bl)}delete ENEMY.tmpS;
  e=go(['BR']);{const base=()=>eDmg(e,['hit','パーティ'],e.act);e.act=hitA();const b0=base();e.act={n:'x',ops:[['lv','ddown',3,1,'パーティ']]};await act('e');e.act=hitA();render();const f=base(),h=P.hp;P.bl=0;await act('e');ok('被ダメージ増加1ターン: 次の攻撃に効く・予告と同じ数字',f==rd(b0*1.3)&&h-P.hp==f,[b0,f,h-P.hp]);ok('そのあと切れる',!lvTop(P,'ddown'))}
@@ -419,7 +420,7 @@ const SECS=[
   ok('敵の攻撃は大きい数字・盾・HPのバー',en[0].querySelector('.it .ia').textContent=='42×2'&&en[0].querySelector('.shd b').textContent=='30'&&/^3[89]/.test(en[0].querySelector('.hpb i').style.width),en[0].innerHTML.slice(0,200));ok('攻撃しない行動は種類の印',!en[1].querySelector('.ia')&&!!en[1].querySelector('.id'));G.en=8;render();ok('最大を超えたスタミナは分割が増える',document.querySelectorAll('.pie path').length==8);G.en=0;render();ok('0でも表示が崩れない',q('.pie text').textContent=='0'&&!/undefined|NaN/.test(app()))}
  {const bad=[];for(const id of Object.keys(ENEMY).filter(k=>!ENEMY[k].tut&&k!='A')){const e=go(id);for(const v of eviews(e))for(const a of v.acts||[]){v.act=a;render();if(/undefined|NaN/.test(app()))bad.push(id+':'+a.n)}}ok('全部の敵の全部の行動で、印がちゃんと出る',!bad.length,bad)}
  // 除去
- {expStart();CRS.ex.t='shop';CRS.coin=100;shopUI();CRS.shop.rmv=1;shopUI();const n=CRS.deck.length;rmPick(0);const o=()=>document.getElementById('ovRm');ok('除去の確認に値段',/養貨 20/.test(o().innerHTML));o().querySelectorAll('button')[0].click();ok('やめると減らない',CRS.deck.length==n&&CRS.coin==100);rmPick(0);o().querySelectorAll('button')[1].click();ok('1枚除去・ページに残る・値段が上がる',CRS.deck.length==n-1&&CRS.coin==80&&!!CRS.shop.rmv&&/養貨 30/.test(app())&&!!document.querySelector('.dg'));rmPick(0);o().querySelectorAll('button')[1].click();ok('続けて除去できる',CRS.deck.length==n-2&&CRS.coin==50);[...document.querySelectorAll('#app button')].filter(b=>/戻る/.test(b.textContent)).pop().click();ok('戻ると商品欄',!CRS.shop.rmv&&/カード除去/.test(app()));ok('店の強化は1枠',CRS.shop.filter(x=>x.t=='up').length==1);CRS.coin=5;CRS.shop.rmv=1;shopUI();ok('養貨が足りないと選べない',[...document.querySelectorAll('.dg .c')].every(b=>b.disabled))}
+ {expStart();CRS.ex.t='shop';CRS.coin=100;shopUI();CRS.shop.rmv=1;shopUI();const n=CRS.deck.length;rmPick(0);const o=()=>document.getElementById('ovRm');const ra=T.obsid?10:20,rb=T.obsid?15:30;ok('除去の確認に値段',RegExp('養貨 '+ra).test(o().innerHTML));o().querySelectorAll('button')[0].click();ok('やめると減らない',CRS.deck.length==n&&CRS.coin==100);rmPick(0);o().querySelectorAll('button')[1].click();ok('1枚除去・ページに残る・値段が上がる',CRS.deck.length==n-1&&CRS.coin==100-ra&&!!CRS.shop.rmv&&app().includes('養貨 '+rb)&&!!document.querySelector('.dg'));rmPick(0);o().querySelectorAll('button')[1].click();ok('続けて除去できる',CRS.deck.length==n-2&&CRS.coin==100-ra-rb);[...document.querySelectorAll('#app button')].filter(b=>/戻る/.test(b.textContent)).pop().click();ok('戻ると商品欄',!CRS.shop.rmv&&/カード除去/.test(app()));ok('店の強化は1枠',CRS.shop.filter(x=>x.t=='up').length==1);CRS.coin=5;CRS.shop.rmv=1;shopUI();ok('養貨が足りないと選べない',[...document.querySelectorAll('.dg .c')].every(b=>b.disabled))}
  return out}],
 ['ユーザー案のカード10種(12-26)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  if(typeof T=='undefined'||!T.bite)return ['OK  この版には無い'];   // 横画面版だけの確認
@@ -448,10 +449,10 @@ const SECS=[
   P.st={xd:m,lv:{up:[{L:5,t:9}]}};put(1,'poke');ok('追加ダメージ: 増強は足した分にかからない',await dm(1)==rd(atk(0)/10*1.5)+m);P.st={xd:m};lvAdd(G.es[0],'ddown',5,9);put(1,'poke');ok('追加ダメージ: 敵の被ダメージ増加は足した分にもかかる',await dm(1)==rd((b+m)*1.5));
   ok('追加ダメージ: アクティブスキルとディフェンスには乗らない',!xdAdd(mk('sokuchaku',1))&&!xdAdd(mk('dfS',0))&&amt(mk('dfS',0),true)==pow(V(statv(0,'def')),V(100)));put(0,'fall',2);await act('t',0,'u');ok('追加ダメージ: 墜落でなくなる(バフ)',!P.st.xd);
   OPS.xd({en:1,e:G.es[0]},7,'敵');ok('追加ダメージ: 敵にも付けられる',eatk(G.es[0],{pw:V(100)})==36+7,eatk(G.es[0],{pw:V(100)}))})()
- // ビーストバースト・捨て身の構え
- bt('B','B');{put(0,'beast');const h=P.hp,a=amt(Z.lane[0][0],false),q=G.es.map(e=>e.hp);await act('t',0,'u');ok('ビーストバースト: HP1.5%を失い全体に',h-P.hp==rd(maxHp()*.015)&&G.es.every((e,i)=>q[i]-e.hp==a)&&vl(T.beast.pw[0])==220,[h-P.hp,a]);
-  put(0,'beastP');const h2=P.hp;await act('t',0,'u');ok('ビーストバースト＋: HP4%',h2-P.hp==rd(maxHp()*.04)&&vl(T.beastP.pw[0])==600,h2-P.hp)}
- bt('B');{const c=put(0,'sutemi'),h=P.hp,a=amt(c,true);await act('t',0,'u');ok('捨て身の構え: HP3%を失いバリア',h-P.hp==rd(maxHp()*.03)&&P.bl==a&&vl(T.sutemiP.pw[0])==500,[h-P.hp,P.bl,a])}
+ // ビーストバースト・全身硬化
+ bt('B','B');{put(0,'beast');const h=P.hp,a=amt(Z.lane[0][0],false),q=G.es.map(e=>e.hp);await act('t',0,'u');ok('ビーストバースト: HP3%を失い全体に',h-P.hp==rd(maxHp()*(T.obsid?.03:.015))&&G.es.every((e,i)=>q[i]-e.hp==a)&&vl(T.beast.pw[0])==220,[h-P.hp,a]);
+  put(0,'beastP');const h2=P.hp;await act('t',0,'u');ok('ビーストバースト＋: HP8%',h2-P.hp==rd(maxHp()*(T.obsid?.08:.04))&&vl(T.beastP.pw[0])==600,h2-P.hp)}
+ bt('B');{const c=put(0,'sutemi'),h=P.hp,a=amt(c,true);await act('t',0,'u');ok('全身硬化: HP3%を失いバリア',h-P.hp==rd(maxHp()*.03)&&P.bl==a&&vl(T.sutemiP.pw[0])==500,[h-P.hp,P.bl,a])}
  // 魂吼・懐へ
  bt('B','B');{const c=put(0,'roar');PRE=G.es[1];await act('t',0,'u');ok('魂吼: 選んだ敵に弱化Lv4・使い捨て',lvTop(G.es[1],'down')==4&&!lvTop(G.es[0],'down')&&c.z=='gone'&&vl(T.roarP.ops[1][2])==5,[lvTop(G.es[1],'down'),c.z])}
  bt('B');{put(0,'closeIn');await act('t',0,'u');ok('懐へ: 増強Lv4と被ダメージ増加Lv4',lvTop(P,'up')==4&&lvTop(P,'ddown')==4&&LVT.up[6]>LVT.up[4]&&T.closeInP.ops.every(q=>vl(q[2])==6));await act('e');ok('懐へ: 次のターンも残る',lvTop(P,'up')==4);await act('e');ok('懐へ: 2ターンで消える',!lvTop(P,'up')&&!lvTop(P,'ddown'))}
@@ -522,7 +523,7 @@ const SECS=[
  bt('B','B');{pt(0,'devil');let q=hs();PRE=G.es[0];await act('t',0,'u');ok('デビルバイト: 最初は160',ds(q)[0]==A1(1,160),ds(q));put(0,'rain',2);await act('t',0,'u');pt(0,'devil');const c=st('devil');ok('デビルバイト: 今の相手が説明に出る',withP(()=>fx(c)).includes('今は'+G.es[0].n));
   q=hs();PRE=G.es[0];await act('t',0,'u');ok('デビルバイト: 間に別のカードを使っても、同じ敵に320',ds(q)[0]==A1(1,320),ds(q));pt(0,'devil');q=hs();PRE=G.es[1];await act('t',0,'u');ok('デビルバイト: 別の敵には160',ds(q)[1]==A1(1,160));pt(0,'devil');q=hs();PRE=G.es[0];await act('t',0,'u');ok('デビルバイト: 相手が変わると戻る',ds(q)[0]==A1(1,160));await act('e');G.en=9;G.es.forEach(e=>e.bl=0);P.st={};pt(0,'devilP');q=hs();PRE=G.es[0];await act('t',0,'u');ok('デビルバイト＋: ターンをまたいでも480',ds(q)[0]==A1(1,480),ds(q))}
  // アウトレンジ
- bt('B');{let c=st('outr');ok('アウトレンジ: 0枚で80',amt(c,true)==A1(1,80,'def'));put(1,'poke');put(2,'poke');await act('t',1,'u');await act('t',2,'u');P.bl=0;await act('t',0,'u');ok('アウトレンジ: 2枚で130',P.bl==A1(1,130,'def'),P.bl);await act('e');ok('アウトレンジ: 次のターンは戻る',val(st('outr').pw[0])==80)}
+ bt('B');{let c=st('outr');ok('アウトレンジ: 0枚で80',amt(c,true)==A1(1,80,'def'));put(1,'poke');put(2,'poke');await act('t',1,'u');await act('t',2,'u');P.bl=0;await act('t',0,'u');ok('アウトレンジ: 2枚で116',P.bl==A1(1,116,'def'),P.bl);await act('e');ok('アウトレンジ: 次のターンは戻る',val(st('outr').pw[0])==80)}
  // 尾を引く
  bt('B','B');{pt(0,'ohiki');let q=hs();PRE=G.es[1];await act('t',0,'u');ok('尾を引く: 70',ds(q)[1]==A1(1,70));q=hs();await act('e');ok('尾を引く: 次のターンの開始時に、同じ敵へ70',ds(q)[1]==A1(1,70)&&!ds(q)[0],ds(q));q=hs();await act('e');ok('尾を引く: 1回だけ',!ds(q)[1]);pt(0,'ohiki');PRE=G.es[1];await act('t',0,'u');G.es[0].hp=0;G.es[0].dead=1;G.es[1].hp=1;G.es[1].bl=0;await act('e');ok('尾を引く: それで倒せば勝ち',G.over=='勝利!',[G.over,hs()])}
  // 逆上
@@ -558,7 +559,7 @@ const SECS=[
  // ランサムウェア
  {const seen=new Set();let bad=0;for(let i=0;i<40;i++){nb('B','B');const p=i%2;pt(0,p?'ransomP':'ransom');await act('t',0,'u');const L=G.es.map(e=>JSON.stringify(e.st.lv)),k=Object.keys(G.es[0].st.lv||{});k.forEach(x=>seen.add(x));if(L[0]!=L[1]||k.length!=2+p||k.some(x=>G.es[0].st.lv[x][0].L!=3+p||G.es[0].st.lv[x][0].t!=3)||P.bl!=A1(3,150,'def'))bad++}ok('ランサムウェア: 違う2種(＋は3種)を敵全体に・全6種が出る',!bad&&seen.size==6,[bad,[...seen]])}
  // 永遠なるもの
- nb('B');lvAdd(P,'up',1,1);pt(0,'eternal');await act('t',0,'u');OPS.lv({c:{}},'dred',2,2);OPS.lv({c:{},en:1,e:G.es[0]},'down',1,1,'パーティ');OPS.lv({c:{},en:1,e:G.es[0]},'fatigue',1,1,'パーティ');for(let i=0;i<4;i++){P.hp=maxHp();await act('e')}ok('永遠なるもの: 後から付いた分はずっと続く(悪いものも)・疲労と前の分は切れる',lvTop(P,'dred')==2&&lvTop(P,'down')==1&&!lvTop(P,'fatigue')&&!lvTop(P,'up'),P.st.lv);lvAdd(G.es[0],'down',1,1);await act('e');ok('永遠なるもの: 敵には効かない',!lvTop(G.es[0],'down'));
+ nb('B');lvAdd(P,'up',1,1);pt(0,'eternal');await act('t',0,'u');OPS.lv({c:{}},'dred',2,2);OPS.lv({c:{},en:1,e:G.es[0]},'down',1,1,'パーティ');OPS.lv({c:{},en:1,e:G.es[0]},'fatigue',1,1,'パーティ');for(let i=0;i<4;i++){P.hp=maxHp();await act('e')}ok('永遠なるもの: 前に付いた分も後の分もずっと続く(悪いものも)・疲労は切れる',lvTop(P,'dred')==2&&lvTop(P,'down')==1&&!lvTop(P,'fatigue')&&lvTop(P,'up')==1,P.st.lv);lvAdd(G.es[0],'down',1,1);await act('e');ok('永遠なるもの: 敵には効かない',!lvTop(G.es[0],'down'));
  // 黒曜爪
  nb('B');{const r=[];for(let i=0;i<3;i++){pt(0,i==1?'obsidP':'obsid');r.push(await dm(0))}ok('黒曜爪: 使うたび、全部の威力+20',r.join()==[50,70,90].map(p=>A1(2,p)).join(),r);const c=pt(1,'obsid');staSync(c);ok('黒曜爪: ほかの黒曜爪にも効く',val(c.pw[0])==110);bt('B');ok('黒曜爪: 次の戦闘では戻る',val(st('obsid').pw[0])==50)}
  // カプセル
@@ -569,12 +570,17 @@ const SECS=[
  // ビリビリ
  nb('B');{G.es[0].act={n:'x',ops:[]};G.es[0].acts=[G.es[0].act];const h=P.hp;const c=pt(0,'biri');await act('e');ok('ビリビリ: スライドで15受けて消える',h-P.hp==15&&c.z=='gone',[h-P.hp,c.z]);G.en=9;const h2=P.hp,d=pt(0,'biri');await act('t',0,'u');ok('ビリビリ: 使えば受けない',P.hp==h2&&d.z=='gone');pt(0,'biri');P.bl=10;await act('e');ok('ビリビリ: バリアで防げる',h2-P.hp==5,h2-P.hp);
   OPS.add({en:1},'biri',2,20);const q=Z.disc.filter(x=>x.id=='biri');ok('ビリビリ: クラゲランタンは20',q.length==2&&ENEMY.jelly.acts[0].ops[0].join()=='add,biri,2,20'&&withP(()=>fx(q[0])).includes('20ダメージを受ける'),withP(()=>fx(q[0])));P.hp=5;P.bl=0;pt(0,'biri');await act('e');ok('ビリビリ: それで倒れたら負け',/敗北/.test(G.over),G.over)}
+ // 12-27 の調整
+ ok('12-27の数値',T.sutemi.n=='全身硬化'&&vl(T.sutemiP.ops[0][1])==vl(T.sutemi.ops[0][1])&&T.moonP.ops[0][1]==T.moon.ops[0][1]&&T.moonP.ops[1][1]==3&&vl(T.crash.pw[0])==200&&vl(T.crashP.pw[0])==300&&T.outr.ops[0][3]==18&&T.outrP.ops[0][3]==27&&['cult','KR','MN'].map(i=>val(ENEMY[i].pt)).join()=='7,7,8');
+ ok('星座の鉤: 面と詳細に、非アタック性とバリア・障壁の無視',withP(()=>{const c=mk('hook',3),f=h=>h.replace(/<[^>]*>/g,'');return /非アタック性で、バリア・障壁を無視する/.test(f(fx(c)))&&/バリアと障壁を無視/.test(f(cdHtml(c,true)))}));nb('B');{G.es[0].bl=50;OPS.wall({en:1,e:G.es[0]},12,9,'敵');pt(0,'hook',0,3);const d=await dm(0);ok('星座の鉤: 実際に障壁も無視する',d==A1(3,120)&&G.es[0].bl==50,d)}
+ for(const [id,q] of [['メイ',['addBtm','meimetsu',10,15]],['駄物',['addDeck','junk',6]]]){nb('EV');Z.disc.push(...Z.deck.splice(0));Z.disc.forEach(c=>c.z='disc');Z.lane.forEach((L,j)=>{while(L.length>(j%2?1:2)){const c=L.pop();c.z='disc';Z.disc.push(c)}});const f0=Z.lane.flat().length,n=ownN();G.pend=1;G.es[0].act={n:'x',ops:[q]};G.es[0].acts=[G.es[0].act];await run(G.es[0].act.ops,{c:G.es[0].act,e:G.es[0],en:1});ok('空きがある時に山札へ加わると、すぐ埋まる: '+id,Z.lane.flat().length==Math.min(15,f0+q[2])&&ownN()==n+q[2]&&(Z.lane.some(L=>L.length<3)||!G.pend),[f0,Z.lane.map(L=>L.length),G.pend])}
+ {const r=[];nb('B');G.pts=5;for(let t=3;t<14;t++){G.turn=t;r.push(rd(rwRate()*100))}ok('報酬率: 8%ずつ、30%まで',r.join()=='100,92,84,76,68,60,52,44,36,30,30',r);for(const [t,n] of [[9,3],[10,2]]){nb('B');G.turn=t;G.es[0].dead=1;G.over='勝利!';courseEnd();render();ok('報酬率'+rd(G.rt*100)+'%: '+n+'択・赤いのは2択だけ',G.rew.length==n&&!!document.querySelector('.rwS .lowR')==(n==2),[G.rew.length,G.rt])}ok('報酬率: ちょうど50%でも2択',rwTwo(.5)&&!rwTwo(.51))}
  // 駄物・脆化・回れ右＋・鍋
  ok('ねばねば・ほこりは無い・駄物',!T.sticky&&!T.dust&&T.junk.n=='駄物'&&!JSON.stringify([T,ENEMY,EVT,CTX,ETR]).match(/デブリ|ねばねば|"dust"|"sticky"/));{expStart();mapUI();const o=JSON.parse(saveText());o.crs.deck.push({...o.crs.deck[0],id:'sticky',n:'ねばねば',o:null},{...o.crs.deck[0],id:'dust',n:'ほこり',o:null});ok('前のセーブのねばねば・ほこりは駄物になる',loadText(JSON.stringify(o))&&CRS.deck.slice(-2).every(c=>c.id=='junk'&&c.n=='駄物'))}
  nb('boss');{G.es[0].bl=0;turnBl(G.es[0]);const a=G.es[0].bl;lvAdd(G.es[0],'bdown',5,9);await act('e');ok('ノースリーバー: 毎ターンのバリアに脆化が効く',a==22&&G.es[0].bl==11,[a,G.es[0].bl])}
  nb('B');{Z.disc.push(Object.assign(mk('mission',0),{z:'disc'}),Object.assign(mk('junk',null),{z:'disc'}));const f=id=>Z.disc.filter(c=>condOK(c,T[id].ops[0][1])).map(c=>c.id).join();ok('回れ右＋: レアも選べる・駄物は選べない',f('uturn')==''&&f('uturnP')=='mission'&&vl(T.uturnP.co)==0,[f('uturn'),f('uturnP')]);Z.lane.forEach(L=>{while(L.length>1)L.pop()});const n=ownN(),d=Z.disc.find(c=>c.id=='mission'),e=(pt(0,'uturnP',0,1),G.en);d.p=1;await act('t',0,'u');ok('回れ右＋: 選んだレアが捨て札から出て、枚数は同じ',d.z!='disc'&&!Z.disc.includes(d)&&ownN()==n&&G.en==e,[d.z,n,ownN()])}
  expStart();nrGet('nabe','t');bt('B');ok('極辛ヴェヂィン鍋: HP2%を失い、毎ターンスタミナ+1',maxHp()-P.hp==rd(maxHp()*.02),maxHp()-P.hp);await act('e');ok('極辛ヴェヂィン鍋: 次のターンも+1',G.en==val(CFG.en)+1,G.en);CRS.hp=3;bt('B');ok('極辛ヴェヂィン鍋: 倒れない',P.hp==1&&!G.over,P.hp);
- ok('数値: 翼630・イースト菌8・サイボート',vl(T.wing.pw[0])==630&&val(FR.k.hp.p)==8&&ENEMY.slime.hp==140&&vl(ENEMY.slime.atk)==490&&ENEMY.B.atk==360);
+ ok('数値: 翼630・イースト菌10・サイボート',vl(T.wing.pw[0])==630&&val(FR.k.hp.p)==10&&ENEMY.slime.hp==140&&vl(ENEMY.slime.atk)==490&&ENEMY.B.atk==360);
  {const bad=[];[...all.flatMap(id=>[id,id+'P']),'capsule','pilis','pilisP','biri','junk','focus','focusP','uturnP'].forEach(id=>{const c=mk(id,ow(id));[withP(()=>fx(c)+cdHtml(c,true)+cdBig(c)),cdL(c)].forEach(h=>{const t=h.replace(/<[^>]*>/g,'');if(/undefined|NaN|\{|表示できません|\([a-zA-Z]+,|pwBy|onSlide|uniq|lvRnd|selfDmg/.test(t))bad.push([id,t.slice(0,200)])})});ok('説明文が全部出る',!bad.length,bad.slice(0,3))}
  {let bad=[];for(let g=0;g<20;g++){expStart();CRS.ex.t='b';CRS.deck=all.flatMap(id=>[{id,o:ow(id)},{id:id+'P',o:ow(id)}]).concat([{id:'capsule',o:0},{id:'pilis',o:1},{id:'biri',o:null},{id:'focus',o:0},{id:'uturnP',o:1},{id:'mashi',o:2},...Array.from({length:6},()=>({id:'poke',o:0}))]);FIGHT.t={n:'t',es:g%3?['B','B']:['jelly']};init('t');const ids=()=>[...Z.deck,...Z.hand,...Z.disc,...Z.lane.flat(),...Z.up.flat(),...Z.gone],u0=ids().map(c=>c.uid);let t=0;
    for(;t<60&&!G.over;t++){for(let k=0;k<16&&!G.over;k++){if(shufOK()&&k%4==3){await act('x');continue}const L=[0,1,2,3,4].filter(j=>Z.lane[j][0]&&canUse(Z.lane[j][0])&&cost('take',Z.lane[j][0])<=G.en);if(!L.length)break;await act('t',L[(g+k+t)%L.length],'u')}if(!G.over)await act('e');const L=ids().map(c=>c.uid),S=new Set(L);if(S.size!=L.length||u0.some(u=>!S.has(u)))bad.push([g,t,L.length,S.size])}

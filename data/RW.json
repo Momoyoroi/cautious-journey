@@ -1,9 +1,9 @@
 {
  "set": 3,
  "bossN": 3,
- "step": 0.1,
- "floor": 0.5,
- "two": 0.6,
+ "step": 0.08,
+ "floor": 0.3,
+ "two": 0.5,
  "coef": 3,
  "n": 3,
  "nLow": 2,
