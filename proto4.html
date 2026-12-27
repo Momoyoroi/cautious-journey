@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大技デッキ 試作4 手札</title>
+<meta name="claude:search" content="毎ターン手札を5枚引き、スタミナ3で使う、短くて軽いカードバトルの試作その4。敵を倒すと1体を仲間にでき、カードが増える。3回戦う。暗い画面の下に赤・青・緑の手札が並ぶ。">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#071c26}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:#eef7f6;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+#st{position:absolute;left:0;top:0;width:var(--W);height:390px;transform-origin:0 0;background:linear-gradient(#0e3542,#071c26 62%);overflow:hidden}
+.b{border-radius:14px;font-weight:800;height:46px;padding:0 20px;background:#ffd23f;color:#10262f;box-shadow:0 4px 0 #b98a10;font-size:16px}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a10}.b[disabled]{background:#38535d;color:#8fa5ab;box-shadow:0 4px 0 #22373f}
+.b.w{background:#e9f3f1;box-shadow:0 4px 0 #8ba7a5}
+/* 上: 自分と敵 */
+.me{position:absolute;left:18px;top:12px;width:210px}.me h2{white-space:nowrap;font-size:12.5px;font-weight:800;color:#9cc3c5}
+.br{position:relative;height:18px;border-radius:9px;background:#03121a;overflow:hidden}.br i{position:absolute;inset:0;transform-origin:0 0;background:#49c46c;transition:transform .25s}.br b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:18px;text-shadow:0 1px 2px #000}
+.me .br{margin:5px 0 7px}.sts{display:flex;gap:6px;flex-wrap:wrap;font-weight:800;font-size:13px}.sts span{background:#17414f;border-radius:8px;padding:2px 8px}.sts .bl{background:#2b7de0}.sts .in{background:#c5413b}
+.tm{position:absolute;left:118px;top:-6px;display:flex;gap:4px}.tm i,.fa{display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff}.tm i{width:24px;height:26px;border-radius:9px;font-size:13px}
+.fo{position:absolute;top:8px;right:14px;left:240px;height:140px;display:flex;justify-content:space-evenly}
+.fe{width:196px;text-align:center;position:relative}.fe .br i{background:#e2504a}.fe.dead{opacity:.13;pointer-events:none}
+.fe .it{display:flex;justify-content:center;gap:6px;font-weight:800;font-size:14px;height:27px}.it span{background:#eef6f4;color:#b52d2a;border-radius:9px;padding:2px 9px;white-space:nowrap}.it .nx{background:#17414f;color:#a9c9cb;font-size:12px;line-height:21px}
+.fa{width:58px;height:58px;border-radius:20px;font-size:26px;margin:4px auto 4px;box-shadow:inset 0 -8px 0 #0003}.fe.tg .fa{outline:3px solid #ffd23f;outline-offset:3px}.fe.big .fa{width:84px;height:58px}
+.fe .nm{font-size:13px;font-weight:800;margin-top:3px}.fe .nm em{font-style:normal;margin-left:5px;border-radius:7px;padding:0 6px}.nm .p{background:#8a47c4}.nm .k{background:#2b7de0}
+/* 列 */
+.cd{position:absolute;border-radius:11px;text-align:center;box-shadow:inset 0 0 0 2px #0003,0 3px 0 #0006;transition:left .24s,top .24s cubic-bezier(.2,.9,.3,1.1),height .24s,transform .16s,opacity .22s;white-space:nowrap}
+.cd.a{background:#d8453f}.cd.d{background:#2f7fe0}.cd.s{background:#2c9a57}.cd.j{background:#6d7a80}
+.cd .ty{position:absolute;left:-4px;top:-4px;width:25px;height:25px;border-radius:9px;background:#ff9d1c;color:#10262f;font-size:16px;line-height:25px;font-weight:900}.cd .ty.dn{background:#8df0a8}
+.cd .n{font-weight:900;font-size:15px}.cd .v{font-weight:900}.cd .x2{position:absolute;right:3px;top:3px;background:#ffd23f;color:#10262f;border-radius:7px;padding:0 5px;font-size:12px;font-weight:900}
+.cd{padding-top:30px;touch-action:none}.cd .v{font-size:28px;line-height:36px}.cd .n{font-size:16px}.cd .t{font-size:12px;line-height:1.3;font-weight:800}.cd .kn{position:absolute;left:26px;top:4px;font-size:11px;font-weight:800;opacity:.85}.cd .ow{position:absolute;right:6px;top:4px;font-size:11px;opacity:.85}
+.cd.no{filter:brightness(.5)}.cd.on{box-shadow:inset 0 0 0 3px #fff,0 6px 12px #0008}.cd.on{transform:translateY(-10px);z-index:3}.cd.nr .n{font-size:11.5px}.cd.nr .v{font-size:21px}.cd.nr .t{font-size:10px;white-space:normal;padding:0 3px}.cd.nr .t br{display:none}.cd.nr .kn{font-size:10px;left:23px}.cd.nr .ow{display:none}
+.cd.dg{opacity:.7;transition:none;z-index:9;pointer-events:none}.fe.ov .fa{outline:4px solid #fff;outline-offset:3px}
+.cd.go{transform:translateY(-90px) scale(.7);opacity:0;pointer-events:none}
+/* 下 */
+.ft{position:absolute;left:12px;right:12px;bottom:2px;height:42px;display:flex;align-items:center;gap:9px}.en{display:flex;gap:4px}.en i{width:22px;height:22px;border-radius:50%;background:#ff9d1c;box-shadow:inset 0 -3px 0 #0003}.en i.u{background:#2a4650}
+.inf{position:absolute;left:18px;right:18px;top:152px;height:22px;text-align:center;font-size:14px;font-weight:700;line-height:22px;white-space:nowrap}.sp{flex:1;font-size:12px;font-weight:700;color:#9cc3c5;white-space:nowrap}.inf b{color:#ffd23f}.ft .b{height:35px;white-space:nowrap;padding:0 15px;font-size:15px}
+.pop{position:absolute;font-weight:900;font-size:30px;z-index:20;pointer-events:none;text-shadow:0 0 5px #000,0 2px 0 #000;animation:pp .75s forwards}@keyframes pp{0%{transform:scale(.4)}25%{transform:scale(1.25)}100%{transform:translateY(-34px);opacity:0}}
+.oz{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:54px;font-weight:900;color:#ffd23f;z-index:21;pointer-events:none;-webkit-text-stroke:3px #b3261e;paint-order:stroke;animation:oz .7s forwards}@keyframes oz{0%{transform:scale(2.2);opacity:0}30%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}
+.sk{animation:sk .25s}@keyframes sk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+/* 戦闘の外 */
+.pg{position:absolute;inset:0;padding:22px 34px;display:flex;flex-direction:column;gap:14px;justify-content:center}.pg h1{font-size:34px;font-weight:900;line-height:1.15}.pg h1 small{display:block;font-size:15px;color:#9cc3c5}
+.ru{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ru div{background:#123946;border-radius:14px;padding:12px;font-size:13.5px;line-height:1.5}.ru b{display:block;font-size:16px;color:#ffd23f}
+.rw{display:flex;gap:14px;align-items:center}.sc{display:grid;grid-template-columns:1fr 1fr;gap:14px}.op{background:#123946;border-radius:16px;padding:12px;text-align:left;display:block;width:100%}.op:active{background:#1c5263}.op .hd{display:flex;gap:10px;align-items:center;font-size:18px;font-weight:900}.op .fa{width:46px;height:46px;border-radius:15px;font-size:20px;margin:0}
+.op p{font-size:13.5px;line-height:1.4;margin-top:7px}.op p b{display:inline-block;border-radius:7px;padding:0 7px;margin-right:6px}.a{background:#d8453f}.d{background:#2f7fe0}.s{background:#2c9a57}.mu{font-size:13px;color:#9cc3c5}
+@media(prefers-reduced-motion:reduce){.pop,.oz,.sk{animation-duration:.01s}.cd{transition:none}}
+</style></head><body><div id="st"></div>
+<script id="game">
+/* ===== ルール(画面なしで動く)。状態 S はただのデータ =====
+   毎ターン DRAW 枚引き、スタミナ EN の分だけ使う。ターン終了で手札は全部捨て札へ。山札がなくなったら捨て札を混ぜて戻す。
+   S.h=手札 S.fire=このターン攻撃1回ごとに足す数 S.na=このターンに使った攻撃の枚数。use(S,u,t) … u=カード t=狙う敵の番号 */
+const DRAW=5,HMAX=10,EN=3,HP=50,HEAL=12;
+const TYN={a:'攻撃',d:'防御',s:'技',j:'じゃま'};
+/* v=面の数字 t=面の短い文 x=説明 f(S,x)=動き */
+const C={
+ hit:{n:'たたく',k:'a',c:1,v:S=>6+S.fire,x:'6ダメージ',f:(S,x)=>x.hit(6)},
+ big:{n:'大振り',k:'a',c:2,v:S=>15+S.fire,x:'15ダメージ',f:(S,x)=>x.hit(15)},
+ grd:{n:'まもる',k:'d',c:1,v:()=>5,x:'バリア5',f:(S,x)=>x.blk(5)},
+ gun:{n:'連射',k:'a',c:2,v:S=>3+S.fire+'×5',x:'3ダメージを5回',f:(S,x)=>{for(let i=0;i<5;i++)x.hit(3)}},
+ pow:{n:'火薬',k:'s',c:1,t:'このターン<br>攻撃1回ごとに+2',x:'このターンの間、攻撃1回ごとのダメージ+2',f:S=>{S.fire+=2}},
+ roll:{n:'丸まる',k:'d',c:2,v:()=>13,x:'バリア13',f:(S,x)=>x.blk(13)},
+ ram:{n:'ころがる',k:'a',c:1,v:S=>S.bl+S.fire,t:'バリアと同じ',x:'今のバリアと同じダメージ',f:(S,x)=>x.hit(S.bl)},
+ pin:{n:'はり',k:'a',c:0,v:S=>4+S.fire,x:'4ダメージ',f:(S,x)=>x.hit(4)},
+ bam:{n:'はじける',k:'a',c:1,v:S=>5+4*S.na+S.fire,t:'使った攻撃<br>1枚ごとに+4',x:'5ダメージ。このターンに使った攻撃1枚ごとに+4',f:(S,x)=>x.hit(5+4*S.na)},
+ psn:{n:'どく胞子',k:'a',c:1,v:()=>'毒5',x:'毒5(敵の番に毒の数だけ減り、毒は1減る。バリアを無視)',f:(S,x)=>x.psn(5)},
+ nap:{n:'ひとやすみ',k:'s',c:0,t:'カードを<br>2枚引く',x:'カードを2枚引く',f:(S,x)=>x.draw(2)},
+ jam:{n:'胞子',k:'j',c:1,t:'使うと消える',x:'何も起きない。使うと消える',f:()=>{}}
+};
+/* 仲間と敵の表。cards=仲間になった時に加わるカード acts=敵の行動(順番) k:a攻撃 b守り z何もしない j胞子を山札に混ぜる */
+const M={
+ rei:{n:'レイヨー',c:'#d9653c',cards:['hit','hit','hit','hit','hit','grd','grd','grd','grd','big']},
+ buta:{n:'ブタルカン',c:'#d76f93',hp:30,cards:['gun','gun','pow'],acts:[{k:'a',n:2,h:3},{k:'a',n:2,h:3},{k:'z',t:'弾をこめる'},{k:'a',n:4,h:4}]},
+ koro:{n:'コロダンゴ',c:'#6b83c9',hp:32,cards:['roll','ram','ram'],acts:[{k:'b',n:9},{k:'a',n:9,h:1},{k:'a',n:6,h:1}]},
+ hari:{n:'ハリセンボンド',c:'#c99a2e',hp:27,cards:['pin','pin','bam'],acts:[{k:'a',n:6,h:1},{k:'a',n:2,h:4},{k:'z',t:'ふくらむ'}]},
+ nemu:{n:'ネムリダケ',c:'#8f62bf',hp:35,cards:['psn','psn','nap'],acts:[{k:'j'},{k:'z',t:'いねむり'},{k:'a',n:15,h:1}]}
+};
+const FOES=['buta','koro','hari','nemu'],FL=[null,{hp:1.1,at:.9},{hp:1.4,at:1.1},{hp:3.6,at:1.5}],LAST=3;
+const rnd=S=>{S.r=(S.r+0x6D2B79F5)|0;let t=Math.imul(S.r^S.r>>>15,1|S.r);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(S,a)=>{for(let i=a.length-1;i>0;i--){const j=rnd(S)*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const mkC=(S,id,o)=>({id,o,u:++S.uid});
+const join=(S,o)=>{S.team.push(o);M[o].cards.forEach(id=>S.deck.push({id,o}))};
+function newRun(seed){const S={v:4,r:seed|0,uid:0,hp:HP,fl:0,team:[],deck:[],ph:'battle'};join(S,'rei');S.ord=shuf(S,[...FOES]);S.last=FOES[rnd(S)*4|0];battle(S);return S}
+function battle(S){S.fl++;const f=FL[S.fl],ids=S.fl==LAST?[S.last]:S.ord.slice(S.fl*2-2,S.fl*2);
+ S.es=ids.map(id=>{const h=Math.round(M[id].hp*f.hp);return {id,hp:h,mhp:h,bl:0,ps:0,i:rnd(S)*2|0,big:S.fl==LAST?1:0}});
+ S.pile=shuf(S,S.deck.map(c=>mkC(S,c.id,c.o)));S.h=[];S.disc=[];S.turn=0;S.ph='battle';turn(S)}
+function turn(S){S.turn++;S.en=EN;S.bl=S.fire=S.na=0;draw_(S,DRAW)}
+function draw_(S,n){while(n-->0&&S.h.length<HMAX){if(!S.pile.length){S.pile=shuf(S,S.disc);S.disc=[]}if(!S.pile.length)return;S.h.push(S.pile.shift())}}
+const live=S=>S.es.filter(e=>e.hp>0),cost=c=>C[c.id].c,valOf=(S,c)=>C[c.id].v?C[c.id].v(S):'';
+const act=(e,d=0)=>M[e.id].acts[(e.i+d)%M[e.id].acts.length],pw=(S,e,q)=>Math.round(q.n*FL[S.fl].at);
+const inc=S=>live(S).reduce((s,e)=>{const q=act(e);return s+(q.k=='a'&&e.hp>e.ps?pw(S,e,q)*q.h:0)},0);
+/* カードを使う。できない時は null、できたら起きたことの並び(画面が順に見せる) */
+function use_(S,u,t){const i=S.h.findIndex(c=>c.u==u),c=S.h[i];if(S.ph!='battle'||!c||cost(c)>S.en)return null;S.en-=cost(c);S.h.splice(i,1);
+ const ev=[{t:'card',u}],tg=()=>{const e=S.es[t];return e&&e.hp>0?e:live(S)[0]};
+ C[c.id].f(S,{hit:d=>{const e=tg();if(!e)return;d+=S.fire;const g=Math.min(e.bl,d);e.bl-=g;d-=g;e.hp=Math.max(0,e.hp-d);ev.push({t:'hit',e:S.es.indexOf(e),n:d,hp:e.hp})},
+  blk:d=>{S.bl+=d;ev.push({t:'blk',n:d})},psn:d=>{const e=tg();if(!e)return;e.ps+=d;ev.push({t:'psn',e:S.es.indexOf(e),n:d})},draw:n=>draw_(S,n)});
+ if(C[c.id].k=='a')S.na++;if(c.id!='jam')S.disc.push(c);if(!live(S).length)won(S);return ev}
+function won(S){S.ph=S.fl==LAST?'win':'scout';if(S.ph=='scout')S.hp=Math.min(HP,S.hp+HEAL)}
+function endTurn(S){if(S.ph!='battle')return null;const ev=[];S.disc.push(...S.h);S.h=[];
+ for(const [j,e] of S.es.entries()){if(e.hp<=0)continue;e.bl=0;if(e.ps){e.hp=Math.max(0,e.hp-e.ps);ev.push({t:'hit',e:j,n:e.ps,hp:e.hp,p:1});e.ps--;if(!e.hp)continue}
+  const q=act(e);if(q.k=='a')for(let h=0;h<q.h;h++){let d=pw(S,e,q);const g=Math.min(S.bl,d);S.bl-=g;d-=g;S.hp=Math.max(0,S.hp-d);ev.push({t:'me',e:j,n:d,hp:S.hp});if(!S.hp){S.ph='lose';return ev}}
+  if(q.k=='b')e.bl+=pw(S,e,q);
+  if(q.k=='j')for(let z=0;z<(e.big?2:1);z++)S.pile.splice(rnd(S)*(S.pile.length+1)|0,0,mkC(S,'jam',null));
+  e.i++}
+ if(!live(S).length){won(S);return ev}turn(S);return ev}
+function scout(S,o){if(S.ph!='scout')return;if(o)join(S,o);battle(S)}
+</script>
+<script id="ui">
+const $=document.getElementById('st'),ico=(o,c='fa')=>`<i class="${c}" style="background:${M[o].c}">${M[o].n[0]}</i>`;
+let S=null,sel=0,tg=0,busy=0,EL=new Map();const KEY='oowaza_p4';let R={n:0,w:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S:S&&['battle','scout'].includes(S.ph)?S:null,R}))}catch(e){}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.R)R=o.R;if(o.S&&o.S.v==4&&o.S.h.every(c=>C[c.id]))return o.S}catch(e){}return null};
+let W=844,pos;function fit(){const w=innerWidth,h=innerHeight,p=h>w,a=p?h:w,b=p?w:h;W=Math.max(700,Math.min(900,a/b*390));const k=Math.min(a/W,b/390),x=(a-W*k)/2,y=(b-390*k)/2;pos=e=>p?[(e.clientY-x)/k,(w-y-e.clientX)/k]:[(e.clientX-x)/k,(e.clientY-y)/k];$.style.setProperty('--W',W+'px');$.style.transform=p?`translate(${w-y}px,${x}px) rotate(90deg) scale(${k})`:`translate(${x}px,${y}px) scale(${k})`;if(S&&S.ph=='battle'&&!busy&&document.getElementById('ln'))draw()}
+addEventListener('resize',fit);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function title(){const c=S&&['battle','scout'].includes(S.ph);EL.clear();$.innerHTML=`<div class="pg"><h1><small>大技デッキ 試作4</small>手札</h1>
+ <div class="ru"><div><b>毎ターン5枚</b>手札を5枚引き、スタミナ3の分だけ使う。残った手札は、ターンの終わりに捨てる。</div><div><b>敵の行動が見える</b>攻めるか守るかを決める。カードは2回押すか、敵の上まで動かして離すと使える。</div><div><b>倒した敵が仲間に</b>戦いは3回。1・2回目のあと、1体を選ぶとカードが3枚増える。</div></div>
+ <div class="rw">${c?'<button class="b" onclick="cont()">続きから</button>':''}<button class="b ${c?'w':''}" onclick="go()">${c?'最初から':'遊ぶ'}</button><span class="mu">遊んだ回数 ${R.n}　勝ち ${R.w}</span></div></div>`}
+function go(){R.n++;S=newRun(Date.now());build()}
+function cont(){S.ph=='scout'?page():build()}
+function build(){EL.clear();sel=0;tg=0;busy=0;$.innerHTML='<div class="me"></div><div class="fo"></div><div id="ln"></div><div class="inf"></div><div class="ft"></div>';draw()}
+const actT=(e,d)=>{const q=act(e,d);return q.k=='a'?`攻撃 ${pw(S,e,q)}${q.h>1?'×'+q.h:''}`:q.k=='b'?`守り ${pw(S,e,q)}`:q.k=='j'?`胞子 ${e.big?2:1}枚`:q.t};
+function tops(){const n=inc(S);if(!S.es[tg]||S.es[tg].hp<=0)tg=Math.max(0,S.es.findIndex(e=>e.hp>0));
+ $.querySelector('.me').innerHTML=`<h2>戦闘 ${S.fl}/${LAST}　ターン ${S.turn}</h2><div class="br"><i style="transform:scaleX(${S.hp/HP})"></i><b>${S.hp}/${HP}</b></div><div class="sts"><span class="bl">バリア ${S.bl}</span><span class="${n>S.bl?'in':''}">受ける ${Math.max(0,n-S.bl)}</span></div><div class="tm">${S.team.map(o=>ico(o,'')).join('')}</div>`;
+ $.querySelector('.fo').innerHTML=S.es.map((e,i)=>`<button class="fe${e.hp>0?'':' dead'}${i==tg&&live(S).length>1?' tg':''}${e.big?' big':''}" onclick="aim(${i})"><div class="it"><span>${actT(e,0)}</span><span class="nx">次 ${actT(e,1)}</span></div>${ico(e.id)}<div class="br"><i style="transform:scaleX(${e.hp/e.mhp})"></i><b>${e.hp}/${e.mhp}</b></div><div class="nm">${e.big?'大':''}${M[e.id].n}${e.bl?`<em class="k">守${e.bl}</em>`:''}${e.ps?`<em class="p">毒${e.ps}</em>`:''}</div></button>`).join('')}
+/* 手札: カードの要素は使い回し、位置だけ動かす。2回押すか、上へ動かして離すと使う(敵の上なら、その敵を狙う) */
+const find=u=>S.h.find(c=>c.u==u),CY=186,CH=146;let dg=null;
+function draw(){if(!find(sel))sel=0;tops();const n=S.h.length,cw=Math.min(128,(W-40)/Math.max(n,1)-8),x0=(W-n*(cw+8)+8)/2,ln=document.getElementById('ln'),seen=new Set();
+ S.h.forEach((c,i)=>{seen.add(c.u);let el=EL.get(c.u);const q=C[c.id],ng=!el,css=`left:${x0+i*(cw+8)}px;width:${cw}px;top:${CY}px;height:${CH}px`;if(ng){el=document.createElement('button');EL.set(c.u,el);ln.append(el);el.style.cssText=`left:${W}px;width:${cw}px;top:${CY+40}px;height:${CH}px`;
+   el.onpointerdown=e=>{if(busy||dg)return;const [x,y]=pos(e);dg={u:c.u,el,x,y,l:el.offsetLeft,id:e.pointerId}};el.onclick=e=>{if(!e.detail)tap(c.u)}}
+  el.className=`cd ${q.k}${c.u==sel?' on':''}${cost(c)>S.en?' no':''}${cw<90?' nr':''}`;el.innerHTML=`<span class="ty">${q.c}</span><span class="kn">${TYN[q.k]}</span><span class="ow">${c.o?M[c.o].n[0]:''}</span><div class="n">${q.n}</div>${q.v?`<div class="v">${valOf(S,c)}</div>`:''}${q.t?`<div class="t">${q.t}</div>`:''}`;
+  if(ng)el.getBoundingClientRect();el.style.cssText=css});
+ for(const [u,el] of EL)if(!seen.has(u)){el.classList.add('go');EL.delete(u);setTimeout(()=>el.remove(),260)}
+ const c=find(sel);$.querySelector('.inf').innerHTML=c?C[c.id].x:'';
+ $.querySelector('.ft').innerHTML=`<div class="en">${Array.from({length:EN},(_,i)=>`<i class="${i<S.en?'':'u'}"></i>`).join('')}</div><span class="sp">山札 ${S.pile.length}　捨て札 ${S.disc.length}</span>${c?`<button class="b" ${cost(c)>S.en?'disabled':''} onclick="use(sel)">使う</button>`:''}<button class="b w" onclick="fin()">ターン終了</button>`;save()}
+function aim(i){if(busy||S.es[i].hp<=0)return;tg=i;draw()}
+function tap(u){if(busy)return;if(sel==u&&cost(find(u))<=S.en)return use(u);sel=u;draw()}
+const over=(x,y)=>y<150?[...$.querySelectorAll('.fe')].findIndex((f,i)=>{const l=f.offsetLeft+f.parentNode.offsetLeft;return S.es[i].hp>0&&x>l-10&&x<l+f.offsetWidth+10}):-1;
+addEventListener('pointermove',e=>{if(!dg||e.pointerId!=dg.id)return;const [x,y]=pos(e);if(!dg.mv&&Math.hypot(x-dg.x,y-dg.y)<12)return;if(!dg.mv){dg.mv=1;sel=dg.u;draw();dg.el.classList.add('dg')}dg.el.style.left=dg.l+x-dg.x+'px';dg.el.style.top=CY+y-dg.y+'px';const o=over(x,y);$.querySelectorAll('.fe').forEach((f,i)=>f.classList.toggle('ov',i==o))});
+addEventListener('pointerup',e=>{if(!dg||e.pointerId!=dg.id)return;const d=dg,[x,y]=pos(e);dg=null;if(busy||!find(d.u))return;if(!d.mv)return tap(d.u);const o=over(x,y);if(o>=0)tg=o;if(y<CY-6&&cost(find(d.u))<=S.en)use(d.u);else draw()});
+addEventListener('pointercancel',()=>{if(dg){dg=null;if(!busy)draw()}});
+const pop=(x,y,t,c)=>{const e=document.createElement('div');e.className='pop';e.style.cssText=`left:${x+(Math.random()*36-18)}px;top:${y+(Math.random()*20-10)}px;color:${c}`;e.textContent=t;$.append(e);setTimeout(()=>e.remove(),760)};
+const shake=e=>{if(!e)return;e.classList.remove('sk');e.offsetWidth;e.classList.add('sk')};
+async function show(ev){const D=ev.length>7?55:95;for(const q of ev){const f=$.querySelectorAll('.fe')[q.e],me=$.querySelector('.me'),bar=(el,h,m)=>{el.querySelector('.br i').style.transform=`scaleX(${h/m})`;el.querySelector('.br b').textContent=h+'/'+m},fx=f?f.offsetLeft+f.parentNode.offsetLeft+80:0;
+  if(q.t=='card'){const el=EL.get(q.u);if(el){el.classList.add('go');EL.delete(q.u);setTimeout(()=>el.remove(),260)}await wait(60);continue}
+  if(q.t=='hit'){pop(fx,60,q.n||'0',q.p?'#c98bff':'#fff');bar(f,q.hp,S.es[q.e].mhp);shake(f.querySelector('.fa'))}
+  if(q.t=='psn')pop(fx,60,'毒'+q.n,'#c98bff');if(q.t=='blk')pop(90,60,'+'+q.n,'#7db8ff');
+  if(q.t=='me'){pop(100,34,q.n?'-'+q.n:'0',q.n?'#ff7a70':'#7db8ff');bar(me,q.hp,HP);if(q.n)shake(me);await wait(70)}
+  await wait(D)}}
+async function after(){if(S.ph=='battle'){busy=0;draw();return}save();await wait(500);if(S.ph=='win')R.w++;busy=0;page()}
+async function use(u){if(busy)return;const ev=use_(S,u,tg);if(!ev)return;busy=1;sel=0;$.querySelectorAll('.en i').forEach((e,i)=>e.className=i<S.en?'':'u');await show(ev);await after()}
+async function fin(){if(busy)return;const ev=endTurn(S);busy=1;sel=0;draw();await show(ev);await after()}
+function page(){EL.clear();save();const P=S.ph;$.innerHTML=P=='scout'?`<div class="pg"><h1 style="font-size:26px">だれを仲間にする？<small>HPが${HEAL}回復した（${S.hp}/${HP}）　仲間のカードが、山札に加わります</small></h1><div class="sc">${S.es.map(e=>`<button class="op" onclick="pick('${e.id}')"><span class="hd">${ico(e.id)}${M[e.id].n}</span>${[...new Set(M[e.id].cards)].map(id=>`<p><b class="${C[id].k}">${C[id].n}(${C[id].c}) ×${M[e.id].cards.filter(q=>q==id).length}</b>${C[id].x}</p>`).join('')}</button>`).join('')}</div><div class="rw"><button class="b w" onclick="pick('')">だれも入れない</button><span class="mu">今の仲間: ${S.team.map(o=>M[o].n).join('・')}　カード${S.deck.length}枚</span></div></div>`
+ :`<div class="pg"><h1>${P=='win'?'勝利！':'たおれた…'}<small>戦闘 ${S.fl}/${LAST}　仲間: ${S.team.map(o=>M[o].n).join('・')}</small></h1><div class="rw"><button class="b" onclick="go()">もう1回</button><button class="b w" onclick="title()">最初の画面へ</button><span class="mu">遊んだ回数 ${R.n}　勝ち ${R.w}</span></div></div>`}
+function pick(o){scout(S,o);build()}
+S=load();fit();title();
+</script></body></html>
