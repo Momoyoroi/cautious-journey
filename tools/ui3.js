@@ -1,8 +1,9 @@
 // index3.html(横画面)の点検。全画面を開いて、エラー・横はみ出し・戦闘のスクロール・はみ出した文字・題字の書体に無い文字を探し、指の操作も確かめる
+// 対象のファイル: 何も書かなければ本体の index3.html。おまかせ版は node tools/ui3.js index4.html(.html で終わる引数が対象のファイル)
 // 使い方: node tools/ui3.js                       点検(NGが1つでもあれば終了コード1。約40秒)
 //         node tools/ui3.js shots 保存先 [844x390]  全画面の画像を保存(引数の最後に画面の名前を書くと、その画面だけ)
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
-const F='file://'+path.resolve(__dirname,'../index3.html'),SIZES=['734x315','844x390','667x375','932x430','568x320','1280x720','1024x768','390x844','390x664'];   // 最後の2つは、スマホを縦に持った時(90度回して出す)
+const ARG=process.argv.slice(2),FILE=ARG.find(a=>a.endsWith('.html'))||'index3.html',F='file://'+path.resolve(__dirname,'..',FILE),SIZES=['734x315','844x390','667x375','932x430','568x320','1280x720','1024x768','390x844','390x664'];   // 最後の2つは、スマホを縦に持った時(90度回して出す)
 /* 画面の一覧: [名前, ページの中で動かす式] */
 const W="const W=()=>new Promise(r=>setTimeout(r,30));",go=W+"const go=(t,...es)=>{expStart();CRS.ex.t=t;fight(es)},st=(l,id)=>{const o=Z.lane[l][0],c=mk(id,l%4);if(o)o.z='gone';c.z='lane';c.col=l;Z.lane[l][0]=c;return c};",win=W+"const win=(k,...es)=>{expStart();CRS.ex.t=k;fight(es);G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();render()};",tw=W+"const tw=()=>{G.es.forEach(e=>{e.dead=1;e.hp=0});G.over='勝利!';tutEnd();render()};",ev="const ev=i=>{const id=Object.keys(EVT)[i];expStart();CRS.ex.t='ev';CRS.coin=80;CRS.ev={id};EVT[id].op.forEach(o=>{const f=EVFX[o.fx];if(f&&f.init)f.init(CRS.ev,o)});evUI()};",shop="expStart();CRS.ex.t='shop';CRS.coin=350;shopUI();",mid="expStart();const e=CRS.ex;for(let f=0;f<6;f++){const ok=f?e.M[f-1][e.i].nx:[0];e.i=ok[ok.length>>1];e.f=f;(e.path=e.path||[]).push([f,e.i])}MAPAT='';mapUI();",stat=go+"go('b','BR','KR');CRS.coin=48;NR.slice(0,5).forEach(r=>nrGet(r.id,null));lvAdd(P,'up',2,3);lvAdd(P,'ddown',1,2);P.bl=24;";
 const L=[['タイトル',''],['ホーム','home()'],['ホーム_案内','TUTP={b:3,set:1};PARTY=[0,1];home()'],['出撃','sortie()'],['遠征一覧','expeditionList()'],['ステージ','menu()'],['アヴェンジ','avenge()'],['メニュー','menuHub()'],['マテリアル','material()'],['お知らせ','news()'],['設定','settings()'],['遊び方','howTo()'],['ミッション','missionUI()'],['アイテム','itemsUI()'],
@@ -99,5 +100,5 @@ async function touch(b,w,h){const out=[],c=await open(b,w,h),p=await c.newPage()
  await tap('.dvX');ok('カード一覧: 「全部外す」で全部に戻る',await E('document.querySelectorAll(".dvL>.c").length')==N&&await E('dvq.value==""'));
  }catch(e){out.push('NG  指の操作('+w+'x'+h+') '+e.message.split('\n')[0])}
  await c.close();return [out,'指の操作 51件('+w+'x'+h+')']}
-(async()=>{const a=process.argv.slice(2);if(a[0]=='shots'){await shots(a[1]||'shots',/^\d+x\d+$/.test(a[2]||'')?a[2]:undefined,a.slice(2).find(x=>!/^\d+x\d+$/.test(x)));return}
+(async()=>{const a=ARG.filter(x=>x!=FILE);if(a[0]=='shots'){await shots(a[1]||'shots',/^\d+x\d+$/.test(a[2]||'')?a[2]:undefined,a.slice(2).find(x=>!/^\d+x\d+$/.test(x)));return}
  const b=await chromium.launch(),t0=Date.now(),R=(await Promise.all([touch(b,844,390),touch(b,390,844)])).concat(await Promise.all([screens(b),maps(b)]));await b.close();const o=R.flatMap(r=>r[0]);console.log(o.concat(o.length?'NG '+o.length+'件':'全部OK').join('\n')+'  '+R.map(r=>r[1]).join('・')+' '+Math.round((Date.now()-t0)/1000)+'秒');process.exitCode=o.length?1:0})();
