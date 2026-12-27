@@ -164,14 +164,14 @@ body[data-scr="home"] #app{padding:0;overflow:hidden}
 .tl{width:var(--W);margin:0;display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto auto;align-content:center;justify-content:center;column-gap:34px}body[data-scr="title"] #app{max-width:none;padding:0;overflow:hidden}.tlF{grid-row:1/4;align-self:center;height:170px;width:290px;margin:0}.lo{align-self:end}.l1{font-size:96px}.l1 i{-webkit-text-stroke-width:15px}.l2{font-size:40px}.tlS{margin-top:16px}.tlG{margin-top:20px}
 /* ===== 編成・装備・育成 ===== */
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.gA{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.tmW .sc:first-child .art{aspect-ratio:1/.95}.tmW .eq .art{aspect-ratio:auto!important;height:48px}
+.gA{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.tmW .sc:first-child .art{aspect-ratio:1/.62}.tmW .eq .art{aspect-ratio:auto!important;height:48px}
 .ic{position:relative;display:block;min-width:0;overflow:hidden;border:3px solid var(--ink);border-radius:15px;background:var(--pa);color:var(--pt);text-align:center;box-shadow:inset 0 -4px 0 var(--pa2),0 3px 0 #0004;transition:transform .06s}.ic:active{transform:translateY(3px)}
 .ic .art{width:100%;aspect-ratio:1/1;border:0;border-bottom:3px solid var(--ink);border-radius:0;--ms:32px}
 .icN{display:grid;align-content:center;min-height:46px;padding:4px 2px 8px;line-height:1.2}.icN b{font-weight:800;font-size:12px;overflow-wrap:anywhere;display:block}.icN small{font-weight:700;font-size:11px;color:var(--pt2)}
 .ic.no{background:#0003;color:var(--tx3);border-style:dashed;border-color:var(--b3);box-shadow:none}.ic.no .art,.eq.no .art{background:none;color:var(--b3)}.ic.no small{color:var(--tx3)}
 .ic.sw,.eq.sw{box-shadow:0 0 0 3px var(--mn),0 0 14px 4px #ffd23a90;animation:sw 1s ease-in-out infinite}@keyframes sw{50%{box-shadow:0 0 0 5px var(--mn),0 0 20px 8px #ffd23a80}}
 .ic.dim .art{filter:brightness(.55)}.icK{position:absolute;right:5px;top:5px;width:24px;height:24px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:50%;background:var(--gd);color:var(--ink);font-size:11px}
-.hl{color:var(--mn);font-weight:800}
+.hl{color:var(--mn);font-weight:800}.g4>.rmB{width:100%;min-width:0;min-height:36px;padding:4px 4px 7px;font-size:13px;gap:3px}.rmC{font-size:16px!important;white-space:nowrap}
 .eqr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.eq{min-width:0;border-radius:13px;text-align:center}.eq .art{width:100%;height:46px;border-radius:13px;--ms:20px}.eq.arch .art{border-color:#6d5200;box-shadow:inset 0 0 0 2px var(--rr)}.eq small{display:block;margin-top:3px;font-weight:700;font-size:10px;line-height:1.2;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eq.no .art{border-style:dashed;border-color:var(--b3);font-size:14px}.eq:active{transform:translateY(2px)}
 .nrD{display:flex;gap:10px;margin-top:9px;padding:9px 10px}.nrD b{font-weight:800;margin-right:6px}.nrD .lg{line-height:1.45}
 .chW{--cl:minmax(0,.8fr) minmax(0,1fr)}.sc>.chH{position:relative;flex:1 0 130px;overflow:hidden;border:3px solid var(--ink);border-radius:20px}.chH+.pn{margin-top:10px}.chH .art{--ms:96px}.chN{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:4px;padding:44px 12px 11px;background:linear-gradient(transparent,#04131be0 60%)}.chN b{font-weight:900;font-size:25px;line-height:1.15;overflow-wrap:anywhere}.chN .str{color:var(--rr);font-size:18px}.nmB{position:absolute!important;right:9px;top:9px}
@@ -1206,7 +1206,7 @@ const OPS={
  onSlide:()=>{},   // 「スライドで捨てられた時だけ」の文だけ。処理は endTurn の slideFire
  summonOwn:(x,id,n,cap)=>{for(let k=0;k<n;k++){if(G.es.filter(m=>!m.dead&&m.own===x.e.uid).length>=cap)break;const e=mkE(id);e.own=x.e.uid;G.es.push(e);roll1(e);emit('summoned',e)}},   // 召喚(敵ID,体数,上限): 自分が出した敵が上限に達していたら出さない
  summon:(x,id,n,st)=>{for(let k=0;k<n;k++){const e=mkE(id);if(st)addSt(e,st);G.es.push(e);roll1(e);emit('summoned',e)}},   // 召喚(出した敵に状態を付けられる)
- mv:async x=>{const o=LVL().map((L,j)=>L[0]?{t:(j+1)+'列: '+L[0].n,v:j}:0).filter(Boolean);const j=await tpCard('捨て札へ移すカードを選ぶ',o.map(q=>Z.lane[q.v][0]),true).then(k=>k==null?null:o[k].v);if(j==null)return 0;const dc=Z.lane[j][0];toDisc(dc);emit('effDisc',dc);refill(j);await bomb(dc);if(j==x.tl)x.r=2},
+ mv:async x=>{const o=LVL().map((L,j)=>L[0]?{t:(j+1)+'列: '+L[0].n,v:j}:0).filter(Boolean);if(!o.length)return x.c.ops.length>1?undefined:0;const j=await tpCard('捨て札へ移すカードを選ぶ',o.map(q=>Z.lane[q.v][0]),true).then(k=>k==null?null:o[k].v);if(j==null)return 0;const dc=Z.lane[j][0];toDisc(dc);emit('effDisc',dc);refill(j);await bomb(dc);if(j==x.tl)x.r=2},   // 場にほかのカードが1枚も無い時は、捨てずに残りの効果だけ使える(仲間が少ない時に起きる)
  pick:async(x,k,n,mode,cancel,out,zone)=>{const dz=zone=='捨て札',a=dz?Z.disc.filter(c=>condOK(c,k)).map(c=>({c})):fieldCards(k).filter(o=>!o.c._rsv),got=[],m=Math.min(Math.floor(nv(n)),a.length);   // _rsv=先に選ばれて、捨てられるのを待っているカード(誘爆の中では選べない)
   if(mode=='rnd')for(let i=0;i<m;i++)got.push(a.splice(rand()*a.length|0,1)[0]);
   else if(!dz){if(m){const g=await tpMulti(out[0]=='discOne'?UTX.選択.捨てる:out[0]=='enchK'?tf(UTX.選択.付与,{名前:ENN[out[1]],数:'{数}',今:'{今}'}):UTX.選択.選ぶ,a.map(o=>o.c),m,!!cancel);if(!g)return 0;got.push(...g.map(j=>a[j]))}}
@@ -1267,6 +1267,9 @@ function charaTap(i){if(SEL.includes(i)){CHI=i;NMI=-1;NME='';teamUI();return}   
  SWAP=SWAP==i?-1:i;teamUI()}   // 編成していないキャラ: 入れ替えモード(もう一度で取消)
 function slotTap(k){if(SWAP>=0){if(k<SEL.length)SEL[k]=SWAP;else if(SEL.length<4)SEL.push(SWAP);SWAP=-1;PARTY=[...SEL];teamUI();return}
  if(SEL[k]!=null)charaOpen(SEL[k])}
+/* 枠から外す(入れ替えなし)。後ろの仲間が前に詰まる。カードを持つ仲間が1体もいなくなる時は外せない(山札が0枚になるため) */
+const rmOK=k=>SEL[k]!=null&&SEL.some((o,i)=>i!=k&&ctot(o)>0);
+function slotRm(k){if(!rmOK(k))return;SEL.splice(k,1);CHI=-1;NMI=-1;NME='';PARTY=[...SEL];teamUI()}
 function charaOpen(i){CHI=i;NMI=-1;NME='';teamUI()}
 function chBack(){CHI=-1;NMI=-1;NME='';teamUI()}
 function chGrowth(i){CHI=-1;growUnit(i,'team')}
@@ -2113,8 +2116,8 @@ const UTZ={
  遠征一覧:{コース:'戦闘が続く短い遠征',遠征:'道を選びながら全{層}層を進む'},
  ステージ:{見出し:'ステージ',案内:'戦う敵を選ぶ',体:'{数}体'},
  空:{マテリアル:'マテリアルは準備中です',お知らせ:'お知らせはまだありません',アヴェンジ:'この遊び方は準備中です',ミッション:'ミッションは準備中です',アイテム:'アイテムはまだありません'},
- チーム:{編成:'出撃する4体と装備を決める',育成:'XPで強くする'},
- 編成:{枠:'出撃する4体',装備:'装備',一覧:'仲間',空:'空き',入替:'入れ替える枠を押してください',案内:'仲間を押すと入れ替え、出撃中の仲間を押すと詳細',入替中:'{名前}と入れ替える枠を押す',ステ:'ステータス',名付け:'名前を付ける',決定:'決定',やめる:'やめる',育成:'育成する',技:'アクティブスキル',チャージ:'チャージ{数}で使える'},
+ チーム:{編成:'出撃する仲間(4体まで)と装備を決める',育成:'XPで強くする'},
+ 編成:{枠:'出撃する仲間',外す:'外す',外す長:'編成から外す',残す:'最後の1体は外せない',残すカード:'カードを持つ仲間が1体は必要',装備:'装備',一覧:'仲間',空:'空き',入替:'入れ替える枠を押してください',案内:'仲間を押すと入れ替え、出撃中の仲間を押すと詳細',入替中:'{名前}と入れ替える枠を押す',ステ:'ステータス',名付け:'名前を付ける',決定:'決定',やめる:'やめる',育成:'育成する',技:'アクティブスキル',チャージ:'チャージ{数}で使える'},
  育成:{所持:'所持XP',次:'次のレベルまで {数}',上限:'最大レベル',上げる:'レベルアップ',強化:'ステータス強化',強化案内:'NP1点で1段階上がる',枚数:'カードの枚数',枚数案内:'遠征のデッキに入る枚数',使える:'使えるNP',合計:'これまでに得たNP {数}',回:'強化した合計 {数}回'},
  装備:{枠:'装備の枠',持ち物:'持っているナチュリファクト',入替中:'{名前}を付ける枠を押す'},
  ガチャ:{回:'1回',連:'10連',足りない:'ジェムが足りません',結果:'結果',案内:'ナチュリファクトを手に入れる'},
@@ -2371,15 +2374,15 @@ const g4='<div class="g4">',gA='<div class="g4 gA">';   // gA=列の幅に合わ
 const eqRow=f=>'<div class="eqr">'+GACHA.kinds.flatMap(kd=>EQ[kd.k].map((id,j)=>{const o=f(kd.k,j);return '<button class="eq '+kd.k+(o.sw?' sw':'')+(id?'':' no')+'" onclick="'+o.f+'">'+(id?nrArt(id,''):'<span class="art">'+ico('plus')+'</span>')+'<small>'+(id?nmX(gItem(id).n):kd.n)+'</small></button>'})).join('')+'</div>';   // 装備枠の並び(通常3+アーキ2)
 const gDesc=id=>{const x=gItem(id),r=gNr(id);return x?'<div class="pn nrD">'+nrArt(id,'a48')+'<div><b>'+x.n+'</b><span class="ch">'+knd(x.k).n+'</span><div class="lg">'+(r?nrT(r):UTX.装備.仮)+'</div></div></div>':''};   // 名前・種類・説明
 function teamUI(){if(CHI>=0)return charaUI(CHI);const Z2=UTZ.編成,sn=SWAP>=0;
- const slots=[0,1,2,3].map(k=>{const o=SEL[k],c=o!=null?CH[o]:null;return iCard(c?esc(c.n):'',c?'Lv'+grLv(o)+starT(c.star||0):Z2.空,{f:'slotTap('+k+')',sw:sn,art:c?chArt(o,''):''})}).join('');
+ const slots=[0,1,2,3].map(k=>{const o=SEL[k],c=o!=null?CH[o]:null;return iCard(c?esc(c.n):'',c?'Lv'+grLv(o)+starT(c.star||0):Z2.空,{f:'slotTap('+k+')',sw:sn,art:c?chArt(o,''):''})}).join(''),rms=[0,1,2,3].map(k=>SEL[k]!=null?btn('w s rmB',Z2.外す,'slotRm('+k+')',{i:'minus',dis:!rmOK(k)}):'<span></span>').join('');   // rms=枠の下の「外す」
  const grid=CH.map((c,i)=>{const s=SEL.includes(i);return iCard(esc(c.n),'Lv'+grLv(i)+starT(c.star||0),{f:'charaTap('+i+')',dim:s,chk:s,art:chArt(i,''),sw:SWAP==i||(tutPh()=='team'&&i==TUTP.b&&SWAP<0)})}).join('');
- scr('team',bar('home()',UTX.チーム.編成,'team')+two(sec(Z2.枠)+g4+slots+'</div>'+sec(Z2.装備)+eqRow(()=>({f:'natuOpen()'})),
+ scr('team',bar('home()',UTX.チーム.編成,'team')+two(sec(Z2.枠,'<b>'+SEL.length+'/4</b>'+(SEL.some((o,k)=>!rmOK(k))?'　'+(SEL.length<2?Z2.残す:Z2.残すカード):''))+g4+slots+rms+'</div>'+sec(Z2.装備)+eqRow(()=>({f:'natuOpen()'})),
   sec(Z2.一覧,'<span class="'+(sn?'hl':'')+'">'+(sn?tf(Z2.入替中,{名前:esc(CH[SWAP].n)}):Z2.案内)+'</span>')+gA+grid+'</div>','tmW'))}
 const stBar=(k,v,mx,x='')=>'<div class="stb"><span class="'+({hp:'kh',atk:'ka',def:'kb'})[k]+'">'+ico({hp:'hp',atk:'atk',def:'blk'}[k])+'</span><b>'+SN[k]+'</b><div class="br" style="--k:var(--'+({hp:'gd',atk:'at',def:'bl'})[k]+')"><i style="width:'+Math.min(100,v/mx*100)+'%"></i></div><em>'+v+'</em>'+x+'</div>';
 const stMax=k=>Math.max(...CH.map((c,i)=>grStat(i,k,Math.min(grCap(),grOf(i).lv+6))));   // 棒の長さの基準: 仲間の中の最大より少し上
 function charaUI(i){const c=CH[i],Z2=UTZ.編成,a=ASK[i],sk=a&&mk(a.card,i);
  const nm=NMI==i?'<div class="pn"><input id="nm" value="'+esc(NMV)+'"><div class="ner">'+NME+'</div><div class="row2">'+btn('g',Z2.やめる,'nmCancel()')+btn('y',Z2.決定,'nmSave()')+'</div></div>':'';
- scr('chara',bar('chBack()',nmH(c.n),'team',pl('xp','Lv'+grLv(i),'xp'))+two('<div class="chH" style="--k:'+chC(i)+'">'+chArt(i,'fill')+'<div class="chN"><b>'+esc(c.n)+'</b>'+starT(c.star||0)+'</div><button class="b w s nmB" onclick="nmOpen('+i+')">'+ico('edit')+Z2.名付け+'</button></div>'+nm+act(btn('y',Z2.育成,'chGrowth('+i+')',{i:'xp'})),
+ scr('chara',bar('chBack()',nmH(c.n),'team',pl('xp','Lv'+grLv(i),'xp'))+two('<div class="chH" style="--k:'+chC(i)+'">'+chArt(i,'fill')+'<div class="chN"><b>'+esc(c.n)+'</b>'+starT(c.star||0)+'</div><button class="b w s nmB" onclick="nmOpen('+i+')">'+ico('edit')+Z2.名付け+'</button></div>'+nm+act((SEL.includes(i)?btn('w rmC',Z2.外す長,'slotRm('+SEL.indexOf(i)+')',{dis:!rmOK(SEL.indexOf(i))}):'')+btn('y',Z2.育成,'chGrowth('+i+')',{i:'xp'})),
   '<div class="pn dk">'+['hp','atk','def'].map(k=>stBar(k,val(c[k]),stMax(k))).join('')+'<div class="lbR">'+(c.big||[]).map(b=>'<span class="ch">'+b+(c.blv&&c.blv[b]?' Lv'+c.blv[b]:'')+'</span>').join('')+'</div></div>'+
   (a?sec(Z2.技,tf(Z2.チャージ,{数:val(a.need)}))+cdR(sk,{a:' onclick="cdOpenK('+cdKey(sk)+')"'}):'')+chCards(i),'chW',i))}
 const chCards=i=>{const a=CH[i].cards.map(([id])=>({c:mk(id,i),n:grCnt(i,id)})).filter(x=>x.n>0);return sec('持ちカード',UTX.詳細案内.カード)+(a.length?'<div class="ls">'+a.map(x=>cdR(x.c,{n:x.n,a:' onclick="cdOpenK('+cdKey(x.c)+')"'})).join('')+'</div>':'<div class="lg">なし</div>')};   // キャラ詳細: 持ちカード(遠征のデッキに入る枚数)。タップで詳細

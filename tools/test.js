@@ -586,6 +586,26 @@ const SECS=[
    for(;t<60&&!G.over;t++){for(let k=0;k<16&&!G.over;k++){if(shufOK()&&k%4==3){await act('x');continue}const L=[0,1,2,3,4].filter(j=>Z.lane[j][0]&&canUse(Z.lane[j][0])&&cost('take',Z.lane[j][0])<=G.en);if(!L.length)break;await act('t',L[(g+k+t)%L.length],'u')}if(!G.over)await act('e');const L=ids().map(c=>c.uid),S=new Set(L);if(S.size!=L.length||u0.some(u=>!S.has(u)))bad.push([g,t,L.length,S.size])}
    if(!G.over)bad.push([g,'終わらない',G.es.map(e=>e.hp),P.hp])}ok('自動で20戦: 止まらない・カードが消えない・重ならない',!bad.length,bad.slice(0,4))}
  return out}],
+['編成から外す(12-27)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
+ if(typeof slotRm=='undefined')return ['OK  この版には無い'];
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>$i('app'),rm=()=>[...app().querySelectorAll('.rmB')],J=x=>JSON.stringify(x);
+ PARTY=[0,1,2,3];team();ok('枠の下に「外す」が4つ',rm().length==4&&rm().every(b=>!b.disabled&&b.textContent=='外す')&&app().textContent.includes('4/4'));
+ rm()[1].click();ok('外すと、ほかの仲間はそのままで空きができる',J(PARTY)=='[0,2,3]'&&J(SEL)==J(PARTY)&&rm().length==3&&app().textContent.includes('3/4')&&app().textContent.includes('空き'),PARTY);
+ ok('最大HPは人数ぶん',maxHp()==300,maxHp());charaTap(1);slotTap(3);ok('空いた枠を押すと入る',J(PARTY)=='[0,2,3,1]',PARTY);
+ const z=gainInd({id:'buta',n:'テスト',up:{hp:0,atk:0,def:0},tr:[],star:0});charaTap(z);slotTap(0);ok('入れ替えは今まで通り',J(PARTY)==J([z,2,3,1])&&ctot(z)==0,PARTY);
+ slotRm(1);slotRm(1);ok('カードを持つ仲間が1体だけの時は、その1体を外せない',J(PARTY)==J([z,1])&&!rm()[0].disabled&&rm()[1].disabled&&app().textContent.includes('カードを持つ仲間が1体は必要'),PARTY);slotRm(1);ok('押しても変わらない',J(PARTY)==J([z,1]),PARTY);
+ slotRm(0);ok('最後の1体は外せない',J(PARTY)=='[1]'&&rm().length==1&&rm()[0].disabled&&app().textContent.includes('最後の1体は外せない'),PARTY);
+ PARTY=[0,1];team();charaOpen(0);{const b=[...app().querySelectorAll('button')].find(x=>x.textContent=='編成から外す');ok('キャラ詳細にも「編成から外す」',!!b);b.click();ok('押すと編成に戻る',J(PARTY)=='[1]'&&SCR=='team',[PARTY,SCR])}
+ CHI=0;teamUI();ok('編成にいないキャラの詳細には出ない',![...app().querySelectorAll('button')].some(x=>x.textContent=='編成から外す'));
+ const act=(...a)=>new Promise(r=>{A(...a);let n=0;const t=setInterval(()=>{if(TP)tpEnd(TP.mode=='enemy'?alive()[0]:TP.pk?TP.cards.map((c,i)=>i).slice(0,TP.n):0);const q=document.querySelector('#ch .chO button');if(q)q.click();if(!busy){clearInterval(t);r()}else if(++n>500){clearInterval(t);out.push('NG  止まった: '+a);r()}},2)});
+ const bad=[];for(const pt of [[0],[1],[2],[3],[0,2],[1,3],[3,1,0]])try{PARTY=[...pt];expStart();mapUI();for(const [t,es] of [['b',['B']],['sw',['sw']]]){CRS.ex.t=t;FIGHT.t={n:'t',es};init('t');G.es.forEach(e=>e.hp=Math.min(e.hp,150));P.hp=maxHp();let k=0;for(;k<40&&!G.over;k++){for(let u=0;u<14&&!G.over;u++){const L=[0,1,2,3,4].filter(j=>Z.lane[j][0]&&canUse(Z.lane[j][0])&&cost('take',Z.lane[j][0])<=G.en);if(!L.length)break;await act('t',L[(u+k)%L.length],'u')}if(!G.over)await act('e');P.hp=maxHp()}
+   if(G.over!='勝利!'){bad.push([pt,es,'終わらない',G.over]);continue}render();if(!G.rew||!G.rew.length||G.rew.some(r=>!pt.includes(r.o)))bad.push([pt,'報酬',G.rew&&G.rew.map(r=>r.o)])}
+  CRS.ex.t='shop';CRS.coin=300;CRS.shop=null;nextStage();if(!CRS.shop||/undefined|NaN/.test(app().innerHTML))bad.push([pt,'店']);CRS.ex.t='rest';restUI();if(/undefined|NaN/.test(app().innerHTML))bad.push([pt,'休憩所']);home();if(/undefined|NaN/.test(app().innerHTML))bad.push([pt,'ホーム'])}catch(e){bad.push([pt,e.message])}
+ ok('1〜3体でも、戦闘・報酬・店・休憩所が動く',!bad.length,bad);
+ {PARTY=[2];expStart();CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');const one=async id=>{Z.lane.forEach(L=>{while(L.length){const c=L.pop();c.z='disc';Z.disc.push(c)}});const c=Object.assign(mk(id,2),{z:'lane',col:2});Z.lane[2][0]=c;G.en=5;P.bl=0;await act('t',2,'u');return [c.z,P.bl,G.en]};
+  const a=await one('brace'),b=await one('flip');ok('場に捨てるカードが無い時: 身構えは防御だけ、スルースキルは使わない',a[0]!='lane'&&a[1]>0&&a[2]==4&&b[0]=='lane'&&b[2]==5,[a,b])}
+ {PARTY=[0,1,2,3];TUTP={b:3,set:1};PARTY=[0,1,3];team();slotRm(2);home();ok('チュートリアルの途中で外すと、また編成の案内に戻る',tutPh()=='team');PARTY=[0,1,3];home();ok('入れると出撃の案内',tutPh()=='exp');TUTP=null}
+ return out}],
 ['カードの選択',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const w=()=>new Promise(r=>setTimeout(r,20)),bar=()=>($i('tpBar')||{}).textContent||'',b=t=>[...document.querySelectorAll('#tpSkip button')].find(x=>x.textContent.includes(t)),el=c=>document.querySelector('#app [data-uid="'+c.uid+'"]');
  const set=(l,id)=>{const o=Z.lane[l][0],c=mk(id,3);c.z='lane';c.col=l;Z.lane[l][0]=c;return c};
