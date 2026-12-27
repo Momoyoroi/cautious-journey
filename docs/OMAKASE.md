@@ -1,7 +1,7 @@
 # おまかせ版（`index4.html`）の中身
 
 2026-12-27。ユーザーの「コピーして新しい版を作って、Claudeが勝手にカードやナチュリファクトや味方、敵キャラ追加して」で作った版。
-- 遊ぶ所: Artifact「大技デッキ おまかせ版」（@@LINK@@）。
+- 遊ぶ所: Artifact「大技デッキ おまかせ版」（https://claude.ai/artifact/5J7CsSot2CdCviUZBAAvSp 、slug `22c805c1-5e32-47b2-845a-a57991af4205`）。
 - 本体（横画面版 `index3.html`）には、この版の中身を入れていない。気に入ったものだけを本体へ移せるように、この資料に全部書いておく。
 - 数値は 2026-12-27 のもの。今の値と、効果の全文は `LISTS4.md`（`node tools/gen_lists.js index4.html` で作り直せる）。
 - 仕組み（表の書き方・部品）は `docs/ARCHITECTURE.md` の10章。強さの調整の前後は `docs/BALANCE_LOG.md`。

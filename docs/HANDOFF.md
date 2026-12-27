@@ -3,7 +3,7 @@
 ## 作業の進め方
 - **ルールは `RULES.md`（リポジトリの一番上）だけ。最初に全部読む。** 仕組みの地図は `docs/ARCHITECTURE.md`。
 - **本体は `index3.html`（横画面版。1ファイル）。2026-12-26 にユーザーが決めた。** 表・ルールは `<script id="game">`、画面は `<style>` と `<script id="ui">`。どれも直接直す。
-- **おまかせ版は `index4.html`**（2026-12-27。本体の写しに、Claudeが自由に味方8体・カード81種・敵18種・ナチュリファクト38種・アーキ14種・イベント7種を足した別の版）。中身の一覧は `docs/OMAKASE.md`、足した仕組みは ARCHITECTURE の10章。Artifact も本体とは別（@@LINK@@）。
+- **おまかせ版は `index4.html`**（2026-12-27。本体の写しに、Claudeが自由に味方8体・カード81種・敵18種・ナチュリファクト38種・アーキ14種・イベント7種を足した別の版）。中身の一覧は `docs/OMAKASE.md`、足した仕組みは ARCHITECTURE の10章。Artifact も本体とは別（「大技デッキ おまかせ版」 https://claude.ai/artifact/5J7CsSot2CdCviUZBAAvSp 、slug `22c805c1-5e32-47b2-845a-a57991af4205`）。
   - 本体に頼まれた直しは `index3.html` に入れる。おまかせ版にも同じ直しがいる時は、両方に入れる（2つは別々のファイルで、自動では写らない）。
   - 確かめ方は本体と同じで、後ろに `index4.html` と書く：`node tools/test.js index4.html`・`node tools/ui3.js index4.html`・`node tools/gen_lists.js index4.html`（→ `LISTS4.md`）。変えたら、おまかせ版の Artifact を `index4.html` で更新する。
 - 前の版 `index.html`（最初の画面）と `index2.html`（縦画面）は、残すだけで更新しない。表が古くなっていくので、数値を調べる時は見ない。
