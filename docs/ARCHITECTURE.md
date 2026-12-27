@@ -2,6 +2,7 @@
 
 本体は `index3.html` 1ファイル。中は `<style>`（色と形）→ `<script id="game">`（表とルール）→ `<script id="ui">`（画面）の3つ。どれも直接直す。
 前の版 `index.html`・`index2.html` は更新を止めた（残してあるだけ）。
+**おまかせ版 `index4.html`** は、本体の写しに Claude の案の中身（味方・敵・カード・ナチュリファクト・イベント）を足した別の版。形は同じで、足した仕組みは10章だけに書いてある。中身の一覧は `docs/OMAKASE.md`。
 本格版（別のエンジン・別の言語）へ移る時は、**表は `data/*.json` をそのまま読み込み、ルールはこの資料の「できごと」と「部品」の形をそのまま写す**。
 
 ## 1. 表（データ）
@@ -114,12 +115,19 @@
 | 道具 | 使い方 | 何をするか |
 |---|---|---|
 | `tools/test.js` | `node tools/test.js`（`-v` で全部表示、引数で区切りを絞る。`index.html` などと書くと前の版を調べる） | 回帰テスト（説明文・ナチュリファクト全種・全敵との通し戦闘・チュートリアル・セーブ・追加の3択・画面） |
-| `tools/gen_lists.js` | `node tools/gen_lists.js` | `LISTS.md`（カード・敵・キャラの一覧）を作る |
+| `tools/gen_lists.js` | `node tools/gen_lists.js`（おまかせ版は後ろに `index4.html`） | `LISTS.md`（カード・敵・キャラ・アクティブスキル・ナチュリファクト・イベントの一覧）を作る。おまかせ版は `LISTS4.md` |
 | `tools/export_data.js` | `node tools/export_data.js` | 表を `data/*.json` に書き出す |
 | `tools/sync2.js` | 今は使わない | `index.html` の表とルールを `index2.html` に写す（どちらも更新を止めた版） |
 | `tools/ui3.js` | `node tools/ui3.js` / `node tools/ui3.js shots 保存先 844x390 戦闘` | `index3.html` の全画面を9つの大きさで開き、はみ出し・重なりと、つまむ操作を調べる / 画像を保存する |
 | `tools/ui2.js` | `node tools/ui2.js` | 前の版 `index2.html` の全画面の点検 |
 | `tools/parity.js` | `node tools/parity.js`（比べる元・`始めの種 種の数` を足せる） | `index3.html` の、最後に保存した版（`HEAD`）と今の版を同じ種で自動で遊ばせ、1手ごとの状態が同じかを比べる。画面だけを直した時に使う |
+| `tools/sim/run.js` | `node tools/sim/run.js index4.html 6 A 0,1,2,3,7,8`（場面 A=1層 B=2層 C=3層。最後は味方の番号） | 自動対戦。味方ごとに、1戦で減るHPと勝率を測る。仲間を決める時は、後ろに候補の番号を足す |
+| `tools/sim/en.js` | `node tools/sim/en.js index4.html 6 2`（回数、層。後ろに敵のIDを `,` で足すとそれだけ） | 敵の組ごとに、かかるターンと減るHPを測る |
+| `tools/sim/val.js` | `node tools/sim/val.js index4.html 20 B` | カードごとに、使った時にどれだけ良くなるか（通常攻撃を1とした比） |
+| `tools/sim/soak.js` | `node tools/sim/soak.js index4.html 60 1`（秒、種） | 本物の画面のボタンをでたらめに押して遠征を回り、エラー・止まる所・`undefined` を探す |
+
+- `test.js`・`ui3.js` も、後ろに `index4.html` と書くとおまかせ版を調べる。画面の道具は1つずつ動かす（重ねると時間切れになる）。
+- `tools/sim/ai.js` は自動対戦の頭（1手先を全部試して一番よい手を選ぶ）。人より弱く、先に仕込むカードを低く見積もる。結果は「前とくらべてどう変わったか」を見るために使う。
 
 ## 9. 敵の仕組み（表 `ENEMY` に書くだけで使えるもの）
 | 書き方 | 意味 |
@@ -141,3 +149,54 @@
 - **破棄の予告**：`smash` の対象は、自分のターンの始まりに `aimSet` が決める（`v.aim`。2・3段目から）。赤枠は `aimNow`。先に使われたら不発。
 - **山札の1番奥**：カードの `btm:1`。普通の山札がなくなった後に、レーンごと（`c.bl`）に落ちてくる。山札を混ぜる時は `dkShuf()`、次の1枚は `dkTop(レーン)`。
 - **スカウトした時の数値**は表 `SCSP`（書いていなければ 100/150/150）。
+
+## 10. おまかせ版（`index4.html`）で足した仕組み
+本体には入っていない。中身を本体へ移す時は、その行が使っている部品も一緒に移す。表の行のそばのコメントに「おまかせ版」と書いてある。
+
+### カード
+| 表 | 書き方 | できること |
+|---|---|---|
+| `OPX` | `名前:{f:動き,p:[本文,動詞],v:文に入れる値,s:補足,kw:用語,i:印}` | 1行で、動き・カードの文・詳細・印が全部そろう部品。カビ（`kabi` `kabiMul` `kabiNow` `kabiEat` …）、バリア（`hold` `blMul` `blZero` `ifBl`）、拍（`beat` `beatHit` `encore`）、駄物（`junkTo` `unGone` `killCoin`）、並び（`swap` `same3` `row1Disc` `playOff` `cure`）、予告（`ret` `ifPlan` `reroll` `coHit` `stopAct`）、サイコロ（`dHit` `dZoro` `dBlk` `dEven` `dEn` `dSet`）、悪い状態（`spread` `badUp` `delay` `moveBad`） |
+| `PASV` | `名前:{on:[[できごと,層,(p,中身)=>…]],p,v,s,kw,i}` | パッシブ。カードには `['pass',名前,量]` と書く。重ねると別々に働く |
+| `PWN` | `beat first jam gone side same1 kinds edge mid plan noatk dsum low bad` | `pwBy` の数え方。文は `CTX.pwBy`、印は画面の `PWX`。`PW01` に入れた名前は「条件を満たすとこの量になる」形 |
+| `NEED` | `{ok,msg,tx}` | 使える条件。カードには `req:'名前'` |
+| `ENCH` | `costDn1`（コスト-1） `free0`（コスト0） | カードへの付与 |
+
+- **カビ**は敵の `st.kabi`（数）。`kabiTick` が敵のターンの始めにダメージを与えて1増やす。付ける時は `kabiGive`（アーキの上乗せあり）、倍にする・移す時は `kabiAdd`。
+- **何枚目か**は `beatN()`（使ったカード自身も入れて数える。アクティブスキルは数えない）。
+- **ストックの枚数**は `handMax()`。`CFG.hand` を直接読まない。
+- **サイコロ**は `dRoll(x,個数)`。目は `rand` で決まり、`G.dsum` に合計が残る。
+- **場の並び**は `row1(c)`・`lnOf(c)`。使うカード自身は、その下から上がってくるカードに置き換えて数える。
+
+### 味方
+- `SPECIES` の `ini:1`=最初から仲間にいる（個体値は最初の4体と同じ）。`big` が空なら、報酬に出るのは `plus` に書いたカードだけ。`tx`=どんな味方かの1行（詳細・編成の入れ替えの案内・図鑑に出る）。
+- `ASK` の `own:1`=そのキャラのカードを使うたびにチャージが1貯まる。
+- セーブには最初からいる味方の数 `n0` が入る。数が違う版のセーブは読まない。
+
+### 敵
+- 行動の部品：`copy`（最後に受けたアタックと同じ量で返す）`steal`（養貨を盗む）`flee`（逃げる）`xd0`（追加ダメージを0に）`mode`（自分のモードを変える）`recall`（倒れた仲間を呼びもどす）`blSteal`（バリアをうばう）。
+- 特性：`bond hole cap thief angry shell fest waga peel encore`（文は表 `ETR`）。
+- モードごとに行動が違う敵は、表 `ACT_MD` に行動を書き、`modes` の各行に `acts` で渡す。最後の行動の `['mode',ID]` で次のモードへ。
+- `EXP.boss` は1つの層に複数書ける（`['boss','bsaru']`。どれか1体が出る）。順番が `nx` で決まる敵は、途中の行動に `times:0` を付ける。
+
+### ナチュリファクト・アーキ
+- `NR` の行に `arch:1`=アーキ（ガチャだけで出る。装備はアーキの枠）。
+- 条件：`nth`（このターンのn枚目）`perT`（1ターンにその分類をn枚使うたび）`onceT`（1ターンに1回）`last:1`（HPが0になった時に1度だけ復活。使った印は `nrc[id+':use']`）`pwX:[条件名,倍率]`（条件は表 `NRPX`：`atk1 nth10 solo side`）。`cond.nr`・`cond.ask`=そのナチュリファクトを持っている時・アクティブスキルを持つ味方がいる時だけ出る。
+- できごと：`got skipRew meHit hurt removed askUsed dice`。
+- `mod`（数値の補正）：`kabiUp dice1 blKeep rewN shop hand beat0 kabiPlus badDmg spoon`。
+- 部品 `NRFX`：`kabi xd pencil dmgTo hitBack blDmg coinP askRnd askAll carryEn enNx en6 rndDisc mxHp upRnd`。追加の条件 `NRIF`：`same1 half en0 badGive`。
+
+### イベント
+- `EVFX` に `janken uranai spa copy henge hengeR nrHp cardN slot`。効果の中で `CRS.ev.again=番号` にすると、結果の画面に「もう1回」が出る。
+- `EVT` の `row:1`=最後の「去る」以外の選択肢を横に並べる。
+
+### ジェム
+- `GEM.n`=始めに持っている数（300）、`GEM.boss`=遠征の層ボスを倒した時にもらう数（1層・2層・3層）。倒した時にすぐ増え、報酬の画面と帰還の画面に出る。
+
+### できごと
+`meHit`（敵の攻撃を1回受けた）`removed`（カードが取り除かれた）`kabi`（カビが付いた）`dice`（サイコロを振った）`fled`（敵が逃げた）を足した。
+
+### 画面
+- 敵の状態の札は2行まで（`.fsi`）。カビを先頭にし、入り切らない分は `moreSt()` が「+数」の札にする（自分の状態も同じ）。
+- イベントの選択肢が3つ以上なら詰める（`.evS`）、`row:1` なら横に並べる（`.evR`）。
+- ホームの「お知らせ」（`news`）に、この版で足したものの案内を出す。仲間は表 `SPECIES` から、数の行は `UTZ.知らせ.行`（足した時は数も直す。合わないとテストで分かる）。

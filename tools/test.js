@@ -869,6 +869,24 @@ const SECS=[
  {const s={},bad=[];for(let i=0;i<150;i++){go('jihanki');const q=[CRS.hp,CRS.deck.length,JSON.stringify(CRS.fr||{})];evGo(0);if(CRS.coin!=85)bad.push('養貨');const k=CRS.hp>q[0]?'ジュース':CRS.deck.length>q[1]?'カード':JSON.stringify(CRS.fr||{})!=q[2]?'イースト菌':'はずれ';s[k]=(s[k]||0)+1}ok('自動販売機: 4種類とも出る',Object.keys(s).length==4&&!bad.length,s)}
  go('jihanki',{coin:40});evGo(0);{const b=bt('もう1回');ok('自動販売機: もう1回が出る',!!b&&!b.disabled);b.click();ok('自動販売機: もう1回で養貨がさらに減る',CRS.coin==10&&!!CRS.ev.done,CRS.coin);ok('自動販売機: 足りないと押せない',bt('もう1回').disabled);evOut();ok('進むとマップに戻る',onMap())}
  return out}],
+['おまかせ版のジェム',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!T.houshi)return ['OK  (おまかせ版だけの確認)'];
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const app=()=>document.getElementById('app').textContent;
+ ok('最初から10連3回分のジェムを持つ',GEM.n==3*val(GEM.ten),GEM.n);gachaStart();for(let i=0;i<3;i++)gachaRoll(10);ok('10連が3回回せる',GRES.length==10&&GEM.n==0&&Object.values(OWN).reduce((a,b)=>a+b,0)==30);ok('30回でアーキも出る',NR.some(r=>r.arch&&OWN[r.id]));gachaRoll(10);ok('4回目は回せない',GEM.n==0&&Object.values(OWN).reduce((a,b)=>a+b,0)==30);gachaUI();ok('足りない時は、もらい方が出る',/層ボスを倒すともらえます/.test(app()));
+ const win=(L,t='boss')=>{expStart();CRS.ex.L=L;CRS.ex.t=t;FIGHT.t={n:'t',es:t=='boss'?spotEs('boss',L):['B']};init('t');G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd();render()};
+ let g=GEM.n;for(const L of [1,2,3]){win(L);const n=val(GEM.boss[L]);ok(L+'層の層ボスでジェム+'+n,GEM.n==g+n&&G.gm==n,[GEM.n,g]);if(L<3)ok(L+'層: 報酬の画面に出る',new RegExp('ジェム\\+'+n).test(app()),app().slice(0,80));courseEnd();ok('2回もらわない',GEM.n==g+n);g=GEM.n;
+  if(L==3){for(let i=0;i<9&&!/ジェム \+50/.test(app());i++){if(G.rew)pickRew(-1);else if(G.rew2)pickRew2(-1);else if(G.scv)scDone();render()}ok('遠征クリアの画面に出る',/ジェム \+50/.test(app()),app().slice(0,200))}}
+ win(1,'b');ok('雑魚戦ではもらわない',GEM.n==g&&!G.gm);
+ {home();const t=saveText();GEM.n=3;loadText(t);ok('セーブに残る',GEM.n==g,GEM.n)}
+ return out}],
+['おまかせ版のお知らせ',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!T.houshi)return ['OK  (おまかせ版だけの確認)'];
+ const A=()=>document.getElementById('app').textContent,q=s=>[...document.querySelectorAll('#app '+s)];
+ home();news();ok('新しい仲間8体が並ぶ',q('button.fd').length==8&&SPECIES.every(s=>!s.ini||(A().includes(s.n)&&A().includes(s.tx))));
+ const num=(re)=>+(A().match(re)||[])[1],NEW=['zenmai','reizou','moya','buranko','chiku','oumu','shabon','nige','metro','ikari','nuke','kabuto','onion','shiki','daida','bsaru','raimon','ootori'];
+ ok('敵の数が合う',num(/敵 (\d+)種/)==NEW.length&&NEW.every(k=>ENEMY[k]),A());ok('アーキの数が合う',num(/アーキ (\d+)種/)==NR.filter(r=>r.arch).length);
+ const st=NR.findIndex(r=>r.id=='kagami');ok('ナチュリファクトの数が合う',num(/ナチュリファクト (\d+)種/)==NR.slice(st).filter(r=>!r.arch&&!r.tut).length,NR.slice(st).filter(r=>!r.arch&&!r.tut).length);ok('イベントの数が合う',num(/イベント (\d+)種/)==Object.keys(EVT).length-Object.keys(EVT).indexOf('jizou'));ok('ジェムの数が合う',num(/最初に(\d+)あり/)==3*val(GEM.ten));
+ q('button.fd')[2].click();ok('押すと詳細が開く',CHI==9&&A().includes(ASK[9].n));document.querySelector('#app button[onclick="nwBack()"]').click();ok('戻るとお知らせに帰る',CHI==-1&&/新しい仲間/.test(A()));
+ q('button.fd')[0].click();nwBack();home();team();ok('編成へ移ると、一覧が出る',/出撃する仲間/.test(A()));charaOpen(0);ok('編成から開いた詳細は、編成へ戻る',!!document.querySelector('#app button[onclick="chBack()"]'));chBack();ok('編成に戻る',/出撃する仲間/.test(A()));
+ ok('編成は変わっていない',PARTY.join()=='0,1,2,3',PARTY);return out}],
 /* ===== おまかせ版の確認 ここまで ===== */
 ];
 (async()=>{const b=await chromium.launch();let ng=0;const only=ARGS.find(a=>a!=FILE&&a!='-v');

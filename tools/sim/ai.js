@@ -1,0 +1,37 @@
+/* 自動対戦の頭: 1手先を全部試して、いちばん良い手を選ぶ。window.AI に入れる */
+(()=>{const OFF=Object.keys(FX.sc).find(k=>!FX.sc[k]);FX.speed=OFF;render=()=>{};   // 画面は描かない(速くするため)
+let TG0=null,PASV0={matsudai:28,tenshu:40,mizubori:35,heitai:35,tebyoushi:35,hobukuro:6,kinshi:14,shikke:35,gomiya:20,tairyo:40,haba:25,tsuki:22,chain:30,strings:25,polish:35,devil:30,outr:25,eternal:20};
+window.tpEnemy=async()=>TG0&&!TG0.dead&&alive().includes(TG0)?TG0:alive().slice().sort((a,b)=>a.hp-b.hp)[0];
+window.tpCard=async(m,a,c)=>a.length?0:null;window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=>'x';window.tpMulti=async(m,a,n)=>Array.from({length:Math.min(n,a.length)},(_,i)=>i);
+const cln=o=>structuredClone(o);
+/* 状態をまるごと写す(敵の部下などの参照もそのまま保たれる) */
+const save=()=>({s:cln({P,G:{...G,q:[]},Z,C:CRS&&{coin:CRS.coin,nrc:CRS.nrc,plays:CRS.plays,kl:CRS.kl,hp:CRS.hp},R:RUN}),r:RNG.s,u:UID});
+const load=k=>{const s=cln(k.s);P=s.P;G=s.G;Z=s.Z;if(CRS)Object.assign(CRS,s.C);RUN=s.R;RNG.s=k.r;UID=k.u};
+const avgAtk=e=>{const a=(e.members||[e]).reduce((t,m)=>{const L=(m.acts||[]).filter(x=>x.ops&&x.ops.length);if(!L.length)return t;return t+L.reduce((u,x)=>u+x.ops.reduce((w,q)=>w+(q[0]=='hit'&&q[1]=='パーティ'&&(q[3]!=null||x.pw)?(()=>{try{return eDmg(m,q,x)*(typeof q[2]=='number'?q[2]:1)}catch(e){return 0}})():0),0),0)/L.length},0);return a};
+const lvS=(o,k,f)=>((o.st.lv||{})[k]||[]).reduce((m,x)=>Math.max(m,x.L*Math.min(6,x.t===Infinity?6:x.t)),0)*f;
+const EV=()=>{if(P.hp<=0)return -1e6;const es=foes(),inc=eTotal(),bar=P.bl+pbSum(),hold=P.st.hold||pasN('tenshu')?.55:0;let s=P.hp-Math.max(0,inc-bar)*1.0+Math.max(0,bar-inc)*(.06+hold)+pbSum()*.3;
+ es.forEach(e=>{const at=avgAtk(e),k=kabiN(e),dot=(e.st.dot||[]).reduce?0:0;const fu=k?Math.min(e.hp*.7,k*3.2+4):0;s-=(e.hp-fu)*.75+Math.min(e.bl,60)*.1+at*1.6;s+=lvS(e,'ddown',2.6)+lvS(e,'down',at*.075)+lvS(e,'bdown',.3)});
+ if(typeof trOf=='function')es.forEach(e=>{if(trOf(e,'hole')&&e.holeT==G.turn&&G.en>0)s+=9});
+ if(!es.length&&!G.conv)s+=400;
+ s+=(P.st.xd||0)*9+lvS(P,'up',4)+lvS(P,'dred',2)+lvS(P,'bup',2)-lvS(P,'ddown',2.2)-lvS(P,'down',3)-lvS(P,'bdown',1.5)-lvS(P,'fatigue',5);
+ s-=(P.st.enNx||0)*6;(G.pas||[]).forEach(p=>{s+=PASV0[p.id]||22});
+ (G.echo||[]).forEach(q=>{s+=Math.min(q.v,60)*.55});(P.st.ret||[]).forEach(v=>{s+=v*.7*es.filter(atkPlan).length});
+ const jam=[Z.deck,Z.disc,...Z.lane,...Z.up].flat().filter(c=>isLab(c,'妨害')).length;s-=jam*2.2;s+=(G.dFix||0)*4;s-=P.st.noOff?0:0;
+ PARTY.forEach(o=>{if(ASK[o])s+=Math.min(val(ASK[o].need),RUN.ask[o]||0)*1.6});
+ s+=(P.st.disc||0)*4.5+G.en*3.2;return s};
+const doAct=async a=>{TG0=a.t==null?null:G.es.find(e=>e.uid==a.t);G.msg='';if(a.k=='t')await take(a.i,'u');else if(a.k=='p')await useAsk(a.i);TG0=null};
+const cand=()=>{const L=[],al=alive();Z.lane.forEach((l,i)=>{const c=l[0];if(!c||sealed(i)||!canUse(c))return;const co=cost('take',c);if(c.allE?G.en<1:G.en<co)return;const tg=(c.ops||[]).some(q=>q[0]=='tgt'||q[0]=='playOff'||q[0]=='playRow1')&&al.length>1;(tg?al:[null]).forEach(e=>L.push({k:'t',i,t:e&&e.uid,id:c.id}))});
+ PARTY.forEach(o=>{if(ASK[o]&&(RUN.ask[o]||0)>=val(ASK[o].need)){const tg=al.length>1&&(T[ASK[o].card].ops||[]).some(q=>q[0]=='tgt');(tg?al:[null]).forEach(e=>L.push({k:'p',i:o,t:e&&e.uid,id:ASK[o].card}))}});return L};
+let SW=0;
+const step=async()=>{const s0=save(),v0=EV();let best=null,bv=.4;const seen=new Set();for(const a of cand()){const k=a.id+':'+a.t+':'+(['hasami','mannaka','sumikko','seiretsu','yokoichi','gomoku'].includes(a.id)?a.i:'');if(seen.has(k))continue;seen.add(k);await doAct(a);SW++;const v=EV()-v0;load(s0);{const q=VAL[a.id]=VAL[a.id]||{n:0,s:0,m:-99};q.n++;q.s+=v;q.m=Math.max(q.m,v)}if(v>bv){bv=v;best=a}}
+ if(!best)return false;await doAct(best);STAT[best.id]=(STAT[best.id]||0)+1;return true};
+window.STAT={};window.VAL={};
+/* 1戦: 勝てば true。maxT ターンで打ち切り */
+const battle=async(es,maxT=25)=>{FIGHT.t={n:'t',es:setEs(es)};init('t');let g=0;while(!G.over&&P.hp>0&&(foes().length||G.conv)&&G.turn<=maxT&&g++<400){
+  let n=0;while(n++<40&&foes().length&&P.hp>0&&await step());
+  if(!foes().length&&!G.conv)break;if(P.hp<=0)break;
+  if(G.conv){await endTurn();continue}
+  if(shufOK()&&!Z.deck.length&&G.shT!=G.turn){G.shT=G.turn;await shufBtn();continue}
+  await endTurn()}
+ const ok=P.hp>0&&!foes().length&&!G.conv;return {ok,hp:P.hp,t:G.turn}};
+window.AI={battle,EV,step,save,load,cand};window.SWN=()=>SW})();0

@@ -9,14 +9,21 @@ const d=await p.evaluate(()=>{
   const who=[0,1,2,3,...SPECIES.flatMap((s,i)=>s.ini?[i]:[])].filter(o=>appear(id,o)).map(o=>CH[o].n);   // ini=おまかせ版の味方
   return {id,n:t.n,co:val(V(t.co))+(t.allE?'(ALL)':''),cat:t.cat,lab:(t.lab||[]).filter(l=>!['コモン','レア','試作'].includes(l)),rar:(t.lab||[]).includes('レア')?'レア':'コモン',fx:fxs,who,note:[t.tut?'チュートリアル':'',t.upOf?'強化版':t.noRew?'報酬に出ない':'',t.ask?'アクティブスキル':'',(t.lab||[]).includes('試作')?'':'試作ラベルなし'].filter(Boolean).join('・')}});
  const where={};const add=(id,w)=>(where[id]=where[id]||[]).push(w);
- Object.entries(EXP.enc).forEach(([l,o])=>{['f','b'].forEach(h=>(o[h]||[]).forEach(g=>[...new Set(g)].forEach(id=>add(id,l+'層'+(h=='f'?'前半':'後半')))))});
+ Object.entries(EXP.enc).forEach(([l,o])=>{['w','f','b'].forEach(h=>(o[h]||[]).forEach(g=>[...new Set(g)].forEach(id=>add(id,l+'層'+({w:'最初',f:'前半',b:'後半'})[h]))))});
  Object.entries(EXP.pick).forEach(([l,o])=>(o.areas||[o.pool]).forEach((a,i)=>a.forEach(id=>add(id,l+'層'+(o.areas?(o.areas.length==2?['前半','後半']:['前半','中盤','後半'])[i]:'')))));
  Object.entries(EXP.elite||{}).forEach(([l,a])=>setEs(a).forEach(id=>add(id,l+'層 中ボス')));
- Object.entries(EXP.boss||{}).forEach(([l,id])=>add(id,l+'層 層ボス'));add('boss','1層 層ボス');Object.values(ENEMY).forEach(e=>(e.conv||[]).forEach(id=>add(id,e.n+'が倒れた後')));
+ Object.entries(EXP.boss||{}).forEach(([l,a])=>setEs([].concat(a)).forEach(id=>add(id,l+'層 層ボス')));   // 1つの層に複数書ける(どれか1体が出る)
+ add('boss','1層 層ボス');Object.values(ENEMY).forEach(e=>(e.conv||[]).forEach(id=>add(id,e.n+'が倒れた後')));
  const opTxt=q=>{if(!EOT[q[0]])throw new Error('EOT に文が無い部品: '+q[0]);return EOT[q[0]][1](q)};   // 文はゲーム本体の表 EOT
- const enemies=Object.keys(ENEMY).filter(k=>k!='party').map(id=>{const e=ENEMY[id];return {id,n:e.n,hp:e.hp,atk:e.atk,def:e.def,pt:(typeof e.pt=='object'?val(e.pt):e.pt),acts:e.acts.map(a=>a.n+(a.pw?'('+a.pw+'%)':'')+(a.ops&&a.ops.length?'['+a.ops.filter(q=>q[0]!='tgt').map(opTxt).join('・')+']':'')),tr:(e.tr||[]).map(q=>(ETR[q[0]]?ETR[q[0]].n:q[0])),where:[...new Set(where[id]||[])],note:[e.elite?'中ボス':'',e.gim?'ギミック':'',e.modes?'モード: '+Object.values(e.modes).map(m=>m.n+'('+m.txt+')').join(' / '):'',e.noScout?'スカウト不可':'',e.tut?'チュートリアル':''].filter(Boolean).join('・')}});
+ const actT=a=>a.n+(a.pw?'('+a.pw+'%)':'')+(a.ops&&a.ops.length?'['+a.ops.filter(q=>q[0]!='tgt').map(opTxt).join('・')+']':'');
+ const actL=e=>{const m=Object.values(e.modes||{}).filter(m=>m.acts);return m.length?m.map(x=>'【'+x.n+'】'+x.acts.map(actT).join(' / ')):e.acts.map(actT)};   // モードごとに行動が違う敵は、モードごとに出す
+ const enemies=Object.keys(ENEMY).filter(k=>k!='party').map(id=>{const e=ENEMY[id];return {id,n:e.n,hp:e.hp,atk:e.atk,def:e.def,pt:(typeof e.pt=='object'?val(e.pt):e.pt),acts:actL(e),tr:(e.tr||[]).map(q=>(ETR[q[0]]?ETR[q[0]].n:q[0])),where:[...new Set(where[id]||[])],note:[e.elite?'中ボス':'',e.gim?'ギミック':'',e.modes?'モード: '+Object.values(e.modes).map(m=>m.n+'('+m.txt+')').join(' / '):'',e.noScout?'スカウト不可':'',e.tut?'チュートリアル':''].filter(Boolean).join('・')}});
  const chars=SPECIES.map((s,i)=>({n:s.n,big:s.big.join('・'),plus:s.plus.map(id=>T[id].n).join('・'),minus:s.minus.map(id=>T[id].n).join('・'),deck:s.cards.map(([id,n])=>T[id].n+'×'+val(n)).join('・')}));
- return {cards,enemies,chars,STAGE:STAGE_N}});
+ const nrs=NR.filter(r=>!r.tut).map(r=>({n:r.n,id:r.id,fx:strip(nrT(r)),k:r.arch?'アーキ(ガチャだけ)':'通常',c:r.cond?'条件あり':''}));
+ expStart();CRS.hp=1;   // 回復などの数は、最初の4体での値
+ const evs=Object.entries(EVT).map(([id,e])=>({id,n:e.n,tx:strip(e.tx),op:e.op.map(o=>{const f=EVFX[o.fx]||{};let t={};try{t=f.txt?f.txt({id,es:['B']},o):{}}catch(x){}const [a,...b]=tf(o.n,t).split('\n');return strip(a+(b.length?'('+b.join(' / ')+')':''))})}));
+ const asks=Object.entries(ASK).map(([o,a])=>({who:CH[o].n,n:a.n,need:val(a.need),own:!!a.own,fx:strip(withP(()=>fx(mk(a.card,+o))))}));
+ return {cards,enemies,chars,nrs,evs,asks,STAGE:STAGE_N}});
 const L=[];const t=new Date().toISOString().slice(0,10);
 L.push('# カード・敵 一覧','','自動生成(node tools/gen_lists.js'+(OUT=='LISTS.md'?'':' '+FILE)+')。'+FILE+' の内容から作っています。手で直さないでください。','','生成日: '+t,'');
 L.push('## キャラ(技適正と例外)','','| キャラ | 技適正 | +(必ず出る) | -(出ない) | 初期デッキ |','|---|---|---|---|---|');
@@ -25,4 +32,10 @@ L.push('',`## カード(${d.cards.length}枚)`,'','| 名前 | ID | コスト | �
 d.cards.forEach(c=>L.push(`| ${c.n} | ${c.id} | ${c.co} | ${c.cat} | ${c.rar} | ${c.lab.join('・')||'—'} | ${c.fx.replace(/\|/g,'/')} | ${c.who.join('・')||'—'} | ${c.note} |`));
 L.push('',`## 敵(${d.enemies.length}種)`,'','| 名前 | ID | HP | 攻撃 | 防御 | 強さ点 | 行動 | 特性 | 出る場所 | 備考 |','|---|---|---|---|---|---|---|---|---|---|');
 d.enemies.forEach(e=>L.push(`| ${e.n} | ${e.id} | ${e.hp} | ${e.atk} | ${e.def} | ${e.pt} | ${e.acts.join(' / ')} | ${e.tr.join('・')||'—'} | ${e.where.join('・')||'—'} | ${e.note} |`));
-fs.writeFileSync(path.resolve(__dirname,'..',OUT),L.join('\n')+'\n');await b.close();console.log(OUT+' 作成: カード'+d.cards.length+' 敵'+d.enemies.length)})();
+L.push('',`## アクティブスキル(${d.asks.length}種)`,'','| キャラ | 名前 | 必要チャージ | 貯め方 | 効果 |','|---|---|---|---|---|');
+d.asks.forEach(a=>L.push(`| ${a.who} | ${a.n} | ${a.need} | ${a.own?'自分のカードを使うたび1':'専用カードで貯める'} | ${a.fx} |`));
+L.push('',`## ナチュリファクト(${d.nrs.length}種)`,'','| 名前 | ID | 種類 | 効果 | 備考 |','|---|---|---|---|---|');
+d.nrs.forEach(r=>L.push(`| ${r.n} | ${r.id} | ${r.k} | ${r.fx.replace(/\|/g,'/')} | ${r.c} |`));
+L.push('',`## イベント(${d.evs.length}種)`,'','| 名前 | ID | 場面 | 選択肢 |','|---|---|---|---|');
+d.evs.forEach(e=>L.push(`| ${e.n} | ${e.id} | ${e.tx} | ${e.op.join(' / ')} |`));
+fs.writeFileSync(path.resolve(__dirname,'..',OUT),L.join('\n')+'\n');await b.close();console.log(OUT+' 作成: カード'+d.cards.length+' 敵'+d.enemies.length+' ナチュリファクト'+d.nrs.length+' イベント'+d.evs.length)})();
