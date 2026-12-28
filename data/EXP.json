@@ -151,8 +151,8 @@
  "add": {
   "1": 1
  },
- "width": 5,
- "paths": 6,
+ "width": 7,
+ "paths": 7,
  "rest": 2,
  "shop": 3,
  "early": {
@@ -162,7 +162,7 @@
  "coin": 50,
  "sw": 3,
  "swFrom": 5,
- "evRate": 0.2,
+ "evRate": 0.24,
  "evFrom": 2,
  "show": {
   "all": true,

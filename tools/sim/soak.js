@@ -5,7 +5,7 @@ const W=async n=>{const c=await b.newContext({viewport:{width:[844,667,740][n%3]
  const r=await p.evaluate(async([SEC,seed])=>{const out={err:[],runs:0,steps:0,ev:{},en:{},nr:{},cd:{},scr:{},L:0,stuck:0};let s=seed>>>0;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},pk=a=>a[R()*a.length|0];
   FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;const t0=performance.now(),sl=ms=>new Promise(r=>setTimeout(r,ms));window.confirm=()=>true;window.alert=()=>{};
   const vis=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!='hidden'};
-  const start=()=>{const al=SPECIES.map((q,i)=>i).filter(i=>i<4||SPECIES[i].ini);const w=[];for(let i=0;i<4;i++)w.push(al.splice(R()*al.length|0,1)[0]);if(R()<.25)w.length=1+(R()*3|0);PARTY=w;expStart();out.runs++;CRS.coin=150;w.forEach(o=>{const ids=Object.keys(T).filter(id=>!isSp(T[id])&&T[id].ops&&appear(id,o));for(let i=0;i<4;i++){const id=pk(ids);CRS.deck.push(mk(R()<.3&&T[id].up?T[id].up:id,o))}});   // いろいろなカードを使うように、出せるカード(ときどき強化版)を4枚ずつ足す
+  const start=()=>{const al=SPECIES.map((q,i)=>i).filter(i=>i<4||SPECIES[i].ini);const w=[];for(let i=0;i<4;i++)w.push(al.splice(R()*al.length|0,1)[0]);if(R()<.25)w.length=1+(R()*3|0);PARTY=w;expStart(1);out.runs++;CRS.coin=150;w.forEach(o=>{const ids=Object.keys(T).filter(id=>!isSp(T[id])&&T[id].ops&&appear(id,o));for(let i=0;i<4;i++){const id=pk(ids);CRS.deck.push(mk(R()<.3&&T[id].up?T[id].up:id,o))}});   // いろいろなカードを使うように、出せるカード(ときどき強化版)を4枚ずつ足す
    if(R()<.3){CRS.ex.L=1+(R()*3|0);const M=genMapEs(CRS.ex.L);CRS.ex.M=M;CRS.ex.f=-1;CRS.ex.i=-1;mapUI()}};
   start();let same=0,last='';
   while(performance.now()-t0<SEC*1000){out.steps++;if(out.steps%25==0)await sl(0);

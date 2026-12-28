@@ -22,7 +22,7 @@ const d=await p.evaluate(()=>{
  const trs=SPECIES.flatMap((s,i)=>TR[s.trt]?[{who:s.n,n:TR[s.trt].n,fx:trTx(i),v:val(TR[s.trt].v)+(/\{数\}/.test(TR[s.trt].d)?'(技威力%)':'')}]:[]);
  const nrs=NR.filter(r=>!r.tut).map(r=>({n:r.n,id:r.id,fx:strip(nrT(r)),k:r.arch?'アーキ(ガチャだけ)':'通常',c:r.cond?'条件あり':''}));
  expStart();CRS.hp=1;   // 回復などの数は、最初の4体での値
- const evs=Object.entries(EVT).map(([id,e])=>({id,n:e.n,tx:strip(e.tx),op:e.op.map(o=>{const f=EVFX[o.fx]||{};let t={};try{t=f.txt?f.txt({id,es:['B']},o):{}}catch(x){}const [a,...b]=tf(o.n,t).split('\n');return strip(a+(b.length?'('+b.join(' / ')+')':''))})}));
+ const evs=[...Object.entries(EVT),...(typeof GATE=='undefined'?[]:[['—',{n:GATE.n+'(下の12種から、安全・目的・代償が1つずつ)',tx:GATE.tx[0],op:Object.values(GATE.op)}]])].map(([id,e])=>({id,n:e.n,tx:strip(e.tx),op:e.op.map(o=>{const f=EVFX[o.fx]||{};let t={};try{t=f.txt?f.txt({id,es:['B']},o):{}}catch(x){}const [a,...b]=tf(o.n,t).split('\n');return strip(a+(b.length?'('+b.join(' / ')+')':''))})}));
  const asks=Object.entries(ASK).map(([o,a])=>({who:CH[o].n,n:a.n,need:val(a.need),own:!!a.own,by:((TR[SPECIES[o].trt]||{}).on||[]).some(s=>(s.fx||[]).some(f=>f[0]=='charge'))?'特性「'+TR[SPECIES[o].trt].n+'」で貯める':'',fx:strip(withP(()=>fx(mk(a.card,+o))))}));
  return {cards,enemies,chars,trs,nrs,evs,asks,STAGE:STAGE_N}});
 const L=[];const t=new Date().toISOString().slice(0,10);

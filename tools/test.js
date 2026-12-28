@@ -88,7 +88,7 @@ const SECS=[
 
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
  // auto-answer prompts
- window.tpCard=async(m,a,c)=>a.length?0:null;window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=> 'x';
+ window.tpCard=async(m,a,c)=>a.length?0:null;window.tpMulti=async(m,a,n)=>a.length?a.slice(0,n).map((_,i)=>i):null;window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=> 'x';
  const wait=async()=>{for(let i=0;i<400&&busy;i++)await new Promise(r=>setTimeout(r,5))};
  const all=NR.filter(r=>!r.tut).map(r=>r.id);let n=0,bad=[];
  // ポン 7ターン目
@@ -360,7 +360,7 @@ const SECS=[
  expStart();if(NB)CRS.deck.push(mk('flameEdge',0),mk('rain',2),mk('inspire',1),mk('bilaster',3));CRS.ex.t='rest';CRS.hp=100;restUI();ok('休憩所: 回復か強化',/最大HPの30%を回復\\(\\+120\\)/.test(app())||app().includes('最大HPの30%を回復(+120)'),app().slice(0,300));{const n=num(CRS.deck,'poke');btn('カードを強化する').click();const at=id=>upCards().findIndex(q=>q.c.id==id),up=()=>document.getElementById('ovUp'),peek=id=>{restPick(at(id));const h=up().innerHTML;up().querySelectorAll('button')[0].click();return h};ok('カードの一覧が並ぶ(3列・枚数つき)',document.querySelectorAll('.dg .c').length==upCards().length&&(!T.zoufuku||new Set(upCards().map(q=>q.c.id+q.c.o)).size==upCards().length&&upCards().filter(q=>q.c.id=='poke').length==4)&&/×(11|3)/.test(app())&&!/undefined|NaN/.test(app()));{const a=peek('poke'),b=peek('flameEdge'),c=peek('thunderUp');ok('強化の前後が並び、変わる所が緑',/通常攻撃を2枚強化/.test(a)&&/15ダメージ/.test(a)&&/good">20ダメージ/.test(a)&&/威力が50%上がる/.test(b)&&/good">0E/.test(c)&&!/undefined|NaN/.test(a+b+c),[a.slice(-900),b.slice(-300)])}btn('戻る').click();ok('戻れる',!!btn('休む'));btn('カードを強化する').click();restPick(at('poke'));up().querySelectorAll('button')[1].click();ok('2枚強化されてマップへ・HPはそのまま',num(CRS.deck,'pokeP')==2&&num(CRS.deck,'poke')==n-2&&CRS.hp==100,[num(CRS.deck,'pokeP'),CRS.hp])}
  await win(1,'boss',['boss']);ok('1層ボス: レアの3択',G.rew&&G.rew.length==3&&/層ボスの報酬/.test(app())&&G.rew.every(r=>RPOOL.some(q=>q.id==r.id)||T[r.id].upOf)&&!/undefined|NaN/.test(app()),G.rew&&G.rew.map(r=>r.id));{const n=CRS.deck.length,r=G.rew[0];pickRew(0);ok('次にナチュリファクトの3択',CRS.deck.length==n+r.n&&G.rew2.length==3&&G.rew2.every(x=>x.t=='nr'));const k=(CRS.nr||[]).length;pickRew2(0);ok('手に入り、スカウトへ進む',CRS.nr.length==k+1&&!!G.scv&&G.scv.t=='list',G.scv);scDone();ok('次の層へ',G.scv&&G.scv.t=='go',G.scv)}
  await win(2,'boss',['TR']);await act('z');ok('2層ボスは転換のあとに報酬',!G.rew||G.rew.length==3);await win(3,'boss',['boss3']);ok('最後の層は今まで通り',!G.rew);
- {const n=600,t={b:0,sw:0,shop:0,rest:0,ev:0,boss:0};let br=0,st=0;for(let k=0;k<n;k++){const M=genMap();const c=ty=>M.flat().filter(x=>x.t==ty).length;if(c('sw')!=3||c('shop')!=(T.obsid?4:3)||c('rest')!=(T.obsid?3:2))t.bad=1;let i=rand()*M[0].length|0;for(let f=0;f<M.length;f++){const q=M[f][i];t[q.t]++;if(f<EXP.floors-2){st++;if(q.nx.length>1)br++}if(q.nx.length)i=q.nx[rand()*q.nx.length|0]}}ok('マップ: 中ボス・店・休憩の数、分岐4割以上',!t.bad&&br/st>.38,[t,br/st])}
+ {const n=3000,t={b:0,sw:0,shop:0,rest:0,ev:0,boss:0};let br=0,st=0;for(let k=0;k<n;k++){const M=genMap();const c=ty=>M.flat().filter(x=>x.t==ty).length;if(c('sw')!=3||c('shop')!=(T.obsid?4:3)||c('rest')!=(T.obsid?3:2))t.bad=1;let i=rand()*M[0].length|0;for(let f=0;f<M.length;f++){const q=M[f][i];t[q.t]++;if(f<EXP.floors-2){st++;if(q.nx.length>1)br++}if(q.nx.length)i=q.nx[rand()*q.nx.length|0]}}ok('マップ: 中ボス・店・休憩の数、分岐4割以上',!t.bad&&br/st>.38,[t,br/st])}
  {const a=Object.keys(ENEMY).filter(id=>ENEMY[id].pty);ok('敵パーティの強さは変わらない',a.length==(T.houshi?7:6)&&a.slice(0,6).map(id=>ENEMY[id].pty.hp+'/'+ENEMY[id].pty.atk).join()=='120/300,340/160,70/270,220/350,75/100,80/245',a.map(id=>ENEMY[id].pty))}
  return out}],
 ['個体値・強化版・固定表示',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
@@ -1239,6 +1239,37 @@ const SECS=[
   if(L==3){for(let i=0;i<9&&!/ジェム \+50/.test(app());i++){if(G.rew)pickRew(-1);else if(G.rew2)pickRew2(-1);else if(G.scv)scDone();render()}ok('遠征クリアの画面に出る',/ジェム \+50/.test(app()),app().slice(0,200))}}
  win(1,'b');ok('雑魚戦ではもらわない',GEM.n==g&&!G.gm);
  {home();const t=saveText();GEM.n=3;loadText(t);ok('セーブに残る',GEM.n==g,GEM.n)}
+ return out}],
+['層の入口と7列のマップ(12-28)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof GATE=='undefined')return ['OK  (本体だけの確認)'];
+ FX.speed='off';PARTY=[0,1,2,3];const K=Object.keys(GATE.op),A=()=>document.getElementById('app').textContent,g0=(...k)=>{expStart(1);CRS.ev=null;CRS.ex.gate=k;mapUI()},pick=k=>{g0(k);evGo(0)};
+ const win=(t,es,setup)=>{CRS.ex.t=t;FIGHT.t={n:'t',es};init('t');if(setup)setup();G.es.forEach(e=>{e.hp=0;e.dead=1});G.over='勝利!';courseEnd()};
+ // マップ
+ {const bad=[];let two=0;for(let L=1;L<4;L++)for(let k=0;k<150;k++){const M=genMapEs(L),xs=M.flat().map(n=>n.x);if(Math.max(...xs)>6||Math.min(...xs)<0)bad.push('横');if(M[0].length>1)two++;M.slice(0,-1).forEach((r,f)=>r.forEach((n,i)=>{const c=mpCnt(M,f,i),q=[];(function go(f,i,s){if(f==M.length-1){q.push(s);return}M[f][i].nx.forEach(j=>go(f+1,j,{...s,[M[f+1][j].t]:(s[M[f+1][j].t]||0)+1}))})(f,i,{});for(const t in c){const v=q.map(s=>s[t]||0);if(k<8&&(Math.min(...v)!=c[t][0]||Math.max(...v)!=c[t][1]))bad.push(['数',f,i,t])}}))}ok('横は7列まで・この先に通る数が、全部の道を歩いた数と合う',!bad.length,bad.slice(0,4));ok('入口は、いつも2つ以上',two==450,two)}
+ {expStart();const M=CRS.ex.M,i=0;exSel(3,i);const lit=[...document.querySelectorAll('.mpW .nd.fw')].map(o=>o.dataset.n.split(',').map(Number)),go=(f,j)=>f==3?j==i:M[f][j].nx.some(z=>go(f+1,z)),up=new Set(mpAhead(M,3,i).map(q=>q.join()));
+  const want=M.flatMap((r,f)=>r.map((_,j)=>[f,j])).filter(([f,j])=>f<3?go(f,j):f==3?j==i:up.has(f+','+j));ok('押したスポットへ行く道と、その先だけが光る',lit.map(String).sort().join()==want.map(String).sort().join(),[lit.length,want.length]);
+  exSel(-1,-1);ok('閉じると、光が消える',!document.querySelector('.mpW .fw')&&!document.querySelector('.mpW.lit'))}
+ {expStart();const v=mcView(CRS.ex),g=MPC,[mx]=mcC(),n=CRS.ex.M.slice(0,6).filter((r,f)=>r.some((_,i)=>{const x=mx+(g.pt[f][i].x-v[0])*v[2];return x>0&&x<VW.W})).length;ok('始めから6段先まで見える',n==6,n)}
+ // 出る3つ
+ {const bad=[],seen=new Set();for(let k=0;k<200;k++){expStart(1);const a=CRS.ex.gate;a.forEach(x=>seen.add(x));if(a.length!=3||new Set(a).size!=3||a.map(x=>GATE.op[x].g).join()!='safe,goal,risk')bad.push(a);const o=GATE.op[a[1]];if(mpCnt(CRS.ex.M,-1,0)[o.t][1]<val(o.need))bad.push('回れない')}ok('安全・道の目的・代償が1つずつ出て、目的はこの地図で回れる',!bad.length,bad.slice(0,3));ok('12種とも出る',K.length==12&&K.every(k=>seen.has(k)),[...seen])}
+ expStart();ok('ボタンを通さない始まり(確認用)では出ない',!CRS.ex.gate&&SCR=='map');
+ expStart(1);ok('遠征の始めに入口が出る',SCR=='ev'&&/層の入口/.test(A())&&document.querySelectorAll('.evO').length==3&&!document.querySelector('.nd'));
+ {const t=saveText(),a=CRS.ex.gate.join();home();loadText(t);ok('入口でセーブ→読むと、同じ3つから',CRS.ex.gate.join()==a&&SCR=='ev');CRS.ex.gate=['coin'];CRS.ev=null;mapUI();const c=CRS.coin;evGo(0);ok('養貨+45',CRS.coin==c+45);const t2=saveText();loadText(t2);ok('選んだあとに読むと、もう出ない',SCR=='map'&&CRS.coin==c+45);evOut();ok('進むとマップ',SCR=='map')}
+ pick('coin');evOut();CRS.ex.f=9;G={};exNext();ok('次の層の始めにも出る',CRS.ex.L==2&&CRS.ex.gate.length==3&&SCR=='ev'&&A().includes('見覚え'));
+ // 安全・代償
+ {g0('mhp');const m=maxHp();evGo(0);ok('最大HPが8%増える',maxHp()==m+Math.round(m*.08)&&CRS.hp==maxHp(),maxHp())}
+ {pick('up');CRS.ev.pick.on(0);const b=document.querySelector('.ovs button:last-child,.ov button:last-child');ok('強化は、選ぶ画面が出る',!!CRS.ev.pick||!!CRS.ev.done);document.querySelectorAll('[id^=ov]').forEach(o=>o.remove())}
+ {const n=(()=>{g0('kNr');return CRS.deck.length})();evGo(0);ok('ナチュリファクト+駄物2枚',CRS.nr.length==1&&CRS.deck.length>=n+2&&CRS.deck.filter(c=>c.id=='junk').length==2);document.querySelectorAll('[id^=ov]').forEach(o=>o.remove())}
+ {g0('kRare');const m=maxHp(),n=CRS.deck.length;evGo(0);ok('レア: 選ぶまで減らない',maxHp()==m&&CRS.ev.pick.list.length==3);CRS.ev.pick.on(0);ok('レアを得て、最大HPが8%減る',maxHp()==m-Math.round(m*.08)&&CRS.hp<=maxHp()&&CRS.deck.length>n,[m,maxHp()])}
+ {g0('kCoin');const c=CRS.coin,h=CRS.hp,d=Math.round(maxHp()*.25);evGo(0);ok('養貨+110・HP-25%',CRS.coin==c+110&&CRS.hp==h-d);g0('kCoin');CRS.hp=5;evUI();evGo(0);ok('HPが足りなければ選べない',!CRS.ev.done&&!!document.querySelector('.evO[disabled]'))}
+ {g0('kUp');const u=()=>CRS.deck.filter(c=>/P$/.test(c.id)).length,a=u();evGo(0);ok('3種を強化',u()>=a+3,[a,u()]);evOut();const hp=(t,id)=>{CRS.ex.t=t;FIGHT.t={n:'t',es:[id]};init('t');return G.es[0].mhp},sw=Object.keys(ENEMY).find(k=>ENEMY[k].elite&&k!='party'),bo=Object.keys(ENEMY).find(k=>ENEMY[k].boss&&!ENEMY[k].tut),v=[hp('sw',sw),hp('boss',bo),hp('b','B')];CRS.ex.eHp=0;const w=[hp('sw',sw),hp('boss',bo),hp('b','B')];ok('中ボスと層ボスだけHP+10%',v[0]==Math.round(w[0]*1.1)&&v[1]==Math.round(w[1]*1.1)&&v[2]==w[2],[v,w]);G={};CRS.ex.eHp=10;exNext();ok('次の層では戻る',!CRS.ex.eHp)}
+ // 道の目的
+ {pick('gElite');ok('目的が決まる',CRS.ex.goal.id=='gElite'&&!CRS.ex.gate);evOut();ok('マップに目的と星が出る',/中ボスを倒す/.test(document.querySelector('.mpO').textContent)&&document.querySelectorAll('.nd .gl').length==document.querySelectorAll('.nd.t-sw').length);
+  win('b',['B']);ok('雑魚戦では達成しない',!!CRS.ex.goal);win('sw',[Object.keys(ENEMY).find(k=>ENEMY[k].elite&&k!='party')]);ok('中ボスのカード報酬が全部レア',!CRS.ex.goal&&G.rew.length>1&&G.rew.every(r=>r.rare),G.rew.map(r=>r.id));render();ok('報酬の画面に NaN が出ない',!/NaN|undefined/.test(A()));win('sw',[Object.keys(ENEMY).find(k=>ENEMY[k].elite&&k!='party')]);ok('1回だけ',!CRS.ex.goal)}
+ {pick('gWin');evOut();for(let i=0;i<4;i++)win('b',['B']);ok('4回ではまだ',CRS.ex.goal.n==4&&!(G.xrew||[]).length);win('b',['B']);ok('5回勝つと、報酬のあとにナチュリファクト',!CRS.ex.goal&&G.xrew.length==1&&G.xrew[0].t=='nrRand')}
+ {pick('gEv');evOut();CRS.ex.t='ev';CRS.ev=null;nextStage();const n=(CRS.nr||[]).length;CRS.ev=null;nextStage();ok('イベント2つ目でナチュリファクト',!n&&CRS.nr.length==1&&!CRS.ex.goal);document.querySelectorAll('[id^=ov]').forEach(o=>o.remove())}
+ {const T0=()=>{RNG.s=77;CRS.shop=null;CRS.ex.t='shop';nextStage();return CRS.shop.map(x=>x.price)};expStart();const a=T0();pick('gShop');evOut();const b=T0();ok('次の店が半額',a.length==b.length&&b.every((p,i)=>Math.abs(p-a[i]/2)<=.51)&&!CRS.ex.goal,[a,b]);const c=T0();ok('その次は元の値段',c.join()==a.join())}
+ {pick('gEv');evOut();G={};exNext();ok('次の層へ進むと、目的は消える',!CRS.ex.goal)}
+ {expStart();const M=CRS.ex.M;M.flat().forEach(n=>n.x=Math.min(4,n.x));MPC=null;const t=saveText();ok('5列だった頃の地図も開ける',loadText(t)&&SCR=='map')}
  return out}],
 ['おまかせ版のお知らせ',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!T.houshi)return ['OK  (おまかせ版だけの確認)'];
  const A=()=>document.getElementById('app').textContent,q=s=>[...document.querySelectorAll('#app '+s)];
