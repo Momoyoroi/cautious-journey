@@ -3613,6 +3613,1196 @@
   "cat": "パッシブスキル",
   "cc": "cPas"
  },
+ "sakite": {
+  "n": "先手",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   190
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "first",
+    190,
+    160
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "sakiteP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "shime": {
+  "n": "締めの一撃",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   200
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "en0",
+    200,
+    120
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "shimeP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "debana": {
+  "n": "出ばな",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   200
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "full",
+    200,
+    175
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "debanaP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "teoi": {
+  "n": "手負い狙い",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   95
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "half",
+    95,
+    80
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "teoiP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "yamawake": {
+  "n": "山分け",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "a",
+  "pw": [
+   320
+  ],
+  "ops": [
+   [
+    "split",
+    320
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "up": "yamawakeP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "oburi": {
+  "n": "大振り",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 3,
+  "t": "s",
+  "pw": [
+   500
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "noOff"
+   ]
+  ],
+  "up": "oburiP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "kachi": {
+  "n": "かち割り",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   105
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "crack"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "kachiP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "yokodori": {
+  "n": "横取り",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   175
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "yoko"
+   ]
+  ],
+  "up": "yokodoriP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "okaeshi": {
+  "n": "お返し",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   0
+  ],
+  "req": "atkd",
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "atkd",
+    0,
+    60
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "okaeshiP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "usukawa": {
+  "n": "薄皮",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "t": "b",
+  "pw": [
+   45
+  ],
+  "ops": [
+   [
+    "block"
+   ]
+  ],
+  "up": "usukawaP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "nebari": {
+  "n": "根を張る",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "b",
+  "pw": [
+   135
+  ],
+  "ops": [
+   [
+    "block"
+   ],
+   [
+    "keepB",
+    50
+   ]
+  ],
+  "up": "nebariP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "migawari": {
+  "n": "身代わり",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "b",
+  "pw": [
+   215
+  ],
+  "ops": [
+   [
+    "goneTop",
+    "rnd",
+    1
+   ],
+   [
+    "block"
+   ]
+  ],
+  "up": "migawariP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "soude": {
+  "n": "総出",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "b",
+  "pw": [
+   85
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "rowDef",
+    85,
+    85
+   ],
+   [
+    "block"
+   ]
+  ],
+  "up": "soudeP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "tatenaoshi": {
+  "n": "立て直し",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "b",
+  "pw": [
+   185
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "low",
+    185,
+    115
+   ],
+   [
+    "block"
+   ]
+  ],
+  "up": "tatenaoshiP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "yousumi": {
+  "n": "様子見",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "b",
+  "pw": [
+   65
+  ],
+  "ops": [
+   [
+    "block"
+   ],
+   [
+    "calm",
+    1
+   ]
+  ],
+  "up": "yousumiP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "sekigae": {
+  "n": "席替え",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "swap",
+    1
+   ]
+  ],
+  "up": "sekigaeP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "narabe": {
+  "n": "並べかえ",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "sortL",
+    1
+   ]
+  ],
+  "up": "narabeP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "okunote": {
+  "n": "奥の手",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   185
+  ],
+  "ops": [
+   [
+    "anyRow"
+   ],
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "row3",
+    185,
+    95
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "okunoteP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "tateyomi": {
+  "n": "縦読み",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   65
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "col",
+    65,
+    55
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "tateyomiP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "sokozarai": {
+  "n": "底ざらい",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "disc3",
+    "全"
+   ]
+  ],
+  "up": "sokozaraiP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "tebura": {
+  "n": "手ぶら",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "b",
+  "pw": [
+   95
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "hand0",
+    95,
+    65
+   ],
+   [
+    "block"
+   ]
+  ],
+  "up": "teburaP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "tana": {
+  "n": "つり棚",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 3,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "tana",
+    1
+   ]
+  ],
+  "up": "tanaP",
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "maegari": {
+  "n": "前借り",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "gainEn",
+    2
+   ],
+   [
+    "enNext",
+    2
+   ]
+  ],
+  "up": "maegariP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "shitago": {
+  "n": "下ごしらえ",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "pw": [],
+  "ops": [
+   [
+    "nextCut",
+    2
+   ]
+  ],
+  "up": "shitagoP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "oshigoto": {
+  "n": "大仕事",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 6,
+  "t": "a",
+  "pw": [
+   600
+  ],
+  "ops": [
+   [
+    "coLeft"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "up": "oshigotoP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "chiritsumo": {
+  "n": "ちりつも",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "chiritsumo",
+    10
+   ]
+  ],
+  "up": "chiritsumoP",
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "juuyaku": {
+  "n": "重役出勤",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 3,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "juuyaku",
+    1
+   ]
+  ],
+  "up": "juuyakuP",
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "souzarai": {
+  "n": "総ざらい",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pw": [],
+  "ops": [
+   [
+    "sweep",
+    45
+   ]
+  ],
+  "up": "souzaraiP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "denaoshi": {
+  "n": "出直し",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   105
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "retop"
+   ]
+  ],
+  "up": "denaoshiP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "dosakusa": {
+  "n": "どさくさ",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   60
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "dn",
+    60,
+    20
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "dosakusaP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "shinki": {
+  "n": "心機一転",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "shinki",
+    135
+   ]
+  ],
+  "up": "shinkiP",
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "ippatsu": {
+  "n": "一発勝負",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   265
+  ],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "ippatsuP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "shinpen": {
+  "n": "身辺整理",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "goneTop",
+    "sel",
+    1
+   ]
+  ],
+  "up": "shinpenP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "katami": {
+  "n": "形見",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "katami",
+    65
+   ]
+  ],
+  "up": "katamiP",
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "saigo": {
+  "n": "最後の一枚",
+  "k": "sm",
+  "lab": [
+   "レア"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   200
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "deck3",
+    200,
+    400
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "saigoP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "hirogeru": {
+  "n": "広げる",
+  "k": "sm",
+  "lab": [
+   "レア"
+  ],
+  "co": 2,
+  "pw": [],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "wide"
+   ]
+  ],
+  "up": "hirogeruP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "nagabi": {
+  "n": "長引かせる",
+  "k": "sm",
+  "lab": [
+   "レア"
+  ],
+  "co": 1,
+  "pw": [],
+  "ops": [
+   [
+    "lvDn",
+    1
+   ]
+  ],
+  "up": "nagabiP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "hiki": {
+  "n": "引きはがし",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 3,
+  "t": "s",
+  "pw": [
+   360
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "bad1",
+    360,
+    360
+   ],
+   [
+    "strip"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "hikiP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "garakuta": {
+  "n": "がらくた投げ",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   65
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "jam",
+    65,
+    35
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "garakutaP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "yogore": {
+  "n": "汚れ仕事",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "a",
+  "pw": [
+   135
+  ],
+  "ops": [
+   [
+    "hit",
+    "敵全体"
+   ],
+   [
+    "add",
+    "junk",
+    2
+   ]
+  ],
+  "up": "yogoreP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "oukyu": {
+  "n": "応急手当",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "hl": 3,
+  "pw": [],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "heal"
+   ]
+  ],
+  "up": "oukyuP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "gake": {
+  "n": "がけっぷち",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   175
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "miss",
+    175,
+    25
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "up": "gakeP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "kozukai": {
+  "n": "小遣い稼ぎ",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   95
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "killCoin",
+    2
+   ]
+  ],
+  "up": "kozukaiP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "bakazu": {
+  "n": "場数",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "b",
+  "pw": [
+   65
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "win",
+    65,
+    7
+   ],
+   [
+    "block"
+   ]
+  ],
+  "up": "bakazuP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "ryougae": {
+  "n": "両替",
+  "k": "sm",
+  "lab": [
+   "レア",
+   "理術"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "xchg"
+   ]
+  ],
+  "up": "ryougaeP",
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "zenhou": {
+  "n": "全放出",
+  "k": "sm",
+  "lab": [
+   "コモン",
+   "理術"
+  ],
+  "co": 0,
+  "t": "a",
+  "pw": [
+   0
+  ],
+  "req": "riAny",
+  "ops": [
+   [
+    "pwBy",
+    "ri",
+    0,
+    165
+   ],
+   [
+    "riPay"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "up": "zenhouP",
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "kanki": {
+  "n": "換気",
+  "k": "df",
+  "lab": [
+   "コモン",
+   "瘴気"
+  ],
+  "co": 1,
+  "pw": [],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "shoVent",
+    3
+   ]
+  ],
+  "up": "kankiP",
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "kichomen": {
+  "n": "几帳面",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "kichomen",
+    100
+   ]
+  ],
+  "up": "kichomenP",
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
  "shin": {
   "n": "深呼吸",
   "k": "df",
@@ -7205,6 +8395,1246 @@
    ]
   ],
   "upOf": "mawari",
+  "noRew": 1,
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "sakiteP": {
+  "n": "先手＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   285
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "first",
+    285,
+    240
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "sakite",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "shimeP": {
+  "n": "締めの一撃＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   300
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "en0",
+    300,
+    180
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "shime",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "debanaP": {
+  "n": "出ばな＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   300
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "full",
+    300,
+    260
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "debana",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "teoiP": {
+  "n": "手負い狙い＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   140
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "half",
+    140,
+    120
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "teoi",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "yamawakeP": {
+  "n": "山分け＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "a",
+  "pw": [
+   480
+  ],
+  "ops": [
+   [
+    "split",
+    480
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "upOf": "yamawake",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "oburiP": {
+  "n": "大振り＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 3,
+  "t": "s",
+  "pw": [
+   750
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "noOff"
+   ]
+  ],
+  "upOf": "oburi",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "kachiP": {
+  "n": "かち割り＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   158
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "crack"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "kachi",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "yokodoriP": {
+  "n": "横取り＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   263
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "yoko"
+   ]
+  ],
+  "upOf": "yokodori",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "okaeshiP": {
+  "n": "お返し＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   0
+  ],
+  "req": "atkd",
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "atkd",
+    0,
+    95
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "okaeshi",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "usukawaP": {
+  "n": "薄皮＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "t": "b",
+  "pw": [
+   75
+  ],
+  "ops": [
+   [
+    "block"
+   ]
+  ],
+  "upOf": "usukawa",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "nebariP": {
+  "n": "根を張る＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "b",
+  "pw": [
+   215
+  ],
+  "ops": [
+   [
+    "block"
+   ],
+   [
+    "keepB",
+    50
+   ]
+  ],
+  "upOf": "nebari",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "migawariP": {
+  "n": "身代わり＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "b",
+  "pw": [
+   320
+  ],
+  "ops": [
+   [
+    "goneTop",
+    "sel",
+    1
+   ],
+   [
+    "block"
+   ]
+  ],
+  "upOf": "migawari",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "soudeP": {
+  "n": "総出＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "b",
+  "pw": [
+   135
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "rowDef",
+    135,
+    135
+   ],
+   [
+    "block"
+   ]
+  ],
+  "upOf": "soude",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "tatenaoshiP": {
+  "n": "立て直し＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "b",
+  "pw": [
+   280
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "low",
+    280,
+    170
+   ],
+   [
+    "block"
+   ]
+  ],
+  "upOf": "tatenaoshi",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "yousumiP": {
+  "n": "様子見＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "b",
+  "pw": [
+   120
+  ],
+  "ops": [
+   [
+    "block"
+   ],
+   [
+    "calm",
+    1
+   ]
+  ],
+  "upOf": "yousumi",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "sekigaeP": {
+  "n": "席替え＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "swap",
+    2
+   ]
+  ],
+  "upOf": "sekigae",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "narabeP": {
+  "n": "並べかえ＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "sortL",
+    2
+   ]
+  ],
+  "upOf": "narabe",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "okunoteP": {
+  "n": "奥の手＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   280
+  ],
+  "ops": [
+   [
+    "anyRow"
+   ],
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "row3",
+    280,
+    140
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "okunote",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "tateyomiP": {
+  "n": "縦読み＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   100
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "col",
+    100,
+    80
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "tateyomi",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "sokozaraiP": {
+  "n": "底ざらい＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "disc3",
+    "選"
+   ]
+  ],
+  "upOf": "sokozarai",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "teburaP": {
+  "n": "手ぶら＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "b",
+  "pw": [
+   140
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "hand0",
+    140,
+    100
+   ],
+   [
+    "block"
+   ]
+  ],
+  "upOf": "tebura",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "tanaP": {
+  "n": "つり棚＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 3,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "tana",
+    2
+   ]
+  ],
+  "upOf": "tana",
+  "noRew": 1,
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "maegariP": {
+  "n": "前借り＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "en": [],
+  "ops": [
+   [
+    "gainEn",
+    2
+   ],
+   [
+    "enNext",
+    2
+   ]
+  ],
+  "upOf": "maegari",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "shitagoP": {
+  "n": "下ごしらえ＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "pw": [],
+  "ops": [
+   [
+    "nextCut",
+    3
+   ]
+  ],
+  "upOf": "shitago",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "oshigotoP": {
+  "n": "大仕事＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 6,
+  "t": "a",
+  "pw": [
+   900
+  ],
+  "ops": [
+   [
+    "coLeft"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "upOf": "oshigoto",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "chiritsumoP": {
+  "n": "ちりつも＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "chiritsumo",
+    8
+   ]
+  ],
+  "upOf": "chiritsumo",
+  "noRew": 1,
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "juuyakuP": {
+  "n": "重役出勤＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "juuyaku",
+    1
+   ]
+  ],
+  "upOf": "juuyaku",
+  "noRew": 1,
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "souzaraiP": {
+  "n": "総ざらい＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pw": [],
+  "ops": [
+   [
+    "sweep",
+    75
+   ]
+  ],
+  "upOf": "souzarai",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "denaoshiP": {
+  "n": "出直し＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   158
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "retop"
+   ]
+  ],
+  "upOf": "denaoshi",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "dosakusaP": {
+  "n": "どさくさ＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   90
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "dn",
+    90,
+    25
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "dosakusa",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "shinkiP": {
+  "n": "心機一転＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "shinki",
+    200
+   ]
+  ],
+  "upOf": "shinki",
+  "noRew": 1,
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "ippatsuP": {
+  "n": "一発勝負＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   398
+  ],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "ippatsu",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "shinpenP": {
+  "n": "身辺整理＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 0,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "goneTop",
+    "sel",
+    2
+   ]
+  ],
+  "upOf": "shinpen",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "katamiP": {
+  "n": "形見＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "katami",
+    100
+   ]
+  ],
+  "upOf": "katami",
+  "noRew": 1,
+  "cat": "パッシブスキル",
+  "cc": "cPas"
+ },
+ "saigoP": {
+  "n": "最後の一枚＋",
+  "k": "sm",
+  "lab": [
+   "レア"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   300
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "deck3",
+    300,
+    600
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "saigo",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "hirogeruP": {
+  "n": "広げる＋",
+  "k": "sm",
+  "lab": [
+   "レア"
+  ],
+  "co": 1,
+  "pw": [],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "wide"
+   ]
+  ],
+  "upOf": "hirogeru",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "nagabiP": {
+  "n": "長引かせる＋",
+  "k": "sm",
+  "lab": [
+   "レア"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "lvDn",
+    1
+   ]
+  ],
+  "upOf": "nagabi",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "hikiP": {
+  "n": "引きはがし＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 3,
+  "t": "s",
+  "pw": [
+   540
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "bad1",
+    540,
+    540
+   ],
+   [
+    "strip"
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "hiki",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "garakutaP": {
+  "n": "がらくた投げ＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   100
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "jam",
+    100,
+    55
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "garakuta",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "yogoreP": {
+  "n": "汚れ仕事＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "a",
+  "pw": [
+   203
+  ],
+  "ops": [
+   [
+    "hit",
+    "敵全体"
+   ],
+   [
+    "add",
+    "junk",
+    2
+   ]
+  ],
+  "upOf": "yogore",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "oukyuP": {
+  "n": "応急手当＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "hl": 5,
+  "pw": [],
+  "en": [
+   "exhaust"
+  ],
+  "ops": [
+   [
+    "heal"
+   ]
+  ],
+  "upOf": "oukyu",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "gakeP": {
+  "n": "がけっぷち＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "t": "s",
+  "pw": [
+   260
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "miss",
+    260,
+    40
+   ],
+   [
+    "hit"
+   ]
+  ],
+  "upOf": "gake",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "kozukaiP": {
+  "n": "小遣い稼ぎ＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "s",
+  "pw": [
+   140
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "killCoin",
+    3
+   ]
+  ],
+  "upOf": "kozukai",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "bakazuP": {
+  "n": "場数＋",
+  "k": "df",
+  "lab": [
+   "コモン"
+  ],
+  "co": 1,
+  "t": "b",
+  "pw": [
+   100
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "win",
+    100,
+    7
+   ],
+   [
+    "block"
+   ]
+  ],
+  "upOf": "bakazu",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "ryougaeP": {
+  "n": "両替＋",
+  "k": "sm",
+  "lab": [
+   "レア",
+   "理術"
+  ],
+  "co": 0,
+  "pw": [],
+  "ops": [
+   [
+    "xchg"
+   ],
+   [
+    "blkPw",
+    65
+   ]
+  ],
+  "upOf": "ryougae",
+  "noRew": 1,
+  "cat": "アビリティ",
+  "cc": "cAbi"
+ },
+ "zenhouP": {
+  "n": "全放出＋",
+  "k": "sm",
+  "lab": [
+   "コモン",
+   "理術"
+  ],
+  "co": 0,
+  "t": "a",
+  "pw": [
+   0
+  ],
+  "req": "riAny",
+  "ops": [
+   [
+    "pwBy",
+    "ri",
+    0,
+    250
+   ],
+   [
+    "riPay"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ],
+  "upOf": "zenhou",
+  "noRew": 1,
+  "cat": "オフェンス",
+  "cc": "cOff"
+ },
+ "kankiP": {
+  "n": "換気＋",
+  "k": "df",
+  "lab": [
+   "コモン",
+   "瘴気"
+  ],
+  "co": 1,
+  "pw": [],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "shoVent",
+    4
+   ]
+  ],
+  "upOf": "kanki",
+  "noRew": 1,
+  "cat": "ディフェンス",
+  "cc": "cDef"
+ },
+ "kichomenP": {
+  "n": "几帳面＋",
+  "k": "sm",
+  "lab": [
+   "コモン"
+  ],
+  "co": 2,
+  "pas": 1,
+  "pw": [],
+  "en": [
+   "vanish"
+  ],
+  "ops": [
+   [
+    "pass",
+    "kichomen",
+    155
+   ]
+  ],
+  "upOf": "kichomen",
   "noRew": 1,
   "cat": "パッシブスキル",
   "cc": "cPas"

@@ -1,12 +1,12 @@
 /* 自動対戦の頭: 1手先を全部試して、いちばん良い手を選ぶ。window.AI に入れる */
 (()=>{const OFF=Object.keys(FX.sc).find(k=>!FX.sc[k]);FX.speed=OFF;render=()=>{};   // 画面は描かない(速くするため)
-let TG0=null,PASV0={matsudai:28,tenshu:40,mizubori:35,heitai:35,tebyoushi:35,hobukuro:6,kinshi:14,shikke:35,gomiya:20,tairyo:40,haba:25,tsuki:22,chain:30,strings:25,polish:35,devil:30,outr:25,eternal:20,nikka:32,nori:26,oyahole:24,erutorio:28,jime:34,okimi:16,shimi:28,moya:24,mawari:34};
+let TG0=null,PASV0={matsudai:28,tenshu:40,mizubori:35,heitai:35,tebyoushi:35,hobukuro:6,kinshi:14,shikke:35,gomiya:20,tairyo:40,haba:25,tsuki:22,chain:30,strings:25,polish:35,devil:30,outr:25,eternal:20,nikka:32,nori:26,oyahole:24,erutorio:28,jime:34,okimi:16,shimi:28,moya:24,mawari:34,tana:14,chiritsumo:14,juuyaku:24,shinki:22,katami:18,kichomen:34};
 const AK=o=>typeof askOf=='function'?askOf(o):ASK[o];   // キャラ番号のアクティブスキル(前の版は番号で直接引く)
 window.tpEnemy=async()=>TG0&&!TG0.dead&&alive().includes(TG0)?TG0:alive().slice().sort((a,b)=>a.hp-b.hp)[0];
 window.tpCard=async(m,a,c)=>a.length?0:null;window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=>'x';window.tpMulti=async(m,a,n)=>Array.from({length:Math.min(n,a.length)},(_,i)=>i);
 const cln=o=>structuredClone(o);
 /* 状態をまるごと写す(敵の部下などの参照もそのまま保たれる) */
-const save=()=>({s:cln({P,G:{...G,q:[]},Z,C:CRS&&{coin:CRS.coin,nrc:CRS.nrc,plays:CRS.plays,kl:CRS.kl,hp:CRS.hp},R:RUN}),r:RNG.s,u:UID});
+const save=()=>({s:cln({P,G:{...G,q:[]},Z,C:CRS&&{coin:CRS.coin,nrc:CRS.nrc,plays:CRS.plays,kl:CRS.kl,hp:CRS.hp,mh:CRS.mh,wn:CRS.wn},R:RUN}),r:RNG.s,u:UID});
 const load=k=>{const s=cln(k.s);P=s.P;G=s.G;Z=s.Z;if(CRS)Object.assign(CRS,s.C);RUN=s.R;RNG.s=k.r;UID=k.u};
 const avgAtk=e=>{const a=(e.members||[e]).reduce((t,m)=>{const L=(m.acts||[]).filter(x=>x.ops&&x.ops.length);if(!L.length)return t;return t+L.reduce((u,x)=>u+x.ops.reduce((w,q)=>w+(q[0]=='hit'&&q[1]=='パーティ'&&(q[3]!=null||x.pw)?(()=>{try{return eDmg(m,q,x)*(typeof q[2]=='number'?q[2]:1)}catch(e){return 0}})():0),0),0)/L.length},0);return a};
 /* 本体(index3)に無い部品は、0 を返す代わりを置く。バフが合計で重なる版(LVCAP がある)は、残り6ターンぶんの合計(上限つき)で評価する */
@@ -27,10 +27,10 @@ const EV=()=>{if(P.hp<=0)return -1e6;const es=foes(),inc=eTotal(),bar=P.bl+pbSum
  if(G.cut)s+=Math.min(2,Z.lane.filter(l=>l[0]&&!l[0].allE&&cost('take',l[0])>=1&&val(l[0].co)>1).length)*G.cut*3;   // 大盤振る舞い: この後に使えるコスト2以上のカードの分
  s+=riF();s+=(P.st.disc||0)*4.5+G.en*3.2;return s};
 const doAct=async a=>{TG0=a.t==null?null:G.es.find(e=>e.uid==a.t);G.msg='';if(a.k=='t')await take(a.i,'u');else if(a.k=='p')await useAsk(a.i);TG0=null};
-const cand=()=>{const L=[],al=alive();const RN=typeof rchN=='undefined'?1:rchN();Z.lane.forEach((l,li)=>{for(let r=0;r<RN;r++){const c=l[r],i=li+r*10;if(!c||sealed(li)||!canUse(c)||typeof dryN!='undefined'&&dryN(c))continue;const co=cost('take',c);if(c.allE?G.en<1:G.en<co)continue;const tg=(c.ops||[]).some(q=>q[0]=='tgt'||q[0]=='playOff'||q[0]=='playRow1')&&al.length>1;(tg?al:[null]).forEach(e=>L.push({k:'t',i,t:e&&e.uid,id:c.id}))}});
+const cand=()=>{const L=[],al=alive();const RN=typeof rchN=='undefined'?1:rchN();Z.lane.forEach((l,li)=>{for(let r=0;r<l.length;r++){const c=l[r],i=li+r*10;if(!c||r>=(typeof rchOf=='function'?rchOf(c):RN)||sealed(li)||!canUse(c)||typeof dryN!='undefined'&&dryN(c))continue;const co=cost('take',c);if(c.allE?G.en<1:G.en<co)continue;const tg=(c.ops||[]).some(q=>q[0]=='tgt'||q[0]=='playOff'||q[0]=='playRow1')&&al.length>1;(tg?al:[null]).forEach(e=>L.push({k:'t',i,t:e&&e.uid,id:c.id}))}});
  PARTY.forEach(o=>{const a=AK(o);if(a&&(RUN.ask[o]||0)>=val(a.need)){const tg=al.length>1&&(T[a.card].ops||[]).some(q=>q[0]=='tgt');(tg?al:[null]).forEach(e=>L.push({k:'p',i:o,t:e&&e.uid,id:a.card}))}});return L};
 let SW=0;
-const step=async()=>{const s0=save(),v0=EV();let best=null,bv=.4;const seen=new Set();for(const a of cand()){const k=a.id+':'+a.t+':'+(['hasami','mannaka','sumikko','seiretsu','yokoichi','gomoku'].includes(a.id)?a.i:'');if(seen.has(k))continue;seen.add(k);await doAct(a);SW++;const v=EV()-v0;load(s0);{const q=VAL[a.id]=VAL[a.id]||{n:0,s:0,m:-99};q.n++;q.s+=v;q.m=Math.max(q.m,v)}if(v>bv){bv=v;best=a}}
+const step=async()=>{const s0=save(),v0=EV();let best=null,bv=.4;const seen=new Set();for(const a of cand()){const k=a.id+':'+a.t+':'+(['hasami','mannaka','sumikko','seiretsu','yokoichi','gomoku','okunote','okunoteP','tateyomi','tateyomiP'].includes(a.id)?a.i:'');if(seen.has(k))continue;seen.add(k);await doAct(a);SW++;const v=EV()-v0;load(s0);{const q=VAL[a.id]=VAL[a.id]||{n:0,s:0,m:-99};q.n++;q.s+=v;q.m=Math.max(q.m,v)}if(v>bv){bv=v;best=a}}
  if(!best)return false;await doAct(best);STAT[best.id]=(STAT[best.id]||0)+1;return true};
 window.STAT={};window.VAL={};
 /* 1戦: 勝てば true。maxT ターンで打ち切り */

@@ -843,6 +843,505 @@
    ]
   ]
  },
+ "sakite": {
+  "pw": [
+   285
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "first",
+    285,
+    240
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "shime": {
+  "pw": [
+   300
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "en0",
+    300,
+    180
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "debana": {
+  "pw": [
+   300
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "full",
+    300,
+    260
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "teoi": {
+  "pw": [
+   140
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "half",
+    140,
+    120
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "yamawake": {
+  "pw": [
+   480
+  ],
+  "ops": [
+   [
+    "split",
+    480
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ]
+ },
+ "okaeshi": {
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "atkd",
+    0,
+    95
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "usukawa": {
+  "pw": [
+   75
+  ]
+ },
+ "nebari": {
+  "pw": [
+   215
+  ]
+ },
+ "migawari": {
+  "pw": [
+   320
+  ],
+  "ops": [
+   [
+    "goneTop",
+    "sel",
+    1
+   ],
+   [
+    "block"
+   ]
+  ]
+ },
+ "soude": {
+  "pw": [
+   135
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "rowDef",
+    135,
+    135
+   ],
+   [
+    "block"
+   ]
+  ]
+ },
+ "tatenaoshi": {
+  "pw": [
+   280
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "low",
+    280,
+    170
+   ],
+   [
+    "block"
+   ]
+  ]
+ },
+ "yousumi": {
+  "pw": [
+   120
+  ]
+ },
+ "sekigae": {
+  "ops": [
+   [
+    "swap",
+    2
+   ]
+  ]
+ },
+ "narabe": {
+  "ops": [
+   [
+    "sortL",
+    2
+   ]
+  ]
+ },
+ "okunote": {
+  "pw": [
+   280
+  ],
+  "ops": [
+   [
+    "anyRow"
+   ],
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "row3",
+    280,
+    140
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "tateyomi": {
+  "pw": [
+   100
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "col",
+    100,
+    80
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "sokozarai": {
+  "ops": [
+   [
+    "disc3",
+    "選"
+   ]
+  ]
+ },
+ "tebura": {
+  "pw": [
+   140
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "hand0",
+    140,
+    100
+   ],
+   [
+    "block"
+   ]
+  ]
+ },
+ "tana": {
+  "ops": [
+   [
+    "pass",
+    "tana",
+    2
+   ]
+  ]
+ },
+ "maegari": {
+  "en": []
+ },
+ "shitago": {
+  "ops": [
+   [
+    "nextCut",
+    3
+   ]
+  ]
+ },
+ "chiritsumo": {
+  "ops": [
+   [
+    "pass",
+    "chiritsumo",
+    8
+   ]
+  ]
+ },
+ "juuyaku": {
+  "co": 2
+ },
+ "souzarai": {
+  "ops": [
+   [
+    "sweep",
+    75
+   ]
+  ]
+ },
+ "dosakusa": {
+  "pw": [
+   90
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "dn",
+    90,
+    25
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "shinki": {
+  "ops": [
+   [
+    "pass",
+    "shinki",
+    200
+   ]
+  ]
+ },
+ "shinpen": {
+  "ops": [
+   [
+    "goneTop",
+    "sel",
+    2
+   ]
+  ]
+ },
+ "katami": {
+  "ops": [
+   [
+    "pass",
+    "katami",
+    100
+   ]
+  ]
+ },
+ "saigo": {
+  "pw": [
+   300
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "deck3",
+    300,
+    600
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "hiki": {
+  "pw": [
+   540
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "bad1",
+    540,
+    540
+   ],
+   [
+    "strip"
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "garakuta": {
+  "pw": [
+   100
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "jam",
+    100,
+    55
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "oukyu": {
+  "hl": 5
+ },
+ "gake": {
+  "pw": [
+   260
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "pwBy",
+    "miss",
+    260,
+    40
+   ],
+   [
+    "hit"
+   ]
+  ]
+ },
+ "kozukai": {
+  "pw": [
+   140
+  ],
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "hit"
+   ],
+   [
+    "killCoin",
+    3
+   ]
+  ]
+ },
+ "bakazu": {
+  "pw": [
+   100
+  ],
+  "ops": [
+   [
+    "pwBy",
+    "win",
+    100,
+    7
+   ],
+   [
+    "block"
+   ]
+  ]
+ },
+ "ryougae": {
+  "ops": [
+   [
+    "xchg"
+   ],
+   [
+    "blkPw",
+    65
+   ]
+  ]
+ },
+ "zenhou": {
+  "ops": [
+   [
+    "pwBy",
+    "ri",
+    0,
+    250
+   ],
+   [
+    "riPay"
+   ],
+   [
+    "hit",
+    "敵全体"
+   ]
+  ]
+ },
+ "kanki": {
+  "ops": [
+   [
+    "tgt"
+   ],
+   [
+    "shoVent",
+    4
+   ]
+  ]
+ },
+ "kichomen": {
+  "ops": [
+   [
+    "pass",
+    "kichomen",
+    155
+   ]
+  ]
+ },
  "inspire": {
   "ops": [
    [
