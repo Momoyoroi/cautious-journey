@@ -10,11 +10,11 @@ const KIND={s:'画面',m:'移動',f:'演出',e:'音',l:'見た目'};
 const DB0={s:SCREENS.map(x=>({n:x[0],t:x[1],v:x[2].map(v=>({k:v[0],nm:v[1],ds:v[2],mk:v[3]}))})),m:MOVES.map(x=>({n:x[0],t:x[1],x,v:x[4].map(v=>({nm:v[1],ds:v[2]}))})),f:FXS.map(x=>({n:x[0],t:x[1],x,v:x[3].map(v=>({nm:v[0],ds:v[1]}))})),e:SES.flatMap(g=>g[1].map(s=>({n:s[0],t:s[1],k:s[2],g:g[0],v:SEN.map(q=>({nm:q.slice(2),ds:''}))}))),l:LOOKS.map((q,i)=>({n:i+1,t:q[0],v:[{nm:q[0],ds:q[1]}]}))};
 const IT=(t,n)=>DB0[t].find(x=>x.n==n);
 /* 選んだもの。 pick['m6']=1(=B)、pick.l=2(見た目2)、pick.e='A'(音の全体) */
-let S={pick:{},memo:{},all:''},cur={t:'s',n:1,i:1},tab='s',look=1,DBC=null,busy=0;
+let S={pick:{},memo:{},all:'',wait:{}},cur={t:'s',n:1,i:1},tab='s',look=1,DBC=null,busy=0;
 const KEY='exdustry-mihon-1';
-try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.pick)S={pick:j.pick,memo:j.memo||{},all:j.all||''}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.pick)S={pick:j.pick,memo:j.memo||{},all:j.all||'',wait:j.wait||{}}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const send=k=>{keep();if(!DBC)return;const id=k||'all';const v=k=='all'?null:S.pick[k];const o={v:v==null?'':String(v),memo:(k=='all'?S.all:S.memo[k])||'',at:Date.now()};DBC.doc('picks/'+id).set(o).catch(()=>{})};
+const send=k=>{S.wait[k]=(S.wait[k]||0)+1;keep();if(!DBC)return;const n=S.wait[k],v=k=='all'?null:S.pick[k];DBC.doc('picks/'+k).set({v:v==null?'':String(v),memo:(k=='all'?S.all:S.memo[k])||'',at:Date.now()}).then(()=>{if(S.wait[k]==n){delete S.wait[k];keep()}},()=>{})};
 const sync=()=>{for(const x of DB0.s){const i=S.pick['s'+x.n];if(i==null)delete PICKS[x.n];else PICKS[x.n]=x.v[i].k}for(const x of DB0.e){const i=S.pick['e'+x.n];if(i==null)delete SEPK[x.k];else SEPK[x.k]=ABC[i]}if(S.pick.e)SEF=S.pick.e};
 let tt=0;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1900)};
 /* 音は、押した時に始める */
@@ -60,7 +60,7 @@ $('#list').onclick=e=>{const v=e.target.closest('button');if(!v)return;
  if(v.classList.contains('v'))return go(v.dataset.t,+v.dataset.n,+v.dataset.i);
  if(v.id=='tour')return tour();
  if(v.id=='copy'){const t=text(),o=$('#out');const ng=()=>{o.focus();o.select();toast('文を選びました。長押しでコピーしてください')};try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました。Claudeに貼り付けてください'),ng)}catch(x){ng()}return}
- if(v.id=='clr'){if(v.dataset.ok){const L=Object.keys(S.pick);S.pick={};SEF='A';sync();L.forEach(send);open('p');count();cap()}else{v.dataset.ok=1;v.textContent='もう一度押すと、全部外します'}return}
+ if(v.id=='clr'){if(v.dataset.ok){const L=Object.keys(S.pick);S.pick={};SEF='A';sync();L.forEach(k=>send(k));open('p');count();cap()}else{v.dataset.ok=1;v.textContent='もう一度押すと、全部外します'}return}
  if(v.dataset.del){delete S.pick[v.dataset.del];sync();send(v.dataset.del);open('p');count();cap();return}
  if(v.parentNode.classList.contains('mm')){const k=v.parentNode.dataset.k;v.outerHTML='<textarea aria-label="メモ" placeholder="ここをこうしたい、など"></textarea>';$(`.mm[data-k="${k}"] textarea`).focus()}};
 let wt={};$('#list').oninput=e=>{const m=e.target.closest('.mm'),k=m?m.dataset.k:e.target.id=='all'?'all':'';if(!k)return;if(k=='all')S.all=e.target.value;else if(e.target.value)S.memo[k]=e.target.value;else delete S.memo[k];keep();clearTimeout(wt[k]);wt[k]=setTimeout(()=>send(k),700);const o=$('#out');if(o)o.value=text()};
@@ -74,5 +74,5 @@ $('#fprev').onclick=()=>NEXTL(-1);$('#fnext').onclick=()=>NEXTL(1);
 addEventListener('keydown',e=>{if(e.target.tagName=='TEXTAREA')return;if(e.key=='Escape'&&!$('#full').hidden)$('#fx').click();if(e.key=='ArrowRight')NEXTL(1);if(e.key=='ArrowLeft')NEXTL(-1)});
 addEventListener('resize',fit);
 sync();stage($('#stage'),S.pick.l||1);setLook(S.pick.l||1);if(S.pick.e)SEF=S.pick.e;open('s');count();cap();mark();fit();play();setTimeout(fit,300);
-/* 選んだものを、Claudeも読める所に置く(使えない時は、この端末だけ) */
-(async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db');if(!db)return;DBC=db;const L=await db.collection('picks').get();let ch=0;(L.docs||[]).forEach(d=>{const x=d.data()||{},k=d.id;if(k=='all'){if(x.memo&&!S.all){S.all=x.memo;ch=1}return}if(x.memo&&!S.memo[k]){S.memo[k]=x.memo;ch=1}if(x.v!==''&&x.v!=null&&S.pick[k]==null){S.pick[k]=k=='e'?x.v:+x.v;ch=1}});if(ch){keep();sync();if(S.pick.l)setLook(S.pick.l);count();cap();mark();if(tab=='p')open('p')}for(const k of Object.keys(S.pick))if(!(L.docs||[]).some(d=>d.id==k&&String((d.data()||{}).v)==String(S.pick[k])))send(k)}catch(e){DBC=null}})();
+/* 選んだものを、Claudeも読める所に置く(使えない時は、この端末だけ)。先に置いてある物を読み、この端末でまだ送っていない分(S.wait)だけを送る */
+(async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db');if(!db)return;const L=await db.collection('picks').get();let ch=0;(L.docs||[]).forEach(d=>{const x=d.data()||{},k=d.id;if(S.wait[k])return;const m=String(x.memo||'');if(k=='all'){if(m!=S.all){S.all=m;ch=1}return}if(m!=(S.memo[k]||'')){if(m)S.memo[k]=m;else delete S.memo[k];ch=1}const v=x.v===''||x.v==null?null:k=='e'?String(x.v):+x.v;if(v!=(S.pick[k]==null?null:S.pick[k])){if(v==null)delete S.pick[k];else S.pick[k]=v;ch=1}});DBC=db;Object.keys(S.wait).forEach(k=>send(k));if(ch){keep();sync();if(S.pick.l)setLook(S.pick.l);count();cap();mark();if(!(document.activeElement&&document.activeElement.tagName=='TEXTAREA')&&(tab=='p'||tab=='e'))open(tab)}}catch(e){DBC=null}})();

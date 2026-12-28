@@ -8,6 +8,7 @@
 - **おまかせ版は `index4.html`**（本体の写しに、Claudeの案の味方・敵・カードを足した別の版）。中身は [`OMAKASE.md`](OMAKASE.md)、公開ページは https://claude.ai/artifact/5J7CsSot2CdCviUZBAAvSp （slug `22c805c1-5e32-47b2-845a-a57991af4205`）。気に入った物だけを、頼まれた時に本体へ移す（手順は OMAKASE の9章）。
 - 前の版と試作は `old/`（更新しない。公開ページも変えない）。
 - 絵・BGM・SE は、本体には無い。絵は枠だけ（表 `ART` に1行足すと出る）。
+- **見本帳**（画面・画面移動・小演出・音・見た目の案。本体には入っていない）は `design/ui_mock/`、公開ページは https://claude.ai/artifact/NyVzDgczPnywT7BwKcGCPx （slug `b1f36d33-39a0-4b55-94f5-72eff2873907`）。ユーザーが選んだ物は `db_list`（collection `picks`）で読める（読み方は `design/ui_mock/README.md`）。
 
 ## 2. 作業のしかた
 1. 読む：`RULES.md` → この資料 → 直す所の `ARCHITECTURE.md`・`PITFALLS.md`。場所は `node tools/toc.js 名前` で探す。
