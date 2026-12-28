@@ -127,5 +127,6 @@ async function touch(b,w,h){const out=[],c=await open(b,w,h),p=await c.newPage()
  await tap('.dvX');ok('カード一覧: 「全部外す」で全部に戻る',await E('document.querySelectorAll(".dvL>.c").length')==N&&await E('dvq.value==""'));
  }catch(e){out.push('NG  指の操作('+w+'x'+h+') '+e.message.split('\n')[0])}
  await c.close();return [out,'指の操作 51件('+w+'x'+h+')']}
-(async()=>{const a=ARG.filter(x=>x!=FILE);if(a[0]=='shots'){await shots(a[1]||'shots',/^\d+x\d+$/.test(a[2]||'')?a[2]:undefined,a.slice(2).find(x=>!/^\d+x\d+$/.test(x)));return}
+module.exports={L,open,run,FILE};   // 画面の一覧は tools/shot.js も使う
+if(require.main===module)(async()=>{const a=ARG.filter(x=>x!=FILE);if(a[0]=='shots'){await shots(a[1]||'shots',/^\d+x\d+$/.test(a[2]||'')?a[2]:undefined,a.slice(2).find(x=>!/^\d+x\d+$/.test(x)));return}
  const b=await chromium.launch(),t0=Date.now(),R=(await Promise.all([touch(b,844,390),touch(b,390,844)])).concat(await Promise.all([screens(b),maps(b)]));await b.close();const o=R.flatMap(r=>r[0]);console.log(o.concat(o.length?'NG '+o.length+'件':'全部OK').join('\n')+'  '+R.map(r=>r[1]).join('・')+' '+Math.round((Date.now()-t0)/1000)+'秒');process.exitCode=o.length?1:0})();

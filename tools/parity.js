@@ -11,9 +11,9 @@ const play=async([s0,N])=>{FX.speed='off';document.body.style.display='none';con
  const rest=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});
  let se=0;const ui=f=>{try{f()}catch(e){se++}};   // 店の描き直しの失敗を数える(元の版には、1枚だけのカードの強化を買うと描き直せない不具合がある)
  for(let s=s0;s<s0+N;s++){const R=mkR(s*7919),pk=n=>Math.floor(R()*n),log=[],txt=[];RNG.seed(s);runEnd();const seen={};let n=0,why='上限まで',fights=0;
-  window.tpCard=async(m,a)=>a.length?0:null;window.tpMulti=async(m,a,n)=>a.slice(0,n).map((_,i)=>i);window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=>'x';   // 途中の選択は決まった答えにする(選ぶ画面の作りが版で違うため)
-  expStart();
-  const win=()=>{for(const id of ['ovUp','ovRm','ovEnd','ovGot','ovQuit']){const o=document.getElementById(id);if(o&&getComputedStyle(o).display!='none'){const b=[...o.querySelectorAll('button')];if(b.length){(b[1]||b[0]).click();return id}}}return ''};
+  window.tpCard=async(m,a)=>a.length?0:null;window.tpMulti=async(m,a,n)=>a.slice(0,n).map((_,i)=>i);window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=>'x';window.upCf=async()=>1;   // 途中の選択は決まった答えにする(選ぶ画面の作りが版で違うため)
+  expStart(1);
+  const win=()=>{for(const id of ['ovUp','ovUnK','ovUn','ovRm','ovEnd','ovGot','ovQuit']){const o=document.getElementById(id);if(o&&getComputedStyle(o).display!='none'){const b=[...o.querySelectorAll('button')];if(b.length){(b[1]||b[0]).click();return id}}}return ''};
   const step=async()=>{const w=win();if(w)return w;if(!CRS)return null;const x=CRS.ex;
    if(G&&!G.over&&x.scr!='map'&&(x.t=='b'||x.t=='sw'||x.t=='boss')){let a;P.hp=Math.max(P.hp,Math.round(maxHp()*.6));   // 途中で負けると先を比べられないので、HPは6割より減らさない
     if(G.turn>4)G.es.forEach(e=>{if(!e.dead&&e.hp>40)e.hp=Math.max(40,Math.round(e.hp*.7))});   // 長引く戦闘は早める(両方の版で同じ)
@@ -23,7 +23,7 @@ const play=async([s0,N])=>{FX.speed='off';document.body.style.display='none';con
    if(G&&G.over){if(G.rew){pickRew(pk(G.rew.length+1)-1);return '報'}if(G.rew2){pickRew2(pk(G.rew2.length+1)-1);return '追'}
     if(G.scv){if(G.scv.t=='go'){if(R()<.85)exNext();else courseFin();return '層'}const b=(CRS.box||[]).length;if(G.sct&&G.sct.length&&b<val(SCOUT.box)&&R()<.4){scAdd(pk(G.sct.length));scDone();return '仲'}scDone();return '仲0'}
     return null}
-   if(x.scr=='map'){fights++;const o=x.f<0?x.M[0].map((_,i)=>i):x.M[x.f][x.i].nx;exGo(o[pk(o.length)]);return '図'}
+   if(x.scr=='map'){fights++;if(x.gate){exGate();const n=CRS.ev.gt.map((k,i)=>i).filter(i=>{const o=GATE.op[CRS.ev.gt[i]],f=EVFX[o.fx];return !f||!f.can||f.can(CRS.ev,o)});evGo(n[pk(n.length)]);return '始'}const o=x.f<0?x.M[0].map((_,i)=>i):x.M[x.f][x.i].nx;exGo(o[pk(o.length)]);return '図'}
    if(x.t=='shop'){for(let i=0;i<3;i++)ui(()=>buyShop(pk(CRS.shop.length)));if(CRS.coin>=rmCost()&&R()<.5){CRS.shop.rmv=1;ui(shopUI);rmPick(pk(dkKinds().length));ui(win);CRS.shop.rmv=0;ui(shopUI)}log.push(hs(st()));CRS.shop=null;CRS.freeRm=0;adv();return '店'}
    if(x.t=='rest'){if(R()<.5||!upCards().length)doRest();else{restUI(1);restPick(pk(upCards().length));win()}return '休'}
    if(x.t=='ev'){const e=CRS.ev;if(!e||e.done){evOut();return '出'}if(e.pick){if(e.pick.list.length)e.pick.on(pk(e.pick.list.length));else evOut();return '選'}evGo(pk(EVT[e.id].op.length));return '件'}
