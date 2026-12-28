@@ -45,7 +45,9 @@
   "EQUIP",
   "TUTD",
   "TIMING",
-  "CAT_CC"
+  "CAT_CC",
+  "OPX",
+  "PASV"
  ],
  "missing": []
 }
