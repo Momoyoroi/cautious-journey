@@ -395,6 +395,7 @@ body{--ar0:max(6px,calc(var(--sar)*.7));--aw:min(126px,calc(var(--W) - var(--fl)
 .dvG{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.dvC{min-height:62px;display:grid;align-content:center;gap:3px;padding:5px 5px 8px;border:3px solid var(--ink);border-radius:13px;background:linear-gradient(#fff3,#fff0 50%),color-mix(in srgb,var(--c) 78%,#16333f);color:#fff;text-align:center;line-height:1.2}.dvC b{font-weight:800;font-size:12px;overflow-wrap:anywhere}.dvC small{font-weight:700;font-size:11.5px;opacity:.85}.dvC[data-on]{box-shadow:0 0 0 2.5px var(--mn)}.dvC input{min-height:34px!important;text-align:center}.dvC:active{transform:translateY(2px)}
 .dvB{margin:22px auto 0}
 
+#plMsg{margin:8px 2px 0;color:var(--mn)}#plMsg:empty{display:none}.plB{gap:6px}.plB .pn{padding:7px 11px 8px;border-width:2px;border-radius:12px}.plB b{font-weight:800;font-size:14px}.plT{width:100%;height:150px;font:12px/1.4 monospace;border-radius:10px;padding:8px;user-select:text;-webkit-user-select:text}
 /* カード一覧(開発者モード): 左=絞り込み 右=カードの面 */
 .dvW{--cl:172px minmax(0,1fr)}#dvq{width:min(230px,calc(var(--W)*.3));min-height:36px;padding:3px 11px;font-size:16px}.dvX{min-height:36px;font-size:13px}.dvH{margin:11px 0 5px;font-weight:800;font-size:12px;color:var(--mn)}
 .zkP{display:flex;flex-direction:column;height:calc(var(--H) - 59px - var(--sat));margin-top:-4px}.zkP>.seg{flex:none;margin:0}.zkP>.seg button{min-height:36px;padding-top:4px;padding-bottom:4px}.zkP>.tw{flex:1;min-height:0;height:auto;margin-top:7px}.zkP .sc{padding-top:4px}
@@ -1794,7 +1795,7 @@ const A=(t,i,m,back)=>{if(busy||G.over)return;busy=true;PKN={};(async()=>{try{G.
  t=='t'?await take(i,m):t=='h'?await useHand(i):t=='p'?await useAsk(i):t=='x'?await shufBtn():t=='r'?redraw():t=='z'?0:await endTurn();
   if(G.conv&&P.hp>0){await beat('conv',null,tf(UTX.転換.倒れた,{敵:G.conv.n}));await endTurn()}}   // z=何もしない(勝敗の判定だけ)。転換方式のボスが倒れたら、自分のターンは自動で終わる
  finally{PRE=null;if(TCX&&back)SEL2=back;TCX=0;qRun();if(P.hp<=0)G.over='敗北…';else if(!foes().length)G.over='勝利!';
-  if(G.over&&!G.endShown){G.endShown=1;G.hold=1;await beat('end',null,G.over)}   // 戦闘終了の演出: この間は報酬画面を出さず、操作もできない
+  if(G.over&&!G.endShown){G.endShown=1;emit('fightEnd');G.hold=1;await beat('end',null,G.over)}   // 戦闘終了の演出: この間は報酬画面を出さず、操作もできない
   G.hold=0;busy=false;if(CRS)courseEnd();else if(G.over)runEnd();render()}})()};
 /* ===== 【ルール 15】カードの文・味方と敵の一覧の部品(画面とルールの両方が使う) ===== */
 /* カードの効果表記(戦闘・報酬・パネルなど共通): 今の実数で「ダメージ・バリア・回復・状態異常」の順に並べ、最後に追加効果の文(ef)を付ける */
@@ -2077,7 +2078,7 @@ const exSel=(f,i)=>{const e=CRS.ex;e.sel=mpSp(e,f,i)&&i>=0?[f,i]:null;mapUI()}; 
 let MAPAT=null;   // 最後に開いたマップの位置(層:段)
 const exGo=i=>{exEnter(i);nextStage()},exGate=()=>{CRS.ex.sel=null;gateUI()};
 const exNext=()=>{G.scv=null;const e=CRS.ex;e.L++;e.sel=null;e.M=genMapEs(e.L);e.f=-1;e.i=-1;e.t=null;e.path=[];e.seen=null;delete e.g0;delete e.goal;delete e.eHp;gateNew(e);mapUI()};   // 進む: HP・養貨・山札・ボックスはそのまま次の層へ
-const courseFin=()=>{if(TUTP&&!(CRS&&CRS.ex))TUTP=null;G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;const X=UTX.遠征;G.over=(x?(x.L<EXP.layers?X.帰還:X.クリア)+'<div class="lg">'+tf(X.養貨,{数:CRS.coin})+'</div>':X.コースクリア)+'<div class="lg">'+tf(X.XP,{数:xg,所持:GR.xp})+'</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};
+const courseFin=()=>{emit('courseFin');if(TUTP&&!(CRS&&CRS.ex))TUTP=null;G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;const X=UTX.遠征;G.over=(x?(x.L<EXP.layers?X.帰還:X.クリア)+'<div class="lg">'+tf(X.養貨,{数:CRS.coin})+'</div>':X.コースクリア)+'<div class="lg">'+tf(X.XP,{数:xg,所持:GR.xp})+'</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};
 const shopPrice=b=>Math.max(1,Math.round(val(b)*(1+(rand()*2-1)*val(SHOP.spread))));
 const mkShop=()=>{const out=[],used=new Set(),pools={common:()=>rewSets(false),uncommon:()=>rewSets(false).filter(s=>!rsetN(s.id)).map(s=>({id:s.id,n:V(val(SHOP.uncN))})),rare:()=>rewSets(true)};   // アンコモン=コモンカードの枚数多めのセット(仮)
  for(let i=0;i<val(SHOP.slots.card);i++){const r=rand(),pr=val(SHOP.rareP),order=r<pr?['rare','uncommon','common']:r<pr+val(SHOP.uncP)?['uncommon','common','rare']:['common','uncommon','rare'];
@@ -2228,7 +2229,7 @@ function courseEnd(){if(TUT&&CRS.tut!=null){tutEnd();return}   // チュート�
  CRS.hp=Math.min(maxHp(),P.hp);nrFire('battleWon');const rt=rwRate(),n=rwTwo(rt)?val(RW.nLow):val(RW.n),cn=rd(G.pts*val(RW.coef)*rt)+nrAdd('coinAdd');CRS.coin=(CRS.coin||0)+cn;G.rt=rt;G.cn=cn;G.xg=xpGain(G.pts*val(FR.coef[xpL()]));
  if(G.kind=='normal'&&stT()=='b'&&goalHit('b'))(G.xrew=G.xrew||[]).push({t:'nrRand'});
  if(G.kind=='elite'&&goalHit('sw')){G.rew=mkBossRew(n);G.rp=1;CRS.miss=0}else G.rew=mkRew(n,rt);G.sct=scCand()}   // 報酬率で、養貨・レアの出やすさ・2択が変わる   // 報酬: 編成のカードからランダム3択
-const pickRew=i=>{if(i>=0){const r=G.rew[i];for(let j=0;j<r.n;j++)deckAdd(r.id,r.o,'報酬')}if(G.bq){G.bq=0;G.rew=mkBossRew(val(RW.bossN));render();return}if(G.boss){const a=sh(nrPool()).slice(0,val(RW.bossN)).map(r=>({t:'nr',id:r.id}));if(a.length){G.rew=null;G.rew2=a;render();return}nxRew();return}if(rand()<val(G.kind=='elite'?R2.pElite:R2.p)){const o=mkRew2();if(o.length){G.rew=null;G.rew2=o;render();return}}nxRew()};
+const pickRew=i=>{emit('picked',i);if(i>=0){const r=G.rew[i];for(let j=0;j<r.n;j++)deckAdd(r.id,r.o,'報酬')}if(G.bq){G.bq=0;G.rew=mkBossRew(val(RW.bossN));render();return}if(G.boss){const a=sh(nrPool()).slice(0,val(RW.bossN)).map(r=>({t:'nr',id:r.id}));if(a.length){G.rew=null;G.rew2=a;render();return}nxRew();return}if(rand()<val(G.kind=='elite'?R2.pElite:R2.p)){const o=mkRew2();if(o.length){G.rew=null;G.rew2=o;render();return}}nxRew()};
 /* ===== 【ルール 25】ヘッドハント: 倒した敵が個体値つきで報酬画面に並び、ボックス(CRS.box)に入れる。コースクリアで全員入手(仮の確定成功。ガチャは次の段階)。持ち味は枠だけ(tr=[])。新しい種類は持ちカード・アクティブスキルなし、ステータスは SCSP(無ければ SPECIES_DEF) ===== */
 const scCand=()=>{const seen=new Set();return G.es.flatMap(e=>e.members?e.members.filter(m=>!ENEMY[m.id].noScout).map(m=>rollInd(m.id,EPT.strong)):ENEMY[e.id].noScout?[]:[rollInd(e.id)]).filter(d=>seen.has(d.id)?false:(seen.add(d.id),true))};   // 同じ種類の敵は、何体倒しても候補は1体(ボルタ3体など)。   // 敵パーティは4体それぞれがヘッドハント候補(星が出やすい)   // ヘッドハント対象=倒した敵。敵表で noScout:1 の敵は除く
 const rollInd=(id,bo=1)=>{const S=SCOUT.star,W=S.map((x,k)=>val(x.w)*(k?bo:1)),tot=W.reduce((a,x)=>a+x,0),up={},st={};   // HP・攻撃力・防御力それぞれで星(0〜3)を抽選し、その星の上振れを振る
@@ -2506,6 +2507,26 @@ const dexNrIds=()=>NR.filter(r=>!r.tut).map(r=>r.id);
 const dexCardIds=()=>Object.keys(T).filter(id=>!T[id].upOf).flatMap(id=>T[id].up?[id,T[id].up]:[id]).filter(id=>T[id].ops&&!T[id].ask&&(!T[id].tut||SPECIES.some(s=>s.cards.some(([c])=>c==id)))&&id!='momo');   // アクティブスキルの技・チュートリアル専用・開発専用は除く(初期カードになっているものは載せる)
 const dexAllyHas=i=>UNITS.some(u=>u.sp==i);
 const DX=()=>UTX.図鑑,dexNm=(n,nm)=>tf(DX().名前,{番号:n,名前:nm});
+/* ===== 【ルール 33】遊んだ記録: 本人が遊んだ遠征を、1戦ごとに書きとめる(この端末だけ。新しい PLG.max 回) =====
+   見る・コピーする画面は 開発者モード → 遊んだ記録。送ってもらった文は tools/playlog.js で数える。できごとを聞いて書くだけで、ルール・乱数・セーブにはさわらない。
+   1回={t:始めた時刻, p:[[味方の名前,レベル]…], b:[戦い…], k:[[出たカードのID…, 取ったID('')]…], e:終わり方(''=途中), d:{カードID:枚数}, u:{カードID:使った回数}, n:[ナチュリファクトのID…], c:養貨, s:遊んだ秒}
+   戦い=[層, 何つ目, 敵のID(+でつなぐ), 始めのHP%, 終わりのHP%, ターン, 使った枚数, 秒, 勝ち1・負け0] */
+const PLG={max:20,key:'oowaza2log',L:[],r:null,c:null,b:null,at:0};
+try{const a=JSON.parse(localStorage.getItem(PLG.key)||'[]');if(Array.isArray(a))PLG.L=a}catch(e){}
+const plSave=()=>{try{localStorage.setItem(PLG.key,JSON.stringify(PLG.L))}catch(e){}},plPc=h=>Math.round(Math.max(0,h)/maxHp()*100);
+const plTick=()=>{const n=Date.now(),d=Math.min(60,(n-PLG.at)/1000);PLG.at=n;PLG.r.s+=d;if(PLG.b)PLG.b[7]+=d};   // 遊んだ時間。手が止まっている間は、1手につき60秒まで
+const plKeep=()=>{const r=PLG.r;r.d={};CRS.deck.forEach(c=>r.d[c.id]=(r.d[c.id]||0)+1);r.n=[...(CRS.nr||[])];r.c=CRS.coin||0;plSave()};
+on('battleStart',()=>{PLG.b=null;if(TUT||!CRS||!CRS.ex)return;PLG.at=Date.now();   // コース・ステージ・チュートリアルは書かない
+ if(PLG.c!==CRS){PLG.c=CRS;PLG.r={t:PLG.at,p:PARTY.map(i=>[CH[i].n,grLv(i)]),b:[],k:[],e:'',d:{},u:{},n:[],c:0,s:0};PLG.L.unshift(PLG.r);PLG.L.length=Math.min(PLG.L.length,PLG.max)}
+ PLG.b=[CRS.ex.L,CRS.ex.f+1,G.es.flatMap(e=>(e.members||[e]).map(m=>m.id)).join('+'),plPc(CRS.hp),0,0,0,0,0];PLG.r.b.push(PLG.b)});
+on('used',c=>{if(!PLG.b||isSp(c))return;plTick();PLG.b[6]++;PLG.r.u[c.id]=(PLG.r.u[c.id]||0)+1});
+on('turnEnd',()=>{if(PLG.b)plTick()});
+on('fightEnd',()=>{const b=PLG.b;if(!b)return;plTick();b[4]=plPc(P.hp);b[5]=G.turn;b[8]=P.hp>0?1:0;if(!b[8])PLG.r.e='負け';PLG.b=null;plKeep()});
+on('picked',i=>{if(PLG.c===CRS&&CRS&&G.rew){PLG.r.k.push([...G.rew.map(q=>q.id),i>=0?G.rew[i].id:'']);plSave()}});
+on('courseFin',()=>{if(PLG.c===CRS&&CRS&&CRS.ex){PLG.r.e=CRS.ex.L<EXP.layers?'帰還':'クリア';plKeep()}});
+/* 送る文: 1行目が印。R=遠征 B=戦い P=カード報酬(出た物>取った物) D=デッキ U=使った回数 N=ナチュリファクト */
+const plTxt=L=>'#EXLOG1\n'+L.map(r=>{const kv=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+'*'+n).join(' '),z=n=>String(n).padStart(2,'0'),d=new Date(r.t);
+ return ['R|'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+'|'+(r.e||'途中')+'|'+r.p.map(q=>q[0]+' Lv'+q[1]).join('・')+'|養貨'+r.c+'|'+Math.round(r.s/60)+'分',...r.b.map(b=>'B|'+b[0]+'-'+b[1]+'|'+b[2]+'|'+b[3]+'>'+b[4]+'|'+b[5]+'T '+b[6]+'枚 '+Math.round(b[7])+'秒|'+(b[8]?'勝':'負')),'P|'+r.k.map(k=>k.slice(0,-1).join(',')+'>'+k[k.length-1]).join(' '),'D|'+kv(r.d),'U|'+kv(r.u),'N|'+r.n.join(' ')].join('\n')}).join('\n');
 </script>
 <script id="ui">
 /* ===== 画面 0/12: 横画面の舞台。body を1枚の横長の画面(W×H)とし、窓の大きさに合わせて丸ごと拡大・縮小する。スマホを縦に持った時は、90度回して横画面のまま出す =====
@@ -2727,7 +2748,7 @@ function ovAsk(id,t,sub,bs){if($i(id))return;const o=eId('div',id,'ovbk'),bad=/o
  o.querySelectorAll('.wb button').forEach((b,i)=>b.onclick=()=>{o.remove();if(bs[i][1])bs[i][1]()})}
 /* --- 画面の切り替え scr(画面の名前, HTML) --- 名前が変わった時だけ、前の画面が抜けて新しい画面が入る。同じ名前の描き直しでは動かない */
 let SCR='';
-const DEPTH={menuHub:2,material:2,news:2,title:0,home:1,sortie:2,expList:3,menu:3,avenge:3,teamHub:2,team:3,chara:4,equip:4,growHome:3,grow:4,gacha:2,items:2,mission:2,dex:2,set:2,how:3,dev:3,devCards:4,devCard:5,devChars:4,devChar:5,devGr:4,devGem:4,zukan:4,map:4,shop:5,shopRm:6,rest:5,restPick:6,ev:5,evPick:6,battle:7},NOFX=new Set(['battle']);
+const DEPTH={menuHub:2,material:2,news:2,title:0,home:1,sortie:2,expList:3,menu:3,avenge:3,teamHub:2,team:3,chara:4,equip:4,growHome:3,grow:4,gacha:2,items:2,mission:2,dex:2,set:2,how:3,dev:3,devCards:4,devCard:5,devChars:4,devChar:5,devGr:4,devGem:4,zukan:4,plog:4,map:4,shop:5,shopRm:6,rest:5,restPick:6,ev:5,evPick:6,battle:7},NOFX=new Set(['battle']);
 const scrKids=a=>[...a.children].filter(o=>!/\b(foot|top|stk|ov)\b/.test(o.className)).slice(0,14);
 function scr(name,h){const a=$i('app'),old=SCR,chg=name!==old,go=chg&&old&&mo(),bk=(DEPTH[name]||0)<(DEPTH[old]||0);
  if(chg)shClose();if(go&&old!='next')scrOut(a,bk);
@@ -3358,7 +3379,7 @@ const dB=(t,f)=>'<button class="b w" style="width:100%" onclick="'+f+'">'+t+'</b
 const dIn=(v,min,f,step)=>'<input type="number" inputmode="decimal" step="'+(step||'any')+'" min="'+min+'" value="'+v+'" onchange="'+f+'">';
 const dLb=(n,h)=>'<label class="dLb"><span>'+n+'</span>'+h+'</label>';
 const dvI=(t,h)=>sec(t)+h;
-function dev(){scr('dev',bar('home()','開発者モード','dev')+two('<div class="ls dv2">'+dB('チュートリアル','tutStart()')+dB('図鑑(全部)','zukan()')+dB('カード一覧','devCards()')+dB('キャラ一覧','devChars()')+dB('育成(EXP・設定)','devGr()')+dB('夕露','devGem()')+'</div>'+dvI('演出の速さ',spSeg().replace(/setSp\('(\w+)'\)/g,"setSp('$1');dev()"))+dvI(UTZ.地図.形,seg([['',UTZ.地図.おまかせ],...Object.keys(MPR).map(k=>[k,k])],MPF,k=>"MPF='"+k+"';dev()").replace('"seg"','"seg wr"')),dvI('遠征の開始層','<div class="lg">2・3層からは、初期デッキ・HP満タン・養貨0で始まる</div>'+seg([1,2,3].map(n=>[n,n+'層']),EXSL,n=>'EXSL='+n+';dev()'))+dvI('レーン数(枠 '+val(CFG.cols)*val(CFG.rows)+')',seg([3,4,5].map(n=>[n,n+'レーン']),val(CFG.cols),n=>'CFG.cols.b='+n+';dev()'))+dvI('スタミナ(毎ターン): <b id="enV">'+val(CFG.en)+'</b>','<input type="range" min="1" max="15" value="'+val(CFG.en)+'" oninput="CFG.en.b=+this.value;document.getElementById(\'enV\').textContent=this.value">')+devShuf()+'<div class="lg" style="margin-top:12px">編成: '+PARTY.map(i=>esc(CH[i].n)).join('・')+'</div>'))}
+function dev(){scr('dev',bar('home()','開発者モード','dev')+two('<div class="ls dv2">'+dB('チュートリアル','tutStart()')+dB('図鑑(全部)','zukan()')+dB('カード一覧','devCards()')+dB('キャラ一覧','devChars()')+dB('育成(EXP・設定)','devGr()')+dB('夕露','devGem()')+dB('遊んだ記録','plogUI(0)')+'</div>'+dvI('演出の速さ',spSeg().replace(/setSp\('(\w+)'\)/g,"setSp('$1');dev()"))+dvI(UTZ.地図.形,seg([['',UTZ.地図.おまかせ],...Object.keys(MPR).map(k=>[k,k])],MPF,k=>"MPF='"+k+"';dev()").replace('"seg"','"seg wr"')),dvI('遠征の開始層','<div class="lg">2・3層からは、初期デッキ・HP満タン・養貨0で始まる</div>'+seg([1,2,3].map(n=>[n,n+'層']),EXSL,n=>'EXSL='+n+';dev()'))+dvI('レーン数(枠 '+val(CFG.cols)*val(CFG.rows)+')',seg([3,4,5].map(n=>[n,n+'レーン']),val(CFG.cols),n=>'CFG.cols.b='+n+';dev()'))+dvI('スタミナ(毎ターン): <b id="enV">'+val(CFG.en)+'</b>','<input type="range" min="1" max="15" value="'+val(CFG.en)+'" oninput="CFG.en.b=+this.value;document.getElementById(\'enV\').textContent=this.value">')+devShuf()+'<div class="lg" style="margin-top:12px">編成: '+PARTY.map(i=>esc(CH[i].n)).join('・')+'</div>'))}
 function devShuf(){const sg2=(t,k,o)=>dvI(t,seg(o,SHUF[k],v=>'SHUF.'+k+'=\''+v+'\';dev()'));
  return sg2('シャッフル方式','mode',[['btn','全シャッフル(ボタン)'],['old','現行']])+(SHUF.mode=='btn'?sg2('押すコスト','cost',[['none','無料(何回でも)'],['free','無料(1ターン1回)'],['en','E1'],['end','ターン終了']])+dvI('押せる条件: フィールドが <b id="spV">'+val(CFG.shufN)+'</b>枚以下','<input type="range" min="0" max="15" step="1" value="'+val(CFG.shufN)+'" oninput="CFG.shufN.b=+this.value;document.getElementById(\'spV\').textContent=this.value">'):'')}
 const dvC=(t,n,f,x='')=>'<button class="dvC '+(t.cc||t.k)+'"'+x+' onclick="'+f+'"><b>'+nmX(t.n)+'</b><small>'+n+'</small></button>';
@@ -3438,6 +3459,18 @@ const zkTg=(i,v)=>{const Q=zq(),k=ZK[ZT].f[i][0],a=Q.f[k]=Q.f[k]||[],j=a.indexOf
 function zukan(t){if(t)ZT=t;else ZR={};   // 開き直すたびに、今の表から作り直す
  scr('zukan',bar('dev()','図鑑(全部)','dex',seaIn('zkq',zq().q,'zkSea')+'<span class="pl" id="zkn">'+zkHit().length+'/'+zkRows().length+'</span>')+'<div class="zkP">'+seg(Object.entries(ZK).map(([k,q])=>[k,q.n]),ZT,k=>'zukan(\''+k+'\')')+two(zkFil(),zkLst(),'dvW zkW','zk'+ZT).replace('class="sc"','class="sc" id="zkf"').replace(/class="sc" data/,'class="sc" id="zkl" data')+'</div>')}
 function devGem(){scr('devGem',bar('dev()','夕露','gem',pl('gem','<b id="gemx">'+GEM.n+'</b>','gm','所持'))+'<div class="dvR">'+dLb('所持夕露を直接入力',dIn(GEM.n,0,'gemSet(this.value,this)',1))+'</div><div class="dv3">'+[100,1000,10000].map(n=>btn('w s','+'+n,'gemAdd('+n+')')).join('')+'</div>'+btn('r s','夕露を0にする','gemAdd(-GEM.n)',{s:'width:100%;margin-top:9px'})+sec('ガチャの値段')+'<div class="lg">確率の表は、コード内の GACHA</div><div class="dvR">'+dLb('1回',dIn(val(GEM.one),0,'gemSetV(\'one\',this.value,this)',1))+dLb('10連',dIn(val(GEM.ten),0,'gemSetV(\'ten\',this.value,this)',1))+'</div>')}
+/* 遊んだ記録: 左=遠征の一覧(新しい順) 右=選んだ1回の中身。コピーした文を Claude に送ってもらう */
+let PLS=0;
+const plEs=s=>{const c={};s.split('+').forEach(i=>c[i]=(c[i]||0)+1);return Object.keys(c).map(i=>esc(ENEMY[i]?ENEMY[i].n:i)+(c[i]>1?'×'+c[i]:'')).join('・')},plAt=r=>{const b=r.b[r.b.length-1];return b?b[0]+'層 '+b[1]+'つ目':''},plSum=(r,i)=>r.b.reduce((a,b)=>a+b[i],0);
+const plDay=r=>{const d=new Date(r.t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+function plogUI(i){if(i!=null)PLS=i;const L=PLG.L,r=L[PLS]||L[0];
+ scr('plog',bar('dev()','遊んだ記録','stat')+(r?two('<div class="lg">この端末で遊んだ遠征（新しい'+PLG.max+'回）。コピーして Claude に送ると、長い戦い・重い戦いを調べられる。</div><div class="ls" style="margin-top:9px">'+L.map((q,k)=>btn(q==r?'y':'w',(q.e||'途中')+'　'+plAt(q),'plogUI('+k+')',{sub:plDay(q)+'　'+q.b.length+'戦・'+plSum(q,5)+'ターン・'+Math.round(q.s/60)+'分',s:'width:100%'})).join('')+'</div>',
+  '<div class="dv3">'+btn('y s','コピー','plCopy(1)')+btn('w s','全部コピー','plCopy()')+btn('r s','全部消す','plClr()')+'</div><div class="lg" id="plMsg"></div>'+sec('味方')+'<div class="lg">'+r.p.map(q=>esc(q[0])+' Lv'+q[1]).join('・')+'</div>'+sec('戦い','HP・ターン・使った枚数・時間')+'<div class="ls plB">'+r.b.map(b=>'<div class="pn"><b>'+b[0]+'層 '+b[1]+'つ目　'+plEs(b[2])+'</b><div class="lg">HP '+b[3]+'% → '+b[4]+'%'+(b[8]?'':b[5]?'（負け）':'（途中）')+'　'+b[5]+'ターン・'+b[6]+'枚・'+Math.round(b[7])+'秒</div></div>').join('')+'</div>'+sec('よく使ったカード')+'<div class="lg">'+(Object.entries(r.u).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>esc(T[k]?T[k].n:k)+' '+n).join('・')||'なし')+'</div>','','pl'+(L.indexOf(r)))
+  :emp('stat','まだ記録がありません。遠征で1戦すると、ここに残ります。')))}
+const plClr=()=>ovAsk('ovRmLog','記録を全部消しますか？','この端末の「遊んだ記録」だけを消します。',[['やめる'],['消す',()=>{PLG.L=[];PLG.c=PLG.r=PLG.b=null;PLS=0;plSave();plogUI()}]]);
+/* コピー: 使えない所(埋め込み表示など)では、文を窓に出して、長押しで写してもらう */
+const plCopy=one=>{const t=plTxt(one?[PLG.L[PLS]||PLG.L[0]]:PLG.L),say=x=>{const o=$i('plMsg');if(o)o.textContent=x},ng=()=>{ovAsk('ovLog','文を長押しでコピー','<textarea readonly class="plT">'+esc(t)+'</textarea>',[['閉じる']]);const o=document.querySelector('#ovLog textarea');o.focus();o.select()};
+ try{navigator.clipboard.writeText(t).then(()=>say('コピーしました。Claude に貼り付けて送ってください。'),ng)}catch(e){ng()}};
 const cdOn=()=>['cdPanel','stPanel'].some(id=>getComputedStyle($i(id)).display!='none');
 /* ===== はじめ: 指の動きを受け取り、タイトルを出す ===== */
 document.addEventListener('pointerdown',onDown,true);

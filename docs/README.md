@@ -11,7 +11,8 @@
 | 確かめる時 | [`../tools/README.md`](../tools/README.md) | 道具の使い方 |
 | 強さを決める時 | [`BALANCE_LOG.md`](BALANCE_LOG.md) | 数値の前後と、変えた理由・測った結果 |
 | 強さを決める時 | [`REVIEW.md`](REVIEW.md) | ゲームの健康診断（遠征を通しで自動で遊ばせた結果） |
-| Godot へ移す時 | [`GODOT.md`](GODOT.md) | 移す順番・表と部品の対応・小さな確かめ |
+| Godot へ移す時 | [`GODOT.md`](GODOT.md) | 移す順番・表と部品の対応・答え合わせのしかた |
+| Godot へ移す時 | [`GODOT_PARTS.md`](GODOT_PARTS.md) | 移した部品・まだの部品（道具が作る） |
 | 前のことを調べる時 | [`HISTORY.md`](HISTORY.md) | 終わったこと・試作・感想のまとめ |
 | おまかせ版 | [`OMAKASE.md`](OMAKASE.md) | `index4.html` の中身と、足した仕組み |
 

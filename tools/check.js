@@ -12,6 +12,7 @@ const run=(name,args,{t=150,ok=(c)=>c==0,pick=o=>o.trim().split('\n').slice(-1)[
  await run('ページを開いてエラーが出ない',['tools/ev.js','typeof home=="function"&&Object.keys(T).length+"枚のカード"'],{t:30,ok:(c,o)=>c==0&&!/エラー|NG/.test(o)});
  {const before=cp.execSync('git status --porcelain LISTS.md data',{cwd:D}).toString();await run('一覧 LISTS.md を作り直す',['tools/gen_lists.js'],{t:40});await run('表 data/ を書き出す',['tools/export_data.js'],{t:40});const after=cp.execSync('git status --porcelain LISTS.md data',{cwd:D}).toString();if(after!=before)console.log('お知らせ  LISTS.md か data/ が新しくなった(一緒に保存する)')}
  {const d=cp.execSync('git status --porcelain index4.html LISTS4.md old',{cwd:D}).toString().trim();R.push([true,'']);if(d)console.log('お知らせ  おまかせ版か old/ に手が入っている:\n'+d.split('\n').slice(0,6).map(x=>'      '+x).join('\n'))}
+ await run('資料のリンク',['tools/links.js'],{t:20});
  // 2) テスト
  await run('テスト(本体)',['tools/test.js']);
  if(!quick){

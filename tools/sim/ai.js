@@ -46,4 +46,4 @@ const fight=async(maxT=25)=>{let g=0;while(!G.over&&P.hp>0&&(foes().length||G.co
   await endTurn()}};
 /* カードの見積もり: 今の場面の1段目に1枚ずつ置いて、使った時の伸びを測る(終わったら元に戻す)。ids=カードの番号 / own(id)=持ち主 */
 const rate=async(ids,own)=>{const o={},s0=save();for(const id of ids){const c=mk(id,own(id));Z.lane[2][0]=c;c.z='lane';c.col=2;const v0=EV(),al=alive();let b=-99;if(canUse(c)&&!(typeof dryN!='undefined'&&dryN(c))){const tg=(c.ops||[]).some(q=>['tgt','playOff','playRow1'].includes(q[0]))&&al.length>1;for(const e of tg?al.map(x=>x.uid):[null]){const s1=save();window.TRYING=1;await doAct({k:'t',i:2,t:e});window.TRYING=0;b=Math.max(b,EV()-v0);load(s1)}}o[id]=b;load(s0)}return o};
-window.AI={battle,fight,rate,EV,step,save,load,cand};window.SWN=()=>SW})();0
+window.AI={battle,fight,rate,EV,step,save,load,cand,avgAtk};window.SWN=()=>SW})();0

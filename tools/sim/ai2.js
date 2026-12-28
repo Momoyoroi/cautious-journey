@@ -3,7 +3,16 @@
    幅=1手ごとに残す道の数。使う・ストックする・ストックから使う・アクティブスキルを、スタミナが無くなるまで並べて、ターンの終わりの形が一番良い並びを選ぶ */
 (()=>{const {EV,save,load,cand}=AI,S0=3.2;
 const HV=c=>{const r=(window.RATE||{})[c.id]||0,co=typeof c.co=='object'?val(c.co):+c.co||0;return Math.max(3,((r+co)*(window.RATE_U||11)+S0*co)*.6)};   // ストックに置いてあるカードの値打ち
-const EV2=()=>{let s=EV();if(P.hp>0&&foes().length)Z.hand.forEach(c=>{s+=HV(c)});return s};
+/* ターンの終わりの形の点数。EV(ai.js)に足す物:
+   ・ストックに置いたカードの値打ち
+   ・敵の、壊れるまで残るバリア: 削ることに、HPとほぼ同じ値打ちを付ける(付けないと、2層ボスのバリアが積み重なり、何十ターンも攻撃しなくなる)
+   ・自分のバリア: 敵の3ターン分を超えて積んでも、ほとんど点数にしない(付けないと、消えないバリアをいつまでも積み続ける)
+   ・長い戦い: 13ターン目から、敵のHPの重みを少しずつ上げる(守ってばかりにならないように) */
+const pbE=e=>(e.pb||[]).reduce((a,q)=>a+q.n*(q.t===Infinity?.7:.2),0),LATE=12;
+const EV2=()=>{let s=EV();const F=foes();if(P.hp<=0||!F.length)return s;Z.hand.forEach(c=>{s+=HV(c)});
+ const late=Math.max(0,G.turn-LATE)*.03;F.forEach(e=>{s-=pbE(e)+(e.hp+pbE(e))*.75*late});
+ const pb=pbSum(),ex=P.bl+pb-eTotal()-F.reduce((t,e)=>t+AI.avgAtk(e),0)*3-20;
+ if(ex>0)s-=ex*(P.st.hold?.55:keepBar()*.5)+Math.min(pb,ex)*.28;return s};
 const act=async a=>{if(a.k=='s'){G.msg='';await take(a.i,'h')}else{const al=G.es.find(e=>e.uid==a.t);TGX=a.t==null?null:al;G.msg='';if(a.k=='t')await take(a.i,'u');else if(a.k=='h')await useHand(a.i);else await useAsk(a.i);TGX=null}};
 let TGX=null;const te=window.tpEnemy;window.tpEnemy=async(...a)=>TGX&&!TGX.dead&&alive().includes(TGX)?TGX:te(...a);
 const cand2=()=>{const L=cand();if(Z.hand.length<hdN())Z.lane.forEach((l,i)=>{const c=l[0];if(!c||sealed(i)||c.allE||hasE(c,'ns')||isLab(c,'妨害'))return;if(G.en>=cost('take',c))L.push({k:'s',i,id:c.id})});return L};

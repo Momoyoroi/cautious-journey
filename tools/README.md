@@ -21,7 +21,9 @@
 | `oldsave.js [版]` | 前の版のセーブを今の版で読んで、中身が同じか |
 | `lint.js` | 使っていない関数・CSS・二重の名前を探す |
 | `gen_lists.js` | `LISTS.md` を作る（`index4.html` で `LISTS4.md`） |
-| `export_data.js` | 表を `data/*.json` に書き出す |
+| `export_data.js` | 表を `data/*.json` と `godot/data/tables.json` に書き出す |
+| `links.js` | 資料のリンク切れを探す（`check.js` に入っている） |
+| **`playlog.js`** | ユーザーが送ってくれた「遊んだ記録」（開発者モード → 遊んだ記録 → コピー。`#EXLOG1` で始まる文）を数える。貼られた文を作業場所のファイルに書いて `node tools/playlog.js 記録.txt`。長かった戦い・重かった戦い・敵の組ごと・使ったカード・取らなかったカードが出る |
 
 ## 見本帳を確かめる（`mock/`）
 `all.js`（175通りの動きを通す）・`frames.js`（コマ送り）・`screens.js`（画面を並べる）・`sound.js`（音の大きさと長さ）・`page.js`（ページの通し）。使い方は各ファイルの1行目と [`../design/ui_mock/README.md`](../design/ui_mock/README.md)。
@@ -35,6 +37,9 @@
 | 道具 | 使い方 | 何が分かるか |
 |---|---|---|
 | **`exp.js`** | `node tools/sim/exp.js 90 1 lv=5 o=記録.jsonl`（秒、始めの種。`lv`=味方のレベル、`pt=0,1,2,3`=味方を決める、`heal=50`=層の間に回復、`js="ENEMY.TR.hp=1000"`=**ゲームを変えずに、数字を変えたらどうなるかを試す**） | **遠征を最初から最後まで**（道・戦闘・報酬・店・イベント・オートゲネスも自分で選ぶ）。クリア率、どこで負けるか、敵の組ごとの重さ、1ターンの使い方、養貨、デッキの太り方、味方ごとの差。まとめ直すのは `-r 記録.jsonl`（`,` でいくつかを合わせる。`-f`=カードごとの細かい表も） |
+| **`health.js`** | `node tools/sim/health.js`（約6〜7分。裏で） | **健康診断**。レベル1・3・5・7・10・20 で遠征を遊ばせて、`docs/REVIEW.md` の表をまとめて作る。強さを変えた後にもう一度測る時に使う。`js=` を付けると「この数字を変えたら」を、ゲームを変えずに試せる |
+| **`pair.js`** | `node tools/sim/pair.js 前.jsonl 後.jsonl en=TR`（どちらも `exp.js` の記録。同じ始めの種・レベルで、後ろだけ `js=` を付けて測る） | **数字を1つ変えた前と後を、同じ種・同じ始まりの戦いだけでくらべる**。平均どうしをくらべるより揺れがずっと小さいので、1分ずつの測定で差が分かる |
+| `replay.js` | `node tools/sim/replay.js 114 lv=1 en=TR`（記録の種 `s`・レベル・敵のID） | `exp.js` の1回をもう一度走らせ、選んだ戦いを**1ターンずつ文字で**書き出す。「なぜ長い・なぜ負けた」を読む |
 | `run.js` | `node tools/sim/run.js index3.html 24 A 0,1,2,3,7,8 -`（A=1層 B=2層 C=3層。最後は味方の番号） | 味方ごとの、1戦で減るHPと勝率 |
 | `en.js` | `node tools/sim/en.js index3.html 6 2`（回数、層） | 敵の組ごとの、かかるターンと減るHP |
 | `val.js` | `node tools/sim/val.js index3.html 20 B` | カードごとの強さ（通常攻撃を1とした比） |
