@@ -20,6 +20,7 @@ const W=async n=>{const c=await b.newContext({viewport:{width:[844,667,740][n%3]
     let bs=[...document.querySelectorAll('button:not([disabled])')].filter(vis).filter(b=>!/ホームへ|ホームに戻る|状況|設定|リタイア|データ|開発/.test(b.textContent+(b.getAttribute('aria-label')||'')));
     const top=bs.filter(b=>b.closest('#ov,#sheet,.ovl,.sheet,.win,.ov'));if(top.length)bs=top;
     if(!CRS||SCR=='home'||SCR=='title'||(G&&G.over&&!G.rew&&!G.rew2&&!G.scv&&SCR=='battle'&&/敗北|帰還|クリア|踏破/.test(G.over))){out.end=out.end||{};const k=(G&&G.over||SCR).slice(0,6);out.end[k]=(out.end[k]||0)+1;start();continue}
+    if(SCR=='map'&&CRS.ex&&CRS.ex.gate){exSel(-1,0);await sl(0);const b=document.querySelector('.mpS>.b.y');if(b)b.click();await sl(0);continue}
     if(SCR=='map'&&CRS.ex){const e=CRS.ex,nx=e.f<0?e.M[0].map((_,i)=>i):(e.M[e.f][e.i].nx||[]);if(nx.length){const i=pk(nx);exSel(e.f+1,i);await sl(0);const go=[...document.querySelectorAll('button:not([disabled])')].filter(vis).filter(b=>/進む|入る|行く|挑む/.test(b.textContent));if(go.length)pk(go).click();else exEnter(i);await sl(0);continue}}
     if(!bs.length){await sl(6);continue}
     pk(bs).click();await sl(0)

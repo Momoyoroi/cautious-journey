@@ -3,7 +3,7 @@
 let TG0=null,PASV0={matsudai:28,tenshu:40,mizubori:35,heitai:35,tebyoushi:35,hobukuro:6,kinshi:14,shikke:35,gomiya:20,tairyo:40,haba:25,tsuki:22,chain:30,strings:25,polish:35,devil:30,outr:25,eternal:20,nikka:32,nori:26,oyahole:24,erutorio:28,jime:34,okimi:16,shimi:28,moya:24,mawari:34,tana:14,chiritsumo:14,juuyaku:24,shinki:22,katami:18,kichomen:34};
 const AK=o=>typeof askOf=='function'?askOf(o):ASK[o];   // キャラ番号のアクティブスキル(前の版は番号で直接引く)
 window.tpEnemy=async()=>TG0&&!TG0.dead&&alive().includes(TG0)?TG0:alive().slice().sort((a,b)=>a.hp-b.hp)[0];
-window.tpCard=async(m,a,c)=>a.length?0:null;window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=>'x';window.tpMulti=async(m,a,n)=>Array.from({length:Math.min(n,a.length)},(_,i)=>i);
+window.tpCard=async(m,a,c)=>a.length?0:null;window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=>'x';window.upCf=async()=>1;window.tpMulti=async(m,a,n)=>Array.from({length:Math.min(n,a.length)},(_,i)=>i);
 const cln=o=>structuredClone(o);
 /* 状態をまるごと写す(敵の部下などの参照もそのまま保たれる) */
 const save=()=>({s:cln({P,G:{...G,q:[]},Z,C:CRS&&{coin:CRS.coin,nrc:CRS.nrc,plays:CRS.plays,kl:CRS.kl,hp:CRS.hp,mh:CRS.mh,wn:CRS.wn},R:RUN}),r:RNG.s,u:UID});
