@@ -48,7 +48,20 @@
   "TIMING",
   "CAT_CC",
   "OPX",
-  "PASV"
+  "PASV",
+  "LVCAP",
+  "RSET",
+  "UNITS",
+  "STMIN",
+  "STAGE_N",
+  "SHUF",
+  "NRDMG",
+  "ENN",
+  "KWLV",
+  "INI_STAR",
+  "UPC_PW",
+  "BASE",
+  "NEED"
  ],
  "missing": []
 }
