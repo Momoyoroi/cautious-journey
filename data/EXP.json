@@ -87,12 +87,15 @@
      "spider",
      "QS",
      "neko",
-     "blinker"
+     "blinker",
+     "EV",
+     "rokuro"
     ],
     [
      "merry",
      "BR",
-     "rokuro"
+     "rokuro",
+     "B"
     ]
    ]
   },
@@ -118,7 +121,8 @@
   }
  },
  "cnt": {
-  "volta": 3
+  "volta": 3,
+  "B": 3
  },
  "elite": {
   "1": [
