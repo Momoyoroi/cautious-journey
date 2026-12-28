@@ -315,12 +315,12 @@ func _draw_enemies(w: float) -> void:
 		if e.dead:
 			continue
 		var ok: bool = asking.get("kind") == "enemy" and asking["list"].has(e)
-		_button(p + Vector2(0, 62), Vector2(160, 150), _box(Color("37505a"), 60, YEL if ok or (asking.is_empty() and not sel.is_empty()) else Color("1a2c34"), 4), tap_enemy.bind(i))
+		_button(p + Vector2(0, 74), Vector2(160, 138), _box(Color("37505a"), 60, YEL if ok or (asking.is_empty() and not sel.is_empty()) else Color("1a2c34"), 4), tap_enemy.bind(i))
 		var d := _act_damage(e)
 		_text(layer, ("%d×%d" % [d, _act_times(e)] if _act_times(e) > 1 else str(d)) if d > 0 else str(e.act.get("n", "")), p + Vector2(0, 0), Vector2(160, 32), 24, Color("ff8a7a") if d > 0 else Color("ffe39a"))
 		_bar(layer, p + Vector2(8, 34), Vector2(144, 14), e.hp, e.mhp, Color("e0483c"))
-		_text(layer, "%d/%d" % [e.hp, e.mhp] + ("  盾%d" % e.bl if e.bl > 0 else ""), p + Vector2(0, 46), Vector2(160, 24), 16)
-		_text(layer, e.n, p + Vector2(0, 62), Vector2(160, 150), 20)
+		_text(layer, "%d/%d" % [e.hp, e.mhp] + ("  盾%d" % e.bl if e.bl > 0 else ""), p + Vector2(0, 48), Vector2(160, 24), 16)
+		_text(layer, e.n, p + Vector2(0, 74), Vector2(160, 138), 20)
 
 
 func _draw_lanes(w: float, h: float) -> void:

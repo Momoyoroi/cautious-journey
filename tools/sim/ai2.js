@@ -1,4 +1,5 @@
 /* 自動対戦の頭(強い方): 1ターンの使い方を、まとめて先まで試して決める。ai.js の後に入れると AI.fight2(最大ターン, 幅) が使える。
+   window.ALOG=(手)=>… を置いておくと、本番の手を1つずつ知らせる(ターンの終わりは null)。
    幅=1手ごとに残す道の数。使う・ストックする・ストックから使う・アクティブスキルを、スタミナが無くなるまで並べて、ターンの終わりの形が一番良い並びを選ぶ */
 (()=>{const {EV,save,load,cand}=AI,S0=3.2;
 const HV=c=>{const r=(window.RATE||{})[c.id]||0,co=typeof c.co=='object'?val(c.co):+c.co||0;return Math.max(3,((r+co)*(window.RATE_U||11)+S0*co)*.6)};   // ストックに置いてあるカードの値打ち
@@ -17,8 +18,8 @@ const plan=async(W=5,D=14)=>{const s0=save(),seen=new Set();let best={v:EV2()-G.
  load(s0);return best.q};
 let N=0;
 const fight2=async(maxT=45,W=5)=>{let g=0;while(!G.over&&P.hp>0&&(foes().length||G.conv)&&G.turn<=maxT&&g++<400){
-  for(let n=0;n<8&&foes().length&&P.hp>0;n++){const q=await plan(W);if(!q.length)break;for(const a of q){if(!foes().length||P.hp<=0)break;await act(a);STAT[a.id]=(STAT[a.id]||0)+(a.k=='s'?0:1)}}
+  for(let n=0;n<8&&foes().length&&P.hp>0;n++){const q=await plan(W);if(!q.length)break;for(const a of q){if(!foes().length||P.hp<=0)break;if(window.ALOG)ALOG(a);await act(a);STAT[a.id]=(STAT[a.id]||0)+(a.k=='s'?0:1)}}
   if(!foes().length&&!G.conv)break;if(P.hp<=0)break;if(G.conv){await endTurn();continue}
   if(shufOK()&&!Z.deck.length&&G.shT!=G.turn){G.shT=G.turn;await shufBtn();continue}
-  await endTurn()}};
+  if(window.ALOG)ALOG(null);await endTurn()}};
 Object.assign(AI,{fight2,plan,EV2,tries:()=>N})})();0

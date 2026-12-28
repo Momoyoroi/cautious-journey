@@ -13,7 +13,7 @@ extends RefCounted
 static func table() -> Dictionary:
 	return {
 		# 攻撃・守り
-		"tgt": _tgt, "hit": _hit, "hitD": _hit_direct, "block": _block, "blockKeep": _block_keep,
+		"tgt": _tgt, "hit": _hit, "hitD": _hit_direct, "block": _block, "blkPw": _block_other, "blockKeep": _block_keep,
 		"later": _later, "halve": _halve, "heal": _heal, "hpCost": _hp_cost, "selfDmg": _self_dmg, "fix": _fix,
 		# 増強など・状態
 		"lv": _lv, "st": _st, "endSt": _end_st, "rit": _rit,
@@ -79,6 +79,11 @@ static func _block(b, x, a):
 			b.gain(o, b.pow_of(x["e"].def, p if p != null else x["c"].get("pw", 0), b.bar_box(x["e"])))
 		else:
 			b.gain(o, b.amount(x["c"], true))
+
+
+## このカードの技威力とは別の威力(%)で、バリアを得る
+static func _block_other(b, x, a):
+	b.gain(b.me, b.amount(x["c"], true, float(a[0])))
 
 
 static func _block_keep(b, x, a):

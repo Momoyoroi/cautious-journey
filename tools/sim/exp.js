@@ -1,6 +1,7 @@
 // 遠征を、最初から最後まで自動で遊ぶ(道・戦闘・報酬・店・安全区域・イベント・オートゲネスを、全部自分で選ぶ)。記録をファイルに足していき、最後にまとめを出す
 // 使い方: node tools/sim/exp.js 秒 [始めの種] [lv=レベル] [w=先読みの幅] [pt=0,1,2,3|mix|ally] [o=記録のファイル] [file=index4.html]
 //   heal=50 を付けると「層ボスのあと、減っているHPの50%を回復したら」を試せる(ゲームは変えない)
+//   js="ENEMY.TR.hp=1000" のように書くと、始める前にその式を動かす(「この数字を変えたら、どうなる?」を、ゲームを変えずに試せる)
 //         node tools/sim/exp.js -r 記録のファイル[,ファイル…] [lv=…] [-f]     記録をまとめるだけ(,でいくつかを合わせる。-f=カードとナチュリファクトごとの細かい表も)
 //   lv=味方のレベル(1〜30。特化ptは攻撃力と防御力へ半分ずつ) / pt=mix 味方12体から4体ずつでたらめ(何も書かなければこれ)・ally 新しい味方8体から・番号 その4体
 //   w=1手ごとに残す道の数(ai2.js。何も書かなければ4。0なら、1手先だけ見る前の頭 ai.js)。どちらも人より弱い。
@@ -11,7 +12,9 @@ const OUT=RD?A[1]:kv.o||'',FILE=path.resolve(__dirname,'../..',kv.file||'index3.
 const play=async([seed,LV,PT,WD,HL])=>{const t0=performance.now();RNG.seed(seed*7919+17);const pick=a=>a[rand()*a.length|0],pc=n=>Math.round(n*1000)/10;
  const al=PT=='ally'?[7,8,9,10,11,12,13,14]:PT=='mix'?[0,1,2,3,7,8,9,10,11,12,13,14]:PT.split(',').map(Number);if(PT=='mix'||PT=='ally'){const w=[];for(let i=0;i<4;i++)w.push(al.splice(rand()*al.length|0,1)[0]);PARTY=w}else PARTY=al;
  PARTY.forEach(o=>{const g=grOf(o);g.lv=LV-1;g.ns={hp:0,atk:Math.ceil((LV-1)/2),def:Math.floor((LV-1)/2)};grApply(o)});
- CRS=null;expStart(1);const D={s:seed,pt:[...PARTY],lv:LV,mh:maxHp(),b:[],pk:[],shop:[],ev:[],gate:[],fl:[],nx:[],rest:[],nrF:{},nrB:{},used:{},cb:{},nrGet:[],goal:[]};window.NRC=D.nrF;STAT={};
+ CRS=null;expStart(1);const D={s:seed,pt:[...PARTY],lv:LV,mh:maxHp(),tn:{},b:[],pk:[],shop:[],ev:[],gate:[],fl:[],nx:[],rest:[],nrF:{},nrB:{},used:{},cb:{},nrGet:[],goal:[]};window.NRC=D.nrF;STAT={};
+ /* 1ターンの使い方: 層ごとに [ターン,使った枚数,ストックに置いた,ストックから使った,スキル,余ったスタミナ,触ったレーン,同じレーンを2枚以上取ったターン,3枚以上] */
+ let tl=[0,0,0,0,0],tc=[0,0,0,0];window.ALOG=a=>{const q=D.tn[CRS.ex.L]=D.tn[CRS.ex.L]||[0,0,0,0,0,0,0,0,0];if(a){if(a.k=='t'||a.k=='s')tl[a.i%10]++;tc['tsha'.indexOf(a.k)<0?3:'tsha'.indexOf(a.k)]++;return}const m=Math.max(...tl);q[0]++;q[1]+=tc[0]+tc[2];q[2]+=tc[1];q[3]+=tc[2];q[4]+=tc[3];q[5]+=G.en;q[6]+=tl.filter(n=>n).length;q[7]+=m>1?1:0;q[8]+=m>2?1:0;tl=[0,0,0,0,0];tc=[0,0,0,0]};
  const x=()=>CRS.ex,win=()=>{for(const id of ['ovUp','ovUn','ovUnK','ovRm','ovOwn']){const o=document.getElementById(id);if(o){const b=[...o.querySelectorAll('button')];if(b.length){(b[1]||b[0]).click();return 1}}}return 0},wins=()=>{for(let i=0;i<4&&win();i++);},
  R=id=>RATE[id]==null?0:RATE[id],up1=()=>{const L=upCards().map((q,i)=>({i,v:(R(T[q.c.id].up)-R(q.c.id))*Math.min(q.k,q.x.k)+.05}));return L.sort((a,b)=>b.v-a.v)[0]},worst=()=>{const L=dkKinds().map((q,i)=>({i,q,v:isLab(T[q.c.id],'妨害')?-9:R(q.c.id)}));return L.sort((a,b)=>a.v-b.v)[0]},
  hpR=()=>CRS.hp/maxHp(),fl0=()=>D.fl.push({L:x().L,hp:pc(hpR()),mh:maxHp(),coin:CRS.coin,deck:CRS.deck.length,nr:(CRS.nr||[]).length,rare:CRS.deck.filter(c=>isLab(T[c.id],'レア')).length,xp:CRS.xp||0,cnt:mpCnt(x().M,-1,0),q:Math.round(CRS.deck.reduce((a,c)=>a+R(c.id),0)/CRS.deck.length*100)/100});
@@ -56,7 +59,7 @@ const prep=async()=>{FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 module.exports={play,prep};
 if(require.main===module)(async()=>{let NM=null,recs=[];
  if(!RD){const {chromium}=require('playwright'),b=await chromium.launch(),end=Date.now()+(nu[0]||60)*1000,er=[];let s=nu[1]||1;const LV=+(kv.lv||1),PT=kv.pt||'mix',WD=kv.w==null?4:+kv.w,ai=fs.readFileSync(__dirname+'/ai.js','utf8')+';\n'+fs.readFileSync(__dirname+'/ai2.js','utf8');
-  const W=async()=>{const p=await b.newPage();p.on('pageerror',e=>er.push('頁 '+e.message.slice(0,200)));await p.route(u=>u.protocol!='file:',r=>r.abort());await p.goto('file://'+FILE);await p.waitForTimeout(150);await p.evaluate(ai);const m=await p.evaluate(prep);NM=NM||m;while(Date.now()<end){const k=s++;try{const r=await p.evaluate(play,[k,LV,PT,WD,+(kv.heal||0)]);recs.push(r);if(OUT)fs.appendFileSync(OUT,JSON.stringify(r)+'\n')}catch(e){er.push('種'+k+' '+e.message.split('\n').slice(0,3).join(' | ').slice(0,400));if(er.length>12)break;await p.evaluate(()=>{busy=false;CRS=null})}}};
+  const W=async()=>{const p=await b.newPage();p.on('pageerror',e=>er.push('頁 '+e.message.slice(0,200)));await p.route(u=>u.protocol!='file:',r=>r.abort());await p.goto('file://'+FILE);await p.waitForTimeout(150);await p.evaluate(ai);if(kv.js)await p.evaluate(kv.js);const m=await p.evaluate(prep);NM=NM||m;while(Date.now()<end){const k=s++;try{const r=await p.evaluate(play,[k,LV,PT,WD,+(kv.heal||0)]);recs.push(r);if(OUT)fs.appendFileSync(OUT,JSON.stringify(r)+'\n')}catch(e){er.push('種'+k+' '+e.message.split('\n').slice(0,3).join(' | ').slice(0,400));if(er.length>12)break;await p.evaluate(()=>{busy=false;CRS=null})}}};
   await Promise.all([W(),W(),W()]);await b.close();if(OUT)fs.writeFileSync(OUT+'.nm',JSON.stringify(NM));if(er.length)console.log('エラー',er.length,[...new Set(er)].slice(0,6).join('\n'))}
  else{const L=OUT.split(',');recs=L.flatMap(f=>fs.readFileSync(f,'utf8').trim().split('\n').map(l=>JSON.parse(l)));NM=JSON.parse(fs.readFileSync(L[0]+'.nm','utf8'))}
  if(RD&&kv.lv)recs=recs.filter(r=>r.lv==+kv.lv);require('./exp_sum.js')(recs,NM,{full:A.includes('-f')})})();

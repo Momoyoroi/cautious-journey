@@ -200,14 +200,14 @@ func bar_box(o: Unit) -> float:
 	return maxf(0.0, 1.0 + _lvt(o, "bup") - _lvt(o, "bdown"))
 
 
-## カードのダメージ(block=false)かバリア(block=true)の量
-func amount(c: Card, block: bool) -> int:
+## カードのダメージ(block=false)かバリア(block=true)の量。pw を渡すと、カードの技威力の代わりにそれで計算する
+func amount(c: Card, block: bool, pw := -1.0) -> int:
 	var v: int
 	if c.t.has("blm"):
 		v = rd((me.bl + _pb_sum()) * float(c.t["blm"]) * mul_box(me))
 	else:
 		var u: Dictionary = units[c.o]
-		v = pow_of(float(u["def" if block else "atk"]), c.pw[0] + c.pw_add, bar_box(me) if block else mul_box(me))
+		v = pow_of(float(u["def" if block else "atk"]), (c.pw[0] if pw < 0 else pw) + c.pw_add, bar_box(me) if block else mul_box(me))
 	if block:
 		return v
 	var dd := 0.0

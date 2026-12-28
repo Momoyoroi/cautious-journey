@@ -19,6 +19,7 @@ const EV=()=>{if(P.hp<=0)return -1e6;const es=foes(),inc=eTotal(),bar=P.bl+pbSum
  es.forEach(e=>{const at=avgAtk(e),k=kabiN(e),dot=(e.st.dot||[]).reduce?0:0;const fu=(k?Math.min(e.hp*.7,k*3.2+4):0)+shoF(e);s-=(e.hp-fu)*.75+Math.min(e.bl,60)*.1+at*1.6;s+=lvS(e,'ddown',2.6)+lvS(e,'down',at*.075)+lvS(e,'bdown',.3)});
  if(typeof trOf=='function')es.forEach(e=>{if(trOf(e,'hole')&&e.holeT==G.turn&&G.en>0)s+=9});
  if(!es.length&&!G.conv)s+=400;
+ es.forEach(e=>{if((ENEMY[e.id]||{}).conv)s-=300});   // 倒すと別の敵に変わるボス: 倒すことに値打ちを付ける(付けないと、とどめを刺さずに何十ターンも引き延ばす)
  s+=(P.st.xd||0)*(typeof xdN=='undefined'&&!(typeof OPX!='undefined'&&OPX.kabi)?.8:9)+lvS(P,'up',4)+lvS(P,'dred',2)+lvS(P,'bup',2)-lvS(P,'ddown',2.2)-lvS(P,'down',3)-lvS(P,'bdown',1.5)-lvS(P,'fatigue',5);
  s-=(P.st.enNx||0)*6;(G.pas||[]).forEach(p=>{s+=PASV0[p.id]||22});
  (G.echo||[]).forEach(q=>{s+=Math.min(q.v,60)*.55});(P.st.ret||[]).forEach(v=>{s+=v*.7*es.filter(atkPlan).length});
