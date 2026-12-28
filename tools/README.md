@@ -23,6 +23,9 @@
 | `gen_lists.js` | `LISTS.md` を作る（`index4.html` で `LISTS4.md`） |
 | `export_data.js` | 表を `data/*.json` に書き出す |
 
+## 見本帳を確かめる（`mock/`）
+`all.js`（175通りの動きを通す）・`frames.js`（コマ送り）・`screens.js`（画面を並べる）・`sound.js`（音の大きさと長さ）・`page.js`（ページの通し）。使い方は各ファイルの1行目と [`../design/ui_mock/README.md`](../design/ui_mock/README.md)。
+
 ## 自動で遊ぶ（`sim/`）
 | 道具 | 使い方 | 何が分かるか |
 |---|---|---|

@@ -19,7 +19,7 @@
 | 資料 | 中身 | 今 |
 |---|---|---|
 | [`../design/PARTS.md`](../design/PARTS.md) | 新しい「軸」の案（カード・ナチュリファクト・敵味方つき） | **見てもらう所** |
-| [`../design/ui_mock.html`](../design/ui_mock.html) | 画面構成・画面移動・小演出・音の見本 | **見てもらう所** |
+| [`../design/ui_mock/`](../design/ui_mock/README.md) | 画面構成・画面移動・小演出・音・見た目の見本帳 | **見てもらう所** |
 | [`ideas/CARD_IDEAS.md`](ideas/CARD_IDEAS.md) | カード25種と、段階「アンコモン」 | 返事待ち（決めてほしいこと5つ） |
 | [`ideas/IDEAS_2026-12-28.md`](ideas/IDEAS_2026-12-28.md) | カード64種・ナチュリファクト44種 | 本体に入れた（カード48・ナチュリファクト44） |
 | [`ideas/CARD_IDEAS2.md`](ideas/CARD_IDEAS2.md) | カード16種 | 本体に入れた |

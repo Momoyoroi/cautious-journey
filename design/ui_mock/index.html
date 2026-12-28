@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Exdustry 見本帳</title>
+<meta name="claude:search" content="Exdustry(カードバトル・ローグライク)の画面構成・画面移動・小さな演出・効果音の案を、動かして見くらべる見本帳。画面15種47案、画面移動17か所52通り、演出41種123通り、効果音55場面×4系統、見た目6種。番号で選んでメモを付け、Claudeに送る文にできる。本体には入れていない、相談用のページ。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<div id="app">
+ <div id="left">
+  <div id="box"><div id="stage" class="st" role="img" aria-label="見本の舞台"></div></div>
+  <div id="cap"><p id="cno"></p><h1 id="cnm"></h1><p id="cds"></p></div>
+  <div id="bar">
+   <button id="bpick" type="button"><i data-i="hp"></i><span>これがいい</span></button>
+   <button id="bre" type="button"><i data-i="re"></i><span>もう一度</span></button>
+   <button id="bslow" type="button" aria-pressed="false"><i data-i="slow"></i><span>ゆっくり</span></button>
+   <button id="bse" type="button" aria-pressed="false"><i data-i="se"></i><span>音なし</span></button>
+   <button id="bbig" type="button"><i data-i="big"></i><span>大きく</span></button>
+  </div>
+ </div>
+ <div id="right">
+  <nav id="tabs" role="tablist" aria-label="見本の種類"></nav>
+  <main id="list"></main>
+ </div>
+</div>
+<div id="full" hidden>
+ <div id="fbox"></div>
+ <div id="fbar"><button type="button" id="fprev">前</button><button type="button" id="fre">もう一度</button><button type="button" id="fpick">これがいい</button><button type="button" id="fnext">次</button><button type="button" id="fx">閉じる</button></div>
+</div>
+<p id="toast" role="status" aria-live="polite"></p>
+<script src="kit.js"></script>
+<script src="screens.js"></script>
+<script src="list.js"></script>
+<script src="move.js"></script>
+<script src="play.js"></script>
+<script src="fx.js"></script>
+<script src="se.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

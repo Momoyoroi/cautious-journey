@@ -1,0 +1,9 @@
+// 見本帳: 画面の案を並べて1枚に   node tools/mock/screens.js [-c 列] [-o 出力] "[1,'b2']"(見た目1で画面 b2) …
+const {chromium}=require('playwright'),fs=require('fs');const os=require('os'),path=require('path'),D=path.join(__dirname,'../../design/ui_mock/'),O=process.env.OUT||os.tmpdir()+'/';
+const A=process.argv.slice(2);let col=3,x=1,out=O+'mock_screens.png';for(;;){if(A[0]=='-c'){col=+A[1];A.splice(0,2)}else if(A[0]=='-x'){x=+A[1];A.splice(0,2)}else if(A[0]=='-o'){out=A[1];A.splice(0,2)}else break}
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:col*(844*x+8)+8,height:500}});p.on('pageerror',e=>console.log('エラー',e.message));p.on('console',m=>console.log(m.text()));
+ const F='https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Dela+Gothic+One&family=Saira+Condensed:wght@600;800&display=swap';
+ fs.writeFileSync(D+'_m.html','<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href="'+F+'"><link rel=stylesheet href=kit.css><style>body{margin:8px;background:#888;display:grid;grid-template-columns:repeat('+col+','+844*x+'px);gap:8px;font:13px sans-serif}.w{position:relative;height:'+(390*x+18)+'px}.w>.st{top:18px;transform:scale('+x+')}</style><body><script src=kit.js></script><script src=screens.js></script>');
+ await p.goto('file://'+D+'_m.html');
+ for(const a of A){await p.evaluate(a=>{const q=eval(a);const w=document.createElement('div');w.className='w';w.innerHTML=a+'<div class="st" data-l="'+q[0]+'"><div class="sc">'+SC[q[1]]()+'</div></div>';document.body.append(w)},a)}
+ await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:out,fullPage:true});fs.unlinkSync(D+'_m.html');await b.close()})();
