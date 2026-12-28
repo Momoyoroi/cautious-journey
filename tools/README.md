@@ -26,7 +26,7 @@
 ## 見本帳を確かめる（`mock/`）
 `all.js`（175通りの動きを通す）・`frames.js`（コマ送り）・`screens.js`（画面を並べる）・`sound.js`（音の大きさと長さ）・`page.js`（ページの通し）。使い方は各ファイルの1行目と [`../design/ui_mock/README.md`](../design/ui_mock/README.md)。
 
-`mock/parts.js`＝新パーツの案の資料 `design/PARTS.md` を、`design/parts/data.js` から作る。
+`mock/parts.js`＝新パーツの案の資料 `design/PARTS.md` を、`design/parts/data.js` から作る。`mock/parts_test.js`＝そのページの確かめ（盤32種をでたらめに遊ぶ・全部開く・横のはみ出し。約40秒）。
 
 ## 自動で遊ぶ（`sim/`）
 | 道具 | 使い方 | 何が分かるか |

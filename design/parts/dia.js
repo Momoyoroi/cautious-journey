@@ -1,7 +1,8 @@
 /* 図。色は1つだけ(その案の主役=ac)。ほかのカードは線だけ。 カードの文字: 攻=オフェンス 守=ディフェンス 技=アビリティ 駄=駄物 */
+const {DIA,diaSvg}=(()=>{
 const R=(x,y,w,h,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r==null?4:o.r}" fill="${o.f||'none'}" stroke="${o.s||'currentColor'}" stroke-width="${o.k||1.2}"${o.d?` stroke-dasharray="${o.d}"`:''}${o.o?` opacity="${o.o}"`:''}/>`;
 const X=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||12}" font-weight="${o.w||700}" text-anchor="${o.a||'middle'}" fill="${o.c||'currentColor'}"${o.o?` opacity="${o.o}"`:''}>${t}</text>`;
-const AC='var(--ac)',AF='var(--acf)';let ARW=0;
+const AC='var(--ac)',AF='var(--acf)';
 const A=(x1,y1,x2,y2,o={})=>{const a=Math.atan2(y2-y1,x2-x1),c=o.c||'currentColor',h=6,p=(q,d)=>`${(x2-h*Math.cos(a+q)*d).toFixed(1)},${(y2-h*Math.sin(a+q)*d).toFixed(1)}`,ex=x2-4*Math.cos(a),ey=y2-4*Math.sin(a);return `<path d="${o.p||`M${x1} ${y1}L${ex.toFixed(1)} ${ey.toFixed(1)}`}" fill="none" stroke="${c}" stroke-width="${o.k||1.6}"${o.d?` stroke-dasharray="${o.d}"`:''}/><polygon points="${x2},${y2} ${p(.5,1.3)} ${p(-.5,1.3)}" fill="${c}"/>`};
 /* カード1枚。t='*攻:26' … *=主役 -=薄い #=ふさがり .=なし、:の後ろは中の文字 */
 const C=(x,y,w,h,t)=>{if(t=='.'||!t)return '';const m=t[0],s=/[*\-#]/.test(m)?t.slice(1):t,q=s.split(':'),l=q[1]!=null?q[1]:q[0];if(m=='#')return R(x,y,w,h,{d:'3 3',o:.45})+`<path d="M${x+w/2-5} ${y+h/2-5}l10 10m0-10l-10 10" stroke="currentColor" stroke-width="1.4" opacity=".5"/>`;return R(x,y,w,h,m=='*'?{f:AC,s:AC}:{f:'var(--tapbg)',o:m=='-'?.35:1})+X(x+w/2,y+h/2+4.5,l,{c:m=='*'?AF:0,z:l.length>3?11:13,o:m=='-'?.4:0})};
@@ -38,4 +39,5 @@ hiruyoru:['段は、そのまま「何ターン先か」になる',()=>S(122,F(7
 relay:['1段目の丸の色＝だれのカードか',()=>{const col=['#e0683f','#c9a227','#3f8fd0','#9068d6'],o=[0,1,0,2,3],n=[1,2,0,3,4];return S(112,F(52,24,['攻 守 攻 技 *攻:全','守 攻 守 攻 技'],{lab:1})+o.map((k,i)=>`<circle cx="${52+i*49+7}" cy="${49}" r="5.5" fill="${col[k]}" stroke="var(--card)" stroke-width="1.5"/>`).join('')+n.map((k,i)=>k?X(52+i*49+22,16,['①','②','③','④'][k-1],{z:14,c:AC}):'').join('')+X(174,104,'4体ちがう順に取ると「全員集合」は 21 → 54',{z:12,c:AC}))}],
 uwanose:['余った分だけ、同じカードが強くなる',()=>S(104,[0,1,2].map(i=>{const x=30+i*106;return R(x,30,64,40,i?{f:AC,s:AC}:{f:'var(--tapbg)'})+X(x+32,56,[14,28,42][i],{z:18,c:i?AF:0})+X(x+32,20,['そのまま','+1','+2'][i],{z:12})+Array.from({length:i+1},(_,k)=>`<circle cx="${x+32-(i)*7+k*14}" cy="84" r="5" fill="currentColor"/>`).join('')}).join('')+X(170,102,'払うスタミナ',{z:11,w:500}))]};
 const diaSvg=k=>{const d=DIA[k];if(!d)return '';const [w,h,b]=d[1]();return `<figure><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${d[0]}">${b}</svg><figcaption>${d[0]}</figcaption></figure>`};
+return {DIA,diaSvg}})();
 if(typeof module!='undefined')module.exports={DIA,diaSvg};
