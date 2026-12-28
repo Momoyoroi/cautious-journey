@@ -619,67 +619,96 @@
    ]
   ]
  },
- "eisho": {
-  "ops": [
-   [
-    "ri",
-    3
-   ]
-  ]
- },
- "shita": {
+ "riron": {
+  "co": 1,
   "ops": [
    [
     "ri",
     2
-   ],
-   [
-    "riNx",
-    3
    ]
   ]
  },
- "henkan": {
+ "muri": {
   "ops": [
    [
-    "gainEn",
-    3
-   ]
-  ]
- },
- "housha": {
-  "pw": [
-   75
-  ],
-  "ops": [
-   [
-    "pwBy",
-    "riT",
-    75,
-    50
+    "hpCost",
+    1
    ],
    [
-    "hit",
-    "敵全体"
-   ]
-  ]
- },
- "michi": {
-  "pw": [
-   225
-  ],
-  "ops": [
-   [
-    "tgt"
-   ],
-   [
-    "pwBy",
     "ri",
-    225,
-    35
+    1
+   ]
+  ]
+ },
+ "koushi": {
+  "pw": [
+   465
+  ],
+  "ops": [
+   [
+    "block"
    ],
    [
-    "hit"
+    "grd",
+    255
+   ]
+  ]
+ },
+ "oyahole": {
+  "ops": [
+   [
+    "pass",
+    "oyahole",
+    2
+   ]
+  ]
+ },
+ "akuu": {
+  "ops": [
+   [
+    "enL",
+    1,
+    5
+   ]
+  ]
+ },
+ "erutorio": {
+  "ops": [
+   [
+    "pass",
+    "erutorio",
+    30
+   ]
+  ]
+ },
+ "shouaku": {
+  "ops": [
+   [
+    "reach",
+    3
+   ]
+  ]
+ },
+ "kyushu": {
+  "ops": [
+   [
+    "ri",
+    1
+   ],
+   [
+    "add",
+    "junk",
+    2
+   ]
+  ]
+ },
+ "reipi": {
+  "ops": [
+   [
+    "put",
+    "javelP",
+    5,
+    1
    ]
   ]
  },
