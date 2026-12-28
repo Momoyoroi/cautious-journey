@@ -4,7 +4,7 @@
 - 遊ぶ所: Artifact「大技デッキ おまかせ版」（https://claude.ai/artifact/5J7CsSot2CdCviUZBAAvSp 、slug `22c805c1-5e32-47b2-845a-a57991af4205`）。
 - 本体（横画面版 `index3.html`）には、この版の中身を入れていない。気に入ったものだけを本体へ移せるように、この資料に全部書いておく。
 - 数値は 2026-12-27 のもの。今の値と、効果の全文は `LISTS4.md`（`node tools/gen_lists.js index4.html` で作り直せる）。
-- 仕組み（表の書き方・部品）は `docs/ARCHITECTURE.md` の10章。強さの調整の前後は `docs/BALANCE_LOG.md`。
+- この版だけの仕組み（表の書き方・部品）は、下の10章。本体と同じ所は `docs/ARCHITECTURE.md`。強さの調整の前後は `docs/BALANCE_LOG.md`。
 
 ## 1. 足したもの
 | 種類 | 数 | 中身 |
@@ -299,7 +299,7 @@ HP105・攻撃165・防御125。最初のデッキ: 通常攻撃×3・防御×3�
 
 - 新しい味方だけで組むと、まだ少し強い。最初の4体の仕込みのカード（ひらめき・身構えなど）は自動の頭が使いこなせず低く出るので、実際の差はこれより小さいはず。
 - 新しい敵は、同じ層の今までの敵と同じくらいの強さ。
-- 測り直す時は `tools/sim/`（使い方は ARCHITECTURE の8章）。
+- 測り直す時は `tools/sim/`（使い方は `tools/README.md`）。
 
 ## 8. 決めたこと（指定がなかった所）
 - 味方の名前は「生き物＋もの・ことば」のダジャレでそろえた。色と戦い方は、8体で重ならないようにした。
@@ -312,5 +312,56 @@ HP105・攻撃165・防御125。最初のデッキ: 通常攻撃×3・防御×3�
 ## 9. 本体へ移す時
 1. 移すものを決める（味方1体ごと・敵1体ごと・ナチュリファクト1つごとに移せる）。
 2. `index4.html` の表の行（`T`・`UPC`・`RSET`・`RPOOL`・`SPECIES`・`ASK`／`ENEMY`・`EXP`／`NR`／`EVT`）を写す。
-3. その行が使っている部品が本体に無ければ、部品も写す（`OPX`・`PASV`・`PWN`・`NEED`・`ENCH`・`EOT`・`ETR`・`NRFX`・`EVFX`。一覧は ARCHITECTURE の10章）。
+3. その行が使っている部品が本体に無ければ、部品も写す（`OPX`・`PASV`・`PWN`・`NEED`・`ENCH`・`EOT`・`ETR`・`NRFX`・`EVFX`。一覧は下の10章）。
 4. `tools/test.js` の「おまかせ版」の区切りは、カードが本体に入ると本体でも動くようになる。
+
+## 10. おまかせ版（`index4.html`）で足した仕組み
+本体には入っていない。中身を本体へ移す時は、その行が使っている部品も一緒に移す。表の行のそばのコメントに「おまかせ版」と書いてある。
+
+### カード
+| 表 | 書き方 | できること |
+|---|---|---|
+| `OPX` | `名前:{f:動き,p:[本文,動詞],v:文に入れる値,s:補足,kw:用語,i:印}` | 1行で、動き・カードの文・詳細・印が全部そろう部品。カビ（`kabi` `kabiMul` `kabiNow` `kabiEat` …）、バリア（`hold` `blMul` `blZero` `ifBl`）、拍（`beat` `beatHit` `encore`）、駄物（`junkTo` `unGone` `killCoin`）、並び（`swap` `same3` `row1Disc` `playOff` `cure`）、予告（`ret` `ifPlan` `reroll` `coHit` `stopAct`）、サイコロ（`dHit` `dZoro` `dBlk` `dEven` `dEn` `dSet`）、悪い状態（`spread` `badUp` `delay` `moveBad`） |
+| `PASV` | `名前:{on:[[できごと,層,(p,中身)=>…]],p,v,s,kw,i}` | パッシブ。カードには `['pass',名前,量]` と書く。重ねると別々に働く |
+| `PWN` | `beat first jam gone side same1 kinds edge mid plan noatk dsum low bad` | `pwBy` の数え方。文は `CTX.pwBy`、印は画面の `PWX`。`PW01` に入れた名前は「条件を満たすとこの量になる」形 |
+| `NEED` | `{ok,msg,tx}` | 使える条件。カードには `req:'名前'` |
+| `ENCH` | `costDn1`（コスト-1） `free0`（コスト0） | カードへの付与 |
+
+- **カビ**は敵の `st.kabi`（数）。`kabiTick` が敵のターンの始めにダメージを与えて1増やす。付ける時は `kabiGive`（アーキの上乗せあり）、倍にする・移す時は `kabiAdd`。
+- **何枚目か**は `beatN()`（使ったカード自身も入れて数える。アクティブスキルは数えない）。
+- **ストックの枚数**は `handMax()`。`CFG.hand` を直接読まない。
+- **サイコロ**は `dRoll(x,個数)`。目は `rand` で決まり、`G.dsum` に合計が残る。
+- **場の並び**は `row1(c)`・`lnOf(c)`。使うカード自身は、その下から上がってくるカードに置き換えて数える。
+
+### 味方
+- `SPECIES` の `ini:1`=最初から仲間にいる（個体値は最初の4体と同じ）。`big` が空なら、報酬に出るのは `plus` に書いたカードだけ。`tx`=どんな味方かの1行（詳細・編成の入れ替えの案内・図鑑に出る）。
+- `ASK` の `own:1`=そのキャラのカードを使うたびにチャージが1貯まる。
+- セーブには最初からいる味方の数 `n0` が入る。数が違う版のセーブは読まない。
+
+### 敵
+- 行動の部品：`copy`（最後に受けたアタックと同じ量で返す）`steal`（養貨を盗む）`flee`（逃げる）`xd0`（追加ダメージを0に）`mode`（自分のモードを変える）`recall`（倒れた仲間を呼びもどす）`blSteal`（バリアをうばう）。
+- 特性：`bond hole cap thief angry shell fest waga peel encore`（文は表 `ETR`）。
+- モードごとに行動が違う敵は、表 `ACT_MD` に行動を書き、`modes` の各行に `acts` で渡す。最後の行動の `['mode',ID]` で次のモードへ。
+- `EXP.boss` は1つの層に複数書ける（`['boss','bsaru']`。どれか1体が出る）。順番が `nx` で決まる敵は、途中の行動に `times:0` を付ける。
+
+### ナチュリファクト・アーキ
+- `NR` の行に `arch:1`=アーキ（ガチャだけで出る。装備はアーキの枠）。
+- 条件：`nth`（このターンのn枚目）`perT`（1ターンにその分類をn枚使うたび）`onceT`（1ターンに1回）`last:1`（HPが0になった時に1度だけ復活。使った印は `nrc[id+':use']`）`pwX:[条件名,倍率]`（条件は表 `NRPX`：`atk1 nth10 solo side`）。`cond.nr`・`cond.ask`=そのナチュリファクトを持っている時・アクティブスキルを持つ味方がいる時だけ出る。
+- できごと：`got skipRew meHit hurt removed askUsed dice`。
+- `mod`（数値の補正）：`kabiUp dice1 blKeep rewN shop hand beat0 kabiPlus badDmg spoon`。
+- 部品 `NRFX`：`kabi xd pencil dmgTo hitBack blDmg coinP askRnd askAll carryEn enNx en6 rndDisc mxHp upRnd`。追加の条件 `NRIF`：`same1 half en0 badGive`。
+
+### イベント
+- `EVFX` に `janken uranai spa copy henge hengeR nrHp cardN slot`。効果の中で `CRS.ev.again=番号` にすると、結果の画面に「もう1回」が出る。
+- `EVT` の `row:1`=最後の「去る」以外の選択肢を横に並べる。
+
+### ジェム
+- `GEM.n`=始めに持っている数（300）、`GEM.boss`=遠征の層ボスを倒した時にもらう数（1層・2層・3層）。倒した時にすぐ増え、報酬の画面と帰還の画面に出る。
+
+### できごと
+`meHit`（敵の攻撃を1回受けた）`removed`（カードが取り除かれた）`kabi`（カビが付いた）`dice`（サイコロを振った）`fled`（敵が逃げた）を足した。
+
+### 画面
+- 敵の状態の札は2行まで（`.fsi`）。カビを先頭にし、入り切らない分は `moreSt()` が「+数」の札にする（自分の状態も同じ）。
+- イベントの選択肢が3つ以上なら詰める（`.evS`）、`row:1` なら横に並べる（`.evR`）。
+- ホームの「お知らせ」（`news`）に、この版で足したものの案内を出す。仲間は表 `SPECIES` から、数の行は `UTZ.知らせ.行`（足した時は数も直す。合わないとテストで分かる）。
