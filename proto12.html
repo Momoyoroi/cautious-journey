@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>マップ試作 たてよこ</title>
+<meta name="claude:search" content="ローグライクの遠征マップの試作。5×5の盤に並んだスポットを、横の列から1つ、選んだマスの縦の列から1つ、と交互に選ぶ。選ぶと同じ列の残りは消え、9回でボス。先の予定を並べて、減るHPの見込みを見られる。深い青緑の画面で、横でも縦でも動く。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#06161e;--tx:#effaf6;--tx2:#a9cdd2;--pa:#f6fbf7;--pa2:#c9ddd8;--pt:#0b2733;--mn:#ffd23a;--mnD:#c07f00;--at:#ff5c4c;--gd:#67d873;--co:#c6e854;--rr:#ffd35a;--ev:#c09aff;--sea:#63cfe2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;color:var(--tx);font:500 15px/1.45 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:grid;grid-template:"t t" auto "m p" minmax(0,1fr)/minmax(0,1fr) 256px;background:radial-gradient(120% 90% at 40% 0,#25788a,#15506a 50%,#0c3142);transition:background .8s}
+body[data-t=night]{background:radial-gradient(120% 90% at 40% 0,#4a4691,#2a2a63 50%,#151436)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:3px solid var(--mn);outline-offset:2px}
+svg.ic{width:18px;height:18px;fill:currentColor;flex:none}
+#top{grid-area:t;display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;padding:calc(7px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 7px max(12px,env(safe-area-inset-left,0px));background:#06161ed9}
+#top>*{flex:none}.ly{font-weight:900;font-size:17px}.st{display:flex;align-items:center;gap:5px;font-weight:800}.hb{width:84px;height:12px;border-radius:9px;background:#06161e;border:2px solid #3a869c;overflow:hidden}.hb i{display:block;height:100%;background:var(--gd);transition:width .5s}
+#ti{font-weight:900;color:var(--mn)}#ti.r{color:#ff9a8e}.mb{margin-left:auto;width:44px;height:34px;border-radius:10px;background:#1e5b71;display:grid;place-items:center}
+#mn{grid-area:m;padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));position:relative;min-height:0}
+#pn{grid-area:p;align-self:end;margin:8px max(12px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) 0;background:#0b2733f2;border:3px solid var(--ink);border-radius:18px;padding:12px 13px 14px;max-height:calc(100% - 20px);overflow:auto}
+#pn #g{position:sticky;bottom:0}#pn h2{margin:0 0 3px;font-size:16.5px;font-weight:900;line-height:1.3;display:flex;gap:7px;align-items:center}#pn p{margin:0 0 8px;color:var(--tx2);font-size:13.5px}
+#pn dl{margin:0 0 9px;display:grid;grid-template-columns:auto 1fr;gap:1px 11px;font-size:13.5px}#pn dt{color:var(--tx2)}#pn dd{margin:0;font-weight:800}#pn ul{margin:2px 0 9px;padding:0;list-style:none;font-size:13.5px;font-weight:800;line-height:1.3}#pn li{padding:4px 0;border-top:1px solid #1e5b71}#pn li small{display:block;font-size:13px;font-weight:500;color:var(--tx2)}
+.go{display:block;width:100%;min-height:48px;border-radius:14px;background:var(--mn);color:#3a2500;border:3px solid var(--ink);box-shadow:0 5px 0 var(--mnD);font-weight:900;font-size:16.5px;padding:5px 13px;line-height:1.3}.go:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.go:disabled{background:#4a6871;color:#a9cdd2;box-shadow:none;cursor:default}.go.w{background:var(--pa);color:var(--pt);box-shadow:0 5px 0 var(--pa2);font-size:15px;font-weight:800;text-align:left}.go.w small{display:block;font-size:13px;font-weight:500;color:#4a6871}.go.w:disabled{background:#4a6871;color:#a9cdd2;box-shadow:none}.go.w:disabled small{color:#a9cdd2}.go.g{background:#1e5b71;color:var(--tx);box-shadow:none;font-size:14px;min-height:44px}.go+.go{margin-top:10px}
+#ov{position:fixed;inset:0;background:#06161eb0;display:none;place-items:center;padding:14px;overflow:auto;z-index:5}#ov.on{display:grid}.sh{width:min(480px,100%);background:#0d2f3e;border:3px solid var(--ink);border-radius:22px;padding:16px 18px 20px;animation:pop .25s}.sh h2{margin:0 0 3px;font-size:21px;font-weight:900;line-height:1.3}.sh p{margin:0 0 11px;color:var(--tx2);font-size:14px}
+#ms{position:fixed;left:50%;top:60px;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;pointer-events:none;font-weight:900;font-size:16px;opacity:0;transition:opacity .25s;background:#06161ee8;border-radius:14px;padding:7px 18px;z-index:4}#ms.on{opacity:1}#ms.big{font-size:clamp(20px,3.6vw,30px);padding:7px 28px}
+/* スポットの札(3つの版で共通) */
+.sp{background:var(--pa);color:var(--pt);border:3px solid var(--ink);border-radius:13px;box-shadow:0 4px 0 #8fb0ad;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;line-height:1.18;text-align:center;font-size:12px;padding:3px 4px;overflow:hidden;position:relative}
+.sp svg{width:30px;height:30px}.sp small{font-size:11.5px;font-weight:800;color:#b3261e}.sp.ev{background:#eadfff}.sp.sw{background:#fbd9f7}.sp.box{background:#ffeebb}.sp.spr{background:#d3efff}.sp.mkt{background:#dcf5d2}
+.sp.on{border-color:var(--mn);box-shadow:0 0 0 2px var(--mn),0 5px 0 var(--mnD)}.sp.hit{animation:hit .5s}
+/* 盤 */
+#bd{height:100%;max-height:470px;position:relative;display:grid;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+#bd .ln{background:#ffd23a40;border:2px solid var(--mn);border-radius:17px;margin:-5px;pointer-events:none}
+#bd svg.pt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}.pt path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#bd .sp{flex-direction:row;gap:4px;font-size:11.5px;line-height:1.15;box-shadow:none;transition:opacity .35s,transform .35s;z-index:1}#bd .sp svg{width:21px;height:21px}#bd .sp div{display:grid;gap:1px}#bd .sp small{white-space:nowrap;letter-spacing:-.04em}#bd .sp span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#bd .li{box-shadow:0 4px 0 #8fb0ad}#bd .la{opacity:.66}#bd .dd{opacity:.1;transform:scale(.86);pointer-events:none}#bd .fa{opacity:.27}#bd .tk{background:#2f8f63;color:#fff;border-color:var(--mn)}#bd .tk svg{color:#ffffffa0!important}#bd .tk span,#bd .tk small{display:none}
+#bd .nx{opacity:1;border-color:var(--mn);border-style:dashed}#bd .pn{opacity:1;border-color:var(--mn);background:#fff6cf}#bd .on{box-shadow:0 0 0 3px var(--mn)}
+#bd .sp b{position:absolute;left:0;top:0;min-width:19px;background:var(--mn);color:#3a2500;font-size:12px;line-height:18px;border-radius:0 0 9px 0;padding-right:2px}
+.sum{font-size:13.5px;color:var(--tx2);margin:0 0 9px;padding-top:6px;border-top:1px solid #1e5b71}.sum b{color:var(--tx)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes up{from{transform:translateY(26px);opacity:.4}}@keyframes hit{20%{transform:translate(-6px,2px) rotate(-3deg)}45%{transform:translate(7px,-3px) rotate(3deg)}70%{transform:translate(-4px,0)}}
+@media(orientation:portrait){body{grid-template:"t" auto "m" minmax(0,1fr) "p" auto/minmax(0,1fr)}#pn{margin:0 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:44vh}#mn{padding:10px 12px}#bd{max-height:480px;gap:5px}#bd .sp svg{width:25px;height:25px}#bd .sp{flex-direction:column;font-size:11px;gap:1px;padding:2px}#bd .sp small{font-size:10.5px;letter-spacing:-.03em}#ms{top:104px}}
+@media(max-height:430px) and (orientation:landscape){#pn p{font-size:13px;margin-bottom:5px}.sh{padding:11px 16px 15px}.sh .go{min-height:43px;padding:3px 12px}.sh h2{font-size:18px}.go+.go{margin-top:8px}}
+@media(max-width:640px) and (orientation:landscape){body{grid-template-columns:minmax(0,1fr) 212px}#top{gap:3px 9px;font-size:13px}#bd{gap:4px}#bd .sp{flex-direction:column;gap:0;padding:1px;border-width:2px}#bd .sp svg{width:21px;height:21px}#bd .sp span{display:none}#bd .sp small{font-size:10px;letter-spacing:-.04em}#bd .sp b{font-size:10.5px;line-height:15px;min-width:15px}#pn{padding:8px 10px 11px}.go{min-height:42px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<div id="top"></div><main id="mn"></main><div id="pn" aria-live="polite"></div><div id="ms" role="status"></div><div id="ov"></div>
+<script>
+{
+/* ===== 数字の表 ===== */
+const C={
+ heal:30,camp:30,K:[2,4,6.9],sw:1.6,boss:[1.9,1.45,1.3],grow:.06,guard:1.35,box:[20,40],   // 減るHP%=強さ点×K÷(1+自分の強さ×grow)
+ row:[5,4,4],night:[4,3,3],      // 盤の段数(列は5)。5段は横から始めて9回、4段は縦から始めて8回で必ず終わる / 夜になる回
+ mix:[{b:11,ev:5,spr:3,mkt:2,box:2,sw:2},{b:8,ev:4,spr:3,mkt:2,box:1,sw:2}],   // 中身の数(5段・4段)
+ few:3};                          // どの道を通っても、戦いがこの数より少なくならない盤だけを使う
+/* 敵: 名前と強さ点(本体の表と同じ。0の物だけ仮の点) */
+const E={buta:['ブタルカン',2],koro:['コロダンゴ',3],hari:['ハリセンボンド',3],nemu:['ネムリダケ',3],nume:['ヌメリウオ',3],B:['ケチャラガー',4],cult:['エクストリー',7],slime:['サイボート',6],tessa:['鉄鎖ヘッド',4],beatra:['ベアトラテール',4],twin:['鏡写しの双子',4],hosan:['胞散師',5],otake:['弟茸',3],EV:['エルドラドーク',10],LJ:['タメドカリ',5],KR:['ズシンガメ',7],MN:['ナマクラマキリ',8],ZP:['キドシア多足トンボ',7],spider:['先端性スパイダラス',5],merry:['メリーバッド',5],volta:['電堆貝ボルタ',3],QS:['イルニュール',5],BR:['ジャックメイト',8],rokuro:['ロクロリア',7],neko:['踊り子ネコ',5],blinker:['ヘヴィ・ブリンカー',7],mole:['ヨロイモグラ',7],moth:['ドクガヨウ',6],WA:['敵WA',6],jelly:['ランタノクラーゲン',6],PL:['敵PL',6],RV:['敵RV',6],LK:['敵LK',8],DS:['敵DS',6],
+ sw:['メイシアコウ',12],ferea:['フェレア四兄弟',14],houto:['二曹砲塔',13],party:['敵パーティ',16],SU:['敵SU',15],boss:['ノースリーバー',20],TR:['オオヨイヤミガエリ',25],boss3:['オーバーグロウ',30]};
+/* 層ごとの敵の組: w=1層の昼・本拠地のそば / d=昼 / n=夜。2・3層は候補から2種類 */
+const P=[{w:[['koro'],['hari'],['nemu'],['nume'],['buta','buta']],d:[['B','B'],['B','buta','buta'],['slime'],['cult'],['tessa','beatra'],['twin','twin'],['hosan','otake']],n:[['EV'],['KR','MN'],['MN','ZP'],['KR','ZP'],['EV','ZP'],['EV','MN'],['LJ']],sw:['sw','ferea','houto'],b:'boss'},
+ {d2:[['volta','spider','QS','neko','blinker','EV','rokuro']],n2:[['merry','BR','rokuro','B']],sw:['party','SU'],b:'TR'},
+ {d2:[['mole','moth','WA'],['jelly','PL','RV']],n2:[['mole','LK','DS']],sw:['party','SU'],b:'boss3'}],CNT={volta:3,B:3};
+const IC={sw:'<path fill-rule="evenodd" d="M12 1.500c-5.800 0-9.700 4-9.700 9.100 0 3 1.400 5.200 3.700 6.500V20a2 2 0 002 2h8a2 2 0 002-2v-2.900c2.300-1.300 3.700-3.500 3.700-6.500 0-5.100-3.900-9.100-9.700-9.100zM8.200 8.700a2.500 2.500 0 110 5 2.500 2.500 0 010-5zm7.600 0a2.500 2.500 0 110 5 2.500 2.500 0 010-5zM12 14l1.700 2.800h-3.400z"/>',boss:'<path d="M1.800 6.200l5.400 4.100L12 2l4.800 8.300 5.400-4.100-2.300 11.800H4.100zM4.300 19.500h15.400v2.700H4.300z"/>',mkt:'<path d="M5.500 14.500h13L17 22.500H7zM10.700 13.200V10C7 10 4.500 7.800 4.500 4.200c3.700 0 6.200 1.600 7 4.400.7-3.500 3.500-5.600 8-5.600 0 4.400-2.600 7-6.300 7v3.200z"/>',rest:'<path d="M12 1.500c.5 3.300 5 5 5 9.300a5 5 0 01-10 0c0-1.800.8-3.100 1.900-4 .2 1.300.8 2.100 1.700 2.300C10.300 6.300 10.700 3.700 12 1.500zM2.500 17.200l1-2.400 18 6-1 2.400zM21.500 17.200l-1-2.400-7 2.300 3.300 1.200zM2.500 20.800l1 2.400 6.200-2-3.400-1.200z"/>',spr:'<path d="M12 1.500c4 5.200 7.200 9 7.200 13a7.200 7.200 0 01-14.400 0c0-4 3.200-7.800 7.200-13z"/>',home:'<path d="M12 2.200L1.800 11.300h2.900v9.900h5.200v-6.400h4.200v6.400h5.200v-9.900h2.900z"/>',gate:'<path fill-rule="evenodd" d="M3 22V11a9 9 0 0118 0v11h-4.500V11.200a4.500 4.500 0 00-9 0V22z"/><path d="M12 10.500l1.400 3.300 3.300 1.400-3.300 1.400L12 19.900l-1.400-3.300-3.300-1.400 3.300-1.400z"/>',ev:'<g fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 8.300a4.500 4.500 0 119 0c0 3.300-4.500 3.600-4.500 7M12 20.500v.010"/></g>',b:'<path d="M21.800 2.200l-1.100 6.300L11.200 18 6 12.800l9.500-9.500zM4.700 12.100l7.200 7.200-2.100 1.400-2.100-2.100-3.600 3.500-2.200-2.200 3.500-3.600-2.100-2.100z"/><path transform="matrix(-1 0 0 1 24 0)" d="M21.800 2.200l-1.100 6.300L11.200 18 6 12.800l9.500-9.500zM4.700 12.100l7.200 7.200-2.100 1.400-2.100-2.100-3.600 3.500-2.200-2.200 3.500-3.600-2.100-2.100z"/>',hp:'<path d="M12 21.500C5 16 1.800 12.300 1.800 8.200A5.400 5.400 0 0112 5.700a5.400 5.400 0 0110.200 2.500c0 4.100-3.200 7.800-10.200 13.300z"/>',coin:'<path fill-rule="evenodd" d="M12 1a11 11 0 100 22 11 11 0 000-22zm-1.200 17.500v-5.200C7.600 13.200 5.500 11.200 5.500 8c3 0 5 1.400 5.900 3.800C12.200 8.900 14.600 7.300 18.200 7.300c0 3.700-2 6-5 6v5.200z"/>',nr:'<path fill-rule="evenodd" d="M12 .8l9.700 5.600v11.200L12 23.200l-9.700-5.600V6.400zM17.500 6.500C10.500 6.700 6.800 9.700 7 14.300l-1.200 2.200 1.800 1L8.700 15.700c4.800.8 8.300-2.500 8.800-9.200z"/>',up:'<path d="M12 2l9.500 10h-5.300v10H7.800V12H2.500z"/>',moon:'<path d="M20.500 14.800A9.500 9.500 0 119.200 3.500a7.500 7.500 0 0011.300 11.300z"/>',box:'<path fill-rule="evenodd" d="M6 3h12a5 5 0 015 5v3h-8.500V9.500h-5V11H1V8a5 5 0 015-5zM1 13h8.500v3h5v-3H23v8H1zM11 11h2v3.500h-2z"/>',forge:'<path d="M12 1.500l9 8.500h-5v4H8v-4H3zM8 15.700h8v2.600H8zM8 20h8v2.500H8z"/>',fr:'<path fill-rule="evenodd" d="M8.500 2a6.300 6.300 0 110 12.600A6.300 6.300 0 018.500 2zM8 5.700a2 2 0 100 4 2 2 0 000-4zM18.300 7.500a4.500 4.500 0 110 9 4.500 4.500 0 010-9zM18 10.300a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM11.500 16a3.400 3.400 0 110 6.800 3.400 3.400 0 010-6.800z"/>',swap:'<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h16M15 3.500L19.500 8 15 12.500M21 16H5M9 11.500L4.500 16 9 20.500"/></g>',item:'<path d="M8.300 1.500h7.400L17.500 6h-11zM6.800 7.800h10.400c3.500 2.700 5.300 6 5.300 9.200 0 3.900-3 5.500-10.500 5.500S1.500 20.900 1.500 17c0-3.200 1.800-6.500 5.300-9.200z"/>',star:'<path d="M12 1.500l3.200 6.900 7.500.9-5.600 5.100 1.500 7.400L12 18.100l-6.600 3.700 1.500-7.400L1.300 9.300l7.500-.900z"/>',menu:'<path d="M3 4.500h18v3H3zM3 10.500h18v3H3zM3 16.500h18v3H3z"/>'};
+const COL={sw:'#a32fb0',spr:'#167fb0',mkt:'#1d7a39',box:'#b26a00',ev:'#7a4fd0'},NM={b:'敵スポット',sw:'中ボススポット',ev:'イベントスポット',spr:'水飲み場',mkt:'ボタマーチャ',box:'宝箱'};
+const EV=[{n:'球状湧き水',s:'湧き水',i:'hp',tx:'宙に浮いた水の玉から、澄んだ水がわき出ている。',op:[['HPを15%回復する',()=>heal(15)],['最大HPを5%上げる',()=>mhp(5)]]},{n:'打ち捨てられた集積所',s:'集積所',i:'coin',tx:'荷物が山積みのまま、誰もいない。',op:[['養貨22を得る',()=>coin(22)],['カードをもらう','強さ+2',()=>pw(2)]]},{n:'カラフルな粘菌窟',s:'粘菌窟',i:'fr',tx:'壁いちめんの粘菌が、色とりどりに光っている。',op:[['HPを15%失って、イースト菌を得る','強さ+4',()=>{S.hp-=S.mh*.15;pw(4)},()=>S.hp>S.mh*.16],['去る',()=>{}]]},{n:'古い研ぎ場',s:'研ぎ場',i:'forge',tx:'古びた砥石が、まだ使えそうだ。',op:[['カードを1種強化する','強さ+2',()=>pw(2)],['何もせず去る',()=>{}]]},
+ {n:'試練のポータル',s:'ポータル',i:'gate',tx:'ゆらめく門の向こうに、強い気配がある。',op:[['中ボスと戦う','養貨と、強さ+5',()=>{S.f=1}],['忍び足で去る',()=>{}]]},{n:'テレビ越しの取り引き',s:'テレビ',i:'swap',tx:'砂嵐の画面から手が伸びて、カードを指さしている。',op:[['カードを1枚渡して、レアカードを得る','強さ+3',()=>pw(3)],['断る',()=>{}]]},{n:'落ちていたカプセル',s:'カプセル',i:'item',tx:'道の真ん中に、見たことのないカプセルが転がっている。振ると、かすかに音がする。',op:[['謎のカプセルを得る','強さ+2',()=>pw(2)],['去る',()=>{}]]},{n:'誘いくる蛍',s:'誘いくる蛍',i:'star',tx:'行き詰まりで観念した蛍が、解呪の祈祷陣を空に描く。',op:[['取引する','養貨140を払う。強さ+6',()=>{S.coin-=140;pw(6)},()=>S.coin>=140],['暴行する','HPを20%失う。強さ+6',()=>{S.hp-=S.mh*.2;pw(6)},()=>S.hp>S.mh*.21],['去る',()=>{}]]}];
+const GT=[['最大HPを8%上げる',()=>mhp(8)],['カードを1種強化する','強さ+2',()=>pw(2)],['養貨45を得る',()=>coin(45)],['ナチュリファクトを得る','強さ+3。最大HPが5%減る',()=>{pw(3);mhp(-5)}],['最大HPを4%上げて、養貨20を得る',()=>{mhp(4);coin(20)}],['養貨110を得る','HPを25%失う',()=>{coin(110);S.hp-=S.mh*.25},()=>S.hp>S.mh*.26]];
+
+
+/* ===== 共通の道具 ===== */
+const $=i=>document.getElementById(i),rn=n=>Math.random()*n|0,pick=a=>a[rn(a.length)],mix=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),clr=t=>t.t=='b'||t.t=='sw'&&0?'#a3201f':COL[t.t]||'#a3201f',ik=t=>t.t=='ev'?EV[t.e].i:t.t;
+const ic=(n,s='')=>`<svg class="ic" viewBox="0 0 24 24" ${s} aria-hidden="true">${IC[n]}</svg>`,icg=(n,x,y,z,c)=>`<svg x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}" viewBox="0 0 24 24" fill="${c}" color="${c}">${IC[n]}</svg>`,ci=t=>ic(ik(t),`style="color:${clr(t)}"`);
+const T={fast:0},quick=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,T.fast?0:quick?ms/3:ms));let S,sel=null,busy=0;
+const names=es=>{const c={};es.forEach(i=>c[i]=(c[i]||0)+1);return Object.keys(c).map(i=>E[i][0]+(c[i]>1&&i!='twin'?'×'+c[i]:''))},pts=es=>es.reduce((a,i)=>a+E[i][1],0);
+const heal=p=>{S.hp=Math.min(S.mh,S.hp+S.mh*p/100)},mhp=p=>{const d=Math.round(400*p/100);S.mh+=d;S.hp=Math.min(S.mh,Math.max(1,S.hp+Math.max(0,d)))},coin=n=>{S.coin+=n},pw=n=>{S.pw+=n};
+const loss=t=>{const m=pts(t.es)*C.K[S.L]*(t.t=='sw'?C.sw:t.t=='boss'?C.boss[S.L]*(t.m||1):t.t=='box'?C.guard:1)/(1+S.pw*C.grow);return [m*.75,m*1.25].map(x=>Math.max(1,Math.round(x)))},gain=t=>t.t=='sw'?5:Math.max(1,Math.round(pts(t.es)/4))+(t.t=='box'?1:0),cash=t=>Math.round(pts(t.es)*(t.t=='sw'?3.4:2.8)),nm=t=>t.t=='ev'?EV[t.e].s:t.es?names(t.es).join('・'):NM[t.t];
+/* 敵の組: st=0 始め・1 前半・2 後半。同じ組がなるべく並ばないようにする */
+const group=(st,used)=>{const p=P[S.L];let L;if(p.d2){const a=pick(st>1?p.n2:p.d2);L=Array.from({length:8},()=>mix(a).slice(0,2).flatMap(i=>Array(CNT[i]||1).fill(i)))}else L=[p.w,p.d,p.n][st];const f=L.filter(g=>!used.includes(g.join())),g=pick(f.length?f:L);used.push(g.join());return g};
+const mkSp=(t,st,used,evs)=>{const o={t};if(t=='b')o.es=group(st,used);if(t=='sw')o.es=[pick(P[S.L].sw)];if(t=='ev'){let c=EV.map((_,i)=>i).filter(i=>i!=4&&!evs.includes(i));if(!c.length)c=[0,1,2,3];o.e=pick(c);evs.push(o.e)}return o};
+const say=async(t,ms=900,big)=>{const m=$('ms');m.textContent=t;m.className='on'+(big?' big':'');await wait(ms);if(m.textContent==t)m.className=big?'big':''};
+/* 選ぶ窓: ops=[名前,(補足),する事,(選べる条件)]。closeを渡すと閉じるボタン */
+const ask=(h,tx,ops,cl)=>new Promise(r=>{const o=$('ov');const L=ops.map(a=>{const s=typeof a[1]=='string'?a[1]:'',f=typeof a[1]=='string'?a[2]:a[1],c=typeof a[1]=='string'?a[3]:a[2];return {n:a[0],s,f,ok:!c||c()}});
+ o.innerHTML=`<div class="sh" role="dialog" aria-label="${h}"><h2>${h}</h2><p>${tx}</p>${L.map((x,i)=>`<button class="go w" data-i="${i}" ${x.ok?'':'disabled'}>${x.n}${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}${cl?`<button class="go g" data-i="-1">${cl}</button>`:''}</div>`;o.className='on';
+ o.querySelectorAll('button').forEach(b=>b.onclick=()=>{o.className='';o.innerHTML='';const i=+b.dataset.i;if(i>=0&&L[i].f)L[i].f();r(i)});if(T.auto)T.auto(o)});
+
+/* ===== スポット1つ分 ===== */
+const enc=async(t,el)=>{let tx='';if(t.es){if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}await wait(500);const l=loss(t),h=Math.round(S.mh*(l[0]+Math.random()*(l[1]-l[0]))/100);S.hp-=h;if(S.hp<=0){hud();await over(nm(t)+'に負けた');return 0}const g=gain(t),c=cash(t);coin(c);pw(g);S.win++;tx=`HP−${h}　養貨+${c}　強さ+${g}`;hud();say(tx,1000);await wait(t.t=='box'?800:250)}
+ if(t.t=='ev'){const v=EV[t.e];await ask(v.n,v.tx,v.op)}if(t.t=='spr')await rest(0);if(t.t=='mkt')await shop();if(t.t=='box'){const c=C.box[0]+rn(C.box[1]-C.box[0]+1);pw(3);coin(c);say(`宝箱を開けた　ナチュリファクト（強さ+3）　養貨+${c}`,1200);await wait(300)}hud();return 1};
+const rest=async f=>{await ask(f?'ボスの前の休憩':'水飲み場',f?'大きな足音が近づいている。':'きれいな水がわいている。どちらか1つ。',[[`HPを${f?C.camp:C.heal}%回復する`,`今のHP ${Math.round(S.hp)}/${S.mh}`,()=>heal(f?C.camp:C.heal)],['カードを1種強化する','強さ+2',()=>pw(2)]]);hud()};
+const shop=async()=>{const B=[['カード',15,1],['カードの強化',25,2],['カード除去',15,1],['ナチュリファクト',80,5]];for(;;){const i=await ask('ボタマーチャ',`養貨 ${S.coin}`,B.map(b=>[b[0]+(b[3]?'（売り切れ）':'　養貨'+b[1]),'強さ+'+b[2],()=>{S.coin-=b[1];pw(b[2]);b[3]=1},()=>!b[3]&&S.coin>=b[1]]),'店を出る');hud();if(i<0)break}};
+const gate=async()=>{const i=await ask('オートゲネス','3つの中から、1つを選んで受け取る。',S.gate.map(i=>GT[i]),'先にマップを見る');if(i>=0)S.gate=null;upd()};
+const bossT=m=>({t:'boss',es:[P[S.L].b],m});
+/* 層の終わり: camp=前に休めるか / m=ボスの倍率 */
+const boss=async(camp,m,why)=>{if(camp)await rest(1);const t=bossT(m),n=E[t.es[0]][0],l=loss(t);await say(why,1100,1);await ask('層ボス '+n,`減るHPの目安は${l[0]}〜${l[1]}%。`,[['戦う',()=>{}]]);await wait(300);const h=Math.round(S.mh*(l[0]+Math.random()*(l[1]-l[0]))/100);S.hp-=h;hud();if(S.hp<=0)return over(n+'に負けた');coin(50);pw(5);if(S.L==2)return over('');await say(`${n}を倒した　HP−${h}　強さ+5`,1200);S.L++;M().init();S.gate=mix(GT.map((_,i)=>i)).slice(0,3);busy=0;sel=null;upd();say(S.L+1+'層',900,1);gate()};
+const over=async lose=>{busy=1;S.end=1;save();await wait(300);await ask(lose?'遠征失敗':'遠征クリア',`${lose?lose+'。':'3つの層を抜けた。'}勝った数 ${S.win}・強さ ${S.pw}・${S.L+1}層まで。`,[['もう一度',()=>{}]]);start()};
+/* スポットの説明 */
+const info=(t,more='')=>{const h=`<h2>${ic(ik(t),`style="color:${{ev:'#c9a8ff',sw:'#e58cf0',spr:'#7fd8f5',mkt:'#8fe39b',box:'#ffc65c'}[t.t]||'#ff8a7d'}"`)}${t.t=='ev'?EV[t.e].n:t.t=='box'&&t.es?'宝箱':nm(t)}</h2>`;let b='';
+ if(t.t=='ev')b='<ul>'+EV[t.e].op.filter(a=>!/^(何もせず)?去る$|^断る$/.test(a[0])).map(a=>`<li>${a[0]}${typeof a[1]=='string'?`<small>${a[1]}</small>`:''}</li>`).join('')+'</ul>';
+ else if(t.t=='spr')b=`<p>HPを${C.heal}%回復するか、カードを1種強化する（強さ+2）。</p>`;else if(t.t=='mkt')b='<p>養貨で、カードやナチュリファクトを買える。</p>';else if(t.t=='box'&&!t.es)b=`<p>ナチュリファクト1つ（強さ+3）と、養貨${C.box.join('〜')}が入っている。</p>`;
+ if(t.es){const l=loss(t);b+=`${t.t=='sw'?'<p>中ボス。</p>':t.t=='box'?`<p>${nm(t)}（強化）が守っている。</p>`:''}<dl><dt>減るHP</dt><dd${S.hp<=S.mh*l[1]/100?' style="color:var(--at)"':''}>${l[0]}〜${l[1]}%</dd><dt>もらえる物</dt><dd>養貨${cash(t)}・強さ+${gain(t)}${t.t=='box'?'<br>ナチュリファクト':''}</dd></dl>`}return h+b+more};
+const spH=(t,a='',c='')=>`<button class="sp ${t.t} ${c}" ${a}>${ci(t)}<span>${t.t=='box'&&t.es?'宝箱':nm(t)}</span>${t.es?`<small>HP−${loss(t).join('〜')}%</small>`:''}</button>`;
+
+/* ===== 盤: 横の列から1つ、選んだマスの縦の列から1つ、を交互に。選ぶと、その列の残りは消える =====
+   場所の状態 p={d:向き(0=横,1=縦), i:今の列の番号, R:使った横列, C:使った縦列}。マスの番号は 段*5+列 */
+const N=()=>C.row[S.L],nA=()=>N()*2-(N()==5?1:0),p0=n=>({d:n==5?0:1,i:0,R:[],C:[]}),
+ opt=(p,n=N())=>p.d?Array.from({length:n},(_,r)=>r).filter(r=>!p.R.includes(r)).map(r=>r*5+p.i):[0,1,2,3,4].filter(c=>!p.C.includes(c)).map(c=>p.i*5+c),
+ go=(p,k)=>p.d?{d:0,i:k/5|0,R:p.R,C:[...p.C,p.i]}:{d:1,i:k%5,R:[...p.R,p.i],C:p.C};
+/* 全部の道を1つずつ調べる(5段で2880通り)。確かめる道具用 */
+const paths=(n,f)=>{const w=(p,a)=>{const o=opt(p,n);if(!o.length)return f(a);for(const k of o){a.push(k);w(go(p,k),a);a.pop()}};w(p0(n),[])};
+const board={init(){const n=C.row[S.L],st=p0(n),fst=opt(st,n),bag=()=>mix(Object.entries(C.mix[n==5?0:1]).flatMap(([k,m])=>Array(m).fill(k)));few=b=>{const w=b.map(x=>x=='b'||x=='sw'?1:0),M=new Map(),f=(d,i,R,K)=>{const y=(((d*8+i)*32+R)*32)+K;if(M.has(y))return M.get(y);let m=99;if(d){const K2=K|1<<i;for(let r=0;r<n;r++)if(!(R>>r&1))m=Math.min(m,w[r*5+i]+f(0,r,R,K2))}else{const R2=R|1<<i;for(let c=0;c<5;c++)if(!(K>>c&1))m=Math.min(m,w[i*5+c]+f(1,c,R2,K))}if(m==99)m=0;M.set(y,m);return m};return f(st.d,0,0,0)};   // 戦いがいちばん少ない道の、戦いの数
+  /* 始めの列は敵3・イベント2。残りを混ぜて、戦いを避けきれる道が無くなるまで、2つずつ入れ替えて直す */
+  const f0=mix(['b','b','b','ev','ev']).slice(0,fst.length);let b,best=-1;for(let t=0;t<12&&best<C.few;t++){const L=bag();f0.forEach(x=>L.splice(L.indexOf(x),1));let q=Array.from({length:n*5},(_,k)=>fst.includes(k)?f0[fst.indexOf(k)]:L.pop()),v=few(q);const re=q.map((_,k)=>k).filter(k=>!fst.includes(k));for(let u=0;u<45&&v<C.few;u++){const c=[...q],x=pick(re),y=pick(re);[c[x],c[y]]=[c[y],c[x]];const w=few(c);if(w>=v){q=c;v=w}}if(v>best){b=q;best=v}}
+  const u=[],v=[],e=[];S.g=b.map((t,k)=>{const o=mkSp(t,fst.includes(k)?0:1,u,e);if(t=='b'&&!fst.includes(k))o.ns=group(2,v);return o});S.p=st;S.tk=[];S.pl=[];S.act=0;S.nt=0},
+ end(){let p=S.p;for(const k of S.pl)p=go(p,k);return p},
+ ti(){const a=nA()-S.act,h=C.night[S.L]-S.act;return h>0?[`夜まであと${h}回`,0]:[`ボスまであと${a}回`,a<3]},
+ tap(k){if(busy)return;const i=S.pl.indexOf(k);if(i>=0)S.pl=S.pl.slice(0,sel==k?i:i+1);else if(opt(S.p).includes(k))S.pl=[k];else if(S.pl.length&&opt(this.end()).includes(k))S.pl.push(k);sel=i>=0&&!S.pl.includes(k)?(S.pl.length?S.pl[S.pl.length-1]:null):k;upd()},
+ draw(){const n=N(),p=S.p,o=opt(p),e=this.end(),nx=S.pl.length?opt(e):[],al=(q,k)=>!q.R.includes(k/5|0)&&!q.C.includes(k%5);
+  const c=S.g.map((t,k)=>{const i=S.tk.indexOf(k),j=S.pl.indexOf(k),A=al(p,k),q=i>=0?'tk':!A?'dd':j>=0?'pn':nx.includes(k)?'nx':S.pl.length&&!al(e,k)?'fa':o.includes(k)?'li':'la';return `<button class="sp ${t.t} ${q}${sel==k?' on':''}" data-k="${k}" style="grid-area:${(k/5|0)+1}/${k%5+1}" ${i>=0||!A?'tabindex="-1" disabled':''} aria-label="${nm(t)}${q=='li'||q=='nx'?'（選べる）':''}">${ci(t)}<div><span>${nm(t)}</span>${t.es?`<small>−${loss(t).join('〜')}%</small>`:''}</div>${i>=0?`<b>${i+1}</b>`:j>=0?`<b>${S.act+j+1}</b>`:''}</button>`}).join('');
+  const pt=a=>a.map((k,i)=>(i?'L':'M')+(k%5+.5)+' '+((k/5|0)+.5)).join(''),l=S.tk.length?[S.tk[S.tk.length-1]]:[];
+  $('mn').innerHTML=`<div id="bd">${o.length?`<div class="ln" style="grid-area:${p.d?`1/${p.i+1}/${n+1}/${p.i+2}`:`${p.i+1}/1/${p.i+2}/6`}"></div>`:''}${c}<svg class="pt" viewBox="0 0 5 ${n}" preserveAspectRatio="none" aria-hidden="true"><path d="${pt(S.tk)}" stroke="#ffd23a" stroke-width="4" opacity=".55"/><path d="${pt([...l,...S.pl])}" stroke="#ff8a1f" stroke-width="4" stroke-dasharray="2 9" opacity=".9"/></svg></div>`;
+  $('mn').querySelectorAll('.sp').forEach(b=>b.onclick=()=>this.tap(+b.dataset.k))},
+ panel(){const w=S.p.d?'縦':'横';if(sel==null)return `<h2>光っている${w}の列から1つ</h2><p style="margin:0">選ぶと、列の残りは消える。次は、選んだマスの${S.p.d?'横':'縦'}の列から選ぶ。続けて押すと、先の予定を並べられる。</p>`;
+  const t=S.g[sel],P=S.pl.map(k=>S.g[k]),L=P.filter(x=>x.es).map(loss).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);
+  return info(t,(t.ns?`<p>夜になると、${names(t.ns).join('・')}に変わる。</p>`:'')+(P.length>1?`<div class="sum">予定${P.length}つ：減るHP <b${S.hp<=S.mh*L[1]/100?' style="color:var(--at)"':''}>${L[0]}〜${L[1]}%</b></div>`:'')+(P.length?`<button class="go" id="g" ${busy?'disabled':''}>${nm(P[0]).length>9?'最初の所':nm(P[0])}へ行く</button>`:'<p style="margin:0">今はまだ選べない。</p>'))},
+ async act(){const k=S.pl[0];if(k==null||!opt(S.p).includes(k))return;busy=1;sel=null;hud();if(!await enc(S.g[k],document.querySelector(`[data-k="${k}"]`)))return;S.p=go(S.p,k);S.tk.push(k);S.pl.shift();S.act++;this.draw();hud();await wait(380);
+  if(!opt(S.p).length)return boss(1,1,'ボスが来た');
+  if(S.act==C.night[S.L]){S.nt=1;S.g.forEach(t=>{if(t.ns){t.es=t.ns;delete t.ns}});this.draw();hud();await say('夜になった　敵が変わる',1100,1)}busy=0;sel=S.pl.length?S.pl[0]:null;upd()}};
+
+/* ===== 画面 ===== */
+const M=()=>board;
+const hud=()=>{const [a,r]=M().ti();document.body.dataset.t=S.nt?'night':'day';$('top').innerHTML=`<span class="ly">${S.L+1}層</span><span id="ti" class="${r?'r':''}">${a}</span><span class="st">${ic('hp','style="color:#67d873"')}<span class="hb"><i style="width:${Math.max(0,S.hp/S.mh*100)}%"></i></span>${Math.max(0,Math.round(S.hp))}/${S.mh}</span><span class="st" style="color:var(--co)">${ic('coin')}${S.coin}</span><span class="st" style="color:var(--rr)">${ic('up')}強さ${S.pw}</span><button class="mb" id="mb" aria-label="メニュー">${ic('menu')}</button>`;$('mb').onclick=menu;
+ $('pn').innerHTML=S.gate?`<h2>${ic('gate')}オートゲネス</h2><p>先に、この層の始めの1つを選ぶ。</p><button class="go" id="g">選ぶ</button>`:M().panel();const g=$('g');if(g)g.onclick=S.gate?gate:()=>{if(!busy)M().act()};};
+const save=()=>{try{if(!busy||S.end)localStorage.setItem('exMap5',JSON.stringify(S))}catch(e){}},upd=()=>{hud();M().draw();save()};
+const RU='横の列から1つ選ぶと、列の残りは消える。次は、選んだマスの縦の列から1つ。これを交互にくり返し、選べる列が無くなるとボス。';
+const menu=()=>{if(!busy)ask('試作について',RU+'戦闘は自動で決着し、カードや強化は「強さ」の数字にまとめている。数値は全部仮。',[['始めからやり直す','新しい盤になる',()=>start()]],'閉じる')};
+const start=()=>{S={L:0,hp:400,mh:400,coin:50,pw:0,win:0,act:0};sel=null;busy=0;M().init();S.gate=mix(GT.map((_,i)=>i)).slice(0,3);upd()};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem('exMap5'));if(!s||s.end||!s.g)return 0;S=s;upd();return 1}catch(e){return 0}};
+addEventListener('resize',()=>{if(!busy)upd()});
+if(!load()){start();ask('たてよこの盤',RU,[['はじめる','',()=>{}]])}
+self.__t={get S(){return S},T,C,start,loss,pts,gate,M,board,opt,go,paths,N,get busy(){return busy}};   // 確かめる道具用
+}
+</script></body></html>
