@@ -26,7 +26,7 @@ const plan=async(W=5,D=14)=>{const s0=save(),seen=new Set();let best={v:EV2()-G.
   nx.sort((a,b)=>b.v-a.v);fr=nx.slice(0,W);for(const n of fr){load(n.f.s);window.TRYING=1;await act(n.a);window.TRYING=0;n.s=save()}}
  load(s0);return best.q};
 let N=0;
-const fight2=async(maxT=45,W=5)=>{let g=0;while(!G.over&&P.hp>0&&(foes().length||G.conv)&&G.turn<=maxT&&g++<400){
+const fight2=async(maxT=45,W=5)=>{let g=0;while(!G.over&&!(G.dum&&G.turn>3)&&P.hp>0&&(foes().length||G.conv)&&G.turn<=maxT&&g++<400){
   for(let n=0;n<8&&foes().length&&P.hp>0;n++){const q=await plan(W);if(!q.length)break;for(const a of q){if(!foes().length||P.hp<=0)break;if(window.ALOG)ALOG(a);await act(a);STAT[a.id]=(STAT[a.id]||0)+(a.k=='s'?0:1)}}
   if(!foes().length&&!G.conv)break;if(P.hp<=0)break;if(G.conv){await endTurn();continue}
   if(shufOK()&&!Z.deck.length&&G.shT!=G.turn){G.shT=G.turn;await shufBtn();continue}

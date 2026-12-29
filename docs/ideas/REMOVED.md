@@ -18,3 +18,33 @@
 /* 出るキャラ */
  // 縦読み: ケチャラガー・ドクガヨウ / どさくさ: ケチャラガー・ドクガヨウ / 出直し: タイヤレス・ジャックメイト
 ```
+
+## 2026-12-29 オートゲネスの仮の12種と「道の目的」
+ユーザーの案5体に置き換えた。安全・道の目的・代償から1つずつ、3つを出していた。
+
+```js
+const GATE={n:'オートゲネス',tx:['3つの中から、1つを選んで受け取る。'],op:{   // tx=情景の文(層の順。足りなければ最初に戻る)
+ mhp:{g:'safe',n:'最大HPを{数}上げる',fx:'maxHp',v:V(8)},
+ up:{g:'safe',n:'カードを1種選んで強化する',fx:'up',ng:'強化できるカードがない'},
+ rm:{g:'safe',n:'カードを1枚選んで除去する',fx:'rm',ng:'カードがない'},
+ coin:{g:'safe',n:'養貨{数}を得る',fx:'coin',v:V(45)},
+ gElite:{g:'goal',n:'次に中ボスを倒した時、カード報酬が全部レアになる\nこの層の間だけ',s:'中ボスを倒す→カード報酬がレア',fx:'goal',t:'sw',need:V(1)},
+ gShop:{g:'goal',n:'次のボタマーチャの品物が、全部半額になる\nこの層の間だけ(除去の値段はそのまま)',s:'ボタマーチャに行く→半額',fx:'goal',t:'shop',need:V(1),v:V(50)},
+ gEv:{g:'goal',n:'イベントスポットを{数}つ回ると、ナチュリファクトを1つ得る\nこの層の間だけ',s:'イベントを回る→ナチュリファクト',fx:'goal',t:'ev',need:V(2)},
+ gWin:{g:'goal',n:'敵スポットで{数}回勝つと、ナチュリファクトを1つ得る\nこの層の間だけ',s:'敵スポットで勝つ→ナチュリファクト',fx:'goal',t:'b',need:V(5)},
+ kNr:{g:'risk',n:'ナチュリファクトを1つ得る\nデッキに{カード}を{数}枚加える',fx:'nrDust',v:V(2),card:'junk',ng:'得られるナチュリファクトがない'},
+ kRare:{g:'risk',n:'レアカードを1つ選んで得る\n最大HPが{数}減る',fx:'rareHp',v:V(8),v2:V(3),ng:'得られるレアカードがない'},
+ kCoin:{g:'risk',n:'養貨{養貨}を得る\nHPを{数}失う',fx:'coinHp',v:V(25),v2:V(110),ng:'HPが足りない'},
+ kUp:{g:'risk',n:'ランダムなカード{数}種を強化する\nこの層の中ボスと層ボスのHPが{割合}%増える',fx:'upHard',v:V(3),v2:V(10),ng:'強化できるカードがない'}}};
+function gateNew(e){const m=mpCnt(e.M,-1,0),ok=k=>{const o=GATE.op[k],f=EVFX[o.fx];return o.g=='goal'?m[o.t][1]>=val(o.need):!f.can||f.can({},o)},out=[];
+ ['safe','goal','risk'].forEach(g=>{const f=x=>Object.keys(GATE.op).filter(k=>GATE.op[k].g==x&&ok(k)&&!out.includes(k)),a=f(g).length?f(g):f('safe');if(a.length)out.push(a[rand()*a.length|0])});e.gate=out;e.g0=1}
+/* 道の目的: CRS.ex.goal={id,n=回った数}。できごと(中ボスに勝った 'sw'・敵スポットで勝った 'b'・イベントに入った 'ev'・店の品がそろった 'shop')のたびに呼ぶ。達成した時だけ、その目的の行を返す */
+function goalHit(t){const x=CRS&&CRS.ex,g=x&&x.goal,o=g&&GATE.op[g.id];if(!o||o.t!=t)return null;if(++g.n<val(o.need))return null;delete x.goal;return o}
+const goalNr=()=>{const a=nrPool();if(!a.length)return;const r=a[rand()*a.length|0];nrGet(r.id,'イベント');nrShow(r)};
+const goalTx=()=>{const g=CRS.ex.goal,o=g&&GATE.op[g.id];return o?o.s+(val(o.need)>1?' '+g.n+'/'+val(o.need):''):''};
+/* EVFX */
+ goal:{txt:(e,o)=>({数:val(o.need)}),go:(e,o)=>{CRS.ex.goal={id:Object.keys(GATE.op).find(k=>GATE.op[k]===o),n:0};evEnd(tf(UTX.イベント.目的,{文:o.s}))}},   // 道の目的を1つ持つ(goalHit)
+ rareHp:{can:()=>rewSets(true).length>0,txt:(e,o)=>({数:evPct(o)}),go:(e,o)=>rarePick(o.v2,r=>{const d=evPct(o);CRS.mh=(CRS.mh||0)-d;CRS.hp=Math.min(CRS.hp,maxHp());evEnd(tf(UTX.イベント.得た,{名前:T[r.id].n+'×'+r.n}),tf(UTX.イベント.最大HP減,{数:d}))})},   // 選んだ時に最大HPが減る(戻れば減らない)
+ coinHp:{can:(e,o)=>CRS.hp>evLs(o),txt:(e,o)=>({数:evLs(o),養貨:val(o.v2)}),go:(e,o)=>{const d=evLs(o);CRS.hp-=d;CRS.coin+=val(o.v2);evEnd(tf(UTX.イベント.得た,{名前:'養貨'+val(o.v2)}),tf(UTX.イベント.失った,{数:d}))}},
+ upHard:{can:()=>upIds().length>0,txt:(e,o)=>({数:val(o.v),割合:val(o.v2)}),go:(e,o)=>{const t=[];for(let i=0;i<val(o.v);i++){const L=upList().filter(x=>!t.some(q=>q.id==x.id));if(!L.length)break;const x=L[rand()*L.length|0];applyOpt(x,'イベント');t.push(x)}CRS.ex.eHp=val(o.v2);evEnd(tf(UTX.イベント.強化した,{名前:t.map(x=>T[x.id].n+'×'+x.k).join('、')}),tf(UTX.イベント.手ごわい,{数:val(o.v2)}))}}};
+```

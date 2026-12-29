@@ -38,7 +38,7 @@ window.STAT={};window.VAL={};
 /* 1戦: 勝てば true。maxT ターンで打ち切り */
 const battle=async(es,maxT=25)=>{FIGHT.t={n:'t',es:setEs(es)};init('t');await fight(maxT);const ok=P.hp>0&&!foes().length&&!G.conv;return {ok,hp:P.hp,t:G.turn}};
 /* 始まっている戦闘を、終わるまで進める */
-const fight=async(maxT=25)=>{let g=0;while(!G.over&&P.hp>0&&(foes().length||G.conv)&&G.turn<=maxT&&g++<400){
+const fight=async(maxT=25)=>{let g=0;while(!G.over&&!(G.dum&&G.turn>3)&&P.hp>0&&(foes().length||G.conv)&&G.turn<=maxT&&g++<400){
   let n=0;while(n++<40&&foes().length&&P.hp>0&&await step());
   if(!foes().length&&!G.conv)break;if(P.hp<=0)break;
   if(G.conv){await endTurn();continue}

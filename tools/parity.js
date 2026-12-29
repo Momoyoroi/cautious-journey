@@ -13,9 +13,9 @@ const play=async([s0,N])=>{FX.speed='off';document.body.style.display='none';con
  for(let s=s0;s<s0+N;s++){const R=mkR(s*7919),pk=n=>Math.floor(R()*n),log=[],txt=[];RNG.seed(s);runEnd();const seen={};let n=0,why='上限まで',fights=0;
   window.tpCard=async(m,a)=>a.length?0:null;window.tpMulti=async(m,a,n)=>a.slice(0,n).map((_,i)=>i);window.tpEnemy=async()=>alive()[0];window.choose=async(m,o)=>o[0]&&o[0].v;window.pair2=async()=>'x';window.upCf=async()=>1;   // 途中の選択は決まった答えにする(選ぶ画面の作りが版で違うため)
   expStart(1);
-  const win=()=>{for(const id of ['ovUp','ovUnK','ovUn','ovRm','ovEnd','ovGot','ovQuit']){const o=document.getElementById(id);if(o&&getComputedStyle(o).display!='none'){const b=[...o.querySelectorAll('button')];if(b.length){(b[1]||b[0]).click();return id}}}return ''};
+  const win=()=>{for(const id of ['ovUp','ovUnK','ovUn','ovRm','ovSel','ovEnd','ovGot','ovQuit']){const o=document.getElementById(id);if(o&&getComputedStyle(o).display!='none'){const b=[...o.querySelectorAll('button')];if(b.length){(b[1]||b[0]).click();return id}}}return ''};
   const step=async()=>{const w=win();if(w)return w;if(!CRS)return null;const x=CRS.ex;
-   if(G&&!G.over&&x.scr!='map'&&(x.t=='b'||x.t=='sw'||x.t=='boss')){let a;P.hp=Math.max(P.hp,Math.round(maxHp()*.6));   // 途中で負けると先を比べられないので、HPは6割より減らさない
+   if(G&&!G.over&&x.scr!='map'&&(x.t=='b'||x.t=='sw'||x.t=='boss'||x.t=='ev'&&!CRS.ev)){let a;P.hp=Math.max(P.hp,Math.round(maxHp()*.6));   // 途中で負けると先を比べられないので、HPは6割より減らさない
     if(G.turn>4)G.es.forEach(e=>{if(!e.dead&&e.hp>40)e.hp=Math.max(40,Math.round(e.hp*.7))});   // 長引く戦闘は早める(両方の版で同じ)
     const L=Z.lane.map((l,i)=>l[0]&&cost('take',l[0])<=G.en?i:-1).filter(i=>i>=0),r=R();
     if(!L.length||r<.08){A('e');a='終'}else if(r<.2){A('t',L[pk(L.length)],'h');a='ス'}else if(r<.3&&Z.hand.length){A('h',pk(Z.hand.length));a='出'}else if(r<.36){A('x');a='全'}else if(r<.42){A('p',PARTY[pk(PARTY.length)]);a='技'}else{A('t',L[pk(L.length)],'u');a='使'}
