@@ -32,7 +32,8 @@
    "tatenaoshi",
    "maegari",
    "ippatsu",
-   "gake"
+   "gake",
+   "dannetsu"
   ],
   "minus": [],
   "blv": {},
@@ -186,7 +187,9 @@
    "oshigoto",
    "juuyaku",
    "hirogeru",
-   "yogore"
+   "yogore",
+   "shiodamari",
+   "taiki"
   ],
   "minus": [],
   "blv": {},
@@ -249,7 +252,9 @@
    "denaoshi",
    "shinki",
    "garakuta",
-   "bakazu"
+   "bakazu",
+   "domino",
+   "nokori"
   ],
   "minus": [],
   "blv": {},
@@ -611,7 +616,8 @@
    "souzarai",
    "saigo",
    "oukyu",
-   "bakazu"
+   "bakazu",
+   "nokori"
   ],
   "minus": [],
   "blv": {},
@@ -675,7 +681,8 @@
    "tana",
    "denaoshi",
    "hiki",
-   "kozukai"
+   "kozukai",
+   "domino"
   ],
   "minus": [],
   "blv": {},
@@ -789,7 +796,8 @@
    "hirogeru",
    "hiki",
    "garakuta",
-   "yogore"
+   "yogore",
+   "shiodamari"
   ],
   "minus": [],
   "blv": {},
@@ -862,7 +870,9 @@
    "soude",
    "oshigoto",
    "gake",
-   "bakazu"
+   "bakazu",
+   "dannetsu",
+   "taiki"
   ],
   "minus": [],
   "blv": {},

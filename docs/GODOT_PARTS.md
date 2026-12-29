@@ -4,9 +4,9 @@
 ## まとめ
 | 何 | 全部 | 移した |
 |---|---|---|
-| カード・敵の行動の部品（`OPS`・`OPX`） | 116 | 40 |
+| カード・敵の行動の部品（`OPS`・`OPX`） | 118 | 40 |
 | 威力が変わる数え方（`PWN`。部品 `pwBy` の中身） | 29 | 0 |
-| パッシブ（部品 `pass` の中身） | 20 | 0 |
+| パッシブ（部品 `pass` の中身） | 23 | 0 |
 | 敵の特性（表 `ENEMY` の `tr`） | 14 | 0 |
 | 敵のモード（`modes`）を持つ敵 | 1 | 0 |
 | ナチュリファクト（効果の部品 `NRFX` 36・条件 `NRIF` 18） | 87 | 0 |
@@ -17,7 +17,7 @@
 | 部品 | カード | 敵 | 例 |
 |---|---|---|---|
 | `pwBy` | 29 |  | ウエイトショット・鉄砲水 |
-| `pass` | 20 |  | チェーンライトニング・フェイダウェイ |
+| `pass` | 23 |  | チェーンライトニング・フェイダウェイ |
 | `smash` |  | 2 | 敵 ジャックメイト・敵 敵DS(仮) |
 | `blockT` |  | 2 | 敵 イルニュール・敵 オオヨイヤミガエリ |
 | `recoil` |  | 2 | 敵 遺棄された二曹砲塔・敵 オオヨイヤミガエリ |
@@ -87,6 +87,8 @@
 | `strip` | 1 |  | 引きはがし |
 | `killCoin` | 1 |  | 小遣い稼ぎ |
 | `xchg` | 1 |  | 両替 |
+| `ripe` | 1 |  | 大器晩成 |
+| `blast` | 1 |  | ドミノ倒し |
 | `riPay` | 1 |  | 全放出 |
 | `shoVent` | 1 |  | 換気 |
 | `eheal` |  | 1 | 敵 弟茸 |
@@ -97,7 +99,7 @@
 `own` ウエイトショット ／ `off` アウトレンジ ／ `lost` 逆上 ／ `stay` 焼け石 ／ `stock` 鉄砲水 ／ `same` デビルバイト ／ `kill` 使命の刃 ／ `up` 全力 ／ `bad` 追い打ち ／ `sho` 傷口に塩 ／ `buf` 便乗 ／ `uses` 黒曜爪 ／ `first` 先手 ／ `en0` 締めの一撃 ／ `full` 出ばな ／ `half` 手負い狙い ／ `atkd` お返し ／ `low` 立て直し ／ `miss` がけっぷち ／ `row3` 奥の手 ／ `col` 縦読み ／ `rowDef` 総出 ／ `hand0` 手ぶら ／ `dn` どさくさ ／ `deck3` 最後の一枚 ／ `bad1` 引きはがし ／ `jam` がらくた投げ ／ `win` 場数 ／ `ri` 全放出
 
 ### パッシブ（`pass`）
-`oyahole` 親特異ホール ／ `erutorio` エルトリオ ／ `jime` じめじめ ／ `okimi` 置き土産 ／ `shimi` しみ込む ／ `moya` もやがかり ／ `mawari` 回りが早い ／ `tana` つり棚 ／ `chiritsumo` ちりつも ／ `juuyaku` 重役出勤 ／ `shinki` 心機一転 ／ `katami` 形見 ／ `kichomen` 几帳面 ／ `chain` チェーンライトニング ／ `fade` フェイダウェイ ／ `polish` 恒久研磨 ／ `centi` 百式 ／ `strings` 冷凍保存 ／ `eternal` 永遠なるもの ／ `nori` 調子に乗る
+`dannetsu` 断熱圧縮 ／ `shiodamari` 潮だまり ／ `nokori` 残り物には福がある ／ `oyahole` 親特異ホール ／ `erutorio` エルトリオ ／ `jime` じめじめ ／ `okimi` 置き土産 ／ `shimi` しみ込む ／ `moya` もやがかり ／ `mawari` 回りが早い ／ `tana` つり棚 ／ `chiritsumo` ちりつも ／ `juuyaku` 重役出勤 ／ `shinki` 心機一転 ／ `katami` 形見 ／ `kichomen` 几帳面 ／ `chain` チェーンライトニング ／ `fade` フェイダウェイ ／ `polish` 恒久研磨 ／ `centi` 百式 ／ `strings` 冷凍保存 ／ `eternal` 永遠なるもの ／ `nori` 調子に乗る
 
 ### 敵の特性（`tr`。数字は持っている敵の数）
 `minion` 3 ／ `chained` 1 ／ `slower` 1 ／ `mirror` 1 ／ `aide` 1 ／ `noAoe` 1 ／ `leader` 1 ／ `autoCounter` 1 ／ `regen` 1 ／ `startDown` 1 ／ `social` 1 ／ `lonely` 1 ／ `junkOnHit` 1 ／ `minionGuard` 1
@@ -105,7 +107,7 @@
 ## 移した部品（答え合わせずみ）
 | 部品 | カード | 敵 | 例 |
 |---|---|---|---|
-| `hit` | 76 | 50 | 通常攻撃・タックル |
+| `hit` | 77 | 50 | 通常攻撃・タックル |
 | `tgt` | 70 |  | 通常攻撃・タックル |
 | `block` | 29 | 13 | 身構え・防御 |
 | `lv` | 18 | 11 | パルプフォビア・増強10%(試) |

@@ -7,7 +7,7 @@ const d=await p.evaluate(()=>{
  const strip=h=>h.replace(/<br\s*\/?>/g,' / ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
  const cards=Object.keys(T).map(id=>{const t=T[id];let fxs='';try{fxs=strip(withP(()=>fx(mk(id,0))))}catch(e){fxs='?'}
   const who=[0,1,2,3,...SPECIES.flatMap((s,i)=>s.ini?[i]:[])].filter(o=>appear(id,o)).map(o=>CH[o].n);   // ini=はじめから編成で選べる仲間
-  return {id,n:t.n,co:val(V(t.co))+(t.allE?'(ALL)':''),cat:t.cat,lab:(t.lab||[]).filter(l=>!['コモン','レア','試作'].includes(l)),rar:(t.lab||[]).includes('レア')?'レア':'コモン',fx:fxs,who,note:[t.tut?'チュートリアル':'',t.upOf?'強化版':t.noRew?'報酬に出ない':'',t.ask?'アクティブスキル':'',(t.lab||[]).includes('試作')?'':'試作ラベルなし'].filter(Boolean).join('・')}});
+  return {id,n:t.n,co:val(V(t.co))+(t.allE?'(ALL)':''),cat:t.cat,lab:(t.lab||[]).filter(l=>!['コモン','アンコモン','レア','試作'].includes(l)),rar:['レア','アンコモン'].find(r=>(t.lab||[]).includes(r))||'コモン',fx:fxs,who,note:[t.tut?'チュートリアル':'',t.upOf?'強化版':t.noRew?'報酬に出ない':'',t.ask?'アクティブスキル':'',(t.lab||[]).includes('試作')?'':'試作ラベルなし'].filter(Boolean).join('・')}});
  const where={};const add=(id,w)=>(where[id]=where[id]||[]).push(w);
  Object.entries(EXP.enc).forEach(([l,o])=>{['w','f','b'].forEach(h=>(o[h]||[]).forEach(g=>[...new Set(g)].forEach(id=>add(id,l+'層'+({w:'最初',f:'前半',b:'後半'})[h]))))});
  Object.entries(EXP.pick).forEach(([l,o])=>(o.areas||[o.pool]).forEach((a,i)=>a.forEach(id=>add(id,l+'層'+(o.areas?(o.areas.length==2?['前半','後半']:['前半','中盤','後半'])[i]:'')))));
