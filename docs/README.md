@@ -21,6 +21,7 @@
 |---|---|---|
 | [`../design/PARTS.md`](../design/PARTS.md) | 新しい「軸」の案34種（カード・ナチュリファクト・敵味方つき）。さわって試せるページは `design/parts/` | **見てもらう所** |
 | [`../design/ui_mock/`](../design/ui_mock/README.md) | 画面構成・画面移動・小演出・音・見た目の見本帳 | **見てもらう所** |
+| [`../design/motion/`](../design/motion/README.md) | ケチャラガーの動きの見本（1枚の絵を曲げる） | **見てもらう所** |
 | [`ideas/EVENTS_2026-12-29.md`](ideas/EVENTS_2026-12-29.md) | イベント16種 | 本体に入れた |
 | [`ideas/REMOVED.md`](ideas/REMOVED.md) | 消したカード・ナチュリファクトの控え | 戻す時に使う |
 | [`ideas/CARD_IDEAS.md`](ideas/CARD_IDEAS.md) | カード25種と、段階「アンコモン」 | 返事待ち（決めてほしいこと5つ） |
