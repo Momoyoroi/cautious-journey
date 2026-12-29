@@ -21,6 +21,8 @@
 |---|---|---|
 | [`../design/PARTS.md`](../design/PARTS.md) | 新しい「軸」の案34種（カード・ナチュリファクト・敵味方つき）。さわって試せるページは `design/parts/` | **見てもらう所** |
 | [`../design/ui_mock/`](../design/ui_mock/README.md) | 画面構成・画面移動・小演出・音・見た目の見本帳 | **見てもらう所** |
+| [`ideas/EVENTS_2026-12-29.md`](ideas/EVENTS_2026-12-29.md) | イベント16種 | **見てもらう所**（番号で選ぶ） |
+| [`ideas/REMOVED.md`](ideas/REMOVED.md) | 消したカード・ナチュリファクトの控え | 戻す時に使う |
 | [`ideas/CARD_IDEAS.md`](ideas/CARD_IDEAS.md) | カード25種と、段階「アンコモン」 | 返事待ち（決めてほしいこと5つ） |
 | [`ideas/IDEAS_2026-12-28.md`](ideas/IDEAS_2026-12-28.md) | カード64種・ナチュリファクト44種 | 本体に入れた（カード48・ナチュリファクト44） |
 | [`ideas/CARD_IDEAS2.md`](ideas/CARD_IDEAS2.md) | カード16種 | 本体に入れた |

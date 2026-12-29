@@ -33,7 +33,8 @@
    "maegari",
    "ippatsu",
    "gake",
-   "dannetsu"
+   "dannetsu",
+   "otaki"
   ],
   "minus": [],
   "blv": {},
@@ -111,7 +112,8 @@
    "chiritsumo",
    "shinpen",
    "kozukai",
-   "kichomen"
+   "kichomen",
+   "otaki"
   ],
   "minus": [],
   "blv": {},
@@ -249,7 +251,6 @@
    "yokodori",
    "migawari",
    "okunote",
-   "denaoshi",
    "shinki",
    "garakuta",
    "bakazu",
@@ -479,11 +480,10 @@
    "shime",
    "debana",
    "teoi",
-   "tateyomi",
    "tebura",
-   "dosakusa",
    "ippatsu",
-   "saigo"
+   "saigo",
+   "otaki"
   ],
   "minus": [],
   "blv": {},
@@ -679,7 +679,6 @@
    "migawari",
    "sekigae",
    "tana",
-   "denaoshi",
    "hiki",
    "kozukai",
    "domino"
@@ -736,11 +735,10 @@
    "teoi",
    "yamawake",
    "usukawa",
-   "tateyomi",
    "chiritsumo",
-   "dosakusa",
    "nagabi",
-   "kichomen"
+   "kichomen",
+   "otaki"
   ],
   "minus": [],
   "blv": {},

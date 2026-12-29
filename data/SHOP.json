@@ -9,11 +9,12 @@
  "rareP": 0.3,
  "uncP": 0.3,
  "bulkP": 0.15,
- "bulkN": 5,
+ "bulkN": 4,
  "price": {
   "common": 15,
-  "bulk": 30,
+  "bulk": 24,
   "uncommon": 30,
+  "plus": 35,
   "rare": 60,
   "up": 25,
   "nr": 80,
@@ -21,6 +22,7 @@
  },
  "rm": {
   "base": 10,
-  "add": 5
+  "add": 5,
+  "max": 2
  }
 }
