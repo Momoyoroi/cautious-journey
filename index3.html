@@ -965,26 +965,26 @@ const CTX={
 /* 敵表: 技はここに書く(times=1周で出る回数, pw=技威力, add=捨て札に加えるカードID, elite=1で中ボス(中ボススポットに出る敵。取り巻き・召喚された雑魚には付けない), boss=1でボス) */
 const HIT=[['hit','パーティ']];   // 敵の攻撃: パーティにダメージ(攻撃力は行動している敵、威力はその行動のpw)
 const ENEMY={
- buta:{n:'ブタルカン',multi:1,hp:60,atk:420,def:0,pt:2,acts:[{n:'攻撃',pw:100,ops:HIT}]},   // 1層の最初に出る雑魚
+ buta:{n:'ブタルカン',multi:1,hp:60,atk:165,def:0,pt:2,acts:[{n:'攻撃',pw:100,ops:HIT}]},   // チュートリアルで最初に出る弱い雑魚
  /* 1層の最初の3スポットに、1体で出る弱い敵(名前は仮) */
- koro:{n:'コロダンゴ',hp:110,atk:850,def:150,pt:3,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'丸まる',pw:60,ops:[['block','自身',100],['hit','パーティ']]}]},
- hari:{n:'ハリセンボンド',hp:90,atk:850,def:0,pt:3,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'連続針',pw:40,cnt:3,ops:[['hit','パーティ',3]]}]},
- nemu:{n:'ネムリダケ',hp:140,atk:1300,def:0,pt:3,acts:[{id:'u1',n:'居眠り',first:1,nx:'u2',ops:[]},{id:'u2',n:'寝返り',pw:100,nx:'u1',ops:HIT}]},
- nume:{n:'ヌメリウオ',hp:120,atk:850,def:0,pt:3,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'ぬめり',pw:50,ops:[['lv','down',1,1,'パーティ'],['hit','パーティ']]}]},
+ koro:{n:'コロダンゴ',hp:110,atk:165,def:150,pt:3,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'丸まる',pw:60,ops:[['block','自身',100],['hit','パーティ']]}]},
+ hari:{n:'ハリセンボンド',hp:90,atk:220,def:0,pt:3,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'連続針',pw:40,cnt:3,ops:[['hit','パーティ',3]]}]},
+ nemu:{n:'ネムリダケ',hp:140,atk:310,def:0,pt:3,acts:[{id:'u1',n:'居眠り',first:1,nx:'u2',ops:[]},{id:'u2',n:'寝返り',pw:100,nx:'u1',ops:HIT}]},
+ nume:{n:'ヌメリウオ',hp:120,atk:200,def:0,pt:3,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'ぬめり',pw:50,ops:[['lv','down',1,1,'パーティ'],['hit','パーティ']]}]},
  A:{n:'敵A',multi:1,hp:4500,atk:50,def:0,pt:5,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['add','junk']]}]},
  /* 以下はコースで使う敵(出撃画面にも出す)。HP・攻撃力は、サイボートとの比率(HP×0.2, 攻撃力×0.54)で一度変換した値 */
  B:{n:'ケチャラガー',multi:1,pty:{hp:120,atk:300},hp:100,atk:360,def:0,pt:4,acts:[{n:'攻撃',pw:100,ops:HIT}]},
- cult:{n:'エクストリー',multi:1,pty:{hp:340,atk:160,pt:5,start:[['rit',160,3]]},hp:290,atk:340,def:0,pt:7,start:[['rit',158,4]],ritLate:1,acts:[{n:'攻撃',pw:100,ops:HIT}]},   // 戦闘開始時にハイ・ヴォルテージ(行動のたびに攻撃力+158)を行う。rit=[上昇,回数]。4回上がると止まるので、ダメージは 34→50→66→81→97→97…。ritLate:1=上昇は最初の行動のあとから。start=戦闘開始時の効果(順番は表 TIMING)
- slime:{n:'サイボート',multi:1,pty:{hp:70,atk:270},hp:140,atk:1000,def:0,pt:6,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['addDeck','junk']]}],die:[['summon','slimeS',3,'idle']]},
+ cult:{n:'エクストリー',multi:1,pty:{hp:340,atk:160,pt:5,start:[['rit',160,3]]},hp:290,atk:210,def:0,pt:7,start:[['rit',158,4]],ritLate:1,acts:[{n:'攻撃',pw:100,ops:HIT}]},   // 戦闘開始時にハイ・ヴォルテージ(行動のたびに攻撃力+158=基礎攻撃力210の約0.75倍)を行う。rit=[上昇,回数]。4回上がると止まるので、ダメージは 21→37→53→68→84→84…。ritLate:1=上昇は最初の行動のあとから。start=戦闘開始時の効果(順番は表 TIMING)
+ slime:{n:'サイボート',multi:1,pty:{hp:70,atk:270},hp:140,atk:490,def:0,pt:6,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['addDeck','junk']]}],die:[['summon','slimeS',3,'idle']]},
  slimeS:{n:'サイボート・selles',multi:1,noScout:1,hp:75,atk:275,def:0,pt:1,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'混入',ops:[['addDeck','junk']]}]},   // 読み: サイボート・セル(細胞のセル+仏語の糞)
  /* 1層前半の2体セット(FSET.chain) */
- tessa:{n:'鉄鎖ヘッド',hp:100,atk:430,def:100,pt:4,tr:[['chained']],acts:[{n:'攻撃',pw:100,ops:HIT}]},
- beatra:{n:'ベアトラテール',hp:110,atk:220,def:150,pt:4,tr:[['slower']],start:[['slow']],acts:[{n:'攻撃',pw:33,cnt:3,ops:[['hit','パーティ',3]]}]},
+ tessa:{n:'鉄鎖ヘッド',hp:100,atk:360,def:100,pt:4,tr:[['chained']],acts:[{n:'攻撃',pw:100,ops:HIT}]},
+ beatra:{n:'ベアトラテール',hp:110,atk:170,def:150,pt:4,tr:[['slower']],start:[['slow']],acts:[{n:'攻撃',pw:33,cnt:3,ops:[['hit','パーティ',3]]}]},
  /* 1層前半の2体セット(FSET.twin)。特性 mirror=[グループ名, 残った方が得る増強のLv]。acts は [攻撃, 防御] の順に書く */
- twin:{n:'鏡写しの双子',multi:1,hp:155,atk:580,def:200,pt:4,tr:[['mirror','twin',6]],acts:[{n:'攻撃',pw:100,ops:HIT},{n:'防御',ops:[['block','自身',100]]}]},
+ twin:{n:'鏡写しの双子',multi:1,hp:155,atk:530,def:200,pt:4,tr:[['mirror','twin',6]],acts:[{n:'攻撃',pw:100,ops:HIT},{n:'防御',ops:[['block','自身',100]]}]},
  /* 1層前半の2体セット(FSET.spore)。対象の 'id:敵ID' = その種類の生きている敵 */
- hosan:{n:'胞散師',hp:220,atk:420,def:200,pt:5,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'胞子',ops:[['add','junk',2]]}]},
- otake:{n:'弟茸',hp:150,atk:420,def:100,pt:3,tr:[['aide','hosan']],acts:[{id:'t1',n:'攻撃',pw:100,first:1,nx:'t2',ops:HIT},{id:'t2',n:'手当て',aid:1,nx:'t1',ops:[['eheal','id:hosan',30/220*100]]}]},   // 回復量30(胞散師の最大HP220に対する%で書く)
+ hosan:{n:'胞散師',hp:220,atk:235,def:200,pt:5,acts:[{n:'攻撃',pw:100,ops:HIT},{n:'胞子',ops:[['add','junk',2]]}]},
+ otake:{n:'弟茸',hp:150,atk:265,def:100,pt:3,tr:[['aide','hosan']],acts:[{id:'t1',n:'攻撃',pw:100,first:1,nx:'t2',ops:HIT},{id:'t2',n:'手当て',aid:1,nx:'t1',ops:[['eheal','id:hosan',30/220*100]]}]},   // 回復量30(胞散師の最大HP220に対する%で書く)
  /* 1層の中ボスの2体セット(FSET.houto)。
    ギミック gim:1 = 行動しない・倒れない・状態異常やバリアが付かない・敵の数に数えない。ギミック以外が全員倒れれば勝ち。カードの攻撃を当てると、できごと'gim'でほかの敵のモードを切り替える。face=説明(切り替え前)。
    モード modes={モードID:{n:名前, txt:説明, atk:攻撃力の増減%, def:防御力の増減%, wall:障壁, acts:[そのモードの行動。省略=元のまま], on:[入った時に1回だけ動く部品]}}, md0=戦闘開始時のモード。
@@ -1004,7 +1004,7 @@ const ENEMY={
  /* 2層の敵(仮称)。ops: ['block','自身',出力%]=その敵が自分にバリア、['hit','パーティ',回数,威力%]=威力%を省くと行動のpwを使う。id/nx=「この行動の次のターンは必ずnxの行動」(times:0の行動は、nxからだけ出る。first:1の行動は戦闘の1ターン目に出る)。startBl=戦闘開始時に張るバリア出力%。noScout=ヘッドハント対象にならない(種族データがまだないため) */
  niwa:{n:'ニワギョ',hp:350,atk:300,def:300,pt:5,acts:[{id:'n1',n:'攻撃',pw:100,first:1,nx:'n2',ops:HIT},{id:'n2',n:'連撃',pw:70,cnt:2,nx:'n3',ops:[['hit','パーティ',2]]},{id:'n3',n:'防御',nx:'n1',ops:[['block','自身',100]]}]},   // ①技威力100 → ②技威力70×2 → ③バリア出力100 → ①… の順。強さ点ptは仮
  EV:{n:'エルドラドーク',hp:205,atk:460,def:240,pt:10,acts:[{id:'e1',n:'攻撃',pw:100,ops:HIT},{id:'e2',n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{id:'e3',n:'防御+攻撃',pw:50,ops:[['block','自身',150],['hit','パーティ']]},{id:'e4',n:'混入',once:1,ops:[['addBtm','meimetsu',10,15]]}]},
- LJ:{n:'タメドカリ',hp:100,atk:900,def:150,pt:5,startBl:250,acts:[{id:'l1',n:'防御',ops:[['block','自身',250]]},{id:'l2',n:'防御+攻撃',pw:100,ops:[['block','自身',250],['hit','パーティ']]},{id:'l3',n:'防御+溜め',nx:'l4',ops:[['block','自身',175]]},{id:'l4',n:'溜め攻撃',times:0,pw:140,ops:HIT}]},
+ LJ:{n:'タメドカリ',hp:100,atk:210,def:150,pt:5,startBl:250,acts:[{id:'l1',n:'防御',ops:[['block','自身',250]]},{id:'l2',n:'防御+攻撃',pw:100,ops:[['block','自身',250],['hit','パーティ']]},{id:'l3',n:'防御+溜め',nx:'l4',ops:[['block','自身',175]]},{id:'l4',n:'溜め攻撃',times:0,pw:500,ops:HIT}]},
  /* 1層後半の敵(2026-12-19。ユーザーが「自由に」と任せた。名前・数値はClaudeが決めた仮)。敵の妨害ops: ['ench',付与ID,枚数,絞り込み]=フィールドのカードに付与 */
  KR:{n:'ズシンガメ',hp:225,atk:420,def:120,pt:7,acts:[{n:'重圧',ops:[['ench','costUp1',2,'全']]},{n:'攻撃',pw:100,ops:HIT},{n:'攻撃+重圧',pw:60,ops:[['ench','costUp1',1,'オフェンス'],['hit','パーティ']]}]},   // コスト増加
  MN:{n:'ナマクラマキリ',hp:190,atk:460,def:60,pt:8,acts:[{n:'鈍化',ops:[['ench','dmgDn2',2,'オフェンス']]},{n:'攻撃',pw:100,ops:HIT},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]}]},   // 攻撃カードのダメージ減少
