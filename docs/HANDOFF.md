@@ -14,6 +14,10 @@
 - **見本帳**（画面・画面移動・小演出・音・見た目の案。本体には入っていない）は `design/ui_mock/`、公開ページは https://claude.ai/artifact/NyVzDgczPnywT7BwKcGCPx （slug `b1f36d33-39a0-4b55-94f5-72eff2873907`）。ユーザーが選んだ物は `db_list`（collection `picks`）で読める（読み方は `design/ui_mock/README.md`）。
 - **新パーツの案**（新しい軸34種。カード95・ナチュリファクト50・敵味方つき。本体には入っていない）は [`../design/PARTS.md`](../design/PARTS.md)、さわって試せるページは https://claude.ai/artifact/CPBAXZLpjGrQadaWV7QZgc （slug `5c2d26f2-fe34-4665-a90e-9b196a6494b1`、中身は `design/parts/`）。選んだ物は `db_list`（collection `picks`）で読める（読み方は PARTS.md の最後）。
 
+- **マップの作り替え（征服式）の試作は `proto8.html`**（マップだけ。本体には入れていない。2026-12-29、感想待ち）、公開ページは https://claude.ai/artifact/4EJX5rBZxhpALTeynzDMJH （slug `1a26e19a-5d40-4884-bd90-26ee044920ca`）。ユーザーの考え：スレスパに似て見えるマップをやめる。本拠地のとなりのスポットを選び、勝つと取り込んで広がる。店と安全区域は本拠地にあり、回数で使う。
+  - 決まったこと：隣の敵は中身まで見える／層の途中で1回「夜」になり、残った敵スポットが全部入れ替わる（強さは行動の回数で決まる）／中ボスは夜でも固定／店と休憩は各層1回・行動を使わない、水場と市場跡で+1／行動が終わると回数に入らない休憩→ボスが攻めてくる→広げたまま次の層のオートゲネス。
+  - Claudeが決めたこと：行動は今と同じ 9・8・8回／始めの隣は敵3つ／使わなかった回数は次の層へ持ち越す／1層の昼は本拠地のそばが弱い敵。戦闘は自動で決着し、カードなどは「強さ」の数字にまとめた。数字は `proto8.html` の表 `C`。
+
 ## 2. 作業のしかた
 1. 読む：`RULES.md` → この資料 → 直す所の `ARCHITECTURE.md`・`PITFALLS.md`。場所は `node tools/toc.js 名前` で探す。
 2. 直す：`index3.html` を直接。
