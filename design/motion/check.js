@@ -1,0 +1,5 @@
+// 動きの見本の点検: GPUの曲げ方(draw.js)が motion.js の bend と同じか・ページでエラーが出ないか。 使い方: node design/motion/check.js
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});let ng=0;
+for(const f of ['index.html','six.html']){const p=await b.newPage({viewport:{width:844,height:390}});p.on('pageerror',e=>{ng++;console.log('NG',f,e.message)});await p.route(u=>u.protocol!='file:'&&u.protocol!='data:',r=>r.abort());await p.goto('file://'+__dirname+'/'+f);await p.waitForTimeout(1500);
+ if(f=='index.html'){const d=await p.evaluate(()=>{let mx=0;const T=[['',0],['bite',.05],['bite',.1],['bite',.19],['bite',.3],['rush',.36],['hurt',.06],['die',.35],['die',.7]];for(const [m,t] of T){const p=poseAt(.7,m||null,t);for(const k of ['','u','l','f']){const {o,NX,NY}=RIG.probe(p,k);for(let j=0,n=0;j<=NY;j++)for(let i=0;i<=NX;i++){const q=bend(i/NX*PIC.w,j/NY*PIC.h,p,k);mx=Math.max(mx,Math.abs(q[0]-o[n++]),Math.abs(q[1]-o[n++]))}}}return mx});if(!(d<.5))ng++;console.log(d<.5?'OK':'NG','曲げ方のずれ 最大',d.toFixed(3),'点')}}
+await b.close();console.log(ng?'NG '+ng:'全部OK');process.exit(ng?1:0)})()

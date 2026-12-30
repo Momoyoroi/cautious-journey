@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>6体が同時に動く見本</title>
+<meta name="claude:search" content="手元の端末で、キャラクターを何体まで滑らかに動かせるかを確かめるページ。3体ずつ向き合ったオレンジ色のトカゲのような敵が、自動で噛みつき合い、上に1秒あたりのコマ数が出る。体数を2〜24に変え、15秒測って結果をコピーできる。性能テスト、ベンチマーク。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#082026;color:#f3f7f5;font:500 16px/1.45 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#st{flex:1 1 auto;min-height:120px;position:relative;overflow:hidden}
+#st canvas{position:absolute;inset:0;width:100%;height:100%}
+h1{position:absolute;left:18px;top:12px;margin:0;font-size:20px;line-height:1.2;font-weight:800}
+#fp{position:absolute;right:18px;top:8px;margin:0;text-align:right;font-size:13px;line-height:1.2;color:#c4dcd8}
+#fp b{display:block;font-size:34px;line-height:1;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+#ct{flex:none;background:#0d2f36;padding:12px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:8px}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:4px;align-items:center;flex:1 1 290px}
+legend{float:left;margin-right:8px;padding:0;font-size:14px;color:#c4dcd8;white-space:nowrap}
+fieldset button{flex:1}
+button{font:inherit;font-weight:800;color:#fff;background:#1c4d57;border:0;border-radius:10px;min-height:44px;padding:4px 14px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:#e2600f}
+button:focus-visible{outline:3px solid #ffdf57;outline-offset:2px}
+#go{background:#ffdf57;color:#10272c;flex:1 1 130px}#al,#cp{flex:1 1 130px}
+#rs{flex:1 1 100%;margin:0;min-height:3em;font-size:14px;color:#dcebe8;user-select:text;-webkit-user-select:text}
+#rs b{color:#fff;font-size:16px}
+@media(max-height:430px){#ct{padding-block:7px 8px;gap:6px}#rs{min-height:1.4em;font-size:13px;line-height:1.35}#rs b{font-size:14px}h1{font-size:16px;top:8px}#fp b{font-size:26px}}
+</style></head><body>
+<div id="st"><canvas id="bg"></canvas><canvas id="sh"></canvas><canvas id="gl"></canvas><canvas id="fx"></canvas><h1>6体が同時に動く見本</h1><p id="fp"><b id="fn">–</b>コマ/秒</p></div>
+<div id="ct">
+ <fieldset id="nm"><legend>体数</legend></fieldset>
+ <button id="al">全員で噛みつく</button><button id="go">15秒測る</button><button id="cp" hidden>結果をコピー</button>
+ <p id="rs" aria-live="polite">「15秒測る」を押すと、この端末でなめらかに動くかがわかります。省電力モードは切ってから測ってください(コマ数が半分に抑えられることがあります)。</p>
+</div>
+<script src="img.js"></script><script src="motion.js"></script><script src="draw.js"></script><script src="six.js"></script>
+</body></html>

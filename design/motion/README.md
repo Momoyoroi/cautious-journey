@@ -9,6 +9,9 @@
 | `parts.py` | 分けた絵と `img.js` を作る（`python3 design/motion/parts.py`。約10秒。差し替えた絵を使う時は、`bite_*` を上書きする行を先に外す） |
 | `img.js` | 絵を文字にした物 |
 | `motion.js` | 動きの表 `MOVES`（突進・噛みつき・被弾・倒れる）、待機 `idle`、絵を曲げる計算 `bend`。画面には触らない |
+| `draw.js` | 絵を曲げて描く部品（WebGL2）。`bend` と同じ計算をGPUにさせる。**片方の数を変えたら両方直す** |
+| `check.js` | 上の2つがずれていないか・ページでエラーが出ないかの点検（`node design/motion/check.js`） |
+| `six.html`・`six.js` | 6体（2・12・24体にもできる）が同時に動くページ。15秒測って、結果をコピーできる。公開ページは https://claude.ai/artifact/Ap8RMJxLnFp3xAqLfZPGFs （slug `4f76c71b-778d-4de0-b8fd-c670c9816d6a`。`six.html` を `index.html` として出す） |
 | `view.js` | 見本ページの画面とボタン |
 
 - 絵を 76×32 の網に貼り、網を曲げて動かす。頭・口・尾は、絵の中の場所（`bend` の中の数）で決めている。絵を替えたら、ここも合わせる。
