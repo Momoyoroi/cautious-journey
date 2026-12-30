@@ -29,4 +29,6 @@
 | [`ideas/CARD_IDEAS2.md`](ideas/CARD_IDEAS2.md) | カード16種 | 本体に入れた |
 | [`ideas/NR_spec.md`](ideas/NR_spec.md) | ナチュリファクトの仕様と問答 | 本体に入れた |
 
+イベントとオートゲネスのまとめは、道具で作る [`EVENTS.md`](EVENTS.md)（`node tools/gen_events.js`）。
+
 一覧（カード・敵・味方・ナチュリファクト・イベント）は、道具で作る [`../LISTS.md`](../LISTS.md)（おまかせ版は [`../LISTS4.md`](../LISTS4.md)）。手で直さない。

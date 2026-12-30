@@ -4,20 +4,20 @@
 ## まとめ
 | 何 | 全部 | 移した |
 |---|---|---|
-| カード・敵の行動の部品（`OPS`・`OPX`） | 117 | 40 |
+| カード・敵の行動の部品（`OPS`・`OPX`） | 116 | 40 |
 | 威力が変わる数え方（`PWN`。部品 `pwBy` の中身） | 29 | 0 |
 | パッシブ（部品 `pass` の中身） | 26 | 0 |
 | 敵の特性（表 `ENEMY` の `tr`） | 14 | 0 |
 | 敵のモード（`modes`）を持つ敵 | 1 | 0 |
-| ナチュリファクト（効果の部品 `NRFX` 36・条件 `NRIF` 18） | 86 | 0 |
+| ナチュリファクト（効果の部品 `NRFX` 41・条件 `NRIF` 19） | 118 | 0 |
 | 味方の特性（表 `CTR`。書き方はナチュリファクトと同じ） | 8 | 0 |
-| イベント（効果 `EVFX` 15）・オートゲネスの選択肢 | 8・12 | 0 |
+| イベント（効果 `EVFX` 41）・オートゲネスの選択肢 | 24・39 | 0 |
 
 ## まだの部品（使う数の多い順）
 | 部品 | カード | 敵 | 例 |
 |---|---|---|---|
-| `pwBy` | 27 |  | ウエイトショット・鉄砲水 |
 | `pass` | 24 |  | チェーンライトニング・フェイダウェイ |
+| `pwBy` | 21 |  | ウエイトショット・鉄砲水 |
 | `smash` |  | 2 | 敵 ジャックメイト・敵 敵DS(仮) |
 | `blockT` |  | 2 | 敵 イルニュール・敵 オオヨイヤミガエリ |
 | `recoil` |  | 2 | 敵 遺棄された二曹砲塔・敵 オオヨイヤミガエリ |
@@ -53,22 +53,21 @@
 | `rowHit` | 1 |  | 乱れ撃ち |
 | `carry` | 1 |  | 宵越し |
 | `enUp` | 1 |  | 予備電源 |
-| `echo` | 1 |  | 尾を引く |
 | `laneCut` | 1 |  | 狩りの執念 |
 | `lockTg` | 1 |  | 噛みつき |
 | `coBy` | 1 |  | 雷風 |
 | `summonOwn` |  | 1 | 敵 敵SU(仮) |
 | `summon` |  | 1 | 敵 サイボート |
 | `ifTurn` | 1 |  | 万事解決ビーム |
+| `fort` | 1 |  | 土の砦 |
 | `enL` | 1 |  | 亜空活力炉 |
 | `grd` | 1 |  | 光子シールド |
 | `reach` | 1 |  | 空間掌握 |
 | `shoRnd` | 1 |  | 誘導瘴蜂 |
 | `shoIf` | 1 |  | ぶり返し |
 | `shoMul` | 1 |  | 悪化 |
-| `shoEat` | 1 |  | ひと思いに |
+| `shoEat` | 1 |  | 外科手術 |
 | `shoBlk` | 1 |  | 煙に巻く |
-| `split` | 1 |  | 山分け |
 | `noOff` | 1 |  | 大振り |
 | `crack` | 1 |  | かち割り |
 | `yoko` | 1 |  | 横取り |
@@ -76,29 +75,29 @@
 | `calm` | 1 |  | 様子見 |
 | `swap` | 1 |  | 席替え |
 | `sortL` | 1 |  | 並べかえ |
+| `pty` | 1 |  | 大団円 |
 | `anyRow` | 1 |  | 奥の手 |
 | `disc3` | 1 |  | 底ざらい |
 | `sweep` | 1 |  | 総ざらい |
 | `nextCut` | 1 |  | 下ごしらえ |
 | `coLeft` | 1 |  | 大仕事 |
-| `wide` | 1 |  | 広げる |
+| `wide` | 1 |  | エコーストライク |
 | `lvDn` | 1 |  | 長引かせる |
-| `strip` | 1 |  | 引きはがし |
-| `killCoin` | 1 |  | 小遣い稼ぎ |
+| `strip` | 1 |  | 乖離 |
+| `killCoin` | 1 |  | ゴールドラッシュ |
 | `xchg` | 1 |  | 両替 |
 | `ripe` | 1 |  | 大器晩成 |
 | `blast` | 1 |  | ドミノ倒し |
-| `riPay` | 1 |  | 全放出 |
 | `shoVent` | 1 |  | 換気 |
 | `eheal` |  | 1 | 敵 弟茸 |
 | `slow` |  | 1 | 敵 ベアトラテール |
 | `skip` |  | 1 | 敵 電堆貝ボルタ |
 
 ### 威力が変わる数え方（`pwBy`）
-`own` ウエイトショット ／ `off` アウトレンジ ／ `lost` 逆上 ／ `stay` 焼け石 ／ `stock` 鉄砲水 ／ `same` デビルバイト ／ `kill` 使命の刃 ／ `up` 全力 ／ `bad` 追い打ち ／ `sho` 傷口に塩 ／ `buf` 便乗 ／ `uses` 黒曜爪 ／ `first` 先手 ／ `en0` 締めの一撃 ／ `full` 出ばな ／ `half` 手負い狙い ／ `atkd` 回転斬り ／ `low` 立て直し ／ `miss` がけっぷち ／ `row3` 奥の手 ／ `col` ／ `rowDef` 総出 ／ `hand0` 手ぶら ／ `dn` ／ `deck3` 最後の一枚 ／ `bad1` 引きはがし ／ `jam` がらくた投げ ／ `win` 場数 ／ `ri` 全放出
+`own` ウエイトショット ／ `off` アウトレンジ ／ `lost` 逆上 ／ `stay` 焼け石 ／ `stock` 鉄砲水 ／ `same` デビルバイト ／ `kill` 使命の刃 ／ `up` 全力 ／ `bad` 追い打ち ／ `sho` カランビット ／ `buf` 便乗 ／ `uses` 黒曜爪 ／ `first` 先手 ／ `en0` ／ `full` ／ `half` 容赦無し ／ `atkd` 回転斬り ／ `low` 立て直し ／ `miss` 尺骨剣 ／ `row3` 奥の手 ／ `col` ／ `rowDef` ／ `hand0` ／ `dn` ／ `deck3` ／ `bad1` 乖離 ／ `jam` がらくた投げ ／ `win` 場数 ／ `ri`
 
 ### パッシブ（`pass`）
-`dannetsu` 断熱圧縮 ／ `shiodamari` 潮だまり ／ `nokori` 残り物には福がある ／ `oyahole` 親特異ホール ／ `erutorio` エルトリオ ／ `jime` じめじめ ／ `okimi` 置き土産 ／ `shimi` しみ込む ／ `moya` もやがかり ／ `mawari` 回りが早い ／ `tana` つり棚 ／ `chiritsumo` ちりつも ／ `juuyaku` 重役出勤 ／ `shinki` 心機一転 ／ `katami` 形見 ／ `otaki` お焚き上げ ／ `yoi` ／ `antis` ／ `kichomen` 几帳面 ／ `chain` チェーンライトニング ／ `fade` フェイダウェイ ／ `polish` 恒久研磨 ／ `centi` 百式 ／ `strings` 冷凍保存 ／ `eternal` 永遠なるもの ／ `nori` 調子に乗る
+`dannetsu` 断熱圧縮 ／ `shiodamari` 潮だまり ／ `nokori` 残り物には福がある ／ `oyahole` 親特異ホール ／ `erutorio` エルトリオ ／ `jime` 害悪の坩堝 ／ `okimi` 置き土産 ／ `shimi` しみ込む ／ `moya` もやがかり ／ `mawari` 回りが早い ／ `tana` つり棚 ／ `chiritsumo` ちりつも ／ `juuyaku` 重役出勤 ／ `shinki` 心機一転 ／ `katami` 形見 ／ `otaki` お焚き上げ ／ `yoi` ／ `antis` ／ `kichomen` 几帳面 ／ `chain` チェーンライトニング ／ `fade` フェイダウェイ ／ `polish` 恒久研磨 ／ `centi` 百式 ／ `strings` 冷凍保存 ／ `eternal` 永遠なるもの ／ `nori` 調子に乗る
 
 ### 敵の特性（`tr`。数字は持っている敵の数）
 `minion` 3 ／ `chained` 1 ／ `slower` 1 ／ `mirror` 1 ／ `aide` 1 ／ `noAoe` 1 ／ `leader` 1 ／ `autoCounter` 1 ／ `regen` 1 ／ `startDown` 1 ／ `social` 1 ／ `lonely` 1 ／ `junkOnHit` 1 ／ `minionGuard` 1
@@ -106,13 +105,13 @@
 ## 移した部品（答え合わせずみ）
 | 部品 | カード | 敵 | 例 |
 |---|---|---|---|
-| `hit` | 74 | 50 | 通常攻撃・タックル |
-| `tgt` | 67 |  | 通常攻撃・タックル |
-| `block` | 29 | 13 | 身構え・防御 |
+| `hit` | 69 | 50 | 通常攻撃・タックル |
+| `tgt` | 64 |  | 通常攻撃・タックル |
+| `block` | 28 | 13 | 身構え・防御 |
 | `lv` | 18 | 11 | パルプフォビア・増強10%(試) |
 | `add` | 4 | 5 | クラッシュ・ハードクラッシュ |
 | `ench` | 2 | 4 | 生け簀・ロケットパンチ |
-| `gainEn` | 5 |  | 月月火月水木月・機転 |
+| `gainEn` | 6 |  | 月月火月水木月・機転 |
 | `hpCost` | 4 |  | 月月火月水木月・ビーストバースト |
 | `onSlide` | 4 |  | 自然放電・置き傘 |
 | `ri` | 4 |  | 理力増幅・理論数学 |
@@ -148,4 +147,4 @@
 | `fix` | 1 |  | ピリゼラの援護 |
 | `enchK` |  |  |  |
 
-使っているカードも敵も無い部品: `pw` `pw1` `pwRate` `retop` `mdGim` `mdHp` `wall`
+使っているカードも敵も無い部品: `echo` `pw` `pw1` `pwRate` `split` `retop` `riPay` `mdGim` `mdHp` `wall`

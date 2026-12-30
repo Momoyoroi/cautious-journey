@@ -2,6 +2,29 @@
 
 本体から消したカードなどの表の行を、そのまま残す（戻す時は `index3.html` の同じ表に貼る）。おまかせ版 `index4.html` には、もともと無い。
 
+## 2026-12-30（ユーザーの指示）
+締めの一撃・出ばな・山分け・全放出・総出・尾を引く・手ぶら。部品（`pwBy` の `en0`・`full`・`ri`・`rowDef`・`hand0`・`deck3`、`split`・`riPay`・`echo`、使用条件 `riAny`）は本体に残してある。前のセーブでは、代わりのカード（先手・先手・なぎ払い・ラジオビーム・立て直し・追い打ち・立て直し）になる。
+「最後の一枚」は消さずに「大団円」へ作り直した（ID は `saigo` のまま）。
+
+```js
+shime:{n:'締めの一撃',k:'sm',lab:['コモン'],co:2,t:'s',pw:[200],ops:[['tgt'],['pwBy','en0',200,120],['hit']]},
+UPC shime:{pw:[300],ops:[['tgt'],['pwBy','en0',300,180],['hit']]}
+debana:{n:'出ばな',k:'sm',lab:['コモン'],co:2,t:'s',pw:[200],ops:[['tgt'],['pwBy','full',200,175],['hit']]},
+UPC debana:{pw:[300],ops:[['tgt'],['pwBy','full',300,260],['hit']]}
+yamawake:{n:'山分け',k:'sm',lab:['コモン'],co:2,t:'a',pw:[320],ops:[['split',320],['hit','敵全体']]},
+UPC yamawake:{pw:[480],ops:[['split',480],['hit','敵全体']]}
+zenhou:{n:'全放出',k:'sm',lab:['アンコモン','理術'],co:0,t:'a',pw:[0],req:'riAny',ops:[['pwBy','ri',0,165],['riPay'],['hit','敵全体']]},
+UPC zenhou:{ops:[['pwBy','ri',0,250],['riPay'],['hit','敵全体']]}
+soude:{n:'総出',k:'df',lab:['コモン'],co:2,t:'b',pw:[85],ops:[['pwBy','rowDef',85,85],['block']]},
+UPC soude:{pw:[135],ops:[['pwBy','rowDef',135,135],['block']]}
+ohiki:{n:'尾を引く',k:'sm',lab:['コモン'],co:1,t:'s',pw:[70],ops:[['tgt'],['hit'],['echo']]},
+tebura:{n:'手ぶら',k:'df',lab:['コモン'],co:1,t:'b',pw:[95],ops:[['pwBy','hand0',95,65],['block']]},
+UPC tebura:{pw:[140],ops:[['pwBy','hand0',140,100],['block']]}
+// 作り直す前の「最後の一枚」
+saigo:{n:'最後の一枚',k:'sm',lab:['レア'],co:2,t:'s',pw:[200],ops:[['tgt'],['pwBy','deck3',200,400],['hit']]},
+UPC saigo:{pw:[300],ops:[['tgt'],['pwBy','deck3',300,600],['hit']]}
+```
+
 ## 2026-12-29（ユーザーの指示）
 消した所：表 `T`・`UPC`（強化版）・`RSET`（枚数）・`SPECIES` の `plus`（出るキャラ）・`NBR`（名前の切れ目）・表 `NR`。
 部品（`pwBy` の `col`・`dn`、`retop`、`NRWN.alt`）は、本体に残してある。前のセーブのカードは、表 `OLDC` で代わりのカード（縦読み→手負い狙い、どさくさ→お焚き上げ、出直し→タックル）になる。
