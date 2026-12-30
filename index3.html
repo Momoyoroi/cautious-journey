@@ -276,6 +276,7 @@ body[data-scr="map"] #app{padding:0;overflow:hidden}body[data-scr="map"] .stk{po
 .mpI{display:flex;align-items:center;gap:11px;padding-right:38px}.mpI .nd{position:relative;margin:0;flex:none;width:46px;height:46px}.mpI .g{flex:1;min-width:0}.mpI b{display:block;font-weight:600;font-size:16px;line-height:1.25}.mpM{flex:1;min-height:0;overflow:auto;scrollbar-width:none}.mpE .a48{width:46px;height:46px}.mpM .lg{color:var(--tx);font-size:14px}
 .mpE{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}.mpS>.b{flex:none}.mpB{display:flex;gap:10px;margin-top:13px}.mpB .b{flex:1}.mpN{flex:none;padding:13px 0;border-radius:14px;background:#04131b80;text-align:center;font-weight:500;color:var(--tx2)}
 /* ===== 戦闘(横画面)。位置は、もとの絵の割合に合わせてある。W・H=舞台の大きさ ===== */
+#awd{position:absolute;left:calc(var(--W)*.49);top:calc(5px + var(--sat));height:36px;display:flex;align-items:center;gap:6px;z-index:6;pointer-events:none}.aw{position:relative;flex:none;width:34px;height:34px}.aw[hidden]{display:none}.aw .art{width:34px;height:34px;border-radius:10px;border-width:2px;--ms:17px}.aw .art svg{font-size:20px}.awM{position:absolute;right:-7px;bottom:-5px;min-width:18px;height:18px;padding:0 3px;display:grid;place-items:center;border-radius:9px;background:var(--mn);color:#3a2400;font-style:normal;font-weight:600;font-size:10.5px;line-height:1}body:not([data-scr="battle"]) #awd{display:none}
 #fx{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}#fx>*{position:absolute}
 .full{position:fixed;inset:0;z-index:55;overflow:auto;overscroll-behavior:contain;background:linear-gradient(#0e3140,#071c26)}#cdPanel{z-index:70}
 #stBtn{position:fixed;top:calc(6px + var(--sat));right:max(10px,var(--sar));z-index:9;height:32px;padding:0 11px 3px;font-size:12.5px;font-weight:500;white-space:nowrap}
@@ -1837,9 +1838,9 @@ const lkK=c=>c&&c.lock?T[c.id].upOf||c.id:null,lkOn=c=>{const k=lkK(c);return !!
 const noUse=c=>hasE(c,'np')?'プレイできないカードです':noOffC(c)?'このターンは、もうオフェンスカードを使えません':riCo(c)>riN()?tf(UTX.理力.不足,{数:c.ri}):c.req?NEED[c.req].msg:'効果が未定義で使えません';   // 使えない理由
 const dryN=c=>!!c&&riCo(c)>riN()&&hasOp(c,'dry');   // 理力が足りないので、使うと捨てるだけになるカード(ハロウ・見えざる壁)
 const canUse=c=>!!c.ops&&!hasE(c,'np')&&!noOffC(c)&&(riCo(c)<=riN()||hasOp(c,'dry'))&&(!c.req||NEED[c.req].ok(c));   // opsが無い(効果未定義)カードは使えない
-const chainFire=c=>{if(!G.pas||isSp(c)||c.pas)return;G.pas.forEach(p=>{if(p.id=='fade')gain(P,pow(V(statv(p.o,'def')),V(p.pw),val(CFG.bmul)*barBox(P)));if(p.id=='chain')foes().forEach(e=>recv(e,pow(V(statv(p.o,'atk')),V(p.pw),mulBox(P,null))))})};   // チェーンライトニング: 通常のカードをプレイするたび、敵全体に持ち主の攻撃力で技威力10(アクティブスキルとパッシブ自身は数えない)
+const chainFire=c=>{if(!G.pas||isSp(c)||c.pas)return;G.pas.forEach(p=>{if(p.id=='fade'||p.id=='chain')award('pas',p.id,p.o);if(p.id=='fade')gain(P,pow(V(statv(p.o,'def')),V(p.pw),val(CFG.bmul)*barBox(P)));if(p.id=='chain')foes().forEach(e=>recv(e,pow(V(statv(p.o,'atk')),V(p.pw),mulBox(P,null))))})};   // チェーンライトニング: 通常のカードをプレイするたび、敵全体に持ち主の攻撃力で技威力10(アクティブスキルとパッシブ自身は数えない)
 const pasHit=(o,pw)=>pow(V(statv(o,'atk')),V(pw),mulBox(P,null)),hitRnd=(o,pw)=>{const a=foes();if(a.length)recv(a[rand()*a.length|0],pasHit(o,pw),'nonAtk')};   // パッシブ・特性のダメージ: 持ち主oの攻撃力で技威力pw(増強・弱化がかかる。非アタック性) / それをランダムな敵1体に
-on('lvGave',q=>{if(q.side=='P'&&LVGOOD[q.k])(G.pas||[]).forEach(p=>{if(p.id=='nori')hitRnd(p.o,p.pw)})});   // 調子に乗る
+on('lvGave',q=>{if(q.side=='P'&&LVGOOD[q.k])(G.pas||[]).forEach(p=>{if(p.id=='nori'){award('pas','nori',p.o);hitRnd(p.o,p.pw)}})});   // 調子に乗る
 /* ===== 【ルール 13】理力と瘴気 =====
    理力: 1でスタミナ2くらいの価値(ユーザー決定。めったにもらえず、1の重みが大きい)。G.ri=今の数。戦闘の始めは0、ターンをまたいで残る。理術のキャラ(表 SPECIES の big に '理術')が編成にいる時だけ、表示・カード・ナチュリファクトが出る(riOn)。カードの ri:n が必要な数
    瘴気: e.st.sho=数。敵ターンの始め(endTurn)に、数と同じダメージ(バリア・障壁・増減は関係ない)を受けて、数が10%減る(shoDec。最低1) */
@@ -1856,7 +1857,7 @@ const riSt=()=>[...(G.dum?[tf(UTX.的,{数:rd(G.es[0].mhp-Math.max(0,G.es[0].hp)
 const shoN=e=>e&&e.st&&e.st.sho||0,shoDec=n=>Math.max(1,Math.floor(n/10)),shoV=(c,p)=>Math.max(1,pow(V(statv(c.o,'atk')),V(p))),shoD=(c,p)=>shoV(c,p)+(NEUT?0:nrAdd('shoAdd')),shoSum=()=>inB()?foes().reduce((a,e)=>a+shoN(e),0):0;   // 今の瘴気 / 1回で減る数 / カードが付ける数(攻撃力×p%) / 敵全体の合計
 const shoAdd=(e,n)=>{if(!e||e.dead||e.gim||!(n>0))return false;e.st.sho=shoN(e)+n;return true},shoGive=(es,n)=>{if(n>0)n+=nrAdd('shoAdd');const os=es.filter(e=>shoAdd(e,n));if(os.length)emit('lvGave',{src:'card',k:'sho',L:n,t:0,side:'E',os})};   // デバフを付けたできごと(lvGave)も出す(鱗粉など)
 const shoTimes=()=>1+pasN('mawari'),shoNext=e=>{let n=shoN(e),s=0;if(e.gim||shielded(e))return 0;for(let i=shoTimes();i>0&&n>0;i--){s+=n;n-=shoDec(n)}return s};   // 次の敵ターンの始めに受けるダメージ(HPバーの斜線)
-const shoTick=()=>{for(let i=shoTimes();i>0;i--)foes().forEach(e=>{const n=shoN(e);if(!n||e.dead)return;recv(e,n,'nonAtk',1,1);if(e.dead)return;const d=shoDec(n);if(n>d)e.st.sho=n-d;else delete e.st.sho;emit('shoDown',{e,n:d})})};
+const shoTick=()=>{if(foes().some(shoN))(G.pas||[]).filter(p=>p.id=='mawari').forEach(p=>award('pas','mawari',p.o));for(let i=shoTimes();i>0;i--)foes().forEach(e=>{const n=shoN(e);if(!n||e.dead)return;recv(e,n,'nonAtk',1,1);if(e.dead)return;const d=shoDec(n);if(n>d)e.st.sho=n-d;else delete e.st.sho;emit('shoDown',{e,n:d})})};
 const pasN=id=>!NEUT&&G&&G.pas?G.pas.filter(p=>p.id==id).reduce((a,p)=>a+p.pw,0):0;   // そのパッシブの量の合計
 /* 部品の表 OPX: 新しい部品は、ここに1行足すだけで、動き・カードの文・印がそろう(OPS・ef・KVI に別々に書かなくてよい)
    f=効果 (x,引数…)。0を返すと中止 / p=[本文,動詞](関数 (q,c)=>[…] でもよい) / v=(q,c)→文の { } に入れる値 / s=詳細だけに出る補足 / kw=説明を出す言葉 / i=(q,c)→[色,アイコン,文字](0なら出さない)
@@ -1933,14 +1934,15 @@ const PASV={
  yoi:{p:['自ターン終了時に余ったスタミナが、毎回、次のターンに','足される'],s:'上限なし。2枚使っても量は変わらない',i:()=>['ks','en','毎→次']},
  antis:{on:[['turnEnd','味方の付与',()=>OPS.ench({},'keepT','全')]],p:['自ターン終了時、フィールドの全カードに維持を1ターン分','付与する'],kw:['維持'],s:'1段目に残ったカードも捨てられない',i:()=>['ks','keep','毎']},
  kichomen:{on:[['used','',(p,c)=>{if(isSp(c)||p.t==G.turn||!['オフェンス','ディフェンス','アビリティ'].every(k=>c.cat==k||(G.tc||{})[k]))return;p.t=G.turn;gain(P,pBl(p));foes().forEach(e=>recv(e,pasHit(p.o,p.pw),'nonAtk'))}]],p:['1ターンにオフェンス・ディフェンス・アビリティを全部使うと、敵全体に{攻}ダメージを与え、バリア{守}を','得る'],v:(q,c)=>({攻:pasHit(c.o,q[2]),守:pBl({o:c.o,pw:q[2]})}),kw:['バリア'],s:'1ターンに1回。使う前に使ったカードも数える。非アタック性ダメージ',i:(q,c)=>['ks','pas',pasHit(c.o,q[2])+'・'+pBl({o:c.o,pw:q[2]})]}};
-Object.entries(PASV).forEach(([id,q])=>(q.on||[]).forEach(([ev,ly,f])=>on(ev,x=>{if(G&&G.pas&&!G.over)[...G.pas].forEach(p=>{if(p.id==id)f(p,x)})},ly||undefined)));
+const pasSig=()=>{const lv=o=>Object.values(o.st.lv||{}).map(a=>a.map(x=>x.L+'_'+x.t)).join(),n=o=>[o.hp,o.bl,lv(o),o.st.sho,o.st.xd,o.st.wall&&o.st.wall.length].join();return [n(P),pbSum(),G.en,riN(),P.st.enNx,P.st.disc,P.st.dcNx,(G.later||[]).length,...G.es.map(n),Z.hand.length,Z.deck.length,Z.disc.length,Z.gone.length,...LVL().flat().map(c=>(c.en||[]).length)].join('|')};   // パッシブが働いたかを、前後の数字のちがいで見る
+Object.entries(PASV).forEach(([id,q])=>(q.on||[]).forEach(([ev,ly,f])=>on(ev,x=>{if(G&&G.pas&&!G.over)[...G.pas].forEach(p=>{if(p.id==id){const a=pasSig();f(p,x);if(pasSig()!=a)award('pas',id,p.o)}})},ly||undefined)));   // 何かが変わった時だけ、働いた合図を出す
 /* ===== 【ルール 14】無料プレイ・誘爆・継続ダメージ・吊り糸 ===== */
 async function playFree(c,e,ov){if(c.z!='lane'||!canUse(c))return;const j=c.col,pc=G.pc;toUsed(c);refill(j);PRE=e&&!e.dead?e:null;G.pc=0;G.ovEn=c.allE?(ov||0):0;try{await useCard(c)}finally{G.ovEn=0;PRE=null;G.pc=pc}}   // フィールドのカードを、スタミナを使わずにプレイする(カチコミ・実力行使)。ov=コストALLを何スタミナとして扱うか
 async function bomb(c){const od=(c.ops||[]).find(q=>q[0]=='onDisc');if(od)await run(od[1],{c});if(hasOp(c,'retop')&&!hasE(c,'bomb')&&c.z=='disc'){G.dn--;move(c,'deck');fillVac()}if(!(hasE(c,'bomb')||hasE(c,'slf')))return;await freeDisc(c)}
 async function freeDisc(c){if(hasE(c,'np')||noOffC(c))return;const pc=G.pc;G.pc=0;c._bm=1;try{if(await useCard(c)){toUsed(c);goneEv(c)}else TCX=0}finally{G.pc=pc;delete c._bm}}   // onDisc(捨て台詞)→誘爆の順。誘爆: カードの効果(スライド以外)で捨てられたら、スタミナを使わずにプレイされ、捨てられる(消滅付きは消滅)
 async function dotsTick(){const a=G.dots||[];for(const d of a){if(d.fresh){d.fresh=0;continue}if(!d.e.dead&&d.n>0){recv(d.e,d.v,'nonAtk');d.n--}}G.dots=a.filter(d=>d.n>0&&!d.e.dead)}   // 硝炎: プレイしたターンの次のターンから、敵ターン開始時に1回ずつ
-async function stringsFire(){const n=(G.pas||[]).filter(p=>p.id=='strings').length;for(let i=0;i<n;i++){const a=row1().filter(c=>c&&!hasE(c,'keep'));if(!a.length)break;const k=await tpCard('維持を1ターン付与するカードを選ぶ(1枚まで)',a,'維持しない');if(k==null)continue;a[k].en.push('keepT')}}   // 吊り糸: 自ターン終了時、フィールド1段目のカード1枚までに維持(1ターン)を付与
-async function useCard(c,tl=-1){const pv=PLAYING,rn=riCo(c);if(dryN(c)){c._u=0;G.msg=tf(UTX.理力.捨てた,{名前:c.n});return 1}if(rn>riN())return 0;PLAYING=c;G.ri=riN()-rn;try{const r=await run(c.ops,{c,tl});if(!r)G.ri+=rn;if(r){emit('used',c);if(rn)riUsed(rn);chainFire(c);{const rc=(c.en||[]).reduce((a,k)=>a+(ENCH[k].rc||0),0);if(rc>0)recv(P,rc,'recoil')}if(!isSp(c)){if(c.allE||val(c.co)>=2)G.p3=(G.p3||0)+1;if(!c.pas)G.polDone=1}await beat('card',c)}if(r)stripTmp(c);else c._u=0;return r}finally{PLAYING=pv}}
+async function stringsFire(){const L=(G.pas||[]).filter(p=>p.id=='strings');for(let i=0;i<L.length;i++){const a=row1().filter(c=>c&&!hasE(c,'keep'));if(!a.length)break;award('pas','strings',L[i].o);const k=await tpCard('維持を1ターン付与するカードを選ぶ(1枚まで)',a,'維持しない');if(k==null)continue;a[k].en.push('keepT')}}   // 吊り糸: 自ターン終了時、フィールド1段目のカード1枚までに維持(1ターン)を付与
+async function useCard(c,tl=-1){const pv=PLAYING,rn=riCo(c);if(dryN(c)){c._u=0;G.msg=tf(UTX.理力.捨てた,{名前:c.n});return 1}if(rn>riN())return 0;PLAYING=c;G.ri=riN()-rn;try{const r=await run(c.ops,{c,tl});if(!r)G.ri+=rn;if(r){emit('used',c);if(rn)riUsed(rn);chainFire(c);{const rc=(c.en||[]).reduce((a,k)=>a+(ENCH[k].rc||0),0);if(rc>0)recv(P,rc,'recoil')}if(!isSp(c)){if(c.allE||val(c.co)>=2)G.p3=(G.p3||0)+1;if(!c.pas){if(!G.polDone&&(c.pw||[]).length)(G.pas||[]).filter(p=>p.id=='polish').forEach(p=>award('pas','polish',p.o));G.polDone=1}}await beat('card',c)}if(r)stripTmp(c);else c._u=0;return r}finally{PLAYING=pv}}
 async function take(i,mode){const c=fAt(i),l=i%10;if(!c||sealed(l)||(i/10|0)>=rchOf(c))return;   // i=レーン+段×10
  const co=cost('take',c),d=P.st.disc,paid=()=>{if(!c.allE&&val(c.co)>=3)G.hv=1;if(l==midL())G.mid=1};
  if(c.allE?G.en<1:G.en<co){G.msg='コスト不足(必要'+(c.allE?'1以上':co)+')';return}
@@ -2488,12 +2490,15 @@ const NRIF={
  aoe:(x,r,n)=>x.c._hn>=n&&(x.c.ops||[]).some(q=>q[0]=='hit'&&effTg({c:x.c},q[1])=='敵全体'),   // 敵全体への攻撃が、n体以上に当たった
  newKind:(x,r)=>{const b=baseId(x.id),a=(CRS.nrs=CRS.nrs||{})[r.id]=(CRS.nrs[r.id]||[]);if(a.includes(b))return false;a.push(b);return true}};   // デッキに無かった種類(抜いて入れ直したもの・強化版は数えない)
 const NRDMG=['dmg','pdmg','rhit','ahit','ohit'];   // ダメージの部品(戦闘開始時・ターンの始まりと終わりは、表 TIMING の「味方のダメージ」の層で動く。それ以外は「味方の付与」の層)
+/* 表彰(award): ナチュリファクト・特性・パッシブが働いた合図。戦闘画面の上の「表彰ゾーン」に絵が出る。t=種類(nr / tr / pas)、id=その番号、o=持ち主 */
+const award=(t,id,o)=>emit('award',{t,id,o});
+on('trait',r=>award('tr',r.id,r.o));
 function nrFire(tr,x={}){if(!nh())return;[...nrHeld(),...trHeld()].forEach(r=>(r.on||[]).forEach((s,i)=>{if(s.tr!=tr)return;const key=r.id+':'+i;if(x.ly&&(x.ly=='dmg')!=(s.fx||[]).some(f=>NRDMG.includes(f[0])))return;
  if(s.turn!=null&&G.turn!=nrArg(r,s.turn))return;if(s.from!=null&&G.turn<nrArg(r,s.from))return;if(s.every!=null&&G.turn%nrArg(r,s.every))return;if(s.cat&&!(x.c&&x.c.cat==s.cat))return;
  if(s.fight&&![].concat(s.fight).includes(G&&G.kind))return;if((s.first||s.tOnce)&&G.nrF[key]==(s.first?1:G.turn))return;if(s.if&&!NRIF[s.if[0]](x,r,...s.if.slice(1).map(v=>v=='v'?val(r.v):v)))return;
  if(s.per){const H=nh(),c=H.nrc=H.nrc||{};c[key]=(c[key]||0)+1;if(c[key]%nrArg(r,s.per))return}
  if(s.max){const k=key+'n',n=G.nrF[k]||0;if(n>=nrArg(r,s.max))return;G.nrF[k]=n+1}
- if(s.first||s.tOnce)G.nrF[key]=s.first?1:G.turn;if(r.o!=null)emit('trait',r);const rk=r.rei?nrMul('reiX'):1;(s.fx||[]).forEach(([n,...a])=>NRFX[n](x,r,...a.map(v=>v=='v'?val(r.v)*rk:v)))}))}
+ if(s.first||s.tOnce)G.nrF[key]=s.first?1:G.turn;if(r.o!=null)emit('trait',r);else award('nr',r.id);const rk=r.rei?nrMul('reiX'):1;(s.fx||[]).forEach(([n,...a])=>NRFX[n](x,r,...a.map(v=>v=='v'?val(r.v)*rk:v)))}))}
 ['battleStart','turnStart','turnEnd'].forEach(t=>{on(t,()=>nrFire(t,{ly:'add'}),'味方の付与');on(t,()=>nrFire(t,{ly:'dmg'}),'味方のダメージ')});
 on('turnStart',()=>{G.tc={}},'準備');on('turnStart',()=>{G.hitE=0},'後始末');
 on('used',c=>{const H=nh();if(!H||isSp(c))return;const p=H.plays=H.plays||{};p[c.cat]=(p[c.cat]||0)+1;G.tc[c.cat]=(G.tc[c.cat]||0)+1;nrFire('played',{c})});   // プレイ(アクティブスキルは数えない。ストックは used にならない)
@@ -3056,7 +3061,7 @@ const put=(name,html)=>{NAV.before(name);scr(name,html);NAV.after(name)};
    ルールには触らない(値を読むだけ)。ゲームの乱数 rand() は使わない。速さの設定(FX.sc)が「なし」の時は、何も積まず何も動かさない */
 const FXQ=[],RC=new Map();let FXEND=0,HPV={},CHV={},ENV=null,RIV=null;   // RIV=前の理力 / RC=カードの最後の位置 / HPV=前のHP / CHV=前の状態の札 / ENV=前のスタミナ
 const fxOn=()=>FX.sc[FX.speed]>0&&!!G;
-const fxBox=()=>$i('fx'),fxClr=()=>{const f=fxBox();if(f)f.innerHTML='';FXQ.length=0;HPV={};CHV={};ENV=null;RIV=null;RC.clear()};
+const fxBox=()=>$i('fx'),fxClr=()=>{const f=fxBox();if(f)f.innerHTML='';FXQ.length=0;HPV={};CHV={};ENV=null;RIV=null;RC.clear();awClr()};
 const fq=(k,x)=>{if(fxOn())try{FXQ.push({k,...x()})}catch(e){}};
 const cdEl=u=>document.querySelector('#fld [data-uid="'+u+'"],.hand [data-uid="'+u+'"]'),rcOf=(o,u)=>{const r=o&&rc(o);return r&&r.width?{x:r.left,y:r.top,w:r.width,h:r.height}:RC.get(String(u))};
 const cln=o=>{if(!o)return null;const c=o.cloneNode(true);c.removeAttribute('data-uid');c.removeAttribute('data-sel');c.removeAttribute('data-lp');c.classList.remove('sel','aim','cand','picked');return c};
@@ -3066,6 +3071,7 @@ on('hurt',h=>fq('hurt',()=>{const u=h.o===P?'me':h.o.uid;return {u,d:h.d,bk:h.bk
 on('gotBlock',h=>fq('blk',()=>({u:h.o===P?'me':h.o.uid,n:h.n})));
 on('killed',e=>fq('kill',()=>{const o=document.querySelector('.foe[data-uid="'+e.uid+'"]');return {u:e.uid,r:rcOf(o,0),c:o&&o.cloneNode(true)}}));
 on('trait',r=>fq('trait',()=>({o:r.o,n:r.n})));   // 特性が働いた
+on('award',a=>fq('award',()=>({a})));
 on('shuffle',()=>fq('shuf',()=>({})));
 [['slide','drop'],['smashed','brk'],['effDisc','fade']].forEach(([e,k])=>on(e,c=>fq('disc',()=>({t:k,u:c.uid,r:rcOf(cdEl(c.uid),c.uid),c:cln(cdEl(c.uid))}))));
 on('turnStart',()=>{if(G&&G.turn>1)fq('turn',()=>({me:1}))});on('turnEnd',()=>fq('turn',()=>({me:0})));
@@ -3091,6 +3097,14 @@ const fxShake=(p,dl)=>{if(!OPT.shake)return;const o=document.querySelector('.btl
 const mid=o=>{const r=rc(o);return [r.left+r.width/2,r.top+r.height/2,r.width]};
 const foeEl=u=>document.querySelector('.foe[data-uid="'+u+'"]'),fxPt=u=>{const o=u=='me'?document.querySelector('.pty'):foeEl(u)&&(foeEl(u).querySelector('.fa')||foeEl(u));return o?mid(o):null};
 /* 描き直した後: 控えたできごとを順に動かす */
+/* --- 表彰ゾーン: 働いた物の絵が、総攻撃の右にひょこっと出て消える。同時に AWN 個まで。多い分は、一番右の絵の右下に +数 --- */
+const AWN=4,AWT=1500,AWL=[];   // AWN=並べる数 / AWT=出ている時間(ミリ秒) / AWL=今出ている物 [{k,o}]
+const awBox=()=>$i('awd')||document.querySelector('#app').parentNode.insertBefore(eId('div','awd'),$i('fx')),awArt=a=>a.t=='tr'?chArt(a.o,''):a.t=='pas'?art('card',a.id,{i:'pas',k:'var(--cPas)'}):nrArt(a.id,'');
+const awFit=()=>{const b=$i('awd');if(!b)return;AWL.forEach((x,i)=>{x.o.hidden=i>=AWN});b.querySelectorAll('.awM').forEach(o=>o.remove());const n=AWL.length-AWN;if(n>0){const m=eId('i','','awM');m.textContent='+'+n;AWL[AWN-1].o.append(m)}};
+const awDel=x=>{const i=AWL.indexOf(x);if(i<0)return;AWL.splice(i,1);const o=x.o;if(o.hidden||!mo())o.remove();else gone(o,an(o,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-9px) scale(.8)'}],170,0,'ease-in',{fill:'both'}));awFit()};
+const awClr=()=>{AWL.splice(0).forEach(x=>{clearTimeout(x.h)});const b=$i('awd');if(b)b.innerHTML=''};
+function awShow(L,t=0){const S=new Map();L.forEach(a=>S.set(a.t+a.id+(a.t=='nr'?'':'_'+a.o),a));[...S].forEach(([k,a],i)=>{let x=AWL.find(y=>y.k==k);if(!x){const o=eId('div','','aw');o.dataset.aw=a.t+':'+a.id;o.innerHTML=awArt(a);awBox().append(o);AWL.push(x={k,o})}else clearTimeout(x.h);
+  an(x.o,[{opacity:0,transform:'translateY(12px) scale(.3)'},{opacity:1,transform:'translateY(-4px) scale(1.18)',offset:.6},{opacity:1,transform:'none'}],280,t+i*70,'cubic-bezier(.2,.9,.4,1)');x.h=setTimeout(()=>awDel(x),ms(t+i*70+AWT))});if(S.size)awFit()}
 function fxPost(pre){if(!mo()){FXQ.length=0;return}const q=FXQ.splice(0),box=fxBox();if(!box||!G)return;const tn=q.filter(x=>x.k=='turn').pop();let t=pre?tn&&!tn.me&&q.some(x=>x.k=='act')?260:0:300,end=t;const T=q.length,T0=t,use=q.filter(x=>x.k=='use').pop(),col=use?use.col:'#fff',hit={},seen=new Set();
  /* 使ったカードが飛ぶ */
  const f0=q.find(x=>x.k=='hurt'&&x.u!='me');
@@ -3120,6 +3134,7 @@ function fxPost(pre){if(!mo()){FXQ.length=0;return}const q=FXQ.splice(0),box=fxB
   HPV[u]=[o.hp,m]});
  {const p=document.querySelector('.pie'),n=q.filter(x=>x.k=='en').reduce((a,x)=>a+x.n,0);if(p&&ENV!=null&&ENV!=G.en){an(p,[{transform:'scale(1)'},{transform:'scale('+(G.en>ENV?1.22:.88)+')',offset:.4},{transform:'none'}],240,0);if(n>0){const [x,y]=mid(p);fxNum(x+8,y-12,ico('en')+'+'+n,'e',t+40)}}ENV=G.en}
  {const p=document.querySelector('.rib'),n=riN();if(p&&RIV!=null&&RIV!=n){an(p,[{transform:'scale(1)'},{transform:'scale('+(n>RIV?1.3:.85)+')',filter:'brightness(1.6)',offset:.4},{transform:'none'}],260,0);if(n>RIV){const [x,y]=mid(p);fxNum(x+10,y-10,ico('ri')+'+'+(n-RIV),'r',t+40)}}RIV=n}
+ awShow(q.filter(x=>x.k=='award').map(x=>x.a),pre?t:t+450);
  /* 特性が働いた仲間: 名前を頭の上に出し、少しはねる(同じ仲間は1回だけ) */
  {const s=new Set();q.filter(x=>x.k=='trait').forEach(x=>{const a=document.querySelector('.al[data-al="'+x.o+'"]');if(!a||s.has(x.o))return;s.add(x.o);const r=rc(a);fxNum(r.left+r.width/2,r.top+4,x.n,'trt',t+20);an(a,[{filter:'brightness(1)',transform:'none'},{filter:'brightness(1.7)',transform:'translateY(-9px)',offset:.4},{filter:'none',transform:'none'}],320,t)})}
  /* 新しく付いた状態の札 */
@@ -3419,7 +3434,7 @@ const meTx=()=>[...(pbSum()?['持続バリア'+pbSum()]:[]),...(G.dum?[tf(UTX.�
 const meSheet=()=>{if(!G)return;const a=meTx(),Q=atkSim(),W=UTZ.戦闘;sheet(sec(UTZ.戦闘.自分の状態)+'<div class="hpr">'+shdH(P.bl+pbSum())+hpBar(P.hp,maxHp(),Q.loss)+'</div><div class="fsD">'+(siL(stIc(P))+(a.length?'<div class="chs">'+chL(a)+'</div>'+stEx(a):'')||'<div class="lg">'+UTZ.戦闘.状態なし+'</div>')+(riOn()&&!TUT?'<div class="lg"><b>'+tf(UTX.理力.今,{数:riN()})+'</b> '+KWD.理力+'</div>':'')+'<div class="lg">'+tf(W.見込み,{攻:Q.tot,自:Q.self?tf(W.見込み自,{数:Q.self}):'',守:P.bl+pbSum(),数:Q.loss})+(aimEs().some(v=>(v.act.ops||[]).some(q=>q[0]=='drain'))?'<br>'+W.見込みドレイン:'')+'</div>'+(TUT?[]:PARTY.filter(chTr)).map(o=>'<div class="trL">'+chArt(o,'')+'<span>'+trB(o)+'</span></div>').join('')+'</div><div class="mpB">'+btn('g',UTZ.閉じる,'shClose()')+btn('w',UTZ.状況,'shClose();stOpen()',{i:'stat'})+'</div>')};
 let OVK='',LG=null;   // OVK=戦闘が終わった後の画面の種類(変わった時だけ動きを付け、選んだ印を消す) / LG=前に描いた戦闘(新しい戦闘では、前の控えを消して幕を出す)
 function render(){withSim(render0)}
-function render0(Q){if(!SEL2)STO=0;const aim=aimNow(),W=UTZ.戦闘,tot=Q.tot+Q.self,bs=P.bl+pbSum(),cols=Z.lane.length,rows=val(CFG.rows),live=alive().length,lab=G.es[0]&&(G.es[0].lab||[]),nw=G!==LG;if(nw){LG=G;dgEnd();fxClr();OVK='';if(SCR=='battle')SCR='next'}const pre=nw?null:fxPre();
+function render0(Q){if(!SEL2)STO=0;const aim=aimNow(),W=UTZ.戦闘,tot=Q.tot+Q.self,bs=P.bl+pbSum(),cols=Z.lane.length,rows=val(CFG.rows),live=alive().length,lab=G.es[0]&&(G.es[0].lab||[]),nw=G!==LG;if(nw){LG=G;dgEnd();const aw=FXQ.filter(x=>x.k=='award');fxClr();FXQ.push(...aw);OVK='';if(SCR=='battle')SCR='next'}const pre=nw?null:fxPre();
  document.body.style.setProperty('--cols',cols);document.body.style.setProperty('--rows',rows-1);
  let h='<div class="btl n'+Math.min(live,5)+(TUT?' tut':'')+'"><div class="grd"></div>'+ptyH()+'<div class="fos'+(G.es.some(e=>e.members&&!e.dead)&&foeSlots().n>1?' sm pm':foeSlots().n>4?' sm':'')+'">'+G.es.map(foeH).join('')+'</div><div class="uz"></div>';
  h+='<div class="hd"><div class="hpr">'+hpBar(P.hp,maxHp(),Q.loss).replace('>HP ','><span class="vh">HP </span>')+'<div class="cmp">'+shdH(bs)+'<i class="cmA">←</i><span class="tot'+(tot>0?'':' z')+'" title="'+W.総攻撃+'">'+ico('atk')+'<b>'+tot+'</b></span><b class="cmD'+(Q.loss>0?'':' z')+'" title="受けるダメージ">'+(Q.loss>0?'−':'')+Q.loss+'</b></div></div><div class="chs">'+stIc(P).map(siH).join('')+chS(meTx())+'</div></div>';
