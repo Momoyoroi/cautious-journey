@@ -1,39 +1,57 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>カードの枠の案</title>
-<meta name="claude:search" content="カードゲームのカードの枠だけを並べた見本。6つの形を、青・紫・緑・金の4色で見比べる。文字・コスト・数字は入っていない。絵を入れた時と、小さくした時の見え方も切り替えて見られる。深い青緑の地。">
+<meta name="claude:search" content="カードゲームのカードのデザインを並べた見本。名前・絵・区切り・説明まで入った6つの案を、緑・青・紫・金の4色で見くらべる。絵や文字を消したり、名前の長さを変えたり、小さくした時の見え方も切り替えられる。一番下に前の6案。深い青緑の地。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
+<link rel="stylesheet" id="gf">
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color-scheme:dark;background:#0f3340;color:#eaf6f4;font:500 16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
 header,section{padding:22px max(4vw,16px)}header>*,section>*{max-width:1180px;margin-inline:auto}
 h1{font-size:clamp(28px,4.4vw,40px);font-weight:900;line-height:1.1;margin:8px auto 6px}header p{margin:0 auto}
-nav{position:sticky;top:0;z-index:2;background:#0a2630;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center}
-nav div{display:flex;align-items:center;gap:6px}
-button{font:inherit;color:inherit;cursor:pointer}
-nav button{min-height:44px;padding:0 16px;border:2px solid #3d6b78;border-radius:12px;background:#123c4a;font-weight:800}
+nav{position:sticky;top:0;z-index:2;background:#0a2630;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center}
+nav div{display:flex;align-items:center;gap:5px;white-space:nowrap}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+nav button{min-height:44px;padding:0 13px;border:2px solid #3d6b78;border-radius:12px;background:#123c4a;font-weight:800}
 nav button[aria-pressed=true]{background:#ffd43b;border-color:#ffd43b;color:#1c2a10}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 section:nth-of-type(even){background:#0c2a35}
 h2{font-size:24px;font-weight:900;line-height:1.2;margin:4px auto}section p{margin:0 auto 14px;color:#b9d6d8}
 .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
-.c{position:relative;display:block;width:100%;aspect-ratio:600/840;padding:0;border:0;background:none;border-radius:8%}
-.c img{position:absolute;display:block}.c .f{inset:0;width:100%;height:100%}
-.c .a{left:8.333%;top:10.952%;width:83.333%;height:45.238%;object-fit:contain;padding:9% 3% 3%;background:linear-gradient(#8fd0d6,#d9efe0 62%,#7fae8d 63%,#5b8f74);display:none}
-.art .c .a{display:block}
+.c{position:relative;display:block;width:100%;aspect-ratio:860/1204;padding:0;border:0;background:none;border-radius:7%}
+.c .f,.c svg{position:absolute;display:block;inset:0;width:100%;height:100%;overflow:visible}
+.c .a{position:absolute;left:7%;top:3.8%;width:86%;height:50.5%;object-fit:contain;padding:15% 4% 5%;background:linear-gradient(#8fd0d6,#d9efe0 70%,#7fae8d 71%,#5b8f74)}
+.o.c{aspect-ratio:600/840}.o.c .a{left:8.333%;top:10.952%;width:83.333%;height:45.238%;padding:9% 3% 3%}
+.na .a,.nt .c svg{display:none!important}
 .small .row{display:flex;flex-wrap:wrap;gap:12px}.small .row .c{width:104px}
-dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:min(92vw,calc(92vh/1.4),520px);overflow:visible}dialog::backdrop{background:#04141acc}
-@media(max-width:640px){body:not(.small) .row{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:8px 12px}nav button{padding:0 12px}}
+summary{font-size:20px;font-weight:900;min-height:44px;display:flex;align-items:center}summary::before{content:"＋";margin-right:8px}[open]>summary::before{content:"－"}
+details h3{font-size:18px;margin:18px 0 8px}
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:min(92vw,calc(92vh/1.4),560px);overflow:visible}dialog::backdrop{background:#04141acc}
+@media(max-width:700px){body:not(.small) .row{grid-template-columns:repeat(2,minmax(0,1fr))}nav{position:static;justify-content:flex-start}nav div{gap:4px}nav button{padding:0 10px}}
 </style></head><body>
-<header><h1>カードの枠の案</h1><p>形が6つ、色が4つ。文字・コスト・数字は入れていません。カードを押すと大きく見られます。</p></header>
-<nav aria-label="見え方"><div id="art">絵<button aria-pressed="true" data-v="">なし</button><button aria-pressed="false" data-v="art">入れてみる</button></div><div id="size">大きさ<button aria-pressed="true" data-v="">大きい</button><button aria-pressed="false" data-v="small">戦闘中くらい</button></div></nav>
+<header><h1>カードの枠の案</h1><p>もらった絵の形をもとに、枠・区切り・書体・縁取りまで付けた6案です。カードを押すと大きく見られます。説明の文は見本です。</p></header>
+<nav aria-label="見え方"><div data-g="art">絵<button aria-pressed="true" data-v="">あり</button><button aria-pressed="false" data-v="na">なし</button></div><div data-g="tx">文字<button aria-pressed="true" data-v="">あり</button><button aria-pressed="false" data-v="nt">なし</button></div><div data-g="nm">名前<button aria-pressed="false" data-n="防御">2字</button><button aria-pressed="true" data-n="大いなる災禍">6字</button><button aria-pressed="false" data-n="ライトニングボルト">9字</button></div><div data-g="sz">大きさ<button aria-pressed="true" data-v="">大きい</button><button aria-pressed="false" data-v="small">戦闘中くらい</button></div></nav>
 <main id="m"></main>
+<section><details id="old"><summary>前の6案（A〜F）</summary><div id="o"></div></details></section>
 <dialog id="d" aria-label="大きく見る"></dialog>
+<script src="look.js"></script>
 <script>{
-const K=[['a','A　標本ケース','丸い厚い枠に、ガラスの光とねじ。今の画面にいちばんなじむ、すっきりした形。'],['b','B　きのこ','名前の所が傘、分類の所がつば。いちばんこのゲームらしい形。'],['c','C　工業プレート','鋼の板に、びょうと歯車。色は差し色だけなので、落ち着いて見える。'],['d','D　結晶','面取りした宝石。枠そのものの色がいちばん強く、遠くからでも見分けやすい。'],['e','E　つると葉','枠につるが巻きつき、名前の所は1枚の葉。'],['f','F　標本切手','ぎざぎざのふちと、細い線の模様。紙が明るいので、文字が読みやすい。']],C=[['blue','青'],['purple','紫'],['green','緑'],['gold','金']];
-const card=(k,c,n)=>`<button class="c" data-k="${k}" data-c="${c}" aria-label="${n}"><img class="a" src="art.webp" alt=""><img class="f" src="svg/${k}_${c}.svg" alt=""></button>`;
-const m=document.getElementById('m'),d=document.getElementById('d');
-m.innerHTML=K.map(([k,n,t])=>`<section><h2>${n}</h2><p>${t}</p><div class="row">${C.map(([c,j])=>card(k,c,n+' '+j)).join('')}</div></section>`).join('');
-for(const id of ['art','size'])document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of b.parentNode.querySelectorAll('button')){x.setAttribute('aria-pressed',x==b);if(x.dataset.v)document.body.classList.toggle(x.dataset.v,x==b)}};
-m.onclick=e=>{const b=e.target.closest('.c');if(!b)return;d.innerHTML=b.outerHTML;d.showModal()};d.onclick=()=>d.close();
+const C=[['green','緑'],['blue','青'],['purple','紫'],['gold','金']],m=document.getElementById('m'),d=document.getElementById('d');
+const DESC=[['敵全体に',['n','24'],'ダメージ。'],[['k','瘴気'],'を',['n','3'],'与え、'],[['k','弱化'],'を',['n','2'],'ターン付ける。'],[['k','使い捨て']]];
+let NAME='大いなる災禍',uid=0;
+// 書体は、使う字だけを読み込む
+const chars=[...new Set('防御大いなる災禍ライトニングボルト'+DESC.flat(2).join('')+document.body.textContent+Object.values(LOOK).map(l=>l.n+l.t).join('')+'緑青紫金')].join('').replace(/\s/g,'');
+document.getElementById('gf').href='https://fonts.googleapis.com/css2?'+['Dela+Gothic+One','Zen+Kaku+Gothic+New:wght@900','M+PLUS+Rounded+1c:wght@500;800;900','Shippori+Mincho+B1:wght@800','Noto+Sans+JP:wght@800;900','Potta+One','Zen+Maru+Gothic:wght@900','Reggae+One','M+PLUS+1p:wght@800'].map(f=>'family='+f).join('&')+'&display=swap&text='+encodeURIComponent(chars);
+// 名前: 左上にコストを置けるように、左は x190 まで。長い名前は、はみ出す分だけ小さくする
+const text=(k,c)=>{const L=LOOK[k],q=v=>TONE[c][v]||v,id='g'+uid++,z=Math.min(L.z,580/[...NAME].length),fb=",'M PLUS Rounded 1c',sans-serif",y=L.y-(L.z-z)*.3;
+ const T=(fill,st,w,dx=0,dy=0)=>`<text x="${L.x+dx}" y="${y+dy}" fill="${fill}"${st?` stroke="${st}" stroke-width="${w*z/L.z*.35+w*.65}" stroke-linejoin="round"`:''}>${NAME}</text>`;
+ const sh=L.sh,w0=L.st[0][1],tf=(L.r?`rotate(${L.r} 430 ${y})`:'')+(L.sk?`translate(${-Math.tan(L.sk*Math.PI/180)*y} 0)`:'')+(L.sk?` skewX(${L.sk})`:'');
+ const y0=898+(L.dy||0)-(DESC.length-1)*L.dl/2+L.dz*.36;
+ return `<svg viewBox="0 0 860 1204" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y-z*.85}" y2="${y+z*.1}"><stop offset=".35" stop-color="${q(L.fill[0])}"/><stop offset="1" stop-color="${q(L.fill[1])}"/></linearGradient></defs>
+ <g font-family="${L.f}${fb}" font-weight="${L.fw||400}" font-size="${z}" text-anchor="end"${tf?` transform="${tf}"`:''}>${T(q(sh[0]),q(sh[0]),w0,sh[1],sh[2])}${L.st.map(s=>T(q(s[0]),q(s[0]),s[1])).join('')}${T(`url(#${id})`)}</g>
+ <g font-family="${L.df}${fb}" font-weight="${L.w}" font-size="${L.dz}" fill="${q(L.di)}" text-anchor="${L.da}">${DESC.map((r,i)=>`<text x="${L.da=='middle'?430:112}" y="${y0+i*L.dl}">${r.map(p=>typeof p=='string'?p:`<tspan fill="${q(p[0]=='n'?L.dn:L.dk)}"${p[0]=='n'?` font-size="${L.dz*1.22}"`:''}>${p[1]}</tspan>`).join('')}</text>`).join('')}</g></svg>`};
+const card=(k,c,j)=>`<button class="c" aria-label="${LOOK[k].n} ${j}"><img class="a" src="art.webp" alt=""><img class="f" src="svg2/${k}_${c}.svg" alt="">${text(k,c)}</button>`;
+const draw=()=>{m.innerHTML=Object.keys(LOOK).map(k=>`<section><h2>${LOOK[k].n}</h2><p>${LOOK[k].t}</p><div class="row">${C.map(([c,j])=>card(k,c,j)).join('')}</div></section>`).join('')};draw();
+document.getElementById('o').innerHTML=[['a','A　標本ケース'],['b','B　きのこ'],['c','C　工業プレート'],['d','D　結晶'],['e','E　つると葉'],['f','F　標本切手']].map(([k,n])=>`<h3>${n}</h3><div class="row">${C.map(([c,j])=>`<button class="c o" aria-label="${n} ${j}"><img class="a" src="art.webp" alt="" loading="lazy"><img class="f" src="svg/${k}_${c}.svg" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of b.parentNode.querySelectorAll('button')){x.setAttribute('aria-pressed',x==b);if(x.dataset.v)document.body.classList.toggle(x.dataset.v,x==b)}if(b.dataset.n){NAME=b.dataset.n;draw()}};
+document.addEventListener('click',e=>{if(d.open)return d.close();const b=e.target.closest('.c');if(b){d.innerHTML=b.outerHTML;d.showModal()}});
 }</script></body></html>

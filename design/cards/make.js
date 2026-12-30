@@ -91,4 +91,5 @@ f:q=>{const r=10,sX=(560-2*14)/19,sY=(800-2*14)/27.571;let d='M20 16h14';const n
  G('name',P('M40 40H560V126H40z','url(#bn)',q.dd,5)+`<g clip-path="url(#b)" opacity=".5">${R(9).map(i=>`<circle cx="40" cy="83" r="${14+i*8}" fill="none" stroke="${q.ll}" stroke-width="2"/><circle cx="560" cy="83" r="${14+i*8}" fill="none" stroke="${q.ll}" stroke-width="2"/>`).join('')}</g>`+P('M50 50H550V116H50z','',q.ll,2.5)),
  G('deco','')]}};
 const svg=(k,c)=>{const [defs,...g]=KIND[k](pal(COL[c]));return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" width="600" height="840"><defs>${defs}</defs>\n${g.join('\n')}\n</svg>\n`};
-const out=path.join(__dirname,'svg');fs.mkdirSync(out,{recursive:true});let n=0;for(const k in KIND)for(const c in COL){fs.writeFileSync(path.join(out,k+'_'+c+'.svg'),svg(k,c));n++}console.log(n+'枚 → design/cards/svg');
+module.exports={mix,pal,rr,cc,pg,P,lg,cp,G,EO,R};
+if(require.main===module){const out=path.join(__dirname,'svg');fs.mkdirSync(out,{recursive:true});let n=0;for(const k in KIND)for(const c in COL){fs.writeFileSync(path.join(out,k+'_'+c+'.svg'),svg(k,c));n++}console.log(n+'枚 → design/cards/svg');}
