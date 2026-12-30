@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>カードの枠の案</title>
+<meta name="claude:search" content="カードゲームのカードの枠だけを並べた見本。6つの形を、青・紫・緑・金の4色で見比べる。文字・コスト・数字は入っていない。絵を入れた時と、小さくした時の見え方も切り替えて見られる。深い青緑の地。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#0f3340;color:#eaf6f4;font:500 16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+header,section{padding:22px max(4vw,16px)}header>*,section>*{max-width:1180px;margin-inline:auto}
+h1{font-size:clamp(28px,4.4vw,40px);font-weight:900;line-height:1.1;margin:8px auto 6px}header p{margin:0 auto}
+nav{position:sticky;top:0;z-index:2;background:#0a2630;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center}
+nav div{display:flex;align-items:center;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+nav button{min-height:44px;padding:0 16px;border:2px solid #3d6b78;border-radius:12px;background:#123c4a;font-weight:800}
+nav button[aria-pressed=true]{background:#ffd43b;border-color:#ffd43b;color:#1c2a10}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+section:nth-of-type(even){background:#0c2a35}
+h2{font-size:24px;font-weight:900;line-height:1.2;margin:4px auto}section p{margin:0 auto 14px;color:#b9d6d8}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
+.c{position:relative;display:block;width:100%;aspect-ratio:600/840;padding:0;border:0;background:none;border-radius:8%}
+.c img{position:absolute;display:block}.c .f{inset:0;width:100%;height:100%}
+.c .a{left:8.333%;top:10.952%;width:83.333%;height:45.238%;object-fit:contain;padding:9% 3% 3%;background:linear-gradient(#8fd0d6,#d9efe0 62%,#7fae8d 63%,#5b8f74);display:none}
+.art .c .a{display:block}
+.small .row{display:flex;flex-wrap:wrap;gap:12px}.small .row .c{width:104px}
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:min(92vw,calc(92vh/1.4),520px);overflow:visible}dialog::backdrop{background:#04141acc}
+@media(max-width:640px){body:not(.small) .row{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:8px 12px}nav button{padding:0 12px}}
+</style></head><body>
+<header><h1>カードの枠の案</h1><p>形が6つ、色が4つ。文字・コスト・数字は入れていません。カードを押すと大きく見られます。</p></header>
+<nav aria-label="見え方"><div id="art">絵<button aria-pressed="true" data-v="">なし</button><button aria-pressed="false" data-v="art">入れてみる</button></div><div id="size">大きさ<button aria-pressed="true" data-v="">大きい</button><button aria-pressed="false" data-v="small">戦闘中くらい</button></div></nav>
+<main id="m"></main>
+<dialog id="d" aria-label="大きく見る"></dialog>
+<script>{
+const K=[['a','A　標本ケース','丸い厚い枠に、ガラスの光とねじ。今の画面にいちばんなじむ、すっきりした形。'],['b','B　きのこ','名前の所が傘、分類の所がつば。いちばんこのゲームらしい形。'],['c','C　工業プレート','鋼の板に、びょうと歯車。色は差し色だけなので、落ち着いて見える。'],['d','D　結晶','面取りした宝石。枠そのものの色がいちばん強く、遠くからでも見分けやすい。'],['e','E　つると葉','枠につるが巻きつき、名前の所は1枚の葉。'],['f','F　標本切手','ぎざぎざのふちと、細い線の模様。紙が明るいので、文字が読みやすい。']],C=[['blue','青'],['purple','紫'],['green','緑'],['gold','金']];
+const card=(k,c,n)=>`<button class="c" data-k="${k}" data-c="${c}" aria-label="${n}"><img class="a" src="art.webp" alt=""><img class="f" src="svg/${k}_${c}.svg" alt=""></button>`;
+const m=document.getElementById('m'),d=document.getElementById('d');
+m.innerHTML=K.map(([k,n,t])=>`<section><h2>${n}</h2><p>${t}</p><div class="row">${C.map(([c,j])=>card(k,c,n+' '+j)).join('')}</div></section>`).join('');
+for(const id of ['art','size'])document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of b.parentNode.querySelectorAll('button')){x.setAttribute('aria-pressed',x==b);if(x.dataset.v)document.body.classList.toggle(x.dataset.v,x==b)}};
+m.onclick=e=>{const b=e.target.closest('.c');if(!b)return;d.innerHTML=b.outerHTML;d.showModal()};d.onclick=()=>d.close();
+}</script></body></html>
