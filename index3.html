@@ -323,7 +323,9 @@ body[data-scr="map"] #app{padding:0;overflow:hidden}body[data-scr="map"] .stk{po
 .mpK{position:absolute;left:max(16px,var(--sal));bottom:calc(60px + var(--sab));z-index:5;display:grid;gap:5px;padding:9px 13px 9px 9px;border:3px solid var(--ink);border-radius:15px;background:#0a2633e6;font-size:12px;font-weight:500;color:var(--tx2);pointer-events:none}.mpK span{display:flex;align-items:center;gap:7px}.mpK i{display:grid;place-items:center;width:21px;height:21px;border-radius:7px;background:var(--n);color:#fff;font-size:11px;font-style:normal}
 .mpG{position:absolute;right:max(16px,var(--sar));bottom:calc(16px + var(--sab));z-index:4;padding:5px 14px;border-radius:99px;background:#04131bd9;font-size:12.5px;font-weight:500;color:var(--tx);white-space:nowrap;pointer-events:none}.frP{overflow:hidden;font-size:11.5px}
 .nd{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:17px;background:linear-gradient(#ffffff4d,#fff0 48%),var(--n);color:#fff;font-size:21px;box-shadow:inset 0 -5px 0 #0004,0 4px 0 #0006}#mpD{display:contents}
-.mpW .nd{filter:saturate(.85) brightness(.88)}.mpW .nd.un,.mpW.lit .nd:not(.fw):not(.go):not(.cur){filter:saturate(.3) brightness(.45)}.mpW .nd.fw{filter:none}.mpW .nd.t-boss{width:74px;height:74px;margin:-37px 0 0 -37px;font-size:34px;border-radius:24px;filter:saturate(.9) brightness(.86)}
+.mpW .nd{filter:saturate(.85) brightness(.88)}.mpW .nd.un,.mpW.lit .nd:not(.fw):not(.go):not(.cur){filter:saturate(.3) brightness(.45)}.mpW .nd.fw{filter:none}.mpW .nd.ft{opacity:.55}.mpL .ft{opacity:.35}
+.mpZ{position:absolute;width:230px;border-radius:46px;background:linear-gradient(90deg,#7a1f1c00,#8f2723cc 22%,#5a1614e6);box-shadow:inset 0 0 0 3px #e0402f55;pointer-events:none}.mpZ.ps{filter:saturate(.35) brightness(.6)}.mpBa{position:absolute;translate:-50% -50%;text-align:center;pointer-events:none}.mpBa .art{width:112px;height:112px}.mpBa b{display:block;font-size:14px;color:#fff;white-space:nowrap}
+
 .mpW .nd.go{filter:none;animation:ndg 1.25s ease-in-out infinite}@keyframes ndg{0%,100%{box-shadow:inset 0 -5px 0 #0004,0 0 0 4px var(--mn),0 0 10px 4px #ffd23a80;margin-top:-25px}50%{box-shadow:inset 0 -5px 0 #0004,0 0 0 4px var(--mn),0 0 22px 11px #ffd23a70;margin-top:-29px}}   /* ずっと続く動きに transform・opacity・filter を使わない: iPhoneでは地図が別の層になり、上の行や説明の前に出てちらつく */
 .mpW .nd.ps{filter:saturate(.35) brightness(.55)}.mpW .nd.cur{filter:none;box-shadow:inset 0 -5px 0 #0004,0 0 0 4px #fff}.mpW .nd.on{outline:4px solid #fff;outline-offset:4px;filter:none}.nd:active{transform:scale(.93)}
 .nd>.me{position:absolute;right:-13px;top:-14px;width:27px;height:27px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50% 50% 50% 4px;background:var(--au);color:var(--auT);font-size:12px}
@@ -1297,7 +1299,8 @@ const EXP={enc:{
  cnt:{volta:3,B:3},
  elite:{1:['sw','ferea','houto'],2:['party','SU'],3:['party','SU']},   // 中ボススポットの候補(マップを作る時に、同じ確率で1つ選ぶ。セットID可)
  boss:{2:'TR',3:'boss3'},   // 層ごとのボス(書いていない層は ENEMY.boss=ノースリーバー)   // 1枠で出る体数(書いていない敵は1体)。ボルタは3体で1枠
- layers:3,floors:9,weak:{1:3},add:{1:1},width:7,paths:7,rest:2,shop:3,early:{shop:1,rest:1},coin:50,sw:3,swFrom:5,evRate:.24,evFrom:2,show:{all:true,hideTypes:[],showTypes:[],hideSpots:[],showSpots:[]}};   // 1層の前半=サイボート・ケチャラガー・ブタルカン(2体で1枠)・エクストリー(単独)。2層は pick(枠方式)
+ layers:3,floors:9,weak:{1:3},add:{1:4,2:3,3:3},fix:{1:{b:[4,10],ev:[6]},2:{b:[3,9],ev:[6]},3:{b:[3,9],ev:[6]}},sheet:[[1,2],[3]],width:7,paths:7,rest:2,shop:3,early:{shop:1,rest:1},coin:50,sw:3,swFrom:5,evRate:.24,evFrom:2,show:{all:true,hideTypes:[],showTypes:[],hideSpots:[],showSpots:[]}};   // 1層の前半=サイボート・ケチャラガー・ブタルカン(2体で1枠)・エクストリー(単独)。2層は pick(枠方式)
+/* fix=段の全部が同じ種類になる階(1始まり)。b=敵 / ev=イベント。sheet=1枚の地図に続けて描く層の組 */
 /* EXP.show=マップ詳細で敵を見せるか。優先順: ①hideSpots/showSpots(個別。[層,階,左から何番目]=すべて1始まり。例 [1,3,2]=1層の3階の左から2番目。同じスポットが両方にあれば隠す) → ②hideTypes/showTypes(種類 'b'通常 'sw'中ボス 'boss'ボス) → ③all(遠征全体。true=見せる) */
 /* ===== 【表 18・敵】コース・スポットの設定 SPT/POOL/COURSE_N =====
    調整: SPT=スポットの名前とラベル(報酬減少の有無)。POOL=敵のランダム抽選の候補。COURSE_N=通常戦闘(b)で出る敵の数(遠征で指定のない層と旧コース)。 */
@@ -1388,7 +1391,7 @@ op:{
 /* ===== 【表 25・システム】イースト菌 FR =====
    調整: k={種類:{n:名前,p:1個の倍率%}} / coef=ボス以外の敵のEXP(強さ点×coef。層ごと) / boss=層ボスのEXP(層ごとの固定の量) / lose=敗北時に持ち帰る割合(%)。 */
 /* イースト菌(パーティ強化。遠征の間だけ。CRS.fr={種類:個数})。p=1個あたりの倍率(%)で、重複は加算。coef=層ボス以外の敵のEXP(強さ点×coef。層ごと)、boss=層ボスのEXP(層ごと)、lose=敗北時に持ち帰る割合(%)。EXPは遠征EXP(CRS.xp)に貯め、帰還・クリア・敗北で所持EXP(GR.xp)へ */
-const FR={k:{hp:{n:'HPのイースト菌',p:V(10)},atk:{n:'攻撃力のイースト菌',p:V(8)},def:{n:'防御力のイースト菌',p:V(8)},xp:{n:'EXP獲得のイースト菌',p:V(15)}},coef:{1:V(124),2:V(79),3:V(86)},boss:{1:V(2300),2:V(2300),3:V(2550)},lose:V(100)};   // 2026-12-21 調整: 1回クリアで約120EXP(変更前 coef 1・clear 30・lose 50。docs/BALANCE_LOG.md)。lose=負けた時に持ち帰るEXPの%(100=減らない。ヘッドハントした仲間だけ連れ帰れない)
+const FR={k:{hp:{n:'HPのイースト菌',p:V(10)},atk:{n:'攻撃力のイースト菌',p:V(8)},def:{n:'防御力のイースト菌',p:V(8)},xp:{n:'EXP獲得のイースト菌',p:V(15)}},coef:{1:V(83),2:V(56),3:V(60)},boss:{1:V(2300),2:V(2300),3:V(2550)},lose:V(100)};   // 2026-12-21 調整: 1回クリアで約120EXP(変更前 coef 1・clear 30・lose 50。docs/BALANCE_LOG.md)。lose=負けた時に持ち帰るEXPの%(100=減らない。ヘッドハントした仲間だけ連れ帰れない)
 /* ===== 【表 26・システム】育成 GR =====
    個体ごとのレベルアップ(所持EXPを使う)と、特化pt(レベルアップで得る。その個体だけ使える)でのステータス・カード強化。数値は仮。
    調整: lvCost=次のレベルの必要EXP(表の終わり=レベル上限) / g=1Lvごとの倍率 / npLv=1Lvごとに得る特化pt / coef=特化pt配分の特化係数 / npc=カード強化の必要特化pt(強化した合計回数の順。カードごとに T[id].npc で上書き可)。
@@ -2300,41 +2303,47 @@ const adv=()=>{if(CRS.ex)mapUI();else{CRS.st++;nextStage()}};   // スポット�
 const rnd=(a,b)=>a+Math.floor(rand()*(b-a+1));
 const exRows=l=>EXP.floors-1+((EXP.add||{})[l]||0),exWeak=l=>(EXP.weak||{})[l]||0;   // 層ごとの、道を引く段の数と、弱い敵のエリアの段数
 const exHalf=(f,l=CRS&&CRS.ex&&CRS.ex.L)=>{const w=exWeak(l);return f<w?'w':f<w+Math.floor((exRows(l)-w)/2)?'f':'b'};   // f段目(0始まり)が、弱い敵のエリア'w'・前半'f'・後半'b'のどれか(奇数なら後半が1段多い)
-/* マップ生成(スレスパ式): 横width列×floors階の格子に、paths本の道をスタートから引く。道は真上か斜め上の隣へ進み、交差しない。道が通った所だけがスポットになる(合流・分岐するので、階ごとのスポット数はばらつく)。最後の階(ボス直前)は休憩1つに全部の道が集まる。種類は数を固定して置き、休憩・商人・中ボスが「つながった同じ種類」にならないようにする */
-function genMapTry(l){const W=EXP.width,R=exRows(l),g=Array.from({length:R},()=>Array(W).fill(null));   // R=道を引く階の数(最後の休憩の階は別)
+/* マップ生成(スレスパ式): 横width列×floors階の格子に、paths本の道をスタートから引く。道は真上か斜め上の隣へ進み、交差しない。道が通った所だけがスポットになる(合流・分岐するので、階ごとのスポット数はばらつく)。道は1つに集まらず、道ごとに ボス前の休憩→層ボス を通って、そのまま先へ抜ける。from=前の層のボスの横の位置(同じ地図で続く層は、そこから道を引く)。種類は数を固定して置き、休憩・商人・中ボスが「つながった同じ種類」にならないようにする */
+function genMapTry(l,from){const W=EXP.width,R=exRows(l),FX=(EXP.fix||{})[l]||{},fx=Object.entries(FX).flatMap(([t,a])=>a.map(f=>[f-1,t])),fr=new Set(fx.map(q=>q[0])),g=Array.from({length:R},()=>Array(W).fill(null));   // R=道を引く階の数(最後の休憩の階は別)
  const starts=[];for(let p=0;p<EXP.paths;p++){let x=rnd(0,W-1);if(p==1)while(x==starts[0]&&W>1)x=rnd(0,W-1);starts.push(x)}
+ const ln=from&&from.map(()=>new Set());if(from)for(let p=0;p<EXP.paths;p++){const i=p%from.length,x=from[i],c=sh([x-1,x,x+1].filter(c=>c>=0&&c<W)).find(c=>c==x||!ln.some((q,j)=>j!=i&&[...q].some(z=>from[j]<x?z>c:z<c))&&!from.includes(c));starts[p]=c==null?x:c;ln[i].add(starts[p])}   // 前の層のボスから続く道(交差しない)
  starts.forEach(x0=>{let x=x0;for(let r=0;r<R;r++){g[r][x]=g[r][x]||{nx:new Set()};if(r==R-1)break;
    const cand=sh([x-1,x,x+1].filter(c=>c>=0&&c<W)).filter(c=>c==x||!(g[r][c]&&g[r][c].nx.has(x))),   // 斜めの道が、反対向きの道と交差しないものだけ
    x2=cand[0];g[r][x].nx.add(x2);x=x2}});
  const M=g.map(row=>row.map((n,x)=>n?{x,t:'b',nx:[],_n:n}:null).filter(Boolean));
  M.forEach((row,r)=>row.forEach(n=>{if(r<R-1)n.nx=[...n._n.nx].map(c=>M[r+1].findIndex(m=>m.x==c)).sort((a,b)=>a-b);delete n._n}));
- const mid=(W-1)/2;M[R-1].forEach(n=>n.nx=[0]);M.push([{x:mid,t:'rest',nx:[0]}]);M.push([{x:mid,t:'boss',nx:[]}]);   // 全部の道が休憩1つに集まり、その先がボス
+ M[R-1].forEach((n,i)=>n.nx=[i]);['rest','boss'].forEach(t=>M.push(M[R-1].map((n,i)=>({x:n.x,t,nx:t=='rest'?[i]:[]}))));   // 道ごとに、休憩→ボス
+ if(from)M.from=ln.map(q=>[...q].map(x=>M[0].findIndex(n=>n.x==x)).sort((a,b)=>a-b));
  if(M[0].length<2)return null;
  const sp=['sw','rest','shop'],edges=[];M.forEach((row,r)=>row.forEach(a=>a.nx.forEach(j=>edges.push([a,M[r+1][j]]))));
- const rowsNodes=(a,b)=>M.slice(a,b+1).flat();
- for(let k=0;k<60;k++){M.forEach(row=>row.forEach(n=>{if(n.t!='rest'||row!==M[R])if(row!==M[R]&&row!==M[R+1])n.t='b'}));
-  const put=(t,n,a,b)=>{const c=sh(rowsNodes(a,b).filter(x=>x.t=='b'));if(c.length<n)return false;c.slice(0,n).forEach(x=>x.t=t);return true};
-  const H=R-Math.ceil((EXP.floors-1)/2);if(!(put('sw',EXP.sw,Math.max(EXP.swFrom-1,H),R-1)&&put('rest',EXP.rest-1,H,R-2)&&put('shop',EXP.shop,H,R-1)&&Object.entries(EXP.early||{}).every(([t,n])=>put(t,n,Math.max(1,exWeak(l)),H-1))))continue;   // 最初のH段は敵と early の分だけ(層の1段目と、弱い敵のエリアには置かない)。休憩は、ボス直前の休憩の1つ前の階には置かない
-  if(edges.every(([a,b])=>!(sp.includes(a.t)&&a.t==b.t))){const c=sh(M.slice(Math.max(EXP.evFrom-1,0),R).flat().filter(x=>x.t=='b'));c.slice(0,Math.round(EXP.evRate*M.slice(0,R).flat().length)).forEach(x=>x.t='ev');return M}}   // 同じ種類(中ボス・休憩・商人)が道でつながらない配置だけ採用。最後に、戦闘スポットの一部をイベントに置き換える(数=ボス直前の休憩とボスを除く全スポット×evRate、四捨五入。evFrom階より上だけ)
+ for(let k=0;k<60;k++){M.slice(0,R).flat().forEach(n=>n.t='b');fx.forEach(([f,t])=>M[f].forEach(n=>n.t=t));
+  const put=(t,n,a,b)=>{const c=sh(M.slice(a,b+1).filter((_,i)=>!fr.has(a+i)).flat().filter(x=>x.t=='b'));if(c.length<n)return false;c.slice(0,n).forEach(x=>x.t=t);return true};
+  const H=R-Math.floor(R/2);if(!(put('sw',EXP.sw,Math.max(EXP.swFrom-1,H),R-1)&&put('rest',EXP.rest-1,H,R-2)&&put('shop',EXP.shop,H,R-1)&&Object.entries(EXP.early||{}).every(([t,n])=>put(t,n,Math.max(1,exWeak(l)),H-1))))continue;   // 最初のH段は敵と early の分だけ(層の1段目と、弱い敵のエリアには置かない)。休憩は、ボス直前の休憩の1つ前の階には置かない
+  if(edges.every(([a,b])=>!(sp.includes(a.t)&&a.t==b.t))){const c=sh(M.slice(0,R).filter((_,f)=>f>=EXP.evFrom-1&&!fr.has(f)).flat().filter(x=>x.t=='b'));c.slice(0,Math.round(EXP.evRate*M.slice(0,R).filter((_,f)=>!fr.has(f)).flat().length)).forEach(x=>x.t='ev');return M}}   // 同じ種類(中ボス・休憩・商人)が道でつながらない配置だけ採用。最後に、戦闘スポットの一部をイベントに置き換える(数=ボス前の休憩・ボス・決まった階を除く全スポット×evRate、四捨五入。evFrom階より上だけ)
  return null}
-function genMap(l){for(let t=0;t<400;t++){const M=genMapTry(l);if(M)return M}return genMapTry(l)||genMapTry(l)}
+function genMap(l,from){for(let t=0;t<400;t++){const M=genMapTry(l,from);if(M)return M}return genMapTry(l,from)||genMapTry(l,from)}
 /* スポット(f,i)を出たあと、層ボスまでに通れる種類ごとの数 {種類:[最少,最多]}。f<0 なら層の始めから */
-function mpCnt(M,f,i){const mm={},K=['b','sw','ev','shop','rest'],go=(f,i)=>{const k=f+','+i;if(mm[k])return mm[k];const L=f<0?M[0].map((_,j)=>j):M[f][i].nx,o={};K.forEach(t=>o[t]=[0,0]);L.forEach((j,x)=>{const n=M[f+1][j],q=go(f+1,j);K.forEach(t=>{const a=q[t][0]+(n.t==t),b=q[t][1]+(n.t==t);o[t]=x?[Math.min(o[t][0],a),Math.max(o[t][1],b)]:[a,b]})});return mm[k]=o};return go(f,i)}
+function mpCnt(M,f,i){const mm={},K=['b','sw','ev','shop','rest'],go=(f,i,s)=>{const k=f+','+i;if(mm[k])return mm[k];const L=f<0?M[0].map((_,j)=>j):s||M[f][i].t!='boss'?M[f][i].nx:[],o={};K.forEach(t=>o[t]=[0,0]);L.forEach((j,x)=>{const n=M[f+1][j],q=go(f+1,j);K.forEach(t=>{const a=q[t][0]+(n.t==t),b=q[t][1]+(n.t==t);o[t]=x?[Math.min(o[t][0],a),Math.max(o[t][1],b)]:[a,b]})});return mm[k]=o};return go(f,i,1)}
 /* オートゲネス: だれが(CRS.ex.gw)・何を(CRS.ex.gate=まだ選んでいない選択肢)出すかを決める / g0=この層にオートゲネスのスポットがある。who を渡すと、その相手にする */
 const gOk=k=>{const o=GATE.op[k],f=EVFX[o.fx];return !f||!f.can||f.can({},o)};
 function gateNew(e,who){const W=GATE.who,a=Object.keys(W).filter(k=>e.L==1?W[k].L==1:!W[k].L&&k!=e.gw);e.gw=who||a[rand()*a.length|0];e.gate=W[e.gw].sets.flatMap(([n,L])=>{const c=L.filter(gOk);return n>=L.length?c:sh(c).slice(0,n).sort((x,y)=>L.indexOf(x)-L.indexOf(y))});e.g0=1}
 /* 敵の決まり方: 中ボス・ボスはマップを作る時に決める(n.es)。通常戦闘スポットは、そこへ進めるようになった時(今いるスポットを終えてマップに戻った時。1階は層の最初)に exDraw が決める。戦闘はn.esの敵で始まる */
 const spotEs=(t,L)=>t=='sw'?(a=>setEs([a[rand()*a.length|0]]))(EXP.elite[L||CRS.ex.L]||['party']):t=='boss'?[(EXP.boss||{})[L||CRS.ex.L]||'boss']:null;
-const genMapEs=L=>{const M=genMap(L);M.forEach(row=>row.forEach(n=>{n.es=spotEs(n.t,L)}));return M};
+const genMapEs=(L,from)=>{const M=genMap(L,from);M.forEach(row=>row.forEach(n=>{n.es=n.t=='boss'?null:spotEs(n.t,L)}));const b=spotEs('boss',L);M[M.length-1].forEach(n=>n.es=[...b]);return M};
+/* 1枚の地図: 層 L から、同じ地図に続けて描く層(EXP.sheet)までを、1つの段の並びにする。前の層のボスの nx が、次の層の1段目につながる。
+   e.L=今の層 / e.b0=今の層の1段目が、地図の何段目か / e.f0=敵の決まり方を数え始める段(b0+始めに足した段) / e.c0=この地図の始めの層 */
+const genSheet=L=>{const S=(EXP.sheet||[]).find(a=>a.includes(L))||[L],M=genMapEs(L);S.filter(l=>l>L&&l<=EXP.layers).forEach(l=>{const B=M[M.length-1],N=genMapEs(l,B.map(n=>n.x));B.forEach((n,i)=>n.nx=N.from[i]);M.push(...N)});return M};
+const mpEnd=e=>e.M.findIndex((r,f)=>f>=(e.b0||0)&&r[0].t=='boss'),mpAt0=e=>e.f==(e.b0||0)-1;   // 今の層のボスの段 / 層の始め(1段目に入る前)にいるか
+const mpWh=(e,f)=>{const b=e.b0||0,c=(p,q)=>e.M.slice(p,q).filter(r=>r[0].t=='boss').length;let a=f;while(a>0&&e.M[a-1][0].t!='boss')a--;return [e.L+(f>=b?c(b,f):-c(f,b)),f-a]};   // 段f → [層, その層の何段目か(0始まり)]
 /* 出現回数(層ごとにリセット): CRS.ex.seen={b:{敵ID:回数},sw:{..},boss:{..}}。通常戦闘・中ボス・ボスは別の袋。進んだスポットの敵の種類(体数でなく種類)を数える */
 const exSeen=e=>e.seen||(e.seen={b:{},sw:{},boss:{}});
-function exDraw(){const e=CRS.ex,nx=e.f<0?e.M[0].map((_,i)=>i):e.M[e.f][e.i].nx,row=e.M[e.f+1];if(!row)return;
+function exDraw(){const e=CRS.ex,row=e.M[e.f+1];if(!row||e.f>=mpEnd(e)&&!mpAt0(e))return;const nx=e.f<0?e.M[0].map((_,i)=>i):e.M[e.f][e.i].nx;
  const sn=exSeen(e),tmp={},use=id=>(sn.b[id]||0)+(tmp[id]||0),r=()=>POOL[rand()*POOL.length|0];   // tmp=この抽選で先に決めたスポットの種(同時に選べるスポットが別の種になりやすくする)
  nx.forEach(i=>{const n=row[i];if(n&&n.t=='b'&&!n.es){const g=e.f+1-(e.f0||0);n.es=exEnc(r,e.L,exHalf(g,e.L),use,g);[...new Set(n.es)].forEach(id=>tmp[id]=(tmp[id]||0)+1)}})}   // 次に選べる戦闘スポットのうち、まだ決まっていないものを決める
 function exEnter(i){window.scrollTo(0,0);const e=CRS.ex;e.scr='';e.sel=null;e.f++;e.i=i;e.t=e.M[e.f][i].t;(e.path=e.path||[]).push([e.f,i]);const n=e.M[e.f][i],sn=exSeen(e);if(n.es&&sn[e.t])[...new Set(n.es)].forEach(id=>sn[e.t][id]=(sn[e.t][id]||0)+1)}   // スポットに入る: 位置を進め、その敵の種類の出現回数を数える
 let EXSL=1;   // 開発者モード: 遠征を始める層(ページを開き直すと1に戻る)。2・3層からも、HP満タン・初期デッキ・始めの養貨で始まる
 /* gate=1 なら、最初の層のオートゲネスから始める。遊ぶ時のボタンは expStart(1)。hd=1 なら育成向けの遠征(HDM) */
-function expStart(gate,hd){runEnd();MAPAT=null;const L=Math.min(EXSL,EXP.layers);CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:EXP.coin,miss:0,deck:buildDeck(),ex:{L,M:genMapEs(L),f:-1,i:-1,t:null}};if(hd)CRS.hd=1;CRS.hp=CRS.hp0=maxHp();dexRun();eqStart();if(gate)gateNew(CRS.ex);mapUI()}
+function expStart(gate,hd){runEnd();MAPAT=null;const L=Math.min(EXSL,EXP.layers);CRS={seed0:RNG.s,st:0,hp:maxHp(),coin:EXP.coin,miss:0,deck:buildDeck(),ex:{L,M:genSheet(L),f:-1,i:-1,t:null}};if(hd)CRS.hd=1;CRS.hp=CRS.hp0=maxHp();dexRun();eqStart();if(gate)gateNew(CRS.ex);mapUI()}
 /* ===== 【ルール 23】イベントスポット(表 EVT)。CRS.ev={id, pick=選ぶ画面, done=結果の文, 効果ごとの下準備}。スポットを出ると消える ===== */
 const EVNEED={unen:()=>unCards().length>0,two:()=>new Set(PARTY).size>1};   // イベントの出る条件
 const evNew=()=>{const n=CRS.evN=CRS.evN||{},k=Object.keys(EVT).filter(i=>!EVT[i].need||EVNEED[EVT[i].need]()),m=Math.min(...k.map(i=>n[i]||0)),a=k.filter(i=>(n[i]||0)==m),id=a[rand()*a.length|0];n[id]=(n[id]||0)+1;const e={id};EVT[id].op.forEach(o=>{const f=EVFX[o.fx];if(f&&f.init)f.init(e,o)});return e};
@@ -2385,9 +2394,9 @@ const EVFX={
    evPick(U.選ぶ,L,i=>{const c=L[i].c,E=unEns(c);if(E.length==1)fin(c,E[0]);else ovAsk('ovUnK',tf(U.どれ,{カード:c.n}),'<div class="orow">'+bigCd(c)+'</div>',[[U.やめる],...E.map(k=>[ENCH[k].n,()=>fin(c,k)])])},{grid:1})}},
  /* オートゲネス */
  gNr:{can:(e,o)=>{const r=nrRow(o.nr),k=GPK[o.nr];return !hasNR(o.nr)&&!(r.cond&&!nrCond(r))&&!(k&&k.can&&!k.can())},go:(e,o)=>{const r=nrRow(o.nr),k=GPK[o.nr],nm=tf(UTX.イベント.得た,{名前:r.n})+'<div class="lg">'+nrD(r)+'</div>',c0=nh();if(k)k.go(r,(...t)=>{nrGet(o.nr,'オートゲネス');evEnd(nm,...t)});else{nrGet(o.nr,'オートゲネス');evEnd(nm)}}},
- gMeet:{txt:(e,o)=>({数:val(o.v)}),go:(e,o)=>{const x=CRS.ex,n=val(o.v),mid=(EXP.width-1)/2,A=Array.from({length:n},(_,i)=>[{x:mid,t:'ev',nx:i<n-1?[0]:x.M[0].map((_,j)=>j)}]);x.M=[...A,...x.M];x.f0=n;MPC=null;evEnd(tf(UTX.イベント.スポット増,{名前:SPT.ev.n,数:n}))}},   // f0=先頭に足した段の数(敵の決まり方は、これを引いた段で決める)
- gRest:{go:()=>{const M=CRS.ex.M;M.splice(M.length-1,0,[{x:(EXP.width-1)/2,t:'rest',nx:[0]}]);MPC=null;evEnd(tf(UTX.イベント.スポット増,{名前:SPT.rest.n,数:1}))}},
- gBoss:{go:()=>{const x=CRS.ex,cur=spotEs('boss')[0],L=[...new Set(Array.from({length:EXP.layers},(_,i)=>spotEs('boss',i+1)[0]))].filter(k=>k!=cur);evPick(UTX.イベント.ボス,L.map(k=>({h:'<b>'+ENEMY[k].n+'</b>',ic:'boss'})),i=>{const m=x.M[x.M.length-1][0];m.es=[L[i]];x.bs=cur;evEnd(tf(UTX.イベント.変わった,{名前:ENEMY[L[i]].n}))})}},   // bs=この層の本来の層ボス(HPと攻撃力は、これに合わせる)
+ gMeet:{txt:(e,o)=>({数:val(o.v)}),go:(e,o)=>{const x=CRS.ex,n=val(o.v),mid=(EXP.width-1)/2,b=x.b0||0,A=Array.from({length:n},(_,i)=>[{x:b?x.M[b-1][x.i].x:mid,t:'ev',nx:i<n-1?[0]:b?[...x.M[b-1][x.i].nx]:x.M[0].map((_,j)=>j)}]);if(b)x.M[b-1].forEach(q=>q.nx=[0]);x.M.splice(b,0,...A);x.f0=b+n;MPC=null;evEnd(tf(UTX.イベント.スポット増,{名前:SPT.ev.n,数:n}))}},   // f0=敵の決まり方は、これを引いた段で決める
+ gRest:{go:()=>{const M=CRS.ex.M,k=mpEnd(CRS.ex);M.splice(k,0,M[k-1].map(n=>({x:n.x,t:'rest',nx:n.nx})));M[k-1].forEach((n,i)=>n.nx=[i]);MPC=null;evEnd(tf(UTX.イベント.スポット増,{名前:SPT.rest.n,数:1}))}},
+ gBoss:{go:()=>{const x=CRS.ex,cur=spotEs('boss')[0],L=[...new Set(Array.from({length:EXP.layers},(_,i)=>spotEs('boss',i+1)[0]))].filter(k=>k!=cur);evPick(UTX.イベント.ボス,L.map(k=>({h:'<b>'+ENEMY[k].n+'</b>',ic:'boss'})),i=>{x.M[mpEnd(x)].forEach(m=>m.es=[L[i]]);x.bs=cur;evEnd(tf(UTX.イベント.変わった,{名前:ENEMY[L[i]].n}))})}},   // bs=この層の本来の層ボス(HPと攻撃力は、これに合わせる)
  gWho:{go:()=>{const x=CRS.ex,L=Object.keys(GATE.who).filter(k=>!GATE.who[k].L&&k!=x.gw);evPick(UTX.イベント.だれ,L.map(k=>({h:'<b>'+GATE.who[k].n+'</b>',ic:'gate'})),i=>{gateNew(x,L[i]);CRS.ev=null;gateUI()})}},
  /* イベント16種(2026-12-29) */
  dup:{src:()=>CRS.deck.filter(c=>plain(c)&&raI(c)<2&&!hasE(c,'uq')),can(){return this.src().length>0},go(){evMany(UTX.イベント.増やす,1,this.src,([c])=>{deckAdd(c.id,c.o,'イベント',c);evEnd(tf(UTX.イベント.得た,{名前:c.n}))})}},
@@ -2410,7 +2419,7 @@ const EVFX={
  steal:{init:e=>{e.es=e.es||evFoes()},txt:(e,o)=>({数:val(o.v),割合:val(o.v2),敵:esTxt(e.es)}),go:(e,o)=>{CRS.coin+=val(o.v);if(rand()*100<val(o.v2)){const es=e.es;evFight(es,1);G.msg=UTX.イベント.起きた;render();return}evEnd(tf(UTX.イベント.得た,{名前:'養貨'+val(o.v)}))}},
  ambush:{init:e=>{e.es=e.es||evFoes()},txt:e=>({敵:esTxt(e.es)}),go:e=>evFight(e.es,2)},
  dummy:{txt:(e,o)=>({A:o.v[0],B:o.v[1],C:o.v[2],養:val(o.coin)}),go:()=>evFight(['kakashi'],1)},
- scout:{txt:(e,o)=>({数:val(o.v)}),go:(e,o)=>{const x=CRS.ex,sn=exSeen(x),tmp={},use=id=>(sn.b[id]||0)+(tmp[id]||0);x.M.forEach((row,f)=>{if(f>x.f)row.forEach(n=>{if(n.t=='b'&&!n.es){const g=f-(x.f0||0);n.es=exEnc(()=>POOL[rand()*POOL.length|0],x.L,exHalf(g,x.L),use,g);[...new Set(n.es)].forEach(id=>tmp[id]=(tmp[id]||0)+1)}})});x.see=x.L;prSet({foe:val(o.v)});evEnd(UTX.イベント.見えた,tf(UTX.約束.foe,{数:val(o.v)}))}},   // see=敵を全部見せる層(spotInfo)
+ scout:{txt:(e,o)=>({数:val(o.v)}),go:(e,o)=>{const x=CRS.ex,sn=exSeen(x),tmp={},use=id=>(sn.b[id]||0)+(tmp[id]||0);x.M.forEach((row,f)=>{if(f>x.f&&f<=mpEnd(x))row.forEach(n=>{if(n.t=='b'&&!n.es){const g=f-(x.f0||0);n.es=exEnc(()=>POOL[rand()*POOL.length|0],x.L,exHalf(g,x.L),use,g);[...new Set(n.es)].forEach(id=>tmp[id]=(tmp[id]||0)+1)}})});x.see=x.L;prSet({foe:val(o.v)});evEnd(UTX.イベント.見えた,tf(UTX.約束.foe,{数:val(o.v)}))}},   // see=敵を全部見せる層(spotInfo)
  nrBiri:{can:()=>nrPool().length>0,txt:()=>({カード:T.biri.n}),go:(e,o)=>{const t=nrRnd(val(o.v));prSet({biri:val(o.v2)});evEnd(...t,tf(UTX.約束.biri,{数:val(o.v2)}))}},
  camp:{can:(e,o)=>PARTY[o.k]!=null,txt:(e,o)=>({味方:PARTY[o.k]!=null?CH[PARTY[o.k]].n:'—'}),go:(e,o)=>{const p=PARTY[o.k],my=L=>sh(L.filter(q=>appear(q.b||q.id,p))),hi=my([...rewSets(true),...plusSets()]).slice(0,1),lo=my(rewSets(false)).filter(q=>!hi.some(h=>(h.b||h.id)==q.id)).slice(0,3-hi.length),L=sh([...hi,...lo]).map(q=>({id:q.id,n:val(q.n),o:p,c:mk(q.id,p)}));setPick(UTX.イベント.カード,L,r=>evEnd(rwTx(r)),{skip:()=>evOut()})}},
  side:{init:e=>{e.ab=e.ab||sh([...new Set(PARTY)]).slice(0,2)},my:(e,o)=>[e.ab[o.k],e.ab[1-o.k]],can(e,o){const [a]=this.my(e,o);return CRS.deck.some(c=>c.o==a&&T[c.id].up)},txt(e,o){const [a,b]=this.my(e,o);return {味方:CH[a].n,相手:CH[b].n}},
@@ -2430,16 +2439,17 @@ const gateUI=()=>{const x=CRS.ex;x.scr='map';if(!GATE.who[x.gw]||x.gate.some(k=>
 const evGo=i=>{const e=CRS.ev,o=evRow(e).op[i],f=EVFX[o.fx];if(!f){if(e.gt)delete CRS.ex.gate;evOut();return}if(f.can&&!f.can(e,o))return;f.go(e,o)};
 const evOut=()=>{CRS.ev=null;adv()};
 /* スポット詳細(マップのスポットをタップすると下に出る)。敵の追加情報は、ENEMY表の note に文字を書けば出る(常時バフなど。今は未使用) */
-const mpSp=(e,f,i)=>f<0?(e.g0?{t:'gate',nx:e.M[0].map((_,j)=>j)}:null):(e.M[f]||[])[i];   // スポット。段-1=オートゲネス
+const mpSp=(e,f,i)=>f<0?(e.g0?{t:'gate',nx:e.b0?e.M[e.b0-1][mpBi(e)].nx:e.M[0].map((_,j)=>j)}:null):(e.M[f]||[])[i];   // スポット。段-1=オートゲネス
+const mpBi=e=>((e.path||[]).find(q=>q[0]==e.b0-1)||[0,0])[1];   // 倒した前の層のボスが、左から何番目か
 const spotInfo=(e,f,i)=>{const n=mpSp(e,f,i),t=n.t,ln=[],X=UTX.遠征;
- if(t=='b'||t=='sw'||t=='boss'){if(!n.es)ln.push(X.敵不明);else if(!spotVis(e.L,f,i,t))ln.push(X.敵非公開);
+ if(t=='b'||t=='sw'||t=='boss'){if(!n.es)ln.push(X.敵不明);else if(!spotVis(...mpWh(e,f),i,t))ln.push(X.敵非公開);
   else ln.push(tf(X.敵,{敵:esTxt(n.es)}))}
  else if(t=='shop')ln.push(X.商人);else if(t=='rest')ln.push(tf(X.休憩,{割合:restPct()}));else if(t=='ev')ln.push(X.イベント);else if(t=='gate')ln.push(tf(X.オートゲネス,{名前:(GATE.who[e.gw]||GATE).n}));
  return {name:(SPT[t]||{n:t}).n,lines:ln}};
 const exSel=(f,i)=>{const e=CRS.ex;e.sel=mpSp(e,f,i)&&i>=0?[f,i]:null;mapUI()};   // exSel(-1,-1)=選ぶのをやめる / exSel(-1,0)=オートゲネス
 let MAPAT=null;   // 最後に開いたマップの位置(層:段)
 const exGo=i=>{exEnter(i);nextStage()},exGate=()=>{CRS.ex.sel=null;gateUI()};
-const exNext=()=>{G.scv=null;const e=CRS.ex;e.L++;e.sel=null;delete e.see;e.M=genMapEs(e.L);e.f=-1;e.i=-1;e.t=null;e.path=[];e.seen=null;delete e.g0;delete e.hpM;delete e.bs;delete e.f0;gateNew(e);mapUI()};   // 進む: HP・養貨・山札・ボックスはそのまま次の層へ
+const exNext=()=>{G.scv=null;const e=CRS.ex;const on=e.f>=0&&e.f==mpEnd(e)&&e.M[e.f+1];e.L++;e.sel=null;delete e.see;delete e.f0;delete e.b0;if(on)e.b0=e.f0=e.f+1;else{e.M=genSheet(e.L);e.f=-1;e.i=-1;e.path=[]}e.t=null;e.seen=null;delete e.g0;delete e.hpM;delete e.bs;gateNew(e);mapUI()};   // 進む: HP・養貨・山札・ボックスはそのまま次の層へ。同じ地図に続きがあれば、そのまま歩き続ける
 const courseFin=()=>{emit('courseFin');if(TUTP&&!(CRS&&CRS.ex))TUTP=null;G.scv=null;const x=CRS.ex;const xg=CRS.xp||0;GR.xp+=xg;CRS.xpPaid=1;const X=UTX.遠征;G.over=(x?(x.L<EXP.layers?X.帰還:X.クリア)+'<div class="lg">'+tf(X.養貨,{数:CRS.coin})+'</div>':X.コースクリア)+'<div class="lg">'+tf(X.XP,{数:xg,所持:GR.xp})+'</div>';G.got=(CRS.box||[]).map(gainInd);runEnd();render()};
 const shopPrice=b=>Math.max(1,Math.round(val(b)*(1+(rand()*2-1)*val(SHOP.spread))));
 const mkShop=()=>{const out=[],used=new Set(),pools={common:comSets,uncommon:uncSets,bulk:()=>comSets().filter(s=>!rsetN(s.id)).map(s=>({id:s.id,n:V(val(SHOP.bulkN))})),rare:()=>rewSets(true),plus:plusSets};   // plus=強化済みのコモン(レアの枠を分け合う)。bulk=コモンカードの枚数多めのセット(仮)
@@ -3376,76 +3386,77 @@ const MPFIX={};   // 層ごとに形を決めたい時に書く。例 {1:'右へ
 let MPF='';   // 開発者モード: 形を固定する
 const mpH=(a,b=0)=>{let h=(a^Math.imul(b+1,0x9E3779B1))>>>0;h=Math.imul(h^h>>>15,0x85EBCA6B);h=Math.imul(h^h>>>13,0xC2B2AE35);return ((h^h>>>16)>>>0)/4294967296};   // 見た目だけに使う決まった数(ゲームの乱数 rand() には触らない)
 const mpShape=L=>{if(MPF)return MPF;if(MPFIX[L])return MPFIX[L];const s=CRS.seed0||0,d=(mpH(s,99)<.5)==(L%2>0)?'右':'左',k=Object.keys(MPR).filter(n=>n[0]==d&&!Object.values(MPFIX).includes(n)).map((n,i)=>[mpH(s,i),n]).sort((a,b)=>a[0]-b[0]);return k[(L-1>>1)%k.length][1]};   // 層ごとに、右へ進む形と左へ進む形が入れかわる
-const MPG={gap:112,lane:62,boss:40,jx:15,jy:29,near:60,way:33};   // 段の間・横の位置の間・層ボスの前の空き / jx,jy=スポットを横・進む向きにずらす大きさ(±。見た目だけ。同じ段は、ずれていても同じ階) / near=スポットどうしの最短・way=道とほかのスポットの最短
+const MPG={gap:112,lane:62,boss:70,past:190,gate:200,jx:15,jy:29,near:60,way:33};   // 段の間・横の位置の間・層ボスの前の空き・層ボスの後ろの空き・層ボスから次のオートゲネスまで / jx,jy=スポットを横・進む向きにずらす大きさ(±。見た目だけ。同じ段は、ずれていても同じ階) / near=スポットどうしの最短・way=道とほかのスポットの最短
 let MPC=null;   // 今の地図の形(同じ地図の間は作り直さない)
-function mpGeo(e){const key=e.L+mpShape(e.L)+(e.g0||'');if(MPC&&MPC.M===e.M&&MPC.key==key)return MPC;
- const M=e.M,R=M.length,A=MPR[mpShape(e.L)],D=Math.PI/180,xs=M.flat().map(n=>n.x),mid=(Math.min(...xs)+Math.max(...xs))/2,sd=(CRS.seed0||0)+e.L*977,ang=t=>{t=Math.max(0,Math.min(1,t));let i=1;while(i<A.length-1&&t>A[i][0])i++;const [a,b]=[A[i-1],A[i]];return (a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]))*D};
- const N=8,ln=[],row=[];let x=0,y=0,pt,cv,sc=-1;for(let k=-6;k<=(R-1)*N+6;k++){const f=k/N,a=ang(f/(R-1)),st=(MPG.gap+(f>R-2?MPG.boss:0))/N;if(k>-6){x+=Math.cos(a)*st;y+=Math.sin(a)*st}ln.push([x,y]);if(k>=0&&k%N==0&&f<R)row[f]={x,y,a}}
+function mpGeo(e){const c0=e.L-e.M.slice(0,e.b0||0).filter(r=>r[0].t=='boss').length,key=c0+mpShape(c0)+(e.g0||'')+(e.b0||'');if(MPC&&MPC.M===e.M&&MPC.key==key)return MPC;
+ const M=e.M,R=M.length,A=MPR[mpShape(c0)],bo=M.map(r=>r[0].t=='boss'),D=Math.PI/180,xs=M.flat().map(n=>n.x),mid=(Math.min(...xs)+Math.max(...xs))/2,sd=(CRS.seed0||0)+c0*977,ang=t=>{t=Math.max(0,Math.min(1,t));let i=1;while(i<A.length-1&&t>A[i][0])i++;const [a,b]=[A[i-1],A[i]];return (a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]))*D};
+ const N=8,ln=[],row=[];let x=0,y=0,pt,cv,sc=-1;for(let k=-6;k<=(R-1)*N+6;k++){const f=k/N,a=ang(f/(R-1)),s=Math.ceil(f)-1,st=(MPG.gap+(bo[s+1]?MPG.boss:0)+(bo[Math.min(s,R-1)]?MPG.past:0))/N;if(k>-6){x+=Math.cos(a)*st;y+=Math.sin(a)*st}ln.push([x,y]);if(k>=0&&k%N==0&&f<R)row[f]={x,y,a}}
  /* ずらし方を何通りか試し、スポットどうし・道とスポットが近すぎない最初の1つ(無ければ一番ましなもの)を使う */
- for(let t=0;t<16&&sc<2;t++){const q=M.map((r,f)=>r.map(n=>{const c=row[f],one=r.length==1&&f>R-3,h=k=>one?0:mpH(sd+t*131,f*31+n.x+k)*2-1,u=(n.x-mid)*MPG.lane+h(0)*MPG.jx,v=h(7777)*MPG.jy,cs=Math.cos(c.a),sn=Math.sin(c.a);return {x:c.x+cs*v-sn*u,y:c.y+sn*v+cs*u,a:c.a,one}})),Q=q.flat();
+ for(let t=0;t<16&&sc<2;t++){const q=M.map((r,f)=>r.map(n=>{const c=row[f],one=bo[f],h=k=>one?0:mpH(sd+t*131,f*31+n.x+k)*2-1,u=(n.x-mid)*MPG.lane+h(0)*MPG.jx,v=h(7777)*MPG.jy,cs=Math.cos(c.a),sn=Math.sin(c.a);return {x:c.x+cs*v-sn*u,y:c.y+sn*v+cs*u,a:c.a,one}})),Q=q.flat();
   for(let k=0;k<14;k++)Q.forEach((a,i)=>{for(let j=i+1;j<Q.length;j++){const b=Q[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=(MPG.near+2-d)/d/2;if(m>0){if(!a.one){a.x-=dx*m;a.y-=dy*m}if(!b.one){b.x+=dx*m;b.y+=dy*m}}}});   // 近すぎる2つは、少しずつ離す
   let near=1e9,way=1e9;Q.forEach((a,i)=>{for(let j=i+1;j<Q.length;j++)near=Math.min(near,Math.hypot(Q[j].x-a.x,Q[j].y-a.y))});
   const w=M.map((r,f)=>r.map((n,i)=>n.nx.map(j=>{const p=q[f][i],e=q[f+1][j],K=Math.max(14,Math.min(MPG.gap,(e.x-p.x)*Math.cos(p.a)+(e.y-p.y)*Math.sin(p.a))*.42),c=[p.x,p.y,p.x+Math.cos(p.a)*K,p.y+Math.sin(p.a)*K,e.x-Math.cos(e.a)*K,e.y-Math.sin(e.a)*K,e.x,e.y];
    for(let s=1;s<12;s++){const z=s/12,o=1-z,b=[o*o*o,3*o*o*z,3*o*z*z,z*z*z],X=b[0]*c[0]+b[1]*c[2]+b[2]*c[4]+b[3]*c[6],Y=b[0]*c[1]+b[1]*c[3]+b[2]*c[5]+b[3]*c[7];[q[f],q[f+1]].forEach(l=>l.forEach(g=>{if(g!=p&&g!=e)way=Math.min(way,Math.hypot(g.x-X,g.y-Y))}))}return c})));
   const s=Math.min(1,near/MPG.near)+Math.min(1,way/MPG.way);if(s>sc){sc=s;pt=q;cv=w}}
  const no=row.map(c=>{const u=-(mid+1.05)*MPG.lane;return {x:c.x-Math.sin(c.a)*u,y:c.y+Math.cos(c.a)*u}}),P=pt.flat(),X=P.map(p=>p.x),Y=P.map(p=>p.y);
- let g0=null,gc=[];if(e.g0){const c=row[0],cs=Math.cos(c.a),sn=Math.sin(c.a),d=MPG.gap*1.45,K=d*.5;g0={x:c.x-cs*d,y:c.y-sn*d,a:c.a};gc=pt[0].map(p=>[g0.x,g0.y,g0.x+cs*K,g0.y+sn*K,p.x-cs*K,p.y-sn*K,p.x,p.y]);X.push(g0.x);Y.push(g0.y);ln.unshift([g0.x-cs*20,g0.y-sn*20])}   // オートゲネス: 1段目の1つ手前・道はばのまん中
- return MPC={M,key,pt,cv,sc,no,ln,g0,gc,x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),y1:Math.max(...Y)}}
+ let g0=null,gc=[],gi=null;if(e.g0){const b=e.b0||0,c=b?pt[b-1][mpBi(e)]:row[0],cs=Math.cos(c.a),sn=Math.sin(c.a),d=b?-MPG.gate:MPG.gap*1.45,K=b?36:d*.5;g0={x:c.x-cs*d,y:c.y-sn*d,a:c.a};gc=mpSp(e,-1,0).nx.map(j=>{const p=pt[b][j];return [g0.x,g0.y,g0.x+cs*K,g0.y+sn*K,p.x-cs*K,p.y-sn*K,p.x,p.y]});if(b)gi=[c.x,c.y,(c.x*2+g0.x)/3,(c.y*2+g0.y)/3,(c.x+g0.x*2)/3,(c.y+g0.y*2)/3,g0.x,g0.y];else{X.push(g0.x);Y.push(g0.y);ln.unshift([g0.x-cs*20,g0.y-sn*20])}}   // オートゲネス: 1層目は1段目の1つ手前・続きの層は、倒したボスのすぐ先
+ const bs=row.map((c,f)=>bo[f]?{f,...c}:null).filter(Boolean),bw=(Math.max(...xs)-Math.min(...xs))*MPG.lane+110;bs.forEach(c=>{X.push(c.x+Math.cos(c.a)*170);Y.push(c.y+Math.sin(c.a)*170)});   // 層ボスのエリア(道はばいっぱいの帯)
+ return MPC={M,key,pt,cv,sc,no,ln,g0,gc,gi,bs,bw,x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),y1:Math.max(...Y)}}
 /* --- カメラ --- MC={x,y=画面のまん中に見える世界の点, z=大きさ, all=全体を見ている, L=どの層か}。画面のまん中は、上の行と下のボタンを除いた所 */
 const MC={x:0,y:0,z:1,all:0,L:null},MPT=56,MPD=36,mcC=()=>[VW.W/2,(VW.H+MPT-MPD)/2],mcAt=p=>{const [a,b]=mcC();return [a+(p.x-MC.x)*MC.z,b+(p.y-MC.y)*MC.z]};   // mcAt=世界の点が、画面のどこに見えるか
 const mcMin=()=>{const g=MPC;return Math.min(.8,(VW.W-215)/Math.max(1,g.x1-g.x0),(VW.H-MPT-MPD-74)/Math.max(1,g.y1-g.y0))};
 const mcSet=(x,y,z)=>{const g=MPC;MC.z=Math.max(mcMin(),Math.min(1.5,z));MC.x=Math.max(g.x0,Math.min(g.x1,x));MC.y=Math.max(g.y0,Math.min(g.y1,y));const o=document.querySelector('.mpW');if(!o)return;const [a,b]=mcC();o.style.transform='translate('+(a-MC.x*MC.z).toFixed(1)+'px,'+(b-MC.y*MC.z).toFixed(1)+'px) scale('+MC.z.toFixed(4)+')'};
 let MCQ=0;const mcStop=()=>{cancelAnimationFrame(MCQ);MCQ=0};
 const mcTo=(x,y,z,d=420)=>{mcStop();if(!mo()){mcSet(x,y,z);return}const a=[MC.x,MC.y,MC.z],T=ms(d);let t0=0;const go=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/T),q=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;if(SCR!='map'){MCQ=0;return}mcSet(a[0]+(x-a[0])*q,a[1]+(y-a[1])*q,a[2]+(z-a[2])*q);MCQ=k<1?requestAnimationFrame(go):0};MCQ=requestAnimationFrame(go)};
-const mpNext=e=>e.gate?[]:e.f<0?e.M[0].map((_,i)=>i):e.M[e.f][e.i].nx;   // 次に選べるスポットの番号(オートゲネスで選び終わるまでは、どこへも進めない)
-const mpCu=(e,g=MPC)=>e.f>=0?g.pt[e.f][e.i]:e.g0?g.g0:null;   // 今いる所(選ぶ前のオートゲネスも)
+const mpNext=e=>e.gate||e.f>=mpEnd(e)&&!mpAt0(e)?[]:e.f<0?e.M[0].map((_,i)=>i):e.M[e.f][e.i].nx;   // 次に選べるスポットの番号(オートゲネスで選び終わるまでは、どこへも進めない)
+const mpCu=(e,g=MPC)=>mpAt0(e)&&e.g0?g.g0:e.f>=0?g.pt[e.f][e.i]:null;   // 今いる所(選ぶ前のオートゲネスも)
 /* (f,i)から先に行けるスポット。[段,番号]の並びで、n段先まで(f<0=層の始めから) */
 const mpAhead=(M,f,i,n=99)=>{const o=[];let S=f<0?M[0].map((_,j)=>j):M[f][i].nx;for(let k=f+1;k<M.length&&k<=f+n;k++){S.forEach(j=>o.push([k,j]));S=[...new Set(S.flatMap(j=>M[k][j].nx))]}return o};
 /* 今いる所と、MPA段先までの行ける所が入るように見る場所を決める */
 const MPA=7,MPZ=.62;   // MPZ=ふだんの一番小さい大きさ(これより小さいと、指で押しにくい)
 const mcView=e=>{const g=MPC,nx=mpNext(e),f=e.f+1,cu=[mpCu(e)].filter(Boolean),P=mpAhead(e.M,e.f,e.i,MPA).map(([a,b])=>g.pt[a][b]).concat(cu);
- const X=P.map(p=>p.x),Y=P.map(p=>p.y),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y),z=Math.max(MPZ,Math.min(1,(VW.W-120)/Math.max(1,b-a),(VW.H-MPT-MPD-44)/Math.max(1,d-c))),K=(e.gate?g.pt[0]:nx.map(i=>g.pt[f][i])).concat(cu),[mx,my]=mcC();let x=(a+b)/2,y=(c+d)/2;
+ const X=P.map(p=>p.x),Y=P.map(p=>p.y),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y),z=Math.max(MPZ,Math.min(1,(VW.W-120)/Math.max(1,b-a),(VW.H-MPT-MPD-44)/Math.max(1,d-c))),K=(e.gate?mpSp(e,-1,0).nx.map(j=>g.pt[e.b0||0][j]):nx.map(i=>g.pt[f][i])).concat(cu),[mx,my]=mcC();let x=(a+b)/2,y=(c+d)/2;
  const kx=K.map(p=>p.x),ky=K.map(p=>p.y),lim=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,v)),bx=250,by=VW.H-92;   // K=必ず見せる所。左下の bx×by はボタンの場所
  x=lim(x,Math.max(...kx)-(mx-40)/z,Math.min(...kx)+(mx-40)/z);y=lim(y,Math.max(...ky)-(VW.H-44-my)/z,Math.min(...ky)+(my-MPT-34)/z);
  const h=K.filter(p=>mx+(p.x-x)*z<bx&&my+(p.y-y)*z>by);if(h.length){const up=Math.max(...h.map(p=>my+(p.y-y)*z-by))/z,rt=Math.max(...h.map(p=>bx-mx-(p.x-x)*z))/z;if(up*z<=my+(Math.min(...ky)-y)*z-MPT-30)y+=up;else x-=rt}
  return [x,y,z]};
-const mcAll=()=>{const g=MPC;return [(g.x0+g.x1)/2-66/mcMin(),(g.y0+g.y1)/2,mcMin()]};
+const mcAll=()=>{const g=MPC,e=CRS.ex,k=mpEnd(e),b=g.bs.find(c=>c.f==k),P=g.pt.slice(e.b0||0,k+1).flat().concat(g.g0||[],b?{x:b.x+Math.cos(b.a)*170,y:b.y+Math.sin(b.a)*170}:[]),X=P.map(p=>p.x),Y=P.map(p=>p.y),a=Math.min(...X),c=Math.max(...X),d=Math.min(...Y),h=Math.max(...Y),z=Math.min(.8,(VW.W-215)/(c-a),(VW.H-MPT-MPD-74)/(h-d));return [(a+c)/2-66/z,(d+h)/2,z]};   // 今の層の全体
 const mpHere=()=>{MC.all=0;mapUI();mcTo(...mcView(CRS.ex))},mpAll=()=>{MC.all=MC.all?0:1;mapUI();mcTo(...(MC.all?mcAll():mcView(CRS.ex)))};
 /* --- スポットの説明(右に出る) --- */
 const mpCnH=(e,f,i)=>{const m=mpCnt(e.M,f,i);return '<div class="mpC"><small>'+UTZ.地図.この先+'</small>'+Object.keys(m).filter(t=>m[t][1]).map(t=>'<span><i class="t-'+t+'">'+ICON[t]+'</i>'+(m[t][0]==m[t][1]?m[t][0]:m[t][0]+'〜'+m[t][1])+'</span>').join('')+'</div>'};   // 選んだスポットのあと、層ボスまでに通れる数
 const MPSW=252;
 const exSheet=()=>{const e=CRS.ex,s=e.sel;if(!s||!mpSp(e,...s))return '';
- const X=UTX.遠征,f=s[0],i=s[1],n=mpSp(e,f,i),t=n.t,gt=t=='gate',info=spotInfo(e,f,i),ok=e.gate?gt:e.f<0?true:e.M[e.f][e.i].nx.includes(i),go=gt?!!e.gate:f==e.f+1&&ok,cur=gt?e.f<0&&!e.gate:f==e.f&&i==e.i,es=n.es&&spotVis(e.L,f,i,t)?n.es:null;
- return '<div class="mpS t-'+t+'" style="width:'+MPSW+'px"><button class="icb mpX" onclick="exSel(-1,-1)" aria-label="'+X.閉じる+'">'+ico('x')+'<span class="vh">'+X.閉じる+'</span></button><div class="mpI"><span class="nd t-'+t+'">'+ICON[t]+'</span><div class="g"><b>'+info.name+'</b><span class="ch">'+tf(gt?X.層の始め:X.階,{層:e.L,階:f+1})+'</span></div></div><div class="mpM">'+info.lines.map(l=>'<div class="lg">'+l+'</div>').join('')+(es?'<div class="mpE">'+es.map(id=>enArt(id,'a48')).join('')+'</div>':'')+((f>e.f||e.gate)&&f<e.M.length-2?mpCnH(e,f,i):'')+'</div>'+
-  (go?btn('y',X.進む,gt?'exGate()':'exGo('+i+')',{i:'next'}):'<span class="mpN">'+(cur?X.いまいる:f<=e.f?X.通過済み:X.進めない)+'</span>')+'</div>'};
+ const X=UTX.遠征,f=s[0],i=s[1],n=mpSp(e,f,i),t=n.t,gt=t=='gate',info=spotInfo(e,f,i),ok=e.gate?gt:mpNext(e).includes(i),[wl,wf]=gt?[e.L,0]:mpWh(e,f),go=gt?!!e.gate:f==e.f+1&&ok,cur=gt?mpAt0(e)&&!e.gate:f==e.f&&i==e.i,es=n.es&&spotVis(wl,wf,i,t)?n.es:null;
+ return '<div class="mpS t-'+t+'" style="width:'+MPSW+'px"><button class="icb mpX" onclick="exSel(-1,-1)" aria-label="'+X.閉じる+'">'+ico('x')+'<span class="vh">'+X.閉じる+'</span></button><div class="mpI"><span class="nd t-'+t+'">'+ICON[t]+'</span><div class="g"><b>'+info.name+'</b><span class="ch">'+tf(gt?X.層の始め:X.階,{層:wl,階:wf+1})+'</span></div></div><div class="mpM">'+info.lines.map(l=>'<div class="lg">'+l+'</div>').join('')+(es?'<div class="mpE">'+es.map(id=>enArt(id,'a48')).join('')+'</div>':'')+((gt?mpAt0(e):f>e.f&&t!='boss'&&e.M[f+1][0].t!='boss')?gt&&e.b0?mpCnH(e,e.b0-1,mpBi(e)):mpCnH(e,f,i):'')+'</div>'+
+  (go?btn('y',X.進む,gt?'exGate()':'exGo('+i+')',{i:'next'}):'<span class="mpN">'+(cur?X.いまいる:gt||f<=e.f?X.通過済み:X.進めない)+'</span>')+'</div>'};
 /* 選んだスポットへ行く道と、そこから先に行ける道を光らせる(root=地図の入れ物) */
-const mpLit=(root,s)=>{const e=CRS.ex,M=e.M,N=new Set(),W=new Set();if(s&&mpSp(e,...s)){const A=[s,...mpAhead(M,s[0],s[1])];A.forEach(q=>N.add(q.join()));A.forEach(([f,i])=>mpSp(e,f,i).nx.forEach(j=>W.add(f+','+i+','+j)));
-  if(s[0]>e.f){const R=new Set((e.f<0?mpAhead(M,-1,0):[[e.f,e.i],...mpAhead(M,e.f,e.i)]).map(q=>q.join()));if(R.has(s.join())){let T=[s[1]];for(let f=s[0]-1;f>=Math.max(0,e.f)&&T.length;f--){const U=[];M[f].forEach((n,i)=>{if(!R.has(f+','+i))return;const h=n.nx.filter(j=>T.includes(j));if(h.length){U.push(i);N.add(f+','+i);h.forEach(j=>W.add(f+','+i+','+j))}});T=U}if(e.f<0&&e.g0&&s[0]>=0){N.add('-1,0');T.forEach(j=>W.add('-1,0,'+j))}}}}
+const mpLit=(root,s)=>{const e=CRS.ex,M=e.M,N=new Set(),W=new Set();if(s&&mpSp(e,...s)){const b=e.b0||0,A=[s,...(s[0]<0&&b?mpAhead(M,b-1,mpBi(e)):mpAhead(M,s[0],s[1]))];A.forEach(q=>N.add(q.join()));A.forEach(([f,i])=>mpSp(e,f,i).nx.forEach(j=>W.add(f+','+i+','+j)));
+  if(s[0]>e.f){const R=new Set((e.f<0?mpAhead(M,-1,0):[[e.f,e.i],...mpAhead(M,e.f,e.i)]).map(q=>q.join()));if(R.has(s.join())){let T=[s[1]],G=s[0]==b?T:null;for(let f=s[0]-1;f>=Math.max(0,e.f)&&T.length;f--){const U=[];M[f].forEach((n,i)=>{if(!R.has(f+','+i))return;const h=n.nx.filter(j=>T.includes(j));if(h.length){U.push(i);N.add(f+','+i);h.forEach(j=>W.add(f+','+i+','+j))}});T=U;if(f==b)G=T}if(mpAt0(e)&&e.g0&&G){N.add('-1,0');G.forEach(j=>W.add('-1,0,'+j))}}}}
  const w=document.querySelector(root+' .mpW');if(!w)return;w.classList.toggle('lit',!!s);w.querySelectorAll('.nd').forEach(o=>{o.classList.toggle('on',!!s&&o.dataset.n==s.join());o.classList.toggle('fw',N.has(o.dataset.n))});w.querySelectorAll('.mpL [data-e]').forEach(o=>o.classList.toggle('fw',W.has(o.dataset.e)))};
 /* 選んだ印と説明だけを差し替える */
 let MPL='';
-const mpSel=()=>{const e=CRS.ex,s=e.sel,D=$i('mpD'),had=!!D.querySelector('.mpS'),h=(e.f<0&&!s?'<div class="mpG">'+UTZ.地図.案内+'</div>':'')+exSheet();mpLit('.mpV',s);
+const mpSel=()=>{const e=CRS.ex,s=e.sel,D=$i('mpD'),had=!!D.querySelector('.mpS'),h=(mpAt0(e)&&!s?'<div class="mpG">'+UTZ.地図.案内+'</div>':'')+exSheet();mpLit('.mpV',s);
  if(D.innerHTML&&D._h===h)return;D._h=h;D.innerHTML=h;const o=D.querySelector('.mpS');if(o&&!had&&mo())o.animate([{transform:'translateX(40px)',opacity:0},{transform:'none',opacity:1}],{duration:ms(170),easing:'cubic-bezier(.2,.8,.3,1)'})};
 /* 地図の中身(道・スポット・階の数字)。fn=スポットを押した時の動作の名前 */
-const mpWorld=(e,fn)=>{const M=e.M,g=mpGeo(e),nf=e.f+1,ok=mpNext(e),pth=e.path||[],R=new Set(mpAhead(M,e.f,e.i).map(q=>q.join()));let a='',b='',bt='';   // R=ここから行けるスポット
+const mpWorld=(e,fn)=>{const M=e.M,g=mpGeo(e),nf=e.f+1,ok=mpNext(e),pth=e.path||[],R=new Set(mpAhead(M,e.f,e.i).map(q=>q.join()));at=mpAt0(e),end=mpEnd(e),gb=e.g0&&e.b0?e.b0-1+','+mpBi(e):'';let a='',b='',bt='';   // R=ここから行けるスポット / gb=オートゲネスの手前のボス
  const n1=v=>v.toFixed(1),road='M'+g.ln.map(p=>n1(p[0])+' '+n1(p[1])).join('L');
- M.forEach((row,f)=>row.forEach((n,i)=>{const p=g.pt[f][i];n.nx.forEach((j,ji)=>{const q=g.cv[f][i][ji].map(n1),on=f==e.f&&i==e.i,past=pth.some((v,k)=>v[0]==f&&v[1]==i&&pth[k+1]&&pth[k+1][1]==j),d='<path class="'+(on?'on':past?'pa':R.has(f+','+i)?'':'un')+'" data-e="'+f+','+i+','+j+'" d="M'+q[0]+' '+q[1]+'C'+q.slice(2).join(' ')+'"/>';if(on||past)b+=d;else a+=d});
-  const go=f==nf&&ok.includes(i),cur=f==e.f&&i==e.i,ps=pth.some(q=>q[0]==f&&q[1]==i);
-  bt+='<button class="nd t-'+n.t+(go?' go':'')+(cur?' cur':ps?' ps':R.has(f+','+i)?'':' un')+'" data-n="'+f+','+i+'" style="left:'+n1(p.x)+'px;top:'+n1(p.y)+'px" aria-label="'+SPN[n.t]+'" onclick="'+fn+'('+f+','+i+')">'+ICON[n.t]+(cur?'<span class="me">'+ico('team')+'</span>':'')+'</button>'}));
- if(g.g0){const cur=e.f<0&&!e.gate,p0=pth[0];g.gc.forEach((q,j)=>{const d='<path class="'+(cur?'on':e.gate?'':p0&&p0[1]==j?'pa':'un')+'" data-e="-1,0,'+j+'" d="M'+n1(q[0])+' '+n1(q[1])+'C'+q.slice(2).map(n1).join(' ')+'"/>';b+=d});
+ M.forEach((row,f)=>row.forEach((n,i)=>{const p=g.pt[f][i];if(f+','+i!=gb)n.nx.forEach((j,ji)=>{const q=g.cv[f][i][ji].map(n1),on=f==e.f&&i==e.i,past=pth.some((v,k)=>v[0]==f&&v[1]==i&&pth[k+1]&&pth[k+1][1]==j),d='<path class="'+(on?'on':past?'pa':R.has(f+','+i)?f>=end?'ft':'':'un')+'" data-e="'+f+','+i+','+j+'" d="M'+q[0]+' '+q[1]+'C'+q.slice(2).join(' ')+'"/>';if(on||past)b+=d;else a+=d});
+  const go=f==nf&&ok.includes(i),cur=f==e.f&&i==e.i&&!(at&&e.g0),ps=pth.some(q=>q[0]==f&&q[1]==i);
+  bt+='<button class="nd t-'+n.t+(go?' go':'')+(cur?' cur':ps?' ps':R.has(f+','+i)?f>end?' ft':'':' un')+'" data-n="'+f+','+i+'" style="left:'+n1(p.x)+'px;top:'+n1(p.y)+'px" aria-label="'+SPN[n.t]+'" onclick="'+fn+'('+f+','+i+')">'+ICON[n.t]+(cur?'<span class="me">'+ico('team')+'</span>':'')+'</button>'}));
+ if(g.g0){const cur=at&&!e.gate,p0=pth.find(q=>q[0]==(e.b0||0));if(g.gi)b+='<path class="pa" d="M'+n1(g.gi[0])+' '+n1(g.gi[1])+'C'+g.gi.slice(2).map(n1).join(' ')+'"/>';g.gc.forEach((q,ji)=>{const j=mpSp(e,-1,0).nx[ji];const d='<path class="'+(cur?'on':e.gate?'':p0&&p0[1]==j?'pa':'un')+'" data-e="-1,0,'+j+'" d="M'+n1(q[0])+' '+n1(q[1])+'C'+q.slice(2).map(n1).join(' ')+'"/>';b+=d});
   bt+='<button class="nd t-gate'+(e.gate?' go':cur?' cur':' ps')+'" data-n="-1,0" style="left:'+n1(g.g0.x)+'px;top:'+n1(g.g0.y)+'px" aria-label="'+SPN.gate+'" onclick="'+fn+'(-1,0)">'+ICON.gate+(cur?'<span class="me">'+ico('team')+'</span>':'')+'</button>'}
- const fl=g.no.map((p,f)=>'<span class="mpF'+(f==nf?' on':'')+'" style="left:'+n1(p.x)+'px;top:'+n1(p.y)+'px">'+(f+1)+'</span>').join(''),im=ART['map:'+e.L],x0=g.x0-260,y0=g.y0-260,w=g.x1-g.x0+520,h=g.y1-g.y0+520;   // 地図の絵ができたら、ART に 'map:層' で1行足すと、道の下に敷かれる
- return (im?'<img class="mpP" src="'+im+'" alt="" style="left:'+x0+'px;top:'+y0+'px;width:'+w+'px;height:'+h+'px">':'')+'<svg class="mpL" width="1" height="1"><path class="r0" d="'+road+'"/><path class="r1" d="'+road+'"/><path class="r2" d="'+road+'"/>'+a+b+'</svg>'+fl+bt};
+ const fl=g.no.map((p,f)=>M[f][0].t=='boss'?'':'<span class="mpF'+(f==nf?' on':'')+'" style="left:'+n1(p.x)+'px;top:'+n1(p.y)+'px">'+(mpWh(e,f)[1]+1)+'</span>').join(''),ba=g.bs.map(c=>{const id=(M[c.f][0].es||['boss'])[0],cs=Math.cos(c.a),sn=Math.sin(c.a);return '<div class="mpZ'+(c.f<e.f||c.f==e.f&&at?' ps':'')+'" style="left:'+n1(c.x+cs*45)+'px;top:'+n1(c.y+sn*45)+'px;height:'+g.bw+'px;transform:translate(-50%,-50%) rotate('+(c.a*180/Math.PI).toFixed(1)+'deg)"></div><div class="mpBa" style="left:'+n1(c.x+cs*92)+'px;top:'+n1(c.y+sn*92)+'px">'+enArt(id,'')+'<b>'+ENEMY[id].n+'</b></div>'}).join(''),im=ART['map:'+e.L],x0=g.x0-260,y0=g.y0-260,w=g.x1-g.x0+520,h=g.y1-g.y0+520;   // 地図の絵ができたら、ART に 'map:層' で1行足すと、道の下に敷かれる
+ return (im?'<img class="mpP" src="'+im+'" alt="" style="left:'+x0+'px;top:'+y0+'px;width:'+w+'px;height:'+h+'px">':'')+'<svg class="mpL" width="1" height="1"><path class="r0" d="'+road+'"/><path class="r1" d="'+road+'"/><path class="r2" d="'+road+'"/></svg>'+ba+'<svg class="mpL" width="1" height="1">'+a+b+'</svg>'+fl+bt};
 function mapUI(){const e=CRS.ex,fr=SCR!='map';e.scr='map';exDraw();const M=e.M,g=mpGeo(e),sel=e.sel,Z2=UTZ.地図;
  const H='<div class="mpV" onclick="if(event.target===this&&CRS.ex.sel)exSel(-1,-1)"><div class="mpW">'+mpWorld(e,'exSel')+'</div></div>'+
-  stk(tf(Z2.見出し,{層:e.L,全層:EXP.layers}),'',pl('boss','<span class="vh">'+Z2.ボス+'</span>'+tf(Z2.あと,{数:M.length-1-e.f}))+pl('xp',CRS.xp||0,'xp')+pl('box',(CRS.box||[]).length+'/'+val(SCOUT.box))+(frTxt()?'<span class="pl frP">'+ico('fr')+frTxt()+'</span>':''),'boss')+
+  stk(tf(Z2.見出し,{層:e.L,全層:EXP.layers}),'',pl('boss','<span class="vh">'+Z2.ボス+'</span>'+tf(Z2.あと,{数:mpEnd(e)-e.f}))+pl('xp',CRS.xp||0,'xp')+pl('box',(CRS.box||[]).length+'/'+val(SCOUT.box))+(frTxt()?'<span class="pl frP">'+ico('fr')+frTxt()+'</span>':''),'boss')+
   (MC.all?'<div class="mpK">'+Object.keys(SPN).filter(k=>k!='gate').map(k=>'<span><i class="t-'+k+'">'+ICON[k]+'</i>'+SPN[k]+'</span>').join('')+'</div>':'')+
   (hdTx()||prTx()?'<div class="mpO">'+ico('star')+'<span>'+[hdTx(),prTx()].filter(Boolean).join(' / ')+'</span></div>':'')+'<div class="mpT"><button class="icb tx" onclick="mpAll()">'+ico(MC.all?'tgt':'map')+(MC.all?Z2.近く:Z2.全体)+'</button>'+(MC.all?'':'<button class="icb tx" onclick="mpHere()">'+ico('tgt')+Z2.今+'</button>')+'</div>'+'<div id="mpD"></div>';
  if(fr||H!==MPL||!$i('mpD')){MPL=H;panel(H,'map')}mpSel();   // 選び直しただけの時は、地図を作り直さない(作り直すと、iPhoneで画面がちらつく)
  const k=e.L+':'+e.f+(e.gate?'g':'');
- if(MAPAT!==k||fr){const v=mcView(e),nw=MC.L!==g||MAPAT===null;MAPAT=k;MC.all=0;
-  if(nw&&e.f<0&&mo()){const q=g.pt[M.length-1][0];mcSet(q.x,q.y,.8);setTimeout(()=>{if(SCR=='map'&&!MDR.p.size&&MC.L===g)mcTo(...v,1100)},ms(420))}   // 新しい層: 層ボスから道の入口まで見せる
-  else if(nw)mcSet(...v);else{mcSet(MC.x,MC.y,MC.z);mcTo(...v,560)}MC.L=g}
+ if(MAPAT!==k||fr){const v=mcView(e),nw=MC.L!==M||MAPAT===null;at0=mpAt0(e);MAPAT=k;MC.all=0;
+  if(nw&&e.f<0&&mo()){const q=g.bs.find(c=>c.f==mpEnd(e))||g.pt[0][0];mcSet(q.x,q.y,.8);setTimeout(()=>{if(SCR=='map'&&!MDR.p.size&&MC.L===M)mcTo(...v,1100)},ms(420))}   // 新しい層: 層ボスから道の入口まで見せる
+  else if(nw)mcSet(...v);else{mcSet(MC.x,MC.y,MC.z);mcTo(...v,at0?1000:560)}MC.L=M}
  else{mcSet(MC.x,MC.y,MC.z);if(sel){const R=VW.W-MPSW-34,B=VW.H-40,lim=(lo,hi,a,b)=>hi-b>lo-a?null:hi>b?hi-b:lo<a?lo-a:0,Q=[sel,...mpAhead(M,sel[0],sel[1],4)].map(([a,b])=>mcAt(a<0?g.g0:g.pt[a][b]));let dx=null,dy=null,n=Q.length;
    while(n&&(dx==null||dy==null)){const X=Q.slice(0,n).map(q=>q[0]),Y=Q.slice(0,n).map(q=>q[1]);if(dx==null)dx=lim(Math.min(...X),Math.max(...X),46,R);if(dy==null)dy=lim(Math.min(...Y),Math.max(...Y),MPT+36,B);n--}
    if(dx||dy)mcTo(MC.x+dx/MC.z,MC.y+dy/MC.z,MC.z,260)}}   // 選んだスポットと、その先の道が、説明の下に隠れる時だけ動かす
@@ -3874,8 +3885,8 @@ const STI=['stat','item','deck','nr','map'];
 /* 状況の「マップ」: 遠征中、戦闘などの途中でも地図を見られる(見るだけ。進めない)。地図の中身は、遠征マップと同じ mpWorld で作る。指でなぞって動かす */
 const SMZ=.54,smOk=()=>!!(CRS&&CRS.ex&&CRS.ex.M&&!TUT&&SCR!='map');let SMS=null;
 const uiMap=()=>{const e=CRS.ex,g=mpGeo(e),p=70,w=(g.x1-g.x0+p*2)*SMZ,h=(g.y1-g.y0+p*2)*SMZ;return '<div class="smp"><div class="smV"><div class="smC" style="width:'+w.toFixed(0)+'px;height:'+h.toFixed(0)+'px"><div class="mpW" style="transform:scale('+SMZ+') translate('+(p-g.x0).toFixed(0)+'px,'+(p-g.y0).toFixed(0)+'px)">'+mpWorld(e,'smSel')+'</div></div></div><div id="smI">'+smInf()+'</div></div>'};
-const smInf=()=>{const e=CRS.ex,Z2=UTZ.地図;if(!SMS)return '<b>'+tf(Z2.見出し,{層:e.L,全層:EXP.layers})+'</b> <span>'+tf(Z2.あと文,{数:e.M.length-1-e.f})+'　'+Z2.押す+'</span>';const [f,i]=SMS,n=mpSp(e,f,i),q=spotInfo(e,f,i),es=n.es&&spotVis(e.L,f,i,n.t)?n.es:null;
- return '<b>'+q.name+'</b> <span>'+tf(f<0?UTX.遠征.層の始め:UTX.遠征.階,{層:e.L,階:f+1})+(f==e.f&&i==e.i?'・'+UTX.遠征.いまいる:'')+'</span><div>'+q.lines.join(' ')+'</div>'+(es?'<div class="smE">'+es.map(id=>enArt(id,'')).join('')+'</div>':'')};
+const smInf=()=>{const e=CRS.ex,Z2=UTZ.地図;if(!SMS)return '<b>'+tf(Z2.見出し,{層:e.L,全層:EXP.layers})+'</b> <span>'+tf(Z2.あと文,{数:mpEnd(e)-e.f})+'　'+Z2.押す+'</span>';const [f,i]=SMS,n=mpSp(e,f,i),q=spotInfo(e,f,i),[wl,wf]=f<0?[e.L,0]:mpWh(e,f),es=n.es&&spotVis(wl,wf,i,n.t)?n.es:null;
+ return '<b>'+q.name+'</b> <span>'+tf(f<0?UTX.遠征.層の始め:UTX.遠征.階,{層:wl,階:wf+1})+(f==e.f&&i==e.i?'・'+UTX.遠征.いまいる:'')+'</span><div>'+q.lines.join(' ')+'</div>'+(es?'<div class="smE">'+es.map(id=>enArt(id,'')).join('')+'</div>':'')};
 const smSel=(f,i)=>{SMS=[f,i];$i('smI').innerHTML=smInf();mpLit('.smC',SMS)};
 const smTo=()=>{const v=document.querySelector('.smV');if(!v)return;const e=CRS.ex,g=mpGeo(e),q=mpCu(e,g)||g.pt[0][0];v.scrollLeft=(q.x-g.x0+70)*SMZ-v.clientWidth/2;v.scrollTop=(q.y-g.y0+70)*SMZ-(v.clientHeight-58)/2};   // 今いる所をまん中に
 /* 状況の地図を、指やマウスでなぞって動かす(縦持ちで画面を回している時も、見た目の向きに動く) */
