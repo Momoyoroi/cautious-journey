@@ -4,6 +4,18 @@
 const {chromium}=require('playwright');const path=require('path');
 const ARGS=process.argv.slice(2),FILE=ARGS.find(a=>a.endsWith('.html'))||'index3.html';
 const SECS=[
+/* 最初の設定は4レーン。ほかの確認は5列目も使うので、走らせる側が5レーン・6枚に戻してから始める(DEF4=本当の最初の設定) */
+['4レーン',async()=>{const out=[],ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof isMid=='undefined')return ['OK  (この版には無い)'];
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;ok('最初の設定は4レーン・シャッフルは5枚以下',DEF4.join()=='4,5',DEF4);[CFG.cols.b,CFG.shufN.b]=DEF4;
+ const bt=(nr=[],...es)=>{expStart();CRS.nr=[...nr];CRS.ex.t='b';fight(es.length?es:['B','B']);G.es.forEach(e=>{e.hp=e.mhp=9000;e.act={n:'x',ops:[]}});G.en=99},put=(l,r,id)=>{const o=Z.lane[l][r],c=mk(id,0);if(o)o.z='gone';c.z='lane';c.col=l;Z.lane[l][r]=c;return c},W=async f=>{for(let i=0;i<400&&!f();i++)await new Promise(r=>setTimeout(r,5))},use=async(l,id)=>{put(l,0,id);G.en=99;render();A('t',l,0);await W(()=>!busy)};
+ bt();ok('場は4レーン×3段',Z.lane.length==4&&Z.lane.every(L=>L.length==3));ok('画面にも4列',document.querySelectorAll('#fld .r0').length==4&&!/undefined|NaN/.test(document.getElementById('app').innerHTML));
+ bt(['zabuton']);{for(let l=0;l<4;l++)put(l,0,'dfL');const f=()=>[0,1,2,3].map(l=>val(Z.lane[l][0].co)-cost('take',Z.lane[l][0]));ok('真ん中の座布団: 真ん中の2列が1安い',f().join()=='0,1,1,0',f());await use(1,'dfL');for(let l=0;l<4;l++)put(l,0,'dfL');ok('真ん中の座布団: 1ターンに1枚だけ',f().join()=='0,0,0,0',f())}
+ bt(['zabuton','adGrav']);ok('私的重力論と一緒なら3列で、真ん中は1列',Z.lane.length==3&&[0,1,2].map(isMid).join()=='false,true,false');
+ bt();{const t=id=>fx(mk(id,0)).replace(/<[^>]*>/g,'');ok('「5枚を加える」は、4レーンなら4枚と書く',/飛来棘4枚/.test(t('thornTail'))&&/ジャベル4枚/.test(t('reipi')),[t('thornTail'),t('reipi')]);await use(0,'thornTail');ok('風棘の尾: 実際に4枚入る',Z.lane.flat().concat(Z.up.flat()).filter(c=>c.id=='thorn').length==4,Z.lane.flat().map(c=>c.id))}
+ {bt();const cut=n=>{const F=Z.lane.flat();Z.deck.splice(0).forEach(c=>{c.z='disc';Z.disc.push(c)});while(Z.lane.flat().length>n){const L=Z.lane.find(L=>L.length),c=L.pop();c.z='disc';Z.disc.push(c)}};cut(6);const a=shufOK();cut(5);ok('シャッフルは場が5枚になってから',!a&&shufOK(),[a,shufOK()]);A('x');await W(()=>!busy);ok('シャッフルで場が12枚に戻る',Z.lane.flat().length==12,Z.lane.flat().length)}
+ {let bad=[];const ids=Object.keys(T).filter(k=>!T[k].noRew);for(const id of ids){try{bt([],'B','B');const c=put(1,0,id);render();if(/undefined|NaN/.test(cdHtml(c,true)))bad.push(id)}catch(e){bad.push(id+e.message)}}ok('全部のカードを4レーンの場に置いて、詳細まで出せる',!bad.length,bad.slice(0,5))}
+ {let bad=[];for(const id of Object.keys(ENEMY)){try{bt([],id);const e=G.es[0];for(const a of e.acts||[]){e.act=a;aimSet();render();if(/undefined|NaN/.test(document.getElementById('app').innerHTML))bad.push(id+a.n)}}catch(x){bad.push(id+x.message)}}ok('全部の敵の行動の予告が、4レーンで出る',!bad.length,bad.slice(0,5))}
+ dev();ok('開発者モードでレーンを変えると、シャッフルの枚数も一緒に変わる',/CFG\.cols\.b=5;CFG\.shufN\.b=6/.test(document.getElementById('app').innerHTML));return out}],
 ['説明文',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
@@ -1491,7 +1503,7 @@ const SECS=[
 (async()=>{const b=await chromium.launch();let ng=0;const only=ARGS.find(a=>a!=FILE&&a!='-v');
  // 各セクションは別のページなので同時に動かす(長いものは、3つ目の数だけ分けて同時に動かす)。120秒で終わらなければNG(選択待ちで止まった時など。ほかの確認と同時に走らせると遅くなるので、長めに取る)
  const run=async([name,f,pn=1,pt=0])=>{const p=await b.newPage();await p.route(u=>u.protocol!='file:',r=>r.abort());const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.resolve(__dirname,'..',FILE));await p.waitForTimeout(300);await p.evaluate(()=>{window.NB=typeof LVCAP!='undefined';if(typeof FVAR!='undefined')FVAR.b=0;if(typeof upCf!='undefined'){window.upCf0=upCf;window.upCf=async()=>1}});   // FVAR=雑魚の強さのゆらぎ(数を確かめるため、ふだんは止める)。NB=バフが合計で重なる版(本体)。おまかせ版は前のLvのまま
+  await p.goto('file://'+path.resolve(__dirname,'..',FILE));await p.waitForTimeout(300);await p.evaluate(()=>{window.NB=typeof LVCAP!='undefined';if(typeof FVAR!='undefined')FVAR.b=0;if(typeof isMid!='undefined'){window.DEF4=[CFG.cols.b,CFG.shufN.b];CFG.cols.b=5;CFG.shufN.b=6}if(typeof upCf!='undefined'){window.upCf0=upCf;window.upCf=async()=>1}});   // FVAR=雑魚の強さのゆらぎ(数を確かめるため、ふだんは止める)。NB=バフが合計で重なる版(本体)。おまかせ版は前のLvのまま
   let r,tm;try{r=await Promise.race([p.evaluate('('+f.toString()+')('+pt+','+pn+')'),new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('120秒で終わらない')),120000)})])}catch(e){r=['NG  例外: '+e.message]}clearTimeout(tm);
   if(errs.length)r.push('NG  ページのエラー: '+[...new Set(errs)].slice(0,3).join(' / '));await p.close().catch(()=>{});return [name+(pn>1?' '+(pt+1)+'/'+pn:''),r]};
  for(const [name,r] of await Promise.all(SECS.filter(([n])=>!only||n.includes(only)).flatMap(([n,f,k=1])=>Array.from({length:k},(_,i)=>run([n,f,k,i]))))){

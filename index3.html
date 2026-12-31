@@ -695,7 +695,7 @@ const NR=[
  {id:'yubinuki',n:'指ぬき',d:'コスト0のカードをプレイするたび、パーティ防御力でバリア出力20のバリアを得る',v:V(20),on:[{tr:'played',if:['coMax',0],fx:[['pbar','v']]}]},
  {id:'tsukemono',n:'漬物石',d:'コスト3以上のカードをプレイするたび、パーティ防御力でバリア出力65のバリアを得る',v:V(65),on:[{tr:'played',if:['coMin',3],fx:[['pbar','v']]}]},
  {id:'shouene',n:'省エネ家電',d:'1ターンにプレイしたカードが2枚以下なら、ターン終了時にパーティ防御力でバリア出力165のバリアを得る',v:V(165),on:[{tr:'turnEnd',if:['fewUse',2],fx:[['pbar','v']]}]},
- {id:'zabuton',n:'真ん中の座布団',d:'毎ターン、真ん中のレーンから最初に取るカードのコストを1下げる',v:V(1),mod:{mid:'v'}},
+ {id:'zabuton',n:'真ん中の座布団',d:'毎ターン、真ん中のレーン(4レーンなら真ん中の2つ)から最初に取るカードのコストを1下げる',v:V(1),mod:{mid:'v'}},
  {id:'hondate',n:'両はじの本立て',d:'両はじのレーンにあるカードの威力を15%上げる',v:V(1.15),pwMul:{when:'edge'}},
  {id:'seiri',n:'整理ケース',d:'ストックがいっぱいのままターンを終えると、パーティ防御力でバリア出力100のバリアを得る',v:V(100),on:[{tr:'turnEnd',if:['handFull'],fx:[['pbar','v']]}]},
  {id:'horei',n:'保冷バッグ',d:'ストックに入れて次のターン以降に使うカードの威力を20%上げる',v:V(1.2),pwMul:{when:'aged'}},
@@ -1269,7 +1269,7 @@ const COURSE_N=2;   // 通常戦闘(b)でPOOLからランダムに出る敵の�
 /* ===== 【表 19・システム】戦闘の基本設定 CFG =====
    調整(すべて可変値): shufN=全シャッフルが押せるフィールド枚数の上限 / en=1ターンのスタミナ / hand=ストックの数
                        / cols=フィールドの列数 / rows=フィールドの段数 / bmul=バリアの倍率 / step=未使用 */
-const CFG={shufN:V(6),en:V(6),hand:V(2),cols:V(5),rows:V(3),step:V(.1),bmul:V(1)};   // hand=ストックの数
+const CFG={shufN:V(5),en:V(6),hand:V(2),cols:V(4),rows:V(3),step:V(.1),bmul:V(1)};   // hand=ストックの数
 /* ===== 【表 20・システム】状態 ST と 付与表 ENCH =====
    調整: ST=状態の重ね方(stack)と消えるタイミング(end)。ENCH=カードへの付与(コスト減少・消滅・維持など)。
    新しい状態・付与を使うには、効果を起こすコードも要る。 */
@@ -1556,7 +1556,7 @@ function fillVac(){const R=val(CFG.rows);for(;;){const a=[];Z.lane.forEach((L,j)
 /* ウスノロ: ディフェンスカードのコスト+1。P.st.slow=付与した敵の一覧で、1体でも生きている間だけ効く(何体いても+1) */
 const slowOn=()=>!!(P&&P.st&&(P.st.slow||[]).some(e=>!e.dead)),slowAdd=c=>c.cat=='ディフェンス'&&!c.allE&&slowOn()?1:0;
 const coBy=x=>{if(!G||NEUT)return 0;const q=(x.ops||[]).find(q=>q[0]=='coBy');return (q?(G.tc||{})[q[1]]||0:0)+(hasOp(x,'coLeft')?G.left||0:0)};
-const colsN=()=>Math.max(1,val(CFG.cols)+nrAdd('cols')),midL=()=>colsN()/2|0,coTn=x=>!G||NEUT||x.allE?0:(val(x.co)>=3&&!G.hv?pasN('juuyaku'):0)+(x.z=='lane'&&x.col==midL()&&!G.mid?nrAdd('mid'):0);   // 毎ターン最初の1枚だけ安くなる分(重役出勤・真ん中の座布団)。使ったかどうかは take の paid が控える
+const colsN=()=>Math.max(1,val(CFG.cols)+nrAdd('cols')),isMid=j=>{const n=colsN();return j==n>>1||j==(n-1)>>1},coTn=x=>!G||NEUT||x.allE?0:(val(x.co)>=3&&!G.hv?pasN('juuyaku'):0)+(x.z=='lane'&&isMid(x.col)&&!G.mid?nrAdd('mid'):0);   // 毎ターン最初の1枚だけ安くなる分(重役出勤・真ん中の座布団)。使ったかどうかは take の paid が控える
 const hdN=()=>val(CFG.hand)+(val(CFG.hand)?pasN('tana'):0);   // ストックの枠の数(つり棚で増える)   // 雷風: このターンにプレイした、その分類の枚数だけ下がる
 const cutCo=n=>G&&!NEUT&&G.cut&&n>1?Math.max(1,n-G.cut):n;   // 大盤振る舞い(G.cut): このターンの間、コスト2以上のカードが安くなる(1より下にはならない)
 const cost=(k,x)=>k=='take'?(x.allE?(G?G.en:0):cutCo(Math.max(0,val(x.co)-cd(x)+slowAdd(x)-(P.st.disc||0)-coBy(x)-coTn(x)))):0;   // allE=コストALL(持っているスタミナを全部払う)
@@ -1993,7 +1993,7 @@ async function dotsTick(){const a=G.dots||[];for(const d of a){if(d.fresh){d.fre
 async function stringsFire(){const L=(G.pas||[]).filter(p=>p.id=='strings');for(let i=0;i<L.length;i++){const a=row1().filter(c=>c&&!hasE(c,'keep'));if(!a.length)break;award('pas','strings',L[i].o);const k=await tpCard('維持を1ターン付与するカードを選ぶ(1枚まで)',a,'維持しない');if(k==null)continue;a[k].en.push('keepT')}}   // 吊り糸: 自ターン終了時、フィールド1段目のカード1枚までに維持(1ターン)を付与
 async function useCard(c,tl=-1){const pv=PLAYING,rn=riCo(c);if(dryN(c)){c._u=0;G.msg=tf(UTX.理力.捨てた,{名前:c.n});return 1}if(rn>riN())return 0;PLAYING=c;G.ri=riN()-rn;try{const r=await run(c.ops,{c,tl});if(!r)G.ri+=rn;if(r){emit('used',c);if(rn)riUsed(rn);chainFire(c);{const rc=(c.en||[]).reduce((a,k)=>a+(ENCH[k].rc||0),0);if(rc>0)recv(P,rc,'recoil')}if(!isSp(c)){if(c.allE||val(c.co)>=2)G.p3=(G.p3||0)+1;if(!c.pas){if(!G.polDone&&(c.pw||[]).length)(G.pas||[]).filter(p=>p.id=='polish').forEach(p=>award('pas','polish',p.o));G.polDone=1}}await beat('card',c)}if(r)stripTmp(c);else c._u=0;return r}finally{PLAYING=pv}}
 async function take(i,mode){const c=fAt(i),l=i%10;if(!c||sealed(l)||(i/10|0)>=rchOf(c))return;   // i=レーン+段×10
- const co=cost('take',c),d=P.st.disc,paid=()=>{if(!c.allE&&val(c.co)>=3)G.hv=1;if(l==midL())G.mid=1};
+ const co=cost('take',c),d=P.st.disc,paid=()=>{if(!c.allE&&val(c.co)>=3)G.hv=1;if(isMid(l))G.mid=1};
  if(c.allE?G.en<1:G.en<co){G.msg='コスト不足(必要'+(c.allE?'1以上':co)+')';return}
  if(mode&&mode!='u'&&hasE(c,'ns')){G.msg='ストックできません';return}   // ストック不可のカードは、ストックに入れられない
  let r=mode||'u',qi=Array.isArray(r)&&r[0]=='q'?r[1]:-1,tk=0;   // r: 'u'=使う 'h'=ストックへ ['s',i]=ストックiを使ってストックへ ['q',i]=埋まった枠に置く(2択)
@@ -2788,7 +2788,7 @@ const ef=(q,c,qi=0,hi=-1,add=()=>{})=>{const k=q[0],R=(p,s,d)=>({p,s,d});
  if(k=='lockTg'){const e=!NEUT&&lkOf(c);return R([CTX.lockTg[0],CTX.lockTg[1]+(e?tf(CTX.lockTg今,{名前:e.n}):'')],tf(CTX.lockTg補足,{カード:T[T[c.id].upOf||c.id].n}))}
  if(k=='coBy')return R(tp(CTX.coBy,{分類:q[1]}),CTX.coBy補足);
  if(k=='onSlide')return R(CTX.onSlide,CTX.onSlide補足);
- if(k=='put'){add('使い捨て');return R(tp(CTX.put,{段:q[3],カード:T[q[1]].n,枚:q[2]}),CTX.put補足)}
+ if(k=='put'){add('使い捨て');return R(tp(CTX.put,{段:q[3],カード:T[q[1]].n,枚:Math.min(q[2],colsN())}),CTX.put補足)}
  if(k=='ench'){const e=ENCH[q[1]],nm=ENN[q[1]]||e.n;add(nm);return R(tp(CTX.ench,{場所:q[2]=='全'?CTX.ench全:tf(CTX.enchランダム,{枚:q[2]}),名前:nm,ターン:e.dur?tf(CTX.enchターン,{ターン:e.dur}):''}))}
  const on=condOn(q)?CTX.適用中:'',R1=(p,x)=>R([p[0],p[1]+on],x);
  if(k=='ifSolo')return R1(tp(CTX.ifSolo,{}));
@@ -3049,7 +3049,7 @@ const KVI={
  heal:(q,c)=>c.hl!=null?['kh','heal',rd(maxHp()*c.hl/100)]:0,
  lv:q=>{const me=(q[4]||'パーティ')=='パーティ',g=LVGOOD[q[1]];return [me?(g?'ks':'ka'):'kd',q[1]=='up'&&!q.ks?'str':g?'up':'down',(q.ks?q.ks.map(k=>LVA[k][0]).join(''):LVA[q[1]])+(LVCAP[q[1]]?[].concat(q[3]).length*[].concat(q[2]).slice(-1)[0]*10:q[2])]},
  dot:(q,c)=>['ka','dot',amt(c)+'×'+q[1]],gainEn:q=>['ks','en','+'+q[1]],enNext:q=>['ka','en','次−'+q[1]],hpCost:q=>['ka','hp','−'+rd(hpBase()*q[1]/100)],
- add:q=>q[1]=='junk'?['ka','junk','+'+(q[2]||1)]:['kn','card','+'+(q[2]||1)],put:q=>['kn','card','+'+q[2]],mv:()=>['kn','disc','1'],pick:q=>[q[5][0]=='enchK'?'ks':'kn',q[5][0]=='toDeck'?'deck':q[5][0]=='enchK'?'once':'disc',Math.floor(nv(q[2]))],
+ add:q=>q[1]=='junk'?['ka','junk','+'+(q[2]||1)]:['kn','card','+'+(q[2]||1)],put:q=>['kn','card','+'+Math.min(q[2],colsN())],mv:()=>['kn','disc','1'],pick:q=>[q[5][0]=='enchK'?'ks':'kn',q[5][0]=='toDeck'?'deck':q[5][0]=='enchK'?'once':'disc',Math.floor(nv(q[2]))],
  lvUp:q=>['ks','hour','+'+q[1]+'T'],lvDup:()=>['ks','up','×2'],ifUp:q=>['ks','en','+'+q[1][1]],blDup:()=>['kb','blk','×2'],mvPw:(q,c)=>['kn','disc','+'+amtPw(c,q[2],false)],cure:()=>['kh','purge',''],cutAll:q=>['ks','down','E−'+q[1]],spread:()=>['kd','all','→'],
  repeat:()=>['kn','rep',''],askPt:q=>['ks','skill','+'+q[2]],st:q=>['ks','card','E−'+q[2]],shuf:()=>['kn','shuf',''],xd:q=>['ka','up','+'+q[1]],lvRnd:q=>['kd','rnd',q[2]*10+'×'+q[1]],upTop:()=>['ks','forge','1枚'],restOpen:()=>['ks','rest',''],pwBy:(q,c)=>PWI[q[1]](q,c),blkPw:(q,c)=>['kb','blk',amtPw(c,q[1],true)],spill:()=>['kn','play','余り'],sealOwn:()=>['kn','lock','1列'],copyTop:q=>['kn','card','+'+q[1]],onDisc:q=>['kd','disc','全−'+q[1][0][2]*10+'%'],back:()=>['kn','rep','3段'],rowHit:(q,c)=>['ka','atk',amt(c,false)+'×枚'],carry:()=>['ks','en','持越'],enUp:q=>['ks','en','次+'+q[1]],echo:(q,c)=>['ka','hour','+'+amt(c,false)],laneCut:()=>['kn','disc','列'],lockTg:()=>['kn','tgt','固定'],coBy:()=>['ks','down','E'],onSlide:(q,c)=>q[1]&&q[1][0][0]=='selfDmg'?['ka','disc','−'+q[1][0][1]]:q[1]?['kn','disc',amtPw(c,q[1][0][1],true)]:['kn','disc','時'],
  pass:(q,c)=>PASV[q[1]]?PASV[q[1]].i(q,c):q[1]=='chain'?['ka','pas',pow(V(statv(c.o,'atk')),V(q[2]),mulBox(P,null))]:q[1]=='fade'?['kb','pas',pow(V(statv(c.o,'def')),V(q[2]),val(CFG.bmul)*barBox(P))]:q[1]=='nori'?['ka','pas',pasHit(c.o,q[2])]:['ks','pas',q[1]=='polish'?'×'+q[2]:''],
@@ -3804,7 +3804,7 @@ const dB=(t,f)=>'<button class="b w" style="width:100%" onclick="'+f+'">'+t+'</b
 const dIn=(v,min,f,step)=>'<input type="number" inputmode="decimal" step="'+(step||'any')+'" min="'+min+'" value="'+v+'" onchange="'+f+'">';
 const dLb=(n,h)=>'<label class="dLb"><span>'+n+'</span>'+h+'</label>';
 const dvI=(t,h)=>sec(t)+h;
-function dev(){scr('dev',bar('home()','開発者モード','dev')+two('<div class="ls dv2">'+dB('チュートリアル','tutStart()')+dB('図鑑(全部)','zukan()')+dB('カード一覧','devCards()')+dB('キャラ一覧','devChars()')+dB('育成(EXP・設定)','devGr()')+dB('夕露','devGem()')+dB('遊んだ記録','plogUI(0)')+'</div>'+dvI('演出の速さ',spSeg().replace(/setSp\('(\w+)'\)/g,"setSp('$1');dev()"))+dvI(UTZ.地図.形,seg([['',UTZ.地図.おまかせ],...Object.keys(MPR).map(k=>[k,k])],MPF,k=>"MPF='"+k+"';dev()").replace('"seg"','"seg wr"')),dvI('遠征の開始層','<div class="lg">2・3層からは、初期デッキ・HP満タン・養貨0で始まる</div>'+seg([1,2,3].map(n=>[n,n+'層']),EXSL,n=>'EXSL='+n+';dev()'))+dvI('レーン数(枠 '+val(CFG.cols)*val(CFG.rows)+')',seg([3,4,5].map(n=>[n,n+'レーン']),val(CFG.cols),n=>'CFG.cols.b='+n+';dev()'))+dvI('スタミナ(毎ターン): <b id="enV">'+val(CFG.en)+'</b>','<input type="range" min="1" max="15" value="'+val(CFG.en)+'" oninput="CFG.en.b=+this.value;document.getElementById(\'enV\').textContent=this.value">')+devShuf()+'<div class="lg" style="margin-top:12px">編成: '+PARTY.map(i=>esc(CH[i].n)).join('・')+'</div>'))}
+function dev(){scr('dev',bar('home()','開発者モード','dev')+two('<div class="ls dv2">'+dB('チュートリアル','tutStart()')+dB('図鑑(全部)','zukan()')+dB('カード一覧','devCards()')+dB('キャラ一覧','devChars()')+dB('育成(EXP・設定)','devGr()')+dB('夕露','devGem()')+dB('遊んだ記録','plogUI(0)')+'</div>'+dvI('演出の速さ',spSeg().replace(/setSp\('(\w+)'\)/g,"setSp('$1');dev()"))+dvI(UTZ.地図.形,seg([['',UTZ.地図.おまかせ],...Object.keys(MPR).map(k=>[k,k])],MPF,k=>"MPF='"+k+"';dev()").replace('"seg"','"seg wr"')),dvI('遠征の開始層','<div class="lg">2・3層からは、初期デッキ・HP満タン・養貨0で始まる</div>'+seg([1,2,3].map(n=>[n,n+'層']),EXSL,n=>'EXSL='+n+';dev()'))+dvI('レーン数(枠 '+val(CFG.cols)*val(CFG.rows)+')',seg([3,4,5].map(n=>[n,n+'レーン']),val(CFG.cols),n=>'CFG.cols.b='+n+';CFG.shufN.b='+(n+1)+';dev()'))+dvI('スタミナ(毎ターン): <b id="enV">'+val(CFG.en)+'</b>','<input type="range" min="1" max="15" value="'+val(CFG.en)+'" oninput="CFG.en.b=+this.value;document.getElementById(\'enV\').textContent=this.value">')+devShuf()+'<div class="lg" style="margin-top:12px">編成: '+PARTY.map(i=>esc(CH[i].n)).join('・')+'</div>'))}
 function devShuf(){const sg2=(t,k,o)=>dvI(t,seg(o,SHUF[k],v=>'SHUF.'+k+'=\''+v+'\';dev()'));
  return sg2('シャッフル方式','mode',[['btn','全シャッフル(ボタン)'],['old','現行']])+(SHUF.mode=='btn'?sg2('押すコスト','cost',[['none','無料(何回でも)'],['free','無料(1ターン1回)'],['en','E1'],['end','ターン終了']])+dvI('押せる条件: フィールドが <b id="spV">'+val(CFG.shufN)+'</b>枚以下','<input type="range" min="0" max="15" step="1" value="'+val(CFG.shufN)+'" oninput="CFG.shufN.b=+this.value;document.getElementById(\'spV\').textContent=this.value">'):'')}
 const dvC=(t,n,f,x='')=>'<button class="dvC '+(t.cc||t.k)+'"'+x+' onclick="'+f+'"><b>'+nmX(t.n)+'</b><small>'+n+'</small></button>';
