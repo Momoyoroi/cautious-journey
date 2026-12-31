@@ -484,6 +484,16 @@ body{--ar0:max(6px,calc(var(--sar)*.7));--ew:min(150px,calc(var(--W) - var(--fl)
 .ovm{position:relative;margin-top:auto;width:100%;font-weight:500;font-size:17px;line-height:1.5}.ov>.ovx{margin-bottom:auto}
 .ovR{position:relative;font:600 clamp(36px,calc(var(--H)*.115),54px)/1.1 var(--ft);color:var(--mn);text-shadow:var(--ts)}.ovR.ls0{color:#9fb8c2;text-shadow:var(--ts)}.ovR.md{font-size:36px}
 .ovC{width:100%;margin-bottom:auto}.ovF{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:4;width:100%;max-width:var(--cw);display:flex;gap:10px;padding:22px 14px calc(13px + var(--sab));background:linear-gradient(transparent,#04131b 36%)}
+/* 戦闘の後(結果 → 報酬のパック) */
+.ov.md1.pkO,.ov.md1.pkO:has(.rwC,.rwL,.inD){display:block;padding:0;overflow:clip}.pkS{position:absolute;inset:0;width:200%;display:flex;touch-action:pan-y;transition:transform .38s cubic-bezier(.3,.9,.3,1)}.pkS.p1{transform:translateX(-50%)}.pkS.drag,.pkS.still,.pkS.still>.pkP{transition:none}
+.pkP{position:relative;width:50%;height:100%;visibility:hidden;transition:visibility .38s}.pkS:not(.p1)>.pkP:first-child,.pkS.p1>.pkP:last-child,.pkS.drag>.pkP{visibility:visible}
+.pkR{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding-top:calc(44px + var(--sat))}.pkR .rwS{gap:14px;margin:0}.pkR .rwS span{min-width:112px;padding:10px 14px 12px;font-size:27px;border-radius:8px}.pkR .rwS small{font-size:12.5px}
+.pkN{position:absolute;top:50%;width:44px;height:64px;margin-top:-32px;display:grid;place-items:center;color:var(--tx2);font-size:22px;z-index:3}.pkN.r{right:max(8px,var(--sar))}.pkN.l{left:max(8px,var(--sal))}.pkN.l svg{transform:scaleX(-1)}
+.pkW{position:absolute;left:max(58px,calc(var(--sal) + 50px));right:max(24px,var(--sar));top:calc(56px + var(--sat));bottom:calc(76px + var(--sab));display:flex;align-items:center;gap:16px}
+.pkB{--k:#2f5f9e;flex:0 1 auto;width:min(158px,calc((var(--W) - 140px)/4),calc(var(--H) - 190px));display:grid;gap:7px;color:#fff;text-align:center}.pkB.opt{--k:#7a4bc0}.pkB.sct{--k:#b3262f}.pkA{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;gap:4px;padding:14px;border:2px solid color-mix(in srgb,var(--k) 60%,#fff);border-radius:8px;background:repeating-linear-gradient(90deg,#fff3 0 5px,#0000 5px 10px) top/100% 9px no-repeat,linear-gradient(color-mix(in srgb,var(--k) 85%,#fff),color-mix(in srgb,var(--k) 60%,#05090d));font-size:52px;overflow:hidden}.pkB b{font-weight:600;font-size:14px;line-height:1.25}
+.pkB.got .pkA{padding:8px;background:#0a1a22;border-color:var(--mn)}.pkA .art{flex:1;min-width:0;width:100%;height:100%;border-radius:5px;--ms:42px}.pkA>span{display:grid;width:100%;height:100%}.pkB.seen:not(.got) .pkA{filter:brightness(.72)}.pkB:active{transform:scale(.97)}.pkB.hot:not(.seen) .pkA{animation:pkH 1.1s ease-in-out infinite}@keyframes pkH{0%,100%{box-shadow:0 0 8px 2px #ffd23a80}50%{box-shadow:0 0 30px 10px #ffd23ad0;filter:brightness(1.3)}}
+.pkV{height:100%;display:grid;grid-template-columns:208px minmax(0,1fr);column-gap:26px;align-content:center;align-items:center;max-width:800px;margin:0 auto;padding:calc(50px + var(--sat)) 18px calc(70px + var(--sab));overflow-y:auto;scrollbar-width:none}.pkV.one{grid-template-columns:minmax(0,1fr)}.pkV .rwC,.pkV .rwL,.pkV .inD{margin:0;width:100%}.pkV .scL{grid-area:auto}
+.pkO .ovF{position:absolute}.pkW+.ovF{max-width:none;padding-right:max(24px,var(--sar))}
 .rwT{margin:12px 0 4px;font-weight:600;font-size:19px}.rwS{display:flex;justify-content:center;gap:7px;margin:9px 0 4px}.rwS span{display:grid;min-width:74px;padding:5px 9px 6px;border-radius:13px;background:#0f3543;box-shadow:inset 0 0 0 1.5px var(--b3);font-weight:600;font-size:17px;line-height:1.25}.rwS small{font-weight:500;font-size:10.5px;color:var(--tx2)}.co1{color:var(--co)}.xp1{color:var(--xp)}.rr1{color:var(--rr)}.rwS .lowR{color:#ff6b61;box-shadow:inset 0 0 0 1.5px #ff6b61}
 .rwC{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 6px;align-items:stretch}.rwC.n1{grid-template-columns:minmax(0,min(170px,calc((var(--H) - 160px)*.7)));justify-content:center}.rwC.n2{grid-template-columns:repeat(2,minmax(0,min(160px,calc((var(--H) - 160px)*.7))));justify-content:center}.rwC{justify-content:center;grid-template-columns:repeat(3,minmax(0,calc((var(--H) - 160px)*.7)))}
 .rwL{display:grid;gap:10px;margin:12px 0;text-align:left}.rwN{align-items:center}.rwN .rx{font-size:13px;line-height:1.45}.rwN .rx>b:first-child{font-size:16px}.rwN.dimR{opacity:.55}
@@ -2588,7 +2598,7 @@ const nxRew=()=>{const q=G.xrew||[];while(q.length){const it=q.shift();if(it.t==
 function courseEnd(){if(TUT&&CRS.tut!=null){tutEnd();return}   // チュートリアルは専用の流れ
  if(P.hp<=0){runEnd();xpLose();return}   // 敗北: アクティブスキルのチャージを0に戻す
  if(G.over!='勝利!'||G.rew||G.rew2||G.scv||G.won)return;G.won=1;if(G.dum)return dumEnd();const rt=G.rt=rwRate(),N=k=>nrAdd('one')?1:rwTwo(rt)?Math.min(val(RW.nLow),val(k)):val(k);G.rr=cnUse('peTsume');G.haR=cnUse('peHa');CRS.wn=(CRS.wn||0)+1;
- if(stT()=='boss'){CRS.hp=Math.min(maxHp(),P.hp);nrFire('battleWon');if(CRS.ex)CRS.coin=(CRS.coin||0)+rd(G.pts*val(RW.coef)*nrMul('bossCoin')*rt)+nrAdd('coinAdd');G.xg=xpGain(val(FR.boss[xpL()]));G.sct=scCand();G.boss=1;if(CRS.ex&&CRS.ex.L<EXP.layers){G.bq=1;rewMk(()=>mkRew(N(RW.n),rt));return}nxRew();return}   // 層ボス: ふつうの3択(bq=1の間) → レアの3択 → ナチュリファクトの3択   // コースクリア: EXP・ヘッドハントの画面へ(チャージは次のコース開始の runEnd で0に戻る)
+ if(stT()=='boss'){CRS.hp=Math.min(maxHp(),P.hp);nrFire('battleWon');if(CRS.ex){G.cn=rd(G.pts*val(RW.coef)*nrMul('bossCoin')*rt)+nrAdd('coinAdd');CRS.coin=(CRS.coin||0)+G.cn}G.xg=xpGain(val(FR.boss[xpL()]));G.sct=scCand();G.boss=1;if(CRS.ex&&CRS.ex.L<EXP.layers){G.bq=1;rewMk(()=>mkRew(N(RW.n),rt));return}nxRew();return}   // 層ボス: ふつうの3択(bq=1の間) → レアの3択 → ナチュリファクトの3択   // コースクリア: EXP・ヘッドハントの画面へ(チャージは次のコース開始の runEnd で0に戻る)
  CRS.hp=Math.min(maxHp(),P.hp);nrFire('battleWon');const n=N(RW.n),cn=rd(G.pts*val(RW.coef)*rt)+nrAdd('coinAdd');CRS.coin=(CRS.coin||0)+cn;G.cn=cn;G.xg=xpGain(G.pts*val(FR.coef[xpL()]));
  if(G.elNr)(G.xrew=G.xrew||[]).push({t:'nrRand'});
  rewMk(()=>mkRew(n,rt,G.kind=='elite'));G.sct=scCand()}
@@ -2604,7 +2614,7 @@ const spOf=id=>{let i=spSrc(id);if(i<0){SPECIES.push(mkSpecies({n:ENEMY[id].n,sr
 const gainInd=d=>{const u={sp:spOf(d.id),n:d.n,mul:{hp:1+d.up.hp/100,atk:1+d.up.atk/100,def:1+d.up.def/100},tr:d.tr,star:d.star};UNITS.push(u);CH.push(mkCH(u));{const c=CH[CH.length-1];ST0.push({hp:c.hp.b,atk:c.atk.b,def:c.def.b})}return CH.length-1};   // ST0=開発者画面のリセット用の元の値。ヘッドハントした個体にも持たせる
 
 const sg=x=>(x>=0?'+':'')+x+'%';
-const toSc=()=>{G.rew=null;G.rew2=null;G.scv={t:'list'};render()},scGo=v=>{G.scv=v;render()},scDone=()=>{G.scv=null;if(G.boss){G.boss=0;if(CRS.ex&&CRS.ex.L<EXP.layers){G.scv={t:'go'};render();return}courseFin();return}adv()};
+const toSc=()=>{G.rew=null;G.rew2=null;G.scv={t:'list'};render()},scGo=v=>{G.scv=v;if(G.pk&&v.t!='go'){const k=G.pk.L.findIndex(p=>p.t=='sct');if(k>=0){G.pk.o=k;G.pk.L[k].seen=1;G.pk.pg=1}}render()},scDone=()=>{G.scv=null;if(G.boss){G.boss=0;if(CRS.ex&&CRS.ex.L<EXP.layers){G.scv={t:'go'};render();return}courseFin();return}adv()};
 const scAdd=i=>{CRS.box=CRS.box||[];if(CRS.box.length<val(SCOUT.box))CRS.box.push(G.sct[i]);scGo({t:'list'})},scOut=i=>{CRS.box.splice(i,1);scGo({t:'list'})},scSwap=j=>{CRS.box[j]=G.sct[G.scv.i];scGo({t:'list'})};
 /* gr.lv は「上げた回数」(0から)。画面のレベルは、それに1を足した数(grLv。最初がLv1、上限は grTop)。セーブの形は前と同じ */
 const grFix=g=>{const m=grCap();if(g.lv<=m)return;g.lv=m;let o=g.ns.hp+g.ns.atk+g.ns.def+g.cs-val(GR.npLv)*m;['def','atk','hp'].forEach(k=>{const d=Math.max(0,Math.min(o,g.ns[k]));g.ns[k]-=d;o-=d});if(o>0){g.cl={};g.cc={};g.cs=0}};   // 前の上限(31相当)まで上げたセーブは1つ下げ、使いすぎた特化ptを戻す
@@ -3008,7 +3018,7 @@ const UTZ={
  地図:{見出し:'第{層}/{全層}層',案内:'光っているスポットを選んで進む',ボス:'層ボスまで',あと:'あと{数}',あと文:'層ボスまで あと{数}スポット',押す:'印を押すと、中身が出る',この先:'ここから層ボスまでに通る数',マップを見る:'マップを見る',全体:'全体',近く:'もどる',今:'今の場所',ホーム:'ホームへ',形:'マップの道の形',おまかせ:'おまかせ'},
  戦闘:{ほか:'ほか',敵を押す:'敵を押すと使う',敵の上:'敵の上で離すと使えます',総:'敵の攻撃',山札:'山札',捨て札:'捨て札',奥:'山札の1番奥',隠れ:'隠れ列',補充待ち:'補充待ち',ストック:'ストック',入れる:'ここに入れる',使う:'使う',やめる:'やめる',次:'次の行動',
   案内:'1段目のカードを押して選ぶ。長押しで詳細<br>敵を押すと、次の行動がくわしく出る',自分の状態:'自分の状態',状態なし:'状態の変化なし',見込み:'敵の攻撃 {攻}{自} − バリア {守} → 減るHP {数}',見込み自:' ＋ フィールドのカード {数}',見込みドレイン:'ドレインは、バリアは減らすが、HPは減らさない',足りない:'スタミナが足りない',総攻撃:'このターンに受けるダメージの合計(バリアで防ぐ前)',撃破:'撃破',枚:'{数}枚',なし:'なし',ターン:'ターン',自分:'自分のターン',敵:'敵のターン',チャージ:'あと{数}',使える:'使える',スライド:'1段目を捨てて次へ',空き:'空き',使用済み:'このターンは使用済み',場:'あと{数}枚'},
- 報酬:{選ぶ:'カードを選ぶ',もらう:'これをもらう',得た:'カードを手に入れた',引き直す:'引き直す',取らない:'取らない',もう:'もう1つ選ぶ',合計:'合計 {数}',率:'報酬率',養貨:'養貨',XP:'遠征EXP',レア:'上位率',ヘッドハント:'ヘッドハント',倒した:'倒した敵',ボックス:'ボックス',終える:'ヘッドハントを終えて次へ',入れる:'ボックスに入れる',入替:'入れ替える',外す:'ボックスから外す',入れない:'入れない',やめる:'やめる',外す個体:'外す個体を選ぶ',新しい:'新しい個体',空き:'空き',進む:'進む(第{層}層へ)',帰還:'帰還する',層:'第{層}層クリア!',層文:'進むと次の層へ。帰還するとボックスの個体を入手します(仮: 全員成功)。',成功:'ヘッドハント成功',持ち味:'持ち味: なし(未実装)',決定:'決定',次へ:'次の戦闘へ'},
+ 報酬:{パック札:'カード',パックレア:'レアカード',パックナ:'ナチュリファクト',パック他:'ボーナス',パック無し:'報酬なし',未開封:'開けていないパックがあります',進む2:'進む',これ:'これにする',結果へ:'結果を見る',報酬へ:'報酬を見る',選ぶ:'カードを選ぶ',もらう:'これをもらう',得た:'カードを手に入れた',引き直す:'引き直す',取らない:'取らない',もう:'もう1つ選ぶ',合計:'合計 {数}',率:'報酬率',養貨:'養貨',XP:'遠征EXP',レア:'上位率',ヘッドハント:'ヘッドハント',倒した:'倒した敵',ボックス:'ボックス',終える:'ヘッドハントを終えて次へ',入れる:'ボックスに入れる',入替:'入れ替える',外す:'ボックスから外す',入れない:'入れない',やめる:'やめる',外す個体:'外す個体を選ぶ',新しい:'新しい個体',空き:'空き',進む:'進む(第{層}層へ)',帰還:'帰還する',層:'第{層}層クリア!',層文:'進むと次の層へ。帰還するとボックスの個体を入手します(仮: 全員成功)。',成功:'ヘッドハント成功',持ち味:'持ち味: なし(未実装)',決定:'決定',次へ:'次の戦闘へ'},
  店:{見出し:'ボタマーチャ',案内:'押すと説明が出る',除去文:'あと{数}枚',除去済み:'この店ではここまで',除去:'カード除去',除去案内:'除去するカードを選ぶ(養貨 {数}・この店ではあと{残}枚)',売切:'売り切れ',出発:'出発',アイテム:'アイテム(準備中)',強化:'強化'},
  設定:{見出し:'設定',速さ:'演出の速さ',速さ案内:'戦闘の動きと画面の切り替えの速さ',ゆれ:'画面のゆれ',入:'あり',切:'なし',遊び方:'遊び方',開発:'開発専用'},
  遊び方:[['card','カードを押して選ぶ','使えるのは、いちばん上の段(1段目)のカード。下の段のカードは、上が空くと上がってくる。'],['play','カードを動かして使う','敵1体を狙うカードは、敵の上で離す。それ以外のカードは、場より上ならどこで離しても使える。押して選び、敵や「使う」を押してもよい。'],['en','スタミナを払う','カードの左上の数字がコスト。毎ターンの始まりに回復する。'],['keep','ストックに入れる','カードを左下のストックで離すと、あとで使える。取る時にコストを払い、使う時は払わない。'],['shuf','全シャッフル','場のカードが減ると押せる。何回でも使える。'],['play','ターン終了','1段目の残ったカードは捨てられ、次のカードが上がってくる。そのあと敵が動く。'],['info','くわしく見る','カードは長押し、敵は押すと、くわしい説明が出る。仲間を押すと、自分の状態と、仲間の特性が出る。']],
@@ -3543,7 +3553,7 @@ const meSt=()=>[...(pbSum()?['持続バリア'+pbSum()]:[]),...lvTxts(P),...(slo
 const meTx=()=>[...(pbSum()?['持続バリア'+pbSum()]:[]),...(G.dum?[tf(UTX.的,{数:rd(G.es[0].mhp-Math.max(0,G.es[0].hp)),残:Math.max(0,4-G.turn)})]:[])];   // アイコンが無い物(文字のまま出す)
 const meSheet=()=>{if(!G)return;const a=meTx(),Q=atkSim(),W=UTZ.戦闘;sheet(sec(UTZ.戦闘.自分の状態)+'<div class="hpr">'+shdH(P.bl+pbSum())+hpBar(P.hp,maxHp(),Q.loss)+'</div><div class="fsD">'+(siL(stIc(P))+(a.length?'<div class="chs">'+chL(a)+'</div>'+stEx(a):'')||'<div class="lg">'+UTZ.戦闘.状態なし+'</div>')+(riOn()&&!TUT?'<div class="lg"><b>'+tf(UTX.理力.今,{数:riN()})+'</b> '+KWD.理力+'</div>':'')+'<div class="lg">'+tf(W.見込み,{攻:Q.tot,自:Q.self?tf(W.見込み自,{数:Q.self}):'',守:P.bl+pbSum(),数:Q.loss})+(aimEs().some(v=>(v.act.ops||[]).some(q=>q[0]=='drain'))?'<br>'+W.見込みドレイン:'')+'</div>'+(TUT?[]:PARTY.filter(chTr)).map(o=>'<div class="trL">'+chArt(o,'')+'<span>'+trB(o)+'</span></div>').join('')+'</div><div class="mpB">'+btn('g',UTZ.閉じる,'shClose()')+btn('w',UTZ.状況,'shClose();stOpen()',{i:'stat'})+'</div>')};
 let OVK='',LG=null;   // OVK=戦闘が終わった後の画面の種類(変わった時だけ動きを付け、選んだ印を消す) / LG=前に描いた戦闘(新しい戦闘では、前の控えを消して幕を出す)
-function render(){withSim(render0)}
+function render(){pkMk();withSim(render0)}
 function render0(Q){if(!SEL2)STO=0;const aim=aimNow(),W=UTZ.戦闘,tot=Q.tot+Q.self,bs=P.bl+pbSum(),cols=Z.lane.length,rows=val(CFG.rows),live=alive().length,lab=G.es[0]&&(G.es[0].lab||[]),nw=G!==LG;if(nw){LG=G;dgEnd();const aw=FXQ.filter(x=>x.k=='award');fxClr();FXQ.push(...aw);OVK='';if(SCR=='battle')SCR='next'}const pre=nw?null:fxPre();
  document.body.style.setProperty('--cols',cols);document.body.style.setProperty('--rows',rows-1);
  let h='<div class="btl n'+Math.min(live,5)+(TUT?' tut':'')+'"><div class="grd"></div>'+ptyH()+'<div class="fos'+(G.es.some(e=>e.members&&!e.dead)&&foeSlots().n>1?' sm pm':foeSlots().n>4?' sm':'')+'">'+G.es.map(foeH).join('')+'</div><div class="uz"></div>';
@@ -3563,18 +3573,17 @@ function render0(Q){if(!SEL2)STO=0;const aim=aimNow(),W=UTZ.戦闘,tot=Q.tot+Q.s
  h+='</div>';
  if(/^(勝利|敗北)/.test(G.fx||''))h+='<div class="fxe '+(/^勝利/.test(G.fx)?'win0':'los0')+'"><b class="dl">'+G.fx+'</b></div>';
  let sc=0;const key=G.over&&!G.hold?ovKey():'';
- if(key){if(key!=OVK)RSEL=(G.rew2&&G.rew2.length==1)||(G.rew&&G.rew.length==1)?0:-1;else{const o=document.querySelector('.ov');sc=o?o.scrollTop:0}h+=ovUI()}
+ if(key){if(key!=OVK)RSEL=-1;else{const o=document.querySelector('.ov');sc=o?o.scrollTop:0}h+=ovUI()}
  document.body.dataset.kind=G.kind||'';scr('battle',h);
  if(key){const o=document.querySelector('.ov');if(key!=OVK)ovIn(o);else o.scrollTop=sc}OVK=key;
  afterRender();fxPost(pre)}
 /* --- 戦闘が終わった後の画面 .ov: 結果 → 報酬・ヘッドハント → 帰還。下に決定のボタン --- */
-const ovKey=()=>G.tr?'tr':G.tp?'tp':G.tq?'tq':G.ts?'ts':G.rew?'rew'+(G.bq||'')+(G.rr||''):G.rew2?'rew2:'+G.rew2.length+(G.rr||''):G.scv?'sc'+JSON.stringify(G.scv):'end';
-const ovUI=()=>{const run=CRS&&CRS.tut==null,mid=G.tr||G.tp||G.tq||G.ts?tutRewUI():G.rew?rewUI():G.rew2?rewUI2():G.scv?scoutScr():'',W=/^(勝利|敗北)/.exec(G.over),k=G.over.split('<div class="lg">'),t=k.shift();
+const ovKey=()=>pkOn()?'pk'+G.pk.o+(G.pk.o>=0&&G.scv?JSON.stringify(G.scv):''):G.tr?'tr':G.tp?'tp':G.tq?'tq':G.ts?'ts':G.scv?'sc'+JSON.stringify(G.scv):'end';
+const ovUI=()=>{if(pkOn())return pkUI();const run=CRS&&CRS.tut==null,mid=G.tr||G.tp||G.tq||G.ts?tutRewUI():G.scv?scoutScr():'',W=/^(勝利|敗北)/.exec(G.over),k=G.over.split('<div class="lg">'),t=k.shift();
  const hm=mid?'<button class="ovX" onclick="'+(run?'goHome()':'home()')+'">'+ico('home')+UTZ.ホームへ+'</button>':btn('y',UTZ.ホームへ,'home()',{i:'back',s:'flex:1'});
  return '<div class="ov'+(mid?' md1':'')+(W&&W[1]=='敗北'?' lsB':'')+'">'+(run?'<div class="ovt">'+stNum(CRS.hp)+'</div>':'')+(mid&&(run||!G.ts)?hm:'')+'<div class="ovm"><div class="ovR'+(W&&W[1]=='敗北'?' ls0':'')+(mid?' md':'')+'">'+t+'</div>'+k.map(x=>'<div class="lg">'+x).join('')+'</div>'+
   (G.got&&G.got.length?'<div class="pn gt"><b>'+UTZ.報酬.成功+'</b><div class="gtL">'+G.got.map(o=>'<div>'+chArt(o,'a64')+'<span>'+CH[o].n+starT(CH[o].star)+'</span></div>').join('')+'</div></div>':'')+
-  '<div class="ovC">'+mid+'</div>'+(!mid?'<div class="ovF">'+hm+'</div>':G.rew?rwFoot('pickRew',nrAdd('one')?'':'rwSkip(pickRew)',rwReB()):G.rew2?rwFoot('pickRew2',nrAdd('one')?'':'rwSkip(pickRew2)',rwReB()):'')+'</div>'};
-const rwSkip=f=>{RSEL=-1;f(-1)};
+  '<div class="ovC">'+mid+'</div>'+(!mid?'<div class="ovF">'+hm+'</div>':'')+'</div>'};
 const ovIn=o=>{if(!mo()||!o)return;const k=[...o.querySelectorAll('.ovm,.rwT,.rwS,.rwC>*,.rwL>*,.inD,.bx,.gt')];k.forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(22px) scale(.94)'},{opacity:1,transform:'none'}],{duration:ms(300),delay:ms(i*55),easing:'cubic-bezier(.2,1.4,.4,1)',fill:'backwards'}))};
 /* --- 選んだカードの説明の帯と、下の「使う」 --- */
 const cdPv=c=>withP(()=>{const s=cdSplit(c);return '<div class="c cL cV '+(c.cc||c.k)+raC(c)+'">'+coB(c)+cdNm(c.n)+cdIn(c,s).replace('class="cdar w"','class="cdar"')+'</div>'});   // 選んだカードを大きく見せる面
@@ -3677,11 +3686,10 @@ function onUp(e){const p=PR;PR=null;if(!p){if(DG)dgEnd();return}clearTimeout(p.t
  if(p.mv)return;tap(e.target)}
 /* ===== 画面 9/12: 報酬・追加の3択・ヘッドハント・チュートリアルの報酬(戦闘が終わった後の画面 .ov の中身) ===== */
 let RSEL=-1;   // 報酬で、いま選んでいる番号(決定する前)
-const rwSel=i=>{RSEL=RSEL==i?-1:i;render()};
+const rwSel=i=>{if(pkOn())return pkSel(i);RSEL=RSEL==i?-1:i;render()};
 const rwGo=f=>{const i=RSEL;RSEL=-1;f(i)};
 /* 選ぶ → 決定 の並び。list=札のHTML(押した時の動作 a を受け取る関数), take=決定の動作の名前, skip=取らない(動作) */
 const rwPick=(t,sub,cards,take,skip,wide)=>'<div class="rwT">'+t+'</div>'+(sub?'<div class="lg">'+sub+'</div>':'')+'<div class="'+(wide?'rwL v3':'rwC n'+cards.length)+'">'+cards.map((f,i)=>f(' onclick="rwSel('+i+')"',RSEL==i?'on':RSEL>=0?'off':'')).join('')+'</div>';
-const rwReB=()=>G.rr&&G.rf&&G.rf.k==(G.rew?'rew':'rew2')?btn('g',UTZ.報酬.引き直す,'rwRe()',{i:'rnd',s:'flex:1'}):'';   // ペルシュの爪
 const rwFoot=(take,skip,home)=>'<div class="ovF">'+(skip?btn('g',UTZ.報酬.取らない,skip,{s:'flex:1'}):'')+(take?btn('y',UTZ.報酬.もらう,'rwGo('+take+')',{dis:RSEL<0,s:'flex:1.6'}):'')+(home||'')+'</div>';
 const rwCard=(c,n)=>(a,cls)=>cdL(c,{t:'button',a:cdA(c)+a,n,cls});
 const rwNr=(id)=>(a,cls)=>{const r=gNr(id);return '<button class="fd rwN '+cls+'" style="--c:'+hue(id)+'"'+a+'>'+nrArt(id,'a64')+'<span class="g"><span class="n1">'+r.n+'</span><span class="lg">'+nrT(r)+'</span></span></button>'};
@@ -3693,8 +3701,39 @@ const r2txt=x=>x.t=='nr'?'<b>'+gNr(x.id).n+'</b><br>'+nrT(gNr(x.id)):x.t=='up'?'
 const FRI={hp:['hp','gd'],atk:['atk','at'],def:['blk','bl'],xp:['xp','xp']};
 const r2art=(x,c)=>x.t=='nr'?nrArt(x.id,c):x.t=='up'?art('card',T[x.id].up,{c,i:'forge',k:'#3f9a55'}):art('fr',x.k,{c,i:'fr',k:'var(--'+FRI[x.k][1]+')'});
 const r2row=(x,a,cls='',r='')=>'<button class="fd rwN '+cls+'" style="--c:'+(x.t=='nr'?hue(x.id):x.t=='up'?'#4fae74':'#c9a04a')+'"'+(upIn(x)?r2cd(x):'')+a+'>'+r2art(x,'a64')+'<span class="g rx">'+r2txt(x)+'</span>'+r+'</button>';
-const rewUI2=()=>rwPick(UTZ.報酬.もう,G.rew2.some(x=>x.t=='up')?UTX.詳細案内.長押し:'',G.rew2.map(x=>(a,cls)=>r2row(x,a,cls)),0,0,1);
-const rewUI=()=>'<div class="rwS">'+(G.boss&&G.rt>=1?'':'<span'+(rwTwo(G.rt)?' class="lowR"':'')+'><small>'+UTZ.報酬.率+'</small>'+rd(G.rt*100)+'%</span>')+(G.boss?'':'<span class="co1"><small>'+UTZ.報酬.養貨+'</small>+'+G.cn+'</span>')+'<span class="xp1"><small>'+UTZ.報酬.XP+'</small>+'+G.xg+'</span>'+(G.boss?'':'<span class="rr1"><small>'+UTZ.報酬.レア+'</small>'+rd(G.rp*100)+'%</span>')+'</div>'+rwPick(G.boss&&!G.bq?UTX.ボス報酬:UTZ.報酬.選ぶ,UTX.詳細案内.長押し,G.rew.map(r=>rwCard(r.c,r.n)));
+const rwStat=()=>{const W=UTZ.報酬,b=(v,t,x,c)=>v==null||v!==v?'':'<span'+(c?' class="'+c+'"':'')+'><small>'+t+'</small>'+x+'</span>',p=v=>rd(v*100)+'%';return '<div class="rwS">'+(G.boss&&G.rt>=1?'':b(G.rt,W.率,p(G.rt),rwTwo(G.rt)?'lowR':''))+b(G.cn,W.養貨,'+'+G.cn,'co1')+b(G.xg,W.XP,'+'+G.xg,'xp1')+(G.boss?'':b(G.rp,W.レア,p(G.rp),'rr1'))+'</div>'};
+/* ===== 戦闘の後: 結果のページ → (勝手に横へすべる) → 報酬のページ。横になぞると行き来できる =====
+   報酬は「パック」単位。G.pk={src:元の報酬, L:[パック], pg:0結果/1報酬, o:開いているパック(-1=無し)}。パック={t:card/opt/sct, n:名前, L:中身, f:作り直す関数, sel:選んだ番号, x:強化の持ち主まで決めた物, seen:開けた}
+   「進む」を押すまで何も受け取らないので、何度でも選び直せる。ルール側の pickRew・pickRew2・scDone は、画面なしの自動プレイと確認用にそのまま残してある */
+const PKC={shine:3,wait:1800};   // shine=ヘッドハントのパックが光る★の数 / wait=結果のページで待つ時間
+const pkOn=()=>!!(G&&G.pk&&(G.rew||G.rew2||(G.scv&&G.scv.t!='go')));
+const pkMk=()=>{if(!G||!G.over||G.hold||!CRS||CRS.tut!=null||P.hp<=0)return;const src=G.rew||G.rew2||(G.scv&&G.scv.t=='list'?G.sct:null);if(!src||(G.pk&&G.pk.src===src))return;
+ const W=UTZ.報酬,one=nrAdd('one'),N=k=>one?1:rwTwo(G.rt)?Math.min(val(RW.nLow),val(k)):val(k),L=[],miss=G.rf?G.rf.miss:CRS.miss,has=new Set(),put1=(t,n,A,f)=>{if(!A.length)return;A.forEach(x=>{if(x.t=='nr')has.add(x.id)});L.push({t,n,L:A,f,sel:one&&t!='sct'?0:-1,seen:0})},optN=A=>A.every(x=>x.t=='nr')?W.パックナ:W.パック他;
+ if(G.rew){put1('card',G.boss&&!G.bq?W.パックレア:W.パック札,G.rew,G.rf&&G.rf.k=='rew'?()=>{CRS.miss=miss;return G.rf.f()}:null);if(G.bq){const f=()=>mkBossRew(N(RW.bossN),1);put1('card',W.パックレア,f(),f)}
+  if(G.boss){const f=()=>sh(nrPool()).slice(0,N(RW.bossN)).map(r=>({t:'nr',id:r.id}));put1('opt',W.パックナ,f(),f)}else if(rand()<val(G.kind=='elite'?R2.pElite:R2.p)||G.haR){const f=()=>mkRew2(G.haR),A=f();put1('opt',optN(A),A,f)}}
+ else if(G.rew2)put1('opt',optN(G.rew2),G.rew2,G.rf&&G.rf.k=='rew2'?G.rf.f:null);
+ (G.xrew||[]).forEach(q=>{if(q.t!='nrRand')return;const a=nrPool().filter(r=>!has.has(r.id));if(a.length)put1('opt',W.パックナ,[{t:'nr',id:a[rand()*a.length|0].id}])});
+ put1('sct',W.ヘッドハント,G.sct||[]);
+ const K=G.pk={src,L,pg:0,o:-1};setTimeout(()=>{if(G&&G.pk===K&&!K.pg&&!K.hand)pkPg(1)},Math.max(700,ms(PKC.wait)))};
+const pkPg=(n,u)=>{const K=G&&G.pk;if(!K)return;if(u)K.hand=1;K.pg=n;const o=document.querySelector('.pkS');if(o){o.style.transform='';o.classList.remove('drag');o.classList.toggle('p1',!!n)}};
+const pkOp=k=>{const K=G.pk;if(!K)return;K.hand=1;K.pg=1;K.o=k;const p=K.L[k];if(p){p.seen=1;if(p.t!='sct'&&p.L.length==1&&p.sel<0&&p.L[0].t!='up')p.sel=0}G.scv=(p&&p.t=='sct')||!(G.rew||G.rew2)?{t:'list'}:null;render()};
+const pkSel=i=>{const p=G.pk.L[G.pk.o];if(!p||p.t=='sct'||nrAdd('one'))return;if(p.sel==i){p.sel=-1;p.x=null;return render()}const go=x=>{p.sel=i;p.x=x;render()};p.t=='opt'?upOwn(p.L[i],go):go(null)};
+const pkRe=()=>{const p=G.pk.L[G.pk.o];if(!G.rr||!p||!p.f)return;G.rr=0;const A=p.f();if(p.L===G.pk.src){G.pk.src=A;if(G.rew)G.rew=A;else G.rew2=A}p.L=A;p.sel=nrAdd('one')?0:-1;p.x=null;render()};   // ペルシュの爪: 開いているパックを1回だけ引き直す
+const pkNext=()=>{const W=UTZ.報酬;if(G.pk.L.some(p=>p.sel<0&&!p.seen))ovAsk('ovPk',W.未開封,'',[[UTZ.戻る],[W.進む2,pkGo]]);else pkGo()};
+const pkGo=()=>{const K=G&&G.pk;if(!K)return;G.pk=null;K.L.forEach(p=>{if(p.t=='card'){G.rew=p.L;emit('picked',p.sel);const r=p.L[p.sel];if(r)for(let j=0;j<r.n;j++)deckAdd(r.id,r.o,'報酬')}});K.L.forEach(p=>{if(p.t=='opt'&&p.sel>=0)applyOpt(p.x||p.L[p.sel])});
+ G.rew=null;G.rew2=null;G.bq=0;G.xrew=[];G.scv={t:'list'};scDone()};
+const pkTile=(p,k)=>{const box=(CRS.box||[]),S=p.t=='sct'?p.L.filter(d=>box.includes(d)):[],x=p.L[p.sel],hot=p.t=='sct'&&!S.length&&p.L.some(d=>d.star>=PKC.shine),ic={card:'card',opt:'nr',sct:'team'}[p.t];
+ return '<button class="pkB '+p.t+(x||S.length?' got':'')+(hot?' hot':'')+(p.seen?' seen':'')+'" onclick="pkOp('+k+')"><span class="pkA">'+(S.length?S.map(d=>enArt(d.id,'')).join(''):x?(p.t=='card'?'<span class="'+(x.c.cc||x.c.k)+'">'+cdArt(x.c)+'</span>':r2art(x,'')):ico(ic))+'</span><b>'+(S.length?S.map(d=>d.n).join('・'):x?(p.t=='card'?x.c.n+' ×'+x.n:x.t=='nr'?gNr(x.id).n:x.t=='up'?T[x.id].n+'を強化':FR.k[x.k].n):p.n)+'</b></button>'};
+const pkUI=()=>{const K=G.pk,W=UTZ.報酬,p=K.L[K.o],foot1=x=>'<div class="ovF">'+x+'</div>';
+ const v=!p?'<div class="pkW">'+(K.L.map(pkTile).join('')||'<div class="lg">'+W.パック無し+'</div>')+'</div>'+foot1(btn('y',W.進む2,'pkNext()',{i:'next',s:'flex:0 1 240px;margin-left:auto'})):
+  p.t=='sct'?'<div class="pkV">'+scoutScr()+'</div>':'<div class="pkV one"><div class="'+(p.t=='card'?'rwC n'+p.L.length:'rwL v3')+'">'+p.L.map((r,i)=>{const a=' onclick="rwSel('+i+')"',c=p.sel==i?'on':p.sel>=0?'off':'';return p.t=='card'?rwCard(r.c,r.n)(a,c):r2row(r,a,c)}).join('')+'</div></div>'+foot1((G.rr&&p.f?btn('g',W.引き直す,'pkRe()',{i:'rnd',s:'flex:1'}):'')+btn(p.sel>=0?'y':'g',p.sel>=0?W.これ:UTZ.閉じる,'pkOp(-1)',{s:'flex:1.4'}));
+ return '<div class="ov md1 pkO"><div class="ovt">'+stNum(CRS.hp)+'</div><button class="ovX" onclick="goHome()">'+ico('home')+UTZ.ホームへ+'</button><div class="pkS'+(K.pg?' p1':'')+(mo()?'':' still')+'"><div class="pkP pkR" onclick="pkPg(1,1)"><div class="ovR md">'+G.over.split('<div')[0]+'</div>'+rwStat()+'<button class="pkN r" aria-label="'+W.報酬へ+'" onclick="pkPg(1,1)">'+ico('chev')+'</button></div><div class="pkP">'+(p?'':'<button class="pkN l" aria-label="'+W.結果へ+'" onclick="pkPg(0,1)">'+ico('chev')+'</button>')+v+'</div></div></div>'};
+/* 横になぞって、結果と報酬を行き来する */
+{let D=null,mv=0;
+document.addEventListener('pointerdown',e=>{mv=0;const o=e.target.closest&&e.target.closest('.pkS');if(o&&!e.button&&G&&G.pk&&G.pk.o<0)D={o,id:e.pointerId,p:sp(e.clientX,e.clientY),dx:0}});
+document.addEventListener('pointermove',e=>{if(!D||e.pointerId!=D.id)return;const q=sp(e.clientX,e.clientY),dx=q[0]-D.p[0],dy=q[1]-D.p[1];if(!D.on&&(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)))return;D.on=mv=1;G.pk&&(G.pk.hand=1);D.dx=dx;D.o.classList.add('drag');const b=G.pk&&G.pk.pg?-VW.W:0;D.o.style.transform='translateX('+Math.max(-VW.W,Math.min(0,b+dx))+'px)'});
+['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>{const d=D;D=null;if(!d||!G||!G.pk)return;if(d.on)pkPg(d.dx<-40?1:d.dx>40?0:G.pk.pg,1);else if(k=='pointerup'&&!G.pk.pg)pkPg(1,1)}));
+document.addEventListener('click',e=>{if(mv&&e.detail&&e.target.closest&&e.target.closest('.pkS')){e.stopPropagation();e.preventDefault()}mv=0},true)}
 /* 個体の強さ(ヘッドハント) */
 const indN=d=>'<b>'+d.n+'</b>'+starT(d.star);
 const spTr=id=>CTR[(SPECIES[spSrc(id)]||{}).trt];   // 敵IDの味方版の特性
@@ -3706,7 +3745,7 @@ const scoutScr=()=>{const v=G.scv,b=CRS.box=CRS.box||[],n=val(SCOUT.box),R=UTZ.�
  if(v.t=='det'){const d=v.src=='b'?b[v.i]:G.sct[v.i];return h+indDet(d)+F(v.src=='b'?btn('g',UTZ.戻る,L,{s:'flex:1'})+btn('r',R.外す,'scOut('+v.i+')',{s:'flex:1.6'}):btn('g',R.入れない,L,{s:'flex:1'})+(b.length>=n?btn('y',R.入替,"scGo({t:'swap',i:"+v.i+"})",{s:'flex:1.6'}):btn('y',R.入れる,'scAdd('+v.i+')',{s:'flex:1.6'})))}
  if(v.t=='swap')return '<div class="scL">'+h+'<div class="fd nwI" style="--c:'+hue(G.sct[v.i].id)+'">'+enArt(G.sct[v.i].id,'a48')+'<span class="g"><small>'+R.新しい+'</small><span class="n1">'+indN(G.sct[v.i])+'</span><span class="lg">'+st(G.sct[v.i])+'</span></span></div><div class="lg swT">'+R.外す個体+'</div></div><div class="ls rwL">'+b.map((d,j)=>inRow(d,'scSwap('+j+')',st(d))).join('')+'</div>'+F(btn('g',R.やめる,"scGo({t:'det',src:'c',i:"+v.i+"})",{s:'flex:1'}));
  const c=G.sct.map((d,i)=>b.includes(d)?'':inRow(d,"scGo({t:'det',src:'c',i:"+i+"})",spTr(d.id)?tf(UTX.図鑑.特性,{特性:spTr(d.id).n}):'')).join('');
- return '<div class="scL">'+h+'<div class="bxT"><b>'+R.ボックス+' '+b.length+'/'+n+'</b></div><div class="bx">'+Array.from({length:n},(_,j)=>{const d=b[j];return d?'<button class="ic" onclick="scGo({t:\'det\',src:\'b\',i:'+j+'})">'+enArt(d.id,'')+'<span class="icN"><b>'+d.n+'</b><small>'+starT(d.star)+'</small></span></button>':'<span class="ic no"><span class="art">'+ico('plus')+'</span><span class="icN"><small>'+R.空き+'</small></span></span>'}).join('')+'</div></div>'+(c?'<div class="ls rwL"><b>'+R.倒した+'</b>'+c+'</div>':'')+F(btn('y',R.終える,'scDone()',{s:'flex:1'}))};
+ return '<div class="scL">'+h+'<div class="bxT"><b>'+R.ボックス+' '+b.length+'/'+n+'</b></div><div class="bx">'+Array.from({length:n},(_,j)=>{const d=b[j];return d?'<button class="ic" onclick="scGo({t:\'det\',src:\'b\',i:'+j+'})">'+enArt(d.id,'')+'<span class="icN"><b>'+d.n+'</b><small>'+starT(d.star)+'</small></span></button>':'<span class="ic no"><span class="art">'+ico('plus')+'</span><span class="icN"><small>'+R.空き+'</small></span></span>'}).join('')+'</div></div>'+(c?'<div class="ls rwL"><b>'+R.倒した+'</b>'+c+'</div>':'')+F(pkOn()?btn('y',UTZ.閉じる,'pkOp(-1)',{s:'flex:1'}):btn('y',R.終える,'scDone()',{s:'flex:1'}))};
 /* チュートリアルの報酬: カード3択 G.tp / ナチュリファクト3択 G.tq / ヘッドハント G.ts / 必ずもらうカード G.tr */
 const tutRewUI=()=>{const R=UTZ.報酬;
  if(G.tp)return rwPick('カードを1つ選ぶ',UTX.詳細案内.長押し,G.tp.map(l=>rwCard(l[0].c,l[0].n)))+rwFoot('tutPick');
