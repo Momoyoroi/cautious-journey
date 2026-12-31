@@ -277,9 +277,13 @@ body:is([data-scr="sortie"],[data-scr="expList"]) #app{overflow:hidden}
 .boxG{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:9px 8px;align-items:start}.cel b br{display:none}
 .srH{display:flex;align-items:center;gap:7px;min-height:34px}.srH b{font-weight:600;font-size:14px}.srt{min-height:32px;padding:0 11px;border-radius:5px;background:#04131bcc;box-shadow:inset 0 0 0 1.5px var(--b3);color:var(--tx);font-weight:500;font-size:13px;white-space:nowrap}.srt small{margin-right:6px;color:var(--tx3);font-size:11px}
 .cel{position:relative;min-width:0;text-align:center;color:var(--tx);line-height:1.2}.cel .art{width:100%;aspect-ratio:1/1;border-radius:9px;--ms:22px}.cel b,.cel small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:10.5px}.cel b{margin-top:3px}.cel small{color:var(--tx2)}.cel.dim .art{filter:brightness(.55)}.cel.on .art{outline:3px solid var(--mn);outline-offset:-1px}.cel .icK{width:20px;height:20px;right:-3px;top:-3px;font-size:9px}.cel .new{position:absolute;left:-3px;top:-4px;padding:0 4px;font-size:10px}
-.ptyW{display:grid;grid-template-rows:auto minmax(0,1fr);height:calc(var(--H) - 59px - var(--sat));margin-top:-10px}#app:has(>.ptyW){padding-bottom:0;overflow:hidden}.ptyW .boxL{padding-top:4px}
-.ptT{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;padding:12px 0 4px}.ptF{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:start}.ptS .ic{width:100%}.ptS .ic .art{aspect-ratio:auto;height:calc(var(--H)*.17)}.ptS .icN{min-height:36px;padding:2px 2px 6px}.ptS .icN b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptS .rmB{width:100%;min-width:0;min-height:30px;margin-top:5px;padding:2px 4px 4px;font-size:12px}
-.ptR{display:flex;flex-direction:column;gap:6px;min-width:0;align-items:flex-start;overflow:hidden}.ptR .eqr{width:100%}.ptR .n1 small{font-size:13px;font-weight:500;color:var(--tx2)}.ptR .trL{margin:0;font-size:12px}
+.hub{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr);grid-template-rows:1.25fr 1fr;gap:16px;max-width:760px;height:calc(var(--H) - 98px - var(--sat) - var(--sab));max-height:290px}.hbB{position:relative;overflow:hidden;border:2px solid var(--k);border-radius:8px;background:linear-gradient(color-mix(in srgb,var(--k) 55%,#0a0f14),color-mix(in srgb,var(--k) 22%,#0a0f14));color:#fff;display:flex;flex-direction:column}.hbB.te{--k:#b3262f}.hbB.gr{--k:#c9771c}.hbB.nr{--k:#2f5fb8;grid-area:2/1}.hbB>b{display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 6px 7px;background:#0007;font-weight:600;font-size:18px;line-height:1.2}.hbA{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;font-size:44px}.hbA .art{width:54px;height:min(82px,100%);border-radius:44% 44% 16% 16%;--ms:22px}.hbB.nr .art{width:46px;height:46px;border-radius:10px}.hbB:active{transform:scale(.98)}.hbB:disabled{filter:saturate(.2) brightness(.6)}.hbB.gd{animation:gd2 1.1s ease-in-out infinite}
+.stN{display:flex;gap:4px;margin-left:8px}.stN button{display:grid;place-items:center;width:34px;height:34px;border-radius:5px;background:#04131bcc;box-shadow:inset 0 0 0 1.5px var(--b3);color:var(--tx2);font-weight:600;font-size:15px}.stN button.on{background:#7a1019;color:#fff;box-shadow:inset 0 0 0 1.5px #d9a558}
+.srt.on{box-shadow:inset 0 0 0 1.5px var(--au)}.srP{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ptW{--cl:minmax(0,1.2fr) minmax(0,1fr)}.ptL{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 0 calc(8px + var(--sab))}.ptN .eqr{grid-template-columns:repeat(5,46px);gap:8px}.ptN .eq .art{height:40px}
+.ptF{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,84px));justify-content:center;align-items:end;gap:10px}.ptS{position:relative;height:100%;max-height:132px}.ptC{display:flex;flex-direction:column;width:100%;height:100%;text-align:center;color:var(--tx);line-height:1.25}.ptC .art{flex:1;min-height:0;width:100%;border-radius:44% 44% 14% 14%;--ms:34px}.ptC .art.no{background:none;border-style:dashed;border-color:var(--b3);color:var(--b3)}.ptC b,.ptC small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12.5px}.ptC small{font-weight:500;font-size:11px;color:var(--tx2)}.ptS.on .art{outline:3px solid var(--mn)}.ptS.sw .art{outline:2px dashed var(--mn);outline-offset:1px}
+.ptS .rmB{position:absolute;right:-3px;top:-3px;z-index:1;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:#7a1019;color:#fff;font-size:11px}.ptS .rmB::after{content:"";position:absolute;inset:-4px}
+.ptB{height:74px;margin-top:8px}.ptI{display:flex;align-items:center;gap:8px}.ptI .g{flex:1;min-width:0;max-height:74px;overflow-y:auto;scrollbar-width:none}.ptI small{margin-left:6px;color:var(--tx2)}.ptI .trL{margin:2px 0 0;font-size:12px}.ptI .b{flex:none}
 .rdW{display:flex;flex-direction:column;justify-content:space-between;gap:12px;height:calc(var(--H) - 59px - var(--sat));margin-top:-10px;padding:22px 0 calc(16px + var(--sab))}#app:has(>.rdW){padding-bottom:0;overflow:hidden}.rdF{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,150px));justify-content:center;gap:16px}.rdC{display:flex;flex-direction:column;min-height:0;text-align:center;line-height:1.3}.rdC .art{flex:1;min-height:0;--ms:46px}.rdC b{font-weight:600;font-size:15px;margin-top:4px}.rdC small{color:var(--tx2)}.rdC.no .art{background:none;border-style:dashed;border-color:var(--b3);color:var(--b3)}
 .rdB{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:end}
 .gtb .lvR .gi{display:none}.gtb .lvR .gv{flex-wrap:nowrap}.boxW .seg{padding:3px}.boxW .seg button{min-height:32px}.boxW .grH .a64{width:44px;height:44px}.boxW .npB{min-height:0}.gtb{margin-top:8px;flex:1 0 auto;display:flex;flex-direction:column}.top h1 small{font-size:14px;font-weight:500;color:var(--tx2)}
@@ -1804,8 +1808,8 @@ const mkE=id=>{if(id=='party')return mkParty();const E1=ENEMY[id],hx=E1.dum?1:hd
 const STAGE_N={buta:2,volta:3};
 const FIGHT=Object.fromEntries([...Object.keys(ENEMY).filter(k=>k!='party'&&!Object.values(FSET).some(s=>s.es.includes(k))).map(k=>{const n=STAGE_N[k]||1;return [k,{n:ENEMY[k].n+'('+n+'体)',es:Array(n).fill(k)}]}),...Object.entries(FSET).map(([k,s])=>[k,{n:s.n+'('+s.es.length+'体)',es:s.es}])]);
 /* 編成画面: 6体から1〜4体を選ぶ */
-let TBK='';   // パーティの画面から戻る先(空ならホーム)
-function team(){SEL=[...PARTY];NMI=-1;NME='';teamUI()}
+const BK={};   // 画面ごとの戻る先 {team|grow|equip:戻る画面}。書いていない時はパーティ
+function team(){SWAP=-1;SLT=-1;SEL=[...PARTY];NMI=-1;NME='';teamUI()}
 /* 個体の名前(編成画面で付ける): 半角1・全角2で数え、IND.nameMax(20)まで */
 const IND={nameMax:V(20)};let NMI=-1,NMV='',NME='';
 const nameLen=t=>[...t].reduce((a,c)=>a+(/[\u0020-\u007e\uff61-\uff9f]/.test(c)?1:2),0),esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1814,13 +1818,17 @@ const nmSave=()=>{const v=document.getElementById('nm').value.trim(),m=val(IND.n
  if(!v)NME='名前を入力してください';else if(/[<>&"'`]/.test(v))NME='使えない文字: &lt; &gt; &amp; " \' `';else if(nameLen(v)>m)NME='長すぎます(半角1・全角2で数えて'+m+'まで。今は'+nameLen(v)+')';else{CH[NMI].n=v;UNITS[NMI].n=v;NMI=-1;NME=''}teamUI()};
 let CHI=-1;   // キャラ詳細を開いているキャラ番号(-1なら編成一覧)
 let SWAP=-1;   // 入れ替えモード: 編成していないキャラの番号(-1なら通常)
-function charaTap(i){if(SEL.includes(i)){CHI=i;NMI=-1;NME='';teamUI();return}   // 編成中のキャラ: キャラページ
- SWAP=SWAP==i?-1:i;teamUI()}   // 編成していないキャラ: 入れ替えモード(もう一度で取消)
-function slotTap(k){if(SWAP>=0){if(k<SEL.length)SEL[k]=SWAP;else if(SEL.length<4)SEL.push(SWAP);SWAP=-1;PARTY=[...SEL];teamUI();return}
- if(SEL[k]!=null)charaOpen(SEL[k])}
+let SLT=-1;   // 選んでいる枠(-1なら無し)。カード→枠、枠→カードのどちらの順でも入れ替わる
+/* パーティのセット: 5つ。今のセットは PARTY と EQ がそのまま中身(変えたら自動で残る)。ほかのセットは SETS に入れておく */
+const SETN=5,SETS=Array(SETN).fill(null);let SETI=0;
+const setKeep=()=>{SETS[SETI]={p:[...PARTY],e:JSON.parse(JSON.stringify(EQ))};return SETS},setGo=k=>{if(k==SETI)return;setKeep();SETI=k;const q=SETS[k];if(q){PARTY=q.p.filter(o=>CH[o]);EQ=eqFix(q.e)}team()};
+const selPut=N=>{SWAP=SLT=-1;if(N.some(o=>ctot(o)>0)){SEL=N;PARTY=[...SEL]}teamUI()};   // カードを持つ仲間がいなくなる形にはしない
+const selAt=(i,k)=>{const N=[...SEL],j=N.indexOf(i);if(j>=0){if(k<N.length)[N[j],N[k]]=[N[k],N[j]]}else if(k<N.length)N[k]=i;else if(N.length<4)N.push(i);selPut(N)};
+function charaTap(i){if(SLT>=0)return selAt(i,SLT);SWAP=SWAP==i?-1:i;teamUI()}
+function slotTap(k){if(SWAP>=0)return selAt(SWAP,k);SLT=SLT==k?-1:k;teamUI()}
 /* 枠から外す(入れ替えなし)。後ろの仲間が前に詰まる。カードを持つ仲間が1体もいなくなる時は外せない(山札が0枚になるため) */
 const rmOK=k=>SEL[k]!=null&&SEL.some((o,i)=>i!=k&&ctot(o)>0);
-function slotRm(k){if(!rmOK(k))return;SEL.splice(k,1);CHI=-1;NMI=-1;NME='';PARTY=[...SEL];teamUI()}
+function slotRm(k){if(!rmOK(k))return;SEL.splice(k,1);CHI=SWAP=SLT=-1;NMI=-1;NME='';PARTY=[...SEL];teamUI()}
 function charaOpen(i){CHI=i;NMI=-1;NME='';teamUI()}
 function chBack(){CHI=-1;NMI=-1;NME='';teamUI()}
 function chGrowth(i){growUnit(i,'team')}
@@ -1831,7 +1839,7 @@ const eqFix=e=>{const o=newEq();Object.keys(o).forEach(k=>o[k]=o[k].map((_,j)=>{
 const eqStart=()=>{if(EQUIP.on)eqAll().forEach(id=>nrGet(id,null))};   // 遠征・コースの開始時: 装備したものを持って始める(アーキのダミーは効果なし)
 function natuTap(id){NSEE=id;const k=gItem(id).k,j=EQ[k].indexOf(id);if(j>=0){EQ[k][j]=null;NSW=null}else NSW=NSW==id?null:id;natuOpen()}   // 装備中なら外す。それ以外は入れ替えモード(もう一度で取消)
 function natuSlot(k,j){if(NSW){if(gItem(NSW).k!=k)return;EQ[k][j]=NSW;NSW=null}else{NSEE=EQ[k][j]||NSEE;EQ[k][j]=null}natuOpen()}   // 種類の違う枠には入らない
-function natuBack(){NSW=null;NSEE=null;ptOut()}
+function natuBack(){NSW=null;NSEE=null;pBack('equip')}
 /* ===== 【ルール 11】シャッフル(開発者モードで方式を切り替え) ===== */
 const SHUF={mode:'btn',cost:'none'};   // mode: btn=全シャッフル(ボタン) / old=現行。cost: none=何回でも無料 / free=1ターン1回 / en=スタミナ1 / end=ターン終了
 const fldN=()=>LVL().flat().length;   // フィールドのカード枚数(欄・ストックは数えない)
@@ -2653,10 +2661,10 @@ const SAVE_V=1,SP_N0=SPECIES.length;
 /* 最初からいる種族を足すと、ヘッドハントした種族と個体の番号がずれる。前の数で作ったセーブは、読む時にここで番号を直す(n0=保存した時の「最初からいる種族」の数。書いていない古いセーブは7)。前にヘッドハントした敵の行が、表にできていた時は、その行(カード・特性つき)に付け直す */
 function saveShift(o){const n0=o.n0||7,d=SP_N0-n0;if(d<=0)return o;const f=i=>i>=n0?i+d:i,key=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>{const [i,...r]=k.split(':');return [[f(+i),...r].join(':'),v]}));
  o.units.forEach(u=>{if(u.sp<n0)return;const s=(o.species[u.sp-n0]||{}).src,j=SPECIES.slice(0,SP_N0).findIndex((x,k)=>k>=n0&&s&&x.src==s);u.sp=j<0?u.sp+d:j});
- o.units.splice(n0,0,...Array.from({length:d},(_,k)=>newUnit(n0+k)));o.party=o.party.map(f);o.adj=key(o.adj);if(o.run&&o.run.ask)o.run.ask=key(o.run.ask);
+ o.units.splice(n0,0,...Array.from({length:d},(_,k)=>newUnit(n0+k)));o.party=o.party.map(f);(o.sets||[]).forEach(q=>{if(q&&q.p)q.p=q.p.map(f)});o.adj=key(o.adj);if(o.run&&o.run.ask)o.run.ask=key(o.run.ask);
  if(o.crs){(o.crs.deck||[]).forEach(c=>{if(c.o!=null)c.o=f(c.o)});if(o.crs.sb)o.crs.sb=key(o.crs.sb)}return o}
 const saveAll=()=>{if(G||(CRS&&!(CRS.ex&&CRS.ex.scr=='map')))return null;
- return JSON.parse(JSON.stringify({v:SAVE_V,n0:SP_N0,xu:100,rng:RNG.s,party:PARTY,adj:ADJ,species:SPECIES.slice(SP_N0),units:UNITS,grXp:GR.xp,gem:GEM.n,own:OWN,eq:EQ,run:RUN,crs:CRS,dex:DEX}))};
+ return JSON.parse(JSON.stringify({v:SAVE_V,n0:SP_N0,xu:100,rng:RNG.s,party:PARTY,adj:ADJ,species:SPECIES.slice(SP_N0),units:UNITS,grXp:GR.xp,gem:GEM.n,own:OWN,eq:EQ,sets:setKeep(),seti:SETI,run:RUN,crs:CRS,dex:DEX}))};
 function loadAll(o){if(!o||o.v!==SAVE_V)return false;   // 将来、古い版はここで新しい形に変換する
  saveShift(o);RNG.seed(o.rng);PARTY=o.party;SEL=[...PARTY];ADJ=o.adj;
  SPECIES.length=SP_N0;SPECIES.push(...o.species);
@@ -2665,7 +2673,7 @@ CH.length=0;ST0.length=0;
  UNITS.forEach(u=>{const c=mkCH(u);CH.push(c);ST0.push({hp:c.hp.b,atk:c.atk.b,def:c.def.b})});
  UNITS.forEach((_,i)=>grApply(i));
  if(!o.xu){o.grXp=(o.grXp||0)*100;if(o.crs&&o.crs.xp)o.crs.xp*=100}   // EXPの単位を100倍にする前(2026-12-23より前)のセーブ
- GR.xp=o.grXp;GEM.n=o.gem;Object.keys(OWN).forEach(k=>delete OWN[k]);Object.entries(o.own||{}).forEach(([k,n])=>{if(gItem(k))OWN[k]=n});EQ=eqFix(o.eq);NSW=null;NSEE=null;   // 今の表に無いもの(昔のダミー通常)は捨てる。装備が無い古いセーブは空
+ GR.xp=o.grXp;GEM.n=o.gem;Object.keys(OWN).forEach(k=>delete OWN[k]);Object.entries(o.own||{}).forEach(([k,n])=>{if(gItem(k))OWN[k]=n});EQ=eqFix(o.eq);SETS.fill(null);(o.sets||[]).slice(0,SETN).forEach((q,k)=>{if(q&&q.p)SETS[k]=q});SETI=o.seti||0;NSW=null;NSEE=null;   // 今の表に無いもの(昔のダミー通常)は捨てる。装備が無い古いセーブは空
 
  RUN=o.run&&o.run.ask?o.run:newRun();CRS=o.crs;STG=null;if(CRS&&CRS.nr)CRS.nr=CRS.nr.map(id=>id=='wakizashi'?'axe':id).filter(id=>NR.some(r=>r.id==id));if(CRS&&CRS.deck)CRS.deck=CRS.deck.map(c=>['sticky','dust','junk'].includes(c.id)?mk('junk',null):T[c.id]?T[c.id].noOwn?{...c,o:null}:c:mk(cOld(c.id),c.o,c.rmE,c.adE));if(CRS&&CRS.ex){const x=CRS.ex;delete x.goal;if(x.eHp){x.hpM={elite:x.eHp,boss:x.eHp};delete x.eHp}}G=null;GRES=null;DEX=o.dex||newDex();['sticky','dust'].forEach(k=>{if(DEX.card)delete DEX.card[k]});if(DEX.card)Object.keys(DEX.card).forEach(k=>{if(!T[k])delete DEX.card[k]});   // ねばねば・ほこりは駄物に統合。無くしたカードの記録も消す
  if(DEX.nr&&DEX.nr.wakizashi&&!DEX.nr.axe){DEX.nr.axe=DEX.nr.wakizashi;delete DEX.nr.wakizashi}   // 図鑑が無い古いセーブは空で読む。スーパー脇差は枝木の斧に改名
@@ -3117,7 +3125,7 @@ function ovAsk(id,t,sub,bs){if($i(id))return;const o=eId('div',id,'ovbk'),bad=/o
  o.querySelectorAll('.wb button').forEach((b,i)=>b.onclick=()=>{o.remove();if(bs[i][1])bs[i][1]()})}
 /* --- 画面の切り替え scr(画面の名前, HTML) --- 名前が変わった時だけ、前の画面が抜けて新しい画面が入る。同じ名前の描き直しでは動かない */
 let SCR='';
-const DEPTH={menuHub:2,material:2,news:2,title:0,home:1,sortie:2,expList:3,menu:3,avenge:3,exReady:4,team:2,chara:4,equip:3,grow:3,gacha:2,items:2,mission:2,dex:2,set:2,how:3,dev:3,devCards:4,devCard:5,devChars:4,devChar:5,devGr:4,devGem:4,zukan:4,plog:4,map:4,shop:5,shopRm:6,rest:5,restPick:6,ev:5,evPick:6,battle:7},NOFX=new Set(['battle']),HUDS=new Set(['home','sortie','expList','exReady','menu','avenge','menuHub','material','news','team','chara','equip','grow','gacha','items','mission','dex','set','how']);   // HUDS=EXPと夕露を、上の右に出したままにする画面(#hud。画面が切り替わっても動かない)
+const DEPTH={menuHub:2,material:2,news:2,title:0,home:1,sortie:2,expList:3,menu:3,avenge:3,exReady:4,teamHub:2,team:3,chara:4,equip:4,grow:4,gacha:2,items:2,mission:2,dex:2,set:2,how:3,dev:3,devCards:4,devCard:5,devChars:4,devChar:5,devGr:4,devGem:4,zukan:4,plog:4,map:4,shop:5,shopRm:6,rest:5,restPick:6,ev:5,evPick:6,battle:7},NOFX=new Set(['battle']),HUDS=new Set(['home','sortie','expList','exReady','teamHub','menu','avenge','menuHub','material','news','team','chara','equip','grow','gacha','items','mission','dex','set','how']);   // HUDS=EXPと夕露を、上の右に出したままにする画面(#hud。画面が切り替わっても動かない)
 const scrKids=a=>[...a.children].filter(o=>!/\b(foot|top|stk|ov)\b/.test(o.className)).slice(0,14);
 function scr(name,h){const a=$i('app'),old=SCR,chg=name!==old,go=chg&&old&&mo(),bk=(DEPTH[name]||0)<(DEPTH[old]||0);
  if(chg)shClose();if(go&&old!='next')scrOut(a,bk);
@@ -3246,7 +3254,7 @@ function titleStart(){G=null;CRS=null;STG=null;$i('ch').innerHTML='';
  put('title','<button class="tl" onclick="home()">'+art('bg','title',{c:'tlA',i:'pic'})+'<span class="tlF">'+fan+'</span><span class="lo"><span class="l1 dl"><i aria-hidden="true">'+UTZ.題[0]+'</i><b>'+UTZ.題[0]+'</b></span><span class="l2 dl">'+UTZ.題[1]+'</span></span><span class="tlS">'+UTZ.題下+'</span><span class="tlG"><b class="dl">'+UTX.タイトル+'</b><small>'+UTZ.始める+'</small></span></button>')}
 /* ホーム(横画面)。右の広い空きは、背景の絵を見せるために空けてある。上の左は、名前や進み具合を出すための空き */
 const hmNav=(i,t,f,o={})=>'<button class="nv'+(o.gd?' gd':'')+'"'+(o.d?' disabled':'')+' onclick="'+f+'"><span>'+ico(i)+'</span>'+t+'</button>';
-function home(){tutOff();TBK='';G=null;CRS=null;STG=null;$i('ch').innerHTML='';
+function home(){tutOff();G=null;CRS=null;STG=null;$i('ch').innerHTML='';
  const H=UTX.ホーム,N=UTZ.ホーム,ph=tutPh(),d=!!ph;   // ph=チュートリアルの途中(出撃とパーティだけ押せる)
  put('home','<div class="hm"><div class="hmT"></div>'+
   '<button class="b y hmG'+(ph=='exp'?' gd':'')+'"'+(ph=='team'?' disabled':'')+' onclick="sortie()">'+ico('b')+'<span>'+H.出撃+'</span></button>'+
@@ -3282,13 +3290,14 @@ const howL=()=>'<div class="ls c2">'+UTZ.遊び方.map(([i,t,s])=>'<div class="p
 function howTo(){scr('how',bar('settings()',UTZ.設定.遊び方,'dex')+howL())}
 /* ===== 画面 6/12: チーム(編成・キャラ詳細・装備)と育成 ===== */
 /* パーティ: 上の切り替えで 編成 / 育成 / ナチュリファクト。どれも「小さいマスの一覧(並び替え・絞り込み)+選んだ物の中身」 */
-function teamHub(){if(TUTP&&!TUTP.gr){tutGr();growHome()}else team()}
-const ptOut=()=>{const f=TBK;TBK='';f=='exReady'?exReady():home()},ptGo=i=>{SWAP=-1;NSW=null;CHI=-1;[team,growHome,natuOpen][i]()};
-const ptBar=on=>'<header class="top ptH">'+bkB(on==2?'natuBack()':'ptOut()')+seg([[0,UTX.チーム.編成,'team'],[1,UTX.チーム.育成,'xp'],[2,UTX.NR.名||'ナチュリファクト','nr']],on,i=>'ptGo('+i+')').replace('<button class=""','<button class="'+(on==1&&tutPh()=='team'?'gd':'')+'"')+'<span class="sp"></span></header>';
+function teamHub(){const S=UTX.チーム,N=UTX.NR.名||'ナチュリファクト',gr=!!TUTP&&!TUTP.gr,b=(k,f,t,i,h,gd,d)=>'<button class="hbB '+k+(gd?' gd':'')+'"'+(d?' disabled':'')+' onclick="'+f+'"><span class="hbA">'+h+'</span><b>'+ico(i)+t+'</b></button>',e=eqAll();
+ put('teamHub',bar('home()',UTZ.ホーム.パーティ,'team')+'<div class="hub">'+b('te',"pOpen('team','teamHub')",S.編成,'team',PARTY.map(o=>chArt(o,'')).join(''),tutPh()=='team'&&!gr)+b('gr',"tutGr();pOpen('grow','teamHub')",S.育成,'up',chArt(PARTY[0],''),gr)+b('nr',"pOpen('equip','teamHub')",N,'nr',e.length?e.map(x=>nrArt(x,'')).join(''):ico('nr'),0,!!TUTP)+'</div>')}
+const pOpen=(to,from)=>{BK[to]=from;if(to=='team')CHI=-1;({team,grow:growHome,equip:natuOpen})[to]()},pBack=k=>({team:()=>{CHI=-1;SEL=[...PARTY];teamUI()},exReady}[BK[k]]||teamHub)();
 /* 一覧: マス cel・並び替えと絞り込み srB。SRT=今の番号 */
-const SRT={ch:0,fc:0,nr:0,fn:0},SRD={ch:[['入手順'],['Lv',i=>grLv(i)],['★',i=>CH[i].star||0],['HP',i=>val(CH[i].hp)],['攻撃力',i=>val(CH[i].atk)],['防御力',i=>val(CH[i].def)]],fc:[['すべて',()=>1],['出撃中',i=>PARTY.includes(i)],['控え',i=>!PARTY.includes(i)]],nr:[['入手順'],['数',x=>OWN[x.id]],['種類',x=>x.k=='arch'?1:0]],fn:[['すべて',()=>1],['通常',x=>x.k!='arch'],['アーキ',x=>x.k=='arch'],['装備中',x=>eqAll().includes(x.id)]]};
-const srN=k=>{SRT[k]=(SRT[k]+1)%SRD[k].length;({team:teamUI,grow:()=>growUnit(GR.i),equip:natuOpen,items:itemsUI}[SCR]||home)()},srB=(k,t)=>'<button class="srt" onclick="srN(\''+k+'\')"><small>'+t+'</small>'+SRD[k][SRT[k]][0]+'</button>';
-const srL=(a,k,f)=>{const g=SRD[k][SRT[k]][1],r=a.filter(SRD[f][SRT[f]][1]);return g?r.sort((x,y)=>g(y)-g(x)):r},srH=(t,n,k,f)=>'<div class="srH"><b>'+t+' '+n+'</b><span class="sp"></span>'+srB(f,'表示')+srB(k,'並び')+'</div>';
+const SRT={ch:0,fc:0,nr:0,fn:0},SRD={ch:[['入手順'],['Lv',i=>grLv(i)],['★',i=>CH[i].star||0],['HP',i=>val(CH[i].hp)],['攻撃力',i=>val(CH[i].atk)],['防御力',i=>val(CH[i].def)]],fc:[['すべて',()=>1],['出撃中',i=>PARTY.includes(i)],['控え',i=>!PARTY.includes(i)],['レベルアップできる',i=>{const q=grLvCost(i);return q!=null&&GR.xp>=q}],['特化ptあり',i=>grNp(i)>0]],nr:[['入手順'],['数',x=>OWN[x.id]],['種類',x=>x.k=='arch'?1:0]],fn:[['すべて',()=>1],['通常',x=>x.k!='arch'],['アーキ',x=>x.k=='arch'],['装備中',x=>eqAll().includes(x.id)]]};
+const SRR={},srRe=()=>({team:teamUI,grow:()=>growUnit(GR.i),equip:natuOpen,items:itemsUI}[SCR]||teamHub)(),srSet=(k,i)=>{SRR[k]=SRT[k]==i&&!SRR[k];SRT[k]=i;shClose();srRe()};
+const srN=k=>sheet('<div class="srP">'+SRD[k].map((q,i)=>btn(SRT[k]==i?'y':'w',q[0]+(SRT[k]==i&&k[0]!='f'?(SRR[k]?' ▲':' ▼'):''),'srSet(\''+k+'\','+i+')')).join('')+'</div>'),srB=(k,t)=>'<button class="srt'+(SRT[k]?' on':'')+'" onclick="srN(\''+k+'\')"><small>'+t+'</small>'+SRD[k][SRT[k]][0]+(SRR[k]&&k[0]!='f'?' ▲':'')+'</button>';
+const srL=(a,k,f)=>{const g=SRD[k][SRT[k]][1],r=a.filter(SRD[f][SRT[f]][1]);if(g)r.sort((x,y)=>g(y)-g(x));return SRR[k]?r.reverse():r},srH=(t,n,k,f)=>'<div class="srH"><b>'+t+' '+n+'</b><span class="sp"></span>'+srB(f,'絞り込み')+srB(k,'並び')+'</div>';
 const cel=(f,art,nm,sub,o={})=>'<button class="cel'+(o.on?' on':'')+(o.dim?' dim':'')+'" onclick="'+f+'">'+art+(o.chk?'<span class="icK">'+ico('ok')+'</span>':'')+(o.up?'<span class="new">UP</span>':'')+'<b>'+nm+'</b><small>'+sub+'</small></button>';
 const chLs=()=>srL(chOrd(),'ch','fc'),nrLs=()=>srL(gItems().filter(x=>OWN[x.id]),'nr','fn');
 const box=(k,h,g)=>'<div class="boxL">'+h+'<div class="sc" data-k="'+k+'"><div class="boxG">'+g+'</div></div></div>',boxW=(l,r,k)=>'<div class="tw boxW">'+l+'<div class="sc" data-k="'+k+'">'+r+'</div></div>';
@@ -3298,12 +3307,15 @@ const iCard=(nm,sub,o)=>'<button class="ic'+(o.sw?' sw':'')+(o.dim?' dim':'')+(n
 const g4='<div class="g4">',gA='<div class="g4 gA">';   // gA=列の幅に合わせて並ぶ数が変わる
 const eqRow=f=>'<div class="eqr">'+GACHA.kinds.flatMap(kd=>EQ[kd.k].map((id,j)=>{const o=f(kd.k,j);return '<button class="eq '+kd.k+(o.sw?' sw':'')+(id?'':' no')+'" onclick="'+o.f+'">'+(id?nrArt(id,''):'<span class="art">'+ico('plus')+'</span>')+'<small>'+(id?nmX(gItem(id).n):kd.n)+'</small></button>'})).join('')+'</div>';   // 装備枠の並び(通常3+アーキ2)
 const gDesc=id=>{const x=gItem(id),r=gNr(id);return x?'<div class="pn nrD">'+nrArt(id,'a48')+'<div><b>'+x.n+'</b><span class="ch">'+knd(x.k).n+'</span><div class="lg">'+(r?nrT(r):UTX.装備.仮)+'</div></div></div>':''};   // 名前・種類・説明
-function teamUI(){if(CHI>=0)return charaUI(CHI);const Z2=UTZ.編成,sn=SWAP>=0,a=chLs();
- const slots=[0,1,2,3].map(k=>{const o=SEL[k],c=o!=null?CH[o]:null;return '<div class="ptS">'+iCard(c?esc(c.n):'',c?'Lv'+grLv(o)+starT(c.star||0):Z2.空,{f:'slotTap('+k+')',sw:sn,art:c?chArt(o,''):''})+(c?btn('w s rmB',Z2.外す,'slotRm('+k+')',{dis:!rmOK(k)}):'')+'</div>'}).join('');
- const side=sn?'<div class="n1">'+esc(CH[SWAP].n)+' <small>Lv'+grLv(SWAP)+'</small></div><div class="hl">'+Z2.入替+'</div>'+(chTr(SWAP)?'<div class="trL">'+trB(SWAP)+'</div>':'')+btn('w s',Z2.詳細,'charaOpen('+SWAP+')'):'<div class="n1">'+Z2.枠+' <small>'+SEL.length+'/4</small></div>'+(SEL.some((o,k)=>!rmOK(k))?'<div class="lg">'+(SEL.length<2?Z2.残す:Z2.残すカード)+'</div>':'')+'<div class="lg">HP '+maxHp()+'</div>'+eqRow(()=>({f:'ptGo(2)'}));
- scr('team',ptBar(0)+'<div class="ptyW"><div class="ptT"><div class="ptF">'+slots+'</div><div class="ptR">'+side+'</div></div>'+box('t',srH(Z2.一覧,a.length,'ch','fc'),a.map(i=>{const c=CH[i],s=SEL.includes(i);return cel('charaTap('+i+')',chArt(i,''),esc(c.n),'Lv'+grLv(i)+starT(c.star||0),{dim:s,chk:s,on:SWAP==i||(tutPh()=='team'&&i==TUTP.b&&SWAP<0)})}).join(''))+'</div>')}
+/* 編成(配置はユーザーの手描き): 左=上にナチュリファクト欄・中央に出撃する仲間・下に選んだ仲間 / 右=キャラカードの一覧。下の段は、選んでいない時は空けておく */
+function teamUI(){if(CHI>=0)return charaUI(CHI);const Z2=UTZ.編成,a=chLs(),t=SWAP>=0?SWAP:SLT>=0?SEL[SLT]:null,go=SWAP>=0;
+ const fig=[0,1,2,3].map(k=>{const o=SEL[k],c=o!=null?CH[o]:null;return '<div class="ptS'+(SLT==k?' on':go&&o!=SWAP?' sw':'')+'"><button class="ptC" onclick="slotTap('+k+')">'+(c?chArt(o,'')+'<b>'+esc(c.n)+'</b><small>Lv'+grLv(o)+starT(c.star||0)+'</small>':'<span class="art no">'+ico('plus')+'</span><b>'+Z2.空+'</b>')+'</button>'+(c&&rmOK(k)?'<button class="rmB" onclick="slotRm('+k+')">'+ico('minus')+'<span class="vh">'+Z2.外す+'</span></button>':'')+'</div>'}).join('');
+ const info=t==null?'':'<div class="ptI"><div class="g"><b>'+esc(CH[t].n)+'</b><small>Lv'+grLv(t)+starT(CH[t].star||0)+'</small>'+(chTr(t)?'<div class="trL">'+trB(t)+'</div>':'')+'</div>'+btn('w s',Z2.詳細,'charaOpen('+t+')')+btn('w s',UTX.チーム.育成,'CHI=-1;growUnit('+t+',\'team\')')+'</div>';
+ scr('team','<header class="top ptH">'+bkB("pBack('team')")+'<h1>'+UTX.チーム.編成+'</h1><div class="stN">'+SETS.map((_,k)=>'<button class="'+(k==SETI?'on':'')+'" aria-label="セット'+(k+1)+'"'+(TUTP?' disabled':'')+' onclick="setGo('+k+')">'+(k+1)+'</button>').join('')+'</div><span class="sp"></span></header>'+
+  '<div class="tw ptW"><div class="ptL"><div class="ptN">'+eqRow(()=>({f:"pOpen('equip','team')"}))+'</div><div class="ptF">'+fig+'</div><div class="ptB">'+info+'</div></div>'+
+  box('t',srH(Z2.一覧,a.length,'ch','fc'),a.map(i=>{const c=CH[i],s=SEL.includes(i);return cel('charaTap('+i+')',chArt(i,''),esc(c.n),'Lv'+grLv(i)+starT(c.star||0),{chk:s,on:t==i||(tutPh()=='team'&&i==TUTP.b&&SWAP<0)})}).join(''))+'</div>')}
 /* 遠征の出発前: 今の編成と装備を見て、変えるか、始める */
-function exReady(){const Z2=UTZ.遠征一覧;TBK='';PARTY.length&&(SEL=[...PARTY]);put('exReady',bar('expeditionList()',EXL[EXI].n(),'team')+'<div class="rdW"><div class="rdF">'+[0,1,2,3].map(k=>{const o=PARTY[k],c=CH[o];return c?'<div class="rdC">'+chArt(o,'')+'<b>'+esc(c.n)+'</b><small>Lv'+grLv(o)+starT(c.star||0)+'</small></div>':'<div class="rdC no"><span class="art">'+ico('plus')+'</span></div>'}).join('')+'</div><div class="rdB">'+btn('w',Z2.編成,"TBK='exReady';team()",{i:'team',dis:!!TUTP})+eqRow(()=>({f:"TBK='exReady';natuOpen()"}))+btn('y',Z2.開始,'exLv()',{i:'next',gd:!!TUTP})+'</div></div>')}
+function exReady(){const Z2=UTZ.遠征一覧;PARTY.length&&(SEL=[...PARTY]);put('exReady',bar('expeditionList()',EXL[EXI].n(),'team')+'<div class="rdW"><div class="rdF">'+[0,1,2,3].map(k=>{const o=PARTY[k],c=CH[o];return c?'<div class="rdC">'+chArt(o,'')+'<b>'+esc(c.n)+'</b><small>Lv'+grLv(o)+starT(c.star||0)+'</small></div>':'<div class="rdC no"><span class="art">'+ico('plus')+'</span></div>'}).join('')+'</div><div class="rdB">'+btn('w',Z2.編成,"pOpen('team','exReady')",{i:'team',dis:!!TUTP})+eqRow(()=>({f:"pOpen('equip','exReady')"}))+btn('y',Z2.開始,'exLv()',{i:'next',gd:!!TUTP})+'</div></div>')}
 const trB=o=>'<b class="trN">'+chTr(o).n+'</b>'+wrp(trTx(o));   // 特性の名前と文
 const stBar=(k,v,mx,x='')=>'<div class="stb"><span class="'+({hp:'kh',atk:'ka',def:'kb'})[k]+'">'+ico({hp:'hp',atk:'atk',def:'blk'}[k])+'</span><b>'+SN[k]+'</b><div class="br" style="--k:var(--'+({hp:'gd',atk:'at',def:'bl'})[k]+')"><i style="width:'+Math.min(100,v/mx*100)+'%"></i></div><em>'+v+'</em>'+x+'</div>';
 const stMax=k=>Math.max(...CH.map((c,i)=>grStat(i,k,Math.min(grCap(),grOf(i).lv+6))));   // 棒の長さの基準: 仲間の中の最大より少し上
@@ -3318,7 +3330,7 @@ const chPool=i=>{const L=Object.keys(T).filter(id=>T[id].ops&&!T[id].ask&&appear
 const chCards=i=>{const a=CH[i].cards.map(([id])=>({c:mk(id,i),n:grCnt(i,id)})).filter(x=>x.n>0);return sec('持ちカード')+(a.length?'<div class="dg dgS">'+a.map(x=>cdL(x.c,{t:'button',n:x.n,a:' onclick="cdOpenK('+cdKey(x.c)+')"'})).join('')+'</div>':'<div class="lg">なし</div>')};   // キャラ詳細: 持ちカード(遠征のデッキに入る枚数)。タップで詳細
 /* 装備: 下から選んで、枠に付ける */
 function natuOpen(){const sk=NSW&&gItem(NSW).k,Z2=UTZ.装備,own=gItems().some(x=>OWN[x.id]);
- scr('equip',ptBar(2)+boxW(own?nrBox('n','natuTap',NSW||NSEE):emp('nr',UTX.装備.なし),sec(Z2.枠,NSW?'<span class="hl">'+tf(Z2.入替中,{名前:gItem(NSW).n})+'</span>':'')+eqRow((k,j)=>({f:'natuSlot(\''+k+'\','+j+')',sw:sk==k}))+(NSEE?gDesc(NSEE):''),'nd'))}
+ scr('equip',bar('natuBack()',UTX.NR.名||'ナチュリファクト','nr')+boxW(own?nrBox('n','natuTap',NSW||NSEE):emp('nr',UTX.装備.なし),sec(Z2.枠,NSW?'<span class="hl">'+tf(Z2.入替中,{名前:gItem(NSW).n})+'</span>':'')+eqRow((k,j)=>({f:'natuSlot(\''+k+'\','+j+')',sw:sk==k}))+(NSEE?gDesc(NSEE):''),'nd'))}
 /* 育成: 左で仲間を選び、右で育てる。GTB=右の中身(0レベル 1ステータス 2カード) */
 let GTB=0;const gtB=k=>{GTB=k;growUnit(GR.i)};
 function growHome(){growUnit(CH[GR.i]?GR.i:PARTY[0],'home')}
@@ -3327,7 +3339,7 @@ function growUnit(i,from){if(from)GR.from=from;GR.i=i;const c=CH[i],g=grOf(i),lc
  const cards=()=>c.cards.map(([id])=>{const n=g.cl[id]||0,[a,b]=grRange(i,id),m=grCnt(i,id),cc=grCdCost(i,id),x=mk(id,i);
    return '<div class="gcr"><button class="c '+(x.cc||x.k)+'" onclick="cdOpenK('+cdKey(x)+')">'+coH(x,val(x.co),val(x.co))+'<span class="cn">'+T[id].n+'</span></button><div class="g"><div class="gcN"><button class="icb" aria-label="減らす" '+(m>a?'':'disabled ')+'onclick="grSet('+i+',\''+id+'\',-1)">'+ico('minus')+'</button><b>'+m+'<small>枚</small></b><button class="icb" aria-label="増やす" '+(m<b?'':'disabled ')+'onclick="grSet('+i+',\''+id+'\',1)">'+ico('plus')+'</button></div><div class="lg">範囲'+a+'〜'+b+'枚</div></div>'+btn('w s',cc==null?'上限':'強化','grCdUp('+i+',\''+id+'\')',{dis:!(cc!=null&&np>=cc),sub:cc==null?'':'特化pt '+cc})+'</div>'}).join('')||'<div class="lg">持ちカードなし</div>';
  const body=GTB==2?'<div class="ls">'+cards()+'</div>':GTB?'<div class="pn dk">'+K.map(k=>row(k,np>=1?grStat(i,k,g.lv,g.ns[k]+1):null,['',btn('w s','強化','grStUp('+i+',\''+k+'\')',{dis:np<1,sub:'特化pt 1'})])).join('')+'</div>':'<div class="pn dk lvR">'+K.map(k=>row(k,lc!=null?grStat(i,k,g.lv+1):null,['',''])).join('')+'</div>'+act(btn('y',Z2.上げる,'grLvUp('+i+')',{i:'up',dis:!can,sub:lc==null?Z2.上限:'EXP '+lc}));
- scr('grow',(GR.from=='team'?bar('teamUI()',nmH(c.n),'xp'):ptBar(1))+boxW(box('g',srH(UTZ.編成.一覧,a.length,'ch','fc'),a.map(j=>{const q=grLvCost(j);return cel('growUnit('+j+')',chArt(j,''),esc(CH[j].n),'Lv'+grLv(j)+starT(CH[j].star||0),{on:j==i,up:q!=null&&GR.xp>=q})}).join('')),
+ scr('grow',(GR.from=='team'?bar('teamUI()',UTX.チーム.育成,'xp'):bar("pBack('grow')",UTX.チーム.育成,'xp'))+boxW(box('g',srH(UTZ.編成.一覧,a.length,'ch','fc'),a.map(j=>{const q=grLvCost(j);return cel('growUnit('+j+')',chArt(j,''),esc(CH[j].n),'Lv'+grLv(j)+starT(CH[j].star||0),{on:j==i,up:q!=null&&GR.xp>=q})}).join('')),
   '<div class="grH" style="--k:'+chC(i)+'">'+chArt(i,'a64')+'<div class="g"><div class="n1">'+esc(c.n)+starT(c.star||0)+'</div><div class="grLv"><b>Lv '+grLv(i)+'</b><small>/ '+grTop()+'</small></div><div class="br"><i style="width:'+(lc==null?100:Math.min(100,GR.xp/lc*100))+'%"></i></div></div><div class="npB"><small>'+Z2.使える+'</small><b>'+np+'</b></div></div>'+seg(Z2.欄.map((t,k)=>[k,t]),GTB,k=>'gtB('+k+')')+'<div class="gtb">'+body+'</div>','gd'+i+GTB))}
 /* ===== 画面 7/12: 遠征マップ(上に残る行 stk・地図とカメラ・スポットの説明) =====
    地図は、画面より大きい1枚の世界(座標は自由)。道の形は表 MPR から選び、カメラ(MC)が見る場所と大きさを決める。
