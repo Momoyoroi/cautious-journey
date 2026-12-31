@@ -91,6 +91,10 @@ async function touch(b,w,h){const out=[],c=await open(b,w,h),p=await c.newPage()
  try{await tap([w/2,h/2]);await p.waitForTimeout(400);ok('タイトルを押すとホームへ',await E('SCR=="home"'),await E('SCR'));
  await set(['poke','dfS','poke','rain','chain']);
  await tap(await uid(0));ok('カードを押すと大きくなり、閉じる×が出る。「使う」の板は出ない',await E('!!SEL2&&!!document.querySelector(".big")&&!!document.getElementById("bgX")&&document.getElementById("act").hidden'));
+ await E('SEL2=null,applySel()');{const q=await at(await uid(2));await T('touchStart',q);ok('指を置いた瞬間に大きくなる(離すのを待たない・動きも付けない)',await E('!!SEL2&&!!document.querySelector(".big")&&!document.querySelector(".big").getAnimations().length'));await T('touchEnd');await p.waitForTimeout(60);ok('離しても、大きいまま',await E('!!SEL2&&!!document.querySelector(".big")'));
+  await T('touchStart',await at('.big'));ok('大きいカードにもう一度指を置いても、離すまでは閉じない',await E('!!SEL2'));await T('touchEnd');await p.waitForTimeout(60);ok('離すと閉じる',await E('!SEL2&&!document.querySelector(".big")'));
+  await T('touchStart',q);await T('touchCancel');await p.waitForTimeout(60);ok('途中で切れた時は、元に戻る',await E('!SEL2&&!PR&&!document.querySelector(".big")'))}
+ await tap(await uid(0));
  await tap('[data-en]');await idle();ok('大きくしたカードは、敵を押しても使わずに閉じる(タップで使う操作は止めている)',await E('!SEL2&&!document.querySelector(".big,#bgX,#bgN,.fsH")&&G.es.every(e=>e.hp==300)'),await E('G.es.map(e=>e.hp)'));
  await tap(await uid(0));await p.waitForTimeout(250);{const q=await E('(()=>{const r=document.getElementById("bgX").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');await tap(q)}ok('×を押すと閉じる',await E('!SEL2&&!document.querySelector(".big,#bgX")'));
  await tap('#fld .rn1[data-uid]');ok('2段目のカードも、押すと大きくなる',await E('!!PEEK&&!!document.querySelector(".big")&&!!document.getElementById("bgX")'));await tap('[data-en]');ok('敵を押すと、閉じるだけ(敵の説明は開かない)',await E('!PEEK&&!document.querySelector(".big,.fsH")'));
@@ -108,7 +112,7 @@ async function touch(b,w,h){const out=[],c=await open(b,w,h),p=await c.newPage()
  await set(['poke','dfS','poke','rain','chain']);
  await tap(await uid(3));{const q=await uid(3);await tap(q)}ok('同じカードをもう一度押すと、選ぶのをやめる',await E('!SEL2'));
  await tap(await uid(4));await tap('.hand [data-slot]');await idle();ok('ストックの枠を押しても、選んだカードは入らずに閉じる',await E('!Z.hand.length&&!SEL2'),await E('Z.hand.length'));
- await hold(await uid(3));ok('カードの長押しで詳細が開く',await E('cdOn()'));ok('長押しではカードを選ばない',await E('!SEL2'));await tap('#cdPanel .cdC');ok('詳細を閉じる',await E('!cdOn()'));
+ await hold(await uid(3));ok('カードの長押しで詳細が開く',await E('cdOn()'));ok('長押しではカードを選ばない',await E('!SEL2&&!document.querySelector(".big")'));await tap('#cdPanel .cdC');ok('詳細を閉じる',await E('!cdOn()'));
  await tap('[data-en]');ok('何も選ばずに敵を押すと、敵の説明が出る',await E('!!document.querySelector(".sht,.shb")&&/HP/.test(document.querySelector(".fsH").textContent)'));await tap(await P2([.5,.12]));await p.waitForTimeout(260);ok('外を押すと説明が閉じる',await E('!document.querySelector(".fsH")'));
  await tap('#stBtn');ok('「状況」で状況パネルが開く',await E('getComputedStyle(stPanel).display!="none"'));await tap('#stPanel .icb');ok('状況パネルを閉じる',await E('getComputedStyle(stPanel).display=="none"'));
  await tap('.ends .end:nth-of-type(2)');ok('スタミナが残っている時の「ターン終了」は確認が出る',await E('!!document.getElementById("ovEnd")'));await tap('#ovEnd button');ok('「やめる」で確認が閉じる',await E('!document.getElementById("ovEnd")'));

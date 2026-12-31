@@ -3758,13 +3758,12 @@ const BGW=.178,BGO=.2;   // 大きくしたカードの幅(画面の幅に対す
 const bigOff=o=>{o.classList.remove('big');['--cx','--cy','left','top','bottom','margin-left','transform'].forEach(k=>o.style.removeProperty(k));o.style.transition='none';o.offsetWidth;getComputedStyle(o).transform;o.style.removeProperty('transition')};   // すぐ元の場所へ戻す(戻る途中のカードが、次に触るカードの上に残らないように)
 const bgNt=c=>{const W=UTZ.戦闘;if(!SEL2&&PEEK&&c.z=='lane'&&!sealed(c.col))return '!'+W.まだ;if(!SEL2||SEL2.t=='p'||TP)return '';if(dryN(c))return '!'+UTX.理力.捨てる文+'(使うと捨てる)';   // 大きくしたカードの下に出す、短い一言
  if(SEL2.t=='f'&&(c.allE?G.en<1:G.en<cost('take',c)))return '!'+W.足りない+'('+(c.allE?1:cost('take',c))+')';if(!canUse(c))return '!'+(noUse(c)||W.使えない);return TAPU?'':needsTgt(c)?W.敵へ:W.上へ};
-function bigUp(c){const F=$i('fld'),S=F&&F.closest('.btl');if(!S)return;const hd=c&&Z.hand.includes(c),o=c&&(!DG||hd)&&!TP?document.querySelector('#app [data-uid="'+c.uid+'"].cF'):null,was=!!o&&o.classList.contains('big');
- S.querySelectorAll('#lgB,#bgX,#bgN').forEach(x=>x.remove());document.querySelectorAll('.big').forEach(x=>{const m=x!=o&&mo()&&x.isConnected&&x.style.transform,w0=x.offsetWidth;bigOff(x);if(m)x.animate([{transform:m+' scale('+(w0/Math.max(1,x.offsetWidth)).toFixed(3)+')',transformOrigin:'0 0',offset:0}],{duration:ms(120),easing:'ease-out'})});if(!o)return;
+function bigUp(c){const F=$i('fld'),S=F&&F.closest('.btl');if(!S)return;const hd=c&&Z.hand.includes(c),o=c&&(!DG||hd)&&!TP?document.querySelector('#app [data-uid="'+c.uid+'"].cF'):null;
+ S.querySelectorAll('#lgB,#bgX,#bgN').forEach(x=>x.remove());document.querySelectorAll('.big').forEach(x=>{const m=x!=o&&!DG&&mo()&&x.isConnected&&x.style.transform,w0=x.offsetWidth;bigOff(x);if(m)x.animate([{transform:m+' scale('+(w0/Math.max(1,x.offsetWidth)).toFixed(3)+')',transformOrigin:'0 0',offset:0}],{duration:ms(120),easing:'ease-out'})});if(!o)return;
  const x1=o.offsetLeft,y1=o.offsetTop;let x=x1,y=y1;for(let p=o.offsetParent;p&&p!=S;p=p.offsetParent){x+=p.offsetLeft+p.clientLeft;y+=p.offsetTop+p.clientTop}
  const w=o.offsetWidth,h=o.offsetHeight,W=S.clientWidth,H=S.clientHeight,top=S.querySelector('.hd').offsetHeight+6,bot=H-F.offsetHeight+BGO*w,   // bot=大きくしたカードの下の端。場のカードの上に少しだけかぶる
   z=Math.min((bot-top)/h,BGW*W/w),bw=w*z,bh=h*z,cx=hd?W*.5-bw/2-12:Math.min(Math.max(x+w/2,F.offsetLeft+bw/2+4),W*.5-bw/2),bx=cx-bw/2-x,by=bot-bh-y,st=o.style,at=(l,t)=>'style="left:'+l.toFixed(1)+'px;top:'+t.toFixed(1)+'px"';
  st.setProperty('--cx',bw.toFixed(1)+'px');st.setProperty('--cy',bh.toFixed(1)+'px');st.left=x1+'px';st.top=y1+'px';st.bottom='auto';st.marginLeft='0';st.transform='translate('+bx.toFixed(1)+'px,'+by.toFixed(1)+'px)';o.classList.add('big');
- if(!was&&mo())o.animate([{transform:'translate(0,0) scale('+(1/z).toFixed(3)+')',offset:0}],{duration:ms(150),easing:'cubic-bezier(.2,.9,.3,1)'});
  if(DG)return;const n=bgNt(c),lw=Math.min(150,W*.18),L0=cx-bw/2-lw-9;
  S.insertAdjacentHTML('beforeend','<button id="bgX" aria-label="'+UTZ.閉じる+'" '+at(cx+bw/2,bot-bh)+'><i></i></button>'+(n?'<div id="bgN"'+(n[0]=='!'?' class="ng"':'')+' '+at(cx,bot)+'>'+n.replace(/^!/,'')+'</div>':'')+lgH(c,'btG',' id="lgB" style="width:'+lw+'px;top:'+(bot-bh+2)+'px;left:'+(L0>=4?L0:cx+bw/2+20)+'px"'))}
 function tipUp(){const t=$i('tipC'),m=$i('gmsg'),v=$i('pvw');if(!t||!m||!v)return;const c=SEL2&&selC(),pk=PEEK&&byUid(PEEK);
@@ -3830,7 +3829,7 @@ const ghost=e=>{if(!e.detail||!e.target.closest)return;if((UPA&&Date.now()-UPA<7
 let DG=null;
 const AIMR='<circle r="25"/><path d="M0 -36V-15M0 36V15M-36 0H-15M36 0H15"/><circle r="3.5" class="c0"/>',AIMU='<circle r="25"/><path d="M-11 3L0 -8L11 3M-11 13L0 2L11 13"/>',AIMS='<circle r="25"/><path d="M0 -13V6M-9 -2L0 8L9 -2M-12 14H12"/>';   // 照準の形: 敵を狙う / 使う / ストックに入れる
 const dgLay=()=>$i('dgl')||document.body.appendChild(eId('div','dgl'));
-function dgStart(o){const [k,i]=o.dataset.sel.split(':'),bg=o.classList.contains('big');let r=rc(o);SEL2={t:k,i:+i};const c=selC();if(!c){SEL2=null;return}
+function dgStart(o){const [k,i]=o.dataset.sel.split(':'),bg=o.classList.contains('big')&&!(PR&&PR.pd);let r=PR&&PR.r0||rc(o);SEL2={t:k,i:+i};const c=selC();if(!c){SEL2=null;return}
  DG={k,c,tg:needsTgt(c),r,z:'no'};dgLay().innerHTML='<svg><path class="ar"/><g></g></svg>';document.body.classList.add('drg');applySel();if(k=='h'&&o.classList.contains('big')){const A1=o.getAnimations(),t0=A1.map(a=>a.currentTime);A1.forEach(a=>a.currentTime=1e4);const q=rc(o);A1.forEach((a,i)=>a.currentTime=t0[i]);DG.r={left:q.right-6,width:0,top:q.top+q.height*.42}}if(bg&&PR){if(k!='h')DG.r=rc(o);[DG.sx,DG.sy]=sp(PR.x,PR.y);DG.bg=1}}
 function dgMove(e){const [x,y]=sp(e.clientX,e.clientY),o=document.elementFromPoint(e.clientX,e.clientY),f=$i('fld');if(!f)return dgEnd();const D=DG,z=D.bg&&Math.hypot(x-D.sx,y-D.sy)<60?'no':D.k=='f'&&o&&o.closest('.hand')?'stk':y<rc(f).top-3?'use':'no',en=D.tg&&z=='use'?enAt(e.clientX,e.clientY):null;D.z=z;D.en=en;document.body.dataset.dz=z;hov(en);
  const L=$i('dgl'),p=L.querySelector('.ar'),g=L.querySelector('g'),x0=D.r.left+D.r.width/2,y0=D.r.top-14,t=z=='stk'?'s':D.tg?'r':'u',h=Math.min(y,y0)-46,a=Math.hypot(x-x0,y-h)||1;
@@ -3843,12 +3842,17 @@ function dgDrop(e){dgMove(e);const D=DG;if(!D)return;const o=document.elementFro
  SEL2=null;applySel()}
 function onDown(e){DNB=e.target.closest?e.target.closest(CLK):1;UPA=0;if(cdOn()||(e.pointerType=='mouse'&&e.button))return;tapFx(e);
  const lp=e.target.closest&&e.target.closest('[data-lp],[data-cdk]');PR={x:e.clientX,y:e.clientY,lp:0,mv:0,hv:0,tm:0,dg:G&&SCR=='battle'&&!busy&&!G.over&&!TP&&!OV&&e.target.closest?e.target.closest('#fld [data-sel],.hand [data-sel]'):null};
- if(lp)PR.tm=setTimeout(()=>{if(!PR)return;PR.lp=1;LPAT=Date.now();setHover(null);const c=lp.dataset.cdk?CDK.get(+lp.dataset.cdk):byUid(lp.dataset.lp);if(c)cdOpen(c)},LPMS);   // 長押し0.5秒で詳細(戦闘のカード=data-lp、それ以外の画面=data-cdk)
- if(!lp&&enemyMode()){const en=enAt(e.clientX,e.clientY);if(en){PR.hv=1;hov(en)}}}
+ if(lp)PR.tm=setTimeout(()=>{if(!PR)return;PR.lp=1;LPAT=Date.now();setHover(null);if(PR.pd)dnUndo();const c=lp.dataset.cdk?CDK.get(+lp.dataset.cdk):byUid(lp.dataset.lp);if(c)cdOpen(c)},LPMS);   // 長押し0.5秒で詳細(戦闘のカード=data-lp、それ以外の画面=data-cdk)
+ if(!lp&&enemyMode()){const en=enAt(e.clientX,e.clientY);if(en){PR.hv=1;hov(en)}}
+ const cE=dnCard(e.target);if(cE){PR.r0=rc(cE);PR.pd=1;tap(e.target)}}
+/* 戦闘のカードは、指を置いた瞬間に大きくする(ストックなら広げる)。閉じる動きは、今まで通り離した時。PR.pd=この指で、もう開いた印 / PR.r0=大きくする前の場所 */
+const dnCard=t=>{if(!G||SCR!='battle'||busy||G.over||TP||OV||!t.closest)return null;const h=t.closest('.hand'),o=t.closest('#fld [data-uid],.hand [data-uid]');
+ return !o||o.classList.contains('big')||o.classList.contains('sel')||(STO&&!h&&!SEL2)||(!o.dataset.sel&&SEL2)?null:o};
+const dnUndo=()=>{SEL2=null;PEEK=null;STO=0;applySel()};   // 長押し・途中で切れた時は、押して開いた分を元に戻す
 function onMove(e){if(!PR)return;if(DG){dgMove(e);return}
  if(Math.hypot(e.clientX-PR.x,e.clientY-PR.y)>12){PR.mv=1;clearTimeout(PR.tm);if(PR.dg&&!PR.lp&&!busy&&PR.dg.isConnected){dgStart(PR.dg);PR.dg=null;if(DG)dgMove(e);return}}
  if(PR.hv)hov(enAt(e.clientX,e.clientY))}
-function onUp(e){const p=PR;PR=null;if(!p){if(DG)dgEnd();return}clearTimeout(p.tm);if(DG){dgDrop(e);return}if(p.lp){UPA=Date.now();return}if(cdOn())return;
+function onUp(e){const p=PR;PR=null;if(!p){if(DG)dgEnd();return}clearTimeout(p.tm);if(DG){dgDrop(e);return}if(p.lp||p.pd){UPA=Date.now();return}if(cdOn())return;
  if(p.hv){const en=enAt(e.clientX,e.clientY);setHover(null);   // 離した位置の敵で決定(敵の外で離したら何も起きない)
   if(en){UPA=Date.now();const t=G.es.find(x=>String(x.uid)==en.dataset.en);if(TP&&TP.mode=='enemy')tpEnd(t);else playSel(t)}return}
  if(p.mv)return;tap(e.target)}
@@ -4193,7 +4197,7 @@ const cdOn=()=>['cdPanel','stPanel'].some(id=>getComputedStyle($i(id)).display!=
 /* ===== はじめ: 指の動きを受け取り、タイトルを出す ===== */
 document.addEventListener('pointerdown',onDown,true);
 document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
-document.addEventListener('pointercancel',()=>{if(DG){dgEnd();SEL2=null;applySel()}if(PR){clearTimeout(PR.tm);setHover(null);PR=null}});
+document.addEventListener('pointercancel',()=>{if(DG){dgEnd();SEL2=null;applySel()}if(PR){clearTimeout(PR.tm);setHover(null);if(PR.pd&&!PR.lp)dnUndo();PR=null}});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-lp],[data-cdk],[data-en]'))e.preventDefault()});
 document.addEventListener('click',ghost,true);
 if(RM.addEventListener)RM.addEventListener('change',()=>fxClr());
