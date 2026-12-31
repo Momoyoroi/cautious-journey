@@ -26,14 +26,20 @@ def paint(w,h,pts,base,fw=2.6,fr=FR,rim=.62,glow=.5,lite=None,seed=1,mot=.10,pad
     return Image.fromarray((np.clip(np.dstack([p[...,:3]/al,p[...,3]]),0,1)*255+.5).astype('uint8'),'RGBA')
 O={}
 G=[(2,2),(44,2),(58,16),(58,44),(44,58),(2,58)];P=[(11,2),(49,2),(58,11),(58,49),(49,58),(11,58),(2,49),(2,11)]
-O['gN']=paint(60,60,G,'#3b4046',seed=3);O['gY']=paint(60,60,G,'#8a1d23',lite='#c23b34',seed=4);O['gD']=paint(60,60,G,'#282b2f',fr=FR*.5,seed=3,glow=.25)
-O['pN']=paint(60,60,P,'#30343a',seed=5,fw=2.2,fr=FR*.86);O['pP']=paint(60,60,P,'#4a2c78',lite='#6f48a8',seed=6,fw=2.2,fr=FR*.86);O['pR']=paint(60,60,P,'#8a1f1f',lite='#bb3d30',seed=7,fw=2.2,fr=FR*.86)
-O['te']=paint(116,52,[(3,3),(90,3),(112,26),(90,49),(3,49)],'#861a21',lite='#c43c33',fw=3,seed=11,rim=.68,glow=.55)
-O['sf']=paint(74,74,(3,3,71,71),'#3b4147',fw=3,seed=12,glow=.5,lite='#626b73');O['sfO']=paint(74,74,(3,3,71,71),'#96202a',fw=3,seed=12,glow=.75,lite='#e8573f')
-sh=[(20,2),(37,7.5)]+[(37-t*17*t*.0-(1-np.cos(a))*17,20+np.sin(a)*19.5) for a in np.linspace(0,np.pi/2,14) for t in[1]]+[(3+(1-np.cos(a))*17,20+np.sin(a)*19.5) for a in np.linspace(np.pi/2,0,14)]+[(3,7.5)]
-sw=[(18.5,1.5),(27.5,1.5),(27.5,6),(43,4.5),(43,13),(37,13),(37,27),(23,43),(9,27),(9,13),(3,13),(3,4.5),(18.5,6)]
-for k,b,l,f in(('shd','#55339a','#8560cf',FR),('shd0','#2c3035',None,FR*.6)):O[k]=paint(40,42,sh,b,lite=l,fw=2.8,fr=f,seed=13,glow=.6)
-for k,b,l,f in(('atk','#a8241f','#de5540',FR),('atk0','#2c3035',None,FR*.6)):O[k]=paint(46,45,sw,b,lite=l,fw=2.4,fr=f,seed=14,glow=.6,rim=.5)
+T=hx('#a8967a')   # 枠: 細い1本。くすんだ真ちゅう色(2026-12-31、ユーザーが送った見本の1枚目に合わせて細く・落ち着かせた)
+o1=dict(fw=1.7,rim=.34,glow=.35,mot=.07)
+O['gN']=paint(60,60,G,'#2e3134',fr=T,seed=3,**o1);O['gY']=paint(60,60,G,'#8e2a2c',lite='#a93a37',fr=T,seed=4,**o1);O['gD']=paint(60,60,G,'#26282a',fr=T*.5,seed=3,**o1)
+O['pN']=paint(60,60,P,'#282b2d',fr=T,seed=5,**o1);O['pP']=paint(60,60,P,'#4a3570',lite='#5d4689',fr=T,seed=6,**o1);O['pR']=paint(60,60,P,'#8a2c2a',lite='#a53c36',fr=T,seed=7,**o1)
+# ターン終了(見本の2枚目): 丸みのある赤いボタン。枠なし、ごく弱い明暗だけ / シャッフル(2枚目): 暗い丸に、細い灰色のふち
+def rr(x0,y0,x1,y1,r):return [(cx+r*np.cos(a),cy+r*np.sin(a)) for cx,cy,s0 in((x1-r,y0+r,-90),(x1-r,y1-r,0),(x0+r,y1-r,90),(x0+r,y0+r,180)) for a in np.radians(np.linspace(s0,s0+90,16))]
+O['te']=paint(116,52,rr(3,3,113,49,19),'#a12c30',lite='#b63a3a',fr=hx('#7d2023'),fw=1.2,seed=11,rim=.22,glow=.5,mot=.05)
+c1=dict(fw=1.5,rim=.25,glow=.3,mot=.06,seed=12)
+O['sf']=paint(74,74,(3,3,71,71),'#2b2e31',fr=hx('#6b6d6e'),**c1);O['sfO']=paint(74,74,(3,3,71,71),'#a12c30',lite='#bb403c',fr=hx('#8a4a44'),**c1)
+sh=[(20,2),(37,7.5)]+[(20+17*np.cos(a),20+19.5*np.sin(a)) for a in np.linspace(0,np.pi,28)]+[(3,7.5)]
+sw=[(22.5,1.5),(31.5,1.5),(31.5,5.5),(52,5.5),(52,12.5),(44,12.5),(44,26),(27,43.5),(10,26),(10,12.5),(2,12.5),(2,5.5),(22.5,5.5)]
+m1=dict(fw=1.6,rim=.25,glow=.3,mot=.05)
+for k,b,f in(('shd','#5b4694',T),('shd0','#34383b',T*.55)):O[k]=paint(40,42,sh,b,fr=f,seed=13,**m1)
+for k,b,f in(('atk','#ab3a33',T),('atk0','#34383b',T*.55)):O[k]=paint(54,45,sw,b,fr=f,seed=14,**m1)
 # スタミナ: 光っている所だけに重ねる塗り(st1)と、空の所(st0)。枠は JS が角の数に合わせて描く
 for k,b,l,g in(('st1','#cc6204','#ff9f1e',.7),('st0','#15181b','#2b3036',.4)):O[k]=paint(60,60,(-1,-1,61,61),b,lite=l,fw=0,seed=15,glow=g,rim=.72,mot=.13)
 o=[];n=0
