@@ -19,7 +19,7 @@ for cls,c in(('cOff','blue'),('cDef','purple'),('cPas','orange'),('cAbi','green'
     a=rd(D,c);g=rd(sys.argv[2]+'/',c)[Y0-M:1284+M,X0-M:X1+M]
     f=lambda y0,y1:a[y0:y1,X0:X1];k=U/w
     s=np.repeat(f(400,520).mean(0,keepdims=True),8,0)
-    out.append('.%s{--qw:%s;--qh:%s;--qs:%s;--qr:%s;--qp:%s;--qv:%s}'%(cls,enc(g,round(g.shape[1]*.56),round(g.shape[0]*.56),84),enc(f(72,335),U,round(263*k)),enc(s,U,8,92),enc(f(613,701),U,round(88*k)),enc(f(740,1150),U,round(410*k),74),enc(f(1150,1287),U,round(137*k))))
+    out.append('.%s{--qw:%s;--qh:%s;--qs:%s;--qr:%s;--qp:%s;--qv:%s}'%(cls,enc(g,round(g.shape[1]*.56),round(g.shape[0]*.56),84),enc(f(72,335),U,round(263*k)),enc(s,U,8,92),enc(f(691,779),U,round(88*k)),enc(f(818,1150),U,round(332*k),74),enc(f(1150,1287),U,round(137*k))))
 def bd(k):
     a=np.asarray(Image.open(D+k+'.png'));R=98 if k[:2]=='co' else 71;o=11*2;h=2*(2*R+6);wd=a.shape[1]-40*2+6;return a[o:o+h,o:o+wd]
 B={}
