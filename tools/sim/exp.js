@@ -4,15 +4,16 @@
 //   js="ENEMY.TR.hp=1000" のように書くと、始める前にその式を動かす(「この数字を変えたら、どうなる?」を、ゲームを変えずに試せる)
 //         node tools/sim/exp.js -r 記録のファイル[,ファイル…] [lv=…] [-f]     記録をまとめるだけ(,でいくつかを合わせる。-f=カードとナチュリファクトごとの細かい表も)
 //   lv=味方のレベル(1〜30。特化ptは攻撃力と防御力へ半分ずつ) / pt=mix 味方12体から4体ずつでたらめ(何も書かなければこれ)・ally 新しい味方8体から・番号 その4体
+//   js="MDN='solo'" で、編成の決まった遠征(表 MDS)を遊ぶ
 //   w=1手ごとに残す道の数(ai2.js。何も書かなければ4。0なら、1手先だけ見る前の頭 ai.js)。どちらも人より弱い。
 //   カードは「1枚の見積もり」が高い物を取る。ナチュリファクトとオートゲネスは、でたらめに選ぶ(どれも同じくらい試すため)
 const fs=require('fs'),path=require('path'),A=process.argv.slice(2),kv=Object.fromEntries(A.filter(a=>/^\w+=/.test(a)).map(a=>[a.slice(0,a.indexOf('=')),a.slice(a.indexOf('=')+1)])),nu=A.filter(a=>/^\d+$/.test(a)).map(Number),RD=A[0]=='-r';
 const OUT=RD?A[1]:kv.o||'',FILE=path.resolve(__dirname,'../..',kv.file||'index3.html');
 /* ページの中: 1回の遠征 */
 const play=async([seed,LV,PT,WD,HL])=>{const t0=performance.now();RNG.seed(seed*7919+17);const pick=a=>a[rand()*a.length|0],pc=n=>Math.round(n*1000)/10;
- const al=PT=='ally'?[7,8,9,10,11,12,13,14]:PT=='mix'?[0,1,2,3,7,8,9,10,11,12,13,14]:PT.split(',').map(Number);if(PT=='mix'||PT=='ally'){const w=[];for(let i=0;i<4;i++)w.push(al.splice(rand()*al.length|0,1)[0]);PARTY=w}else PARTY=al;
+ const al=PT=='ally'?[7,8,9,10,11,12,13,14]:PT=='mix'?[0,1,2,3,7,8,9,10,11,12,13,14]:PT.split(',').map(Number);if(PT=='mix'||PT=='ally'){const w=[];for(let i=0;i<4;i++)w.push(al.splice(rand()*al.length|0,1)[0]);PARTY=w}else PARTY=al;window.MDN&&(PARTY=[...MDS[MDN].party]);
  PARTY.forEach(o=>{const g=grOf(o);g.lv=LV-1;g.ns={hp:0,atk:Math.ceil((LV-1)/2),def:Math.floor((LV-1)/2)};grApply(o)});
- CRS=null;expStart(1);const D={s:seed,pt:[...PARTY],lv:LV,mh:maxHp(),tn:{},b:[],pk:[],shop:[],ev:[],gate:[],fl:[],nx:[],rest:[],nrF:{},nrB:{},used:{},cb:{},nrGet:[]};window.NRC=D.nrF;STAT={};
+ CRS=null;expStart(1,0,window.MDN);const D={s:seed,pt:[...PARTY],lv:LV,mh:maxHp(),tn:{},b:[],pk:[],shop:[],ev:[],gate:[],fl:[],nx:[],rest:[],nrF:{},nrB:{},used:{},cb:{},nrGet:[]};window.NRC=D.nrF;STAT={};
  /* 1ターンの使い方: 層ごとに [ターン,使った枚数,ストックに置いた,ストックから使った,スキル,余ったスタミナ,触ったレーン,同じレーンを2枚以上取ったターン,3枚以上] */
  let tl=[0,0,0,0,0],tc=[0,0,0,0];window.ALOG=a=>{const q=D.tn[CRS.ex.L]=D.tn[CRS.ex.L]||[0,0,0,0,0,0,0,0,0];if(a){if(a.k=='t'||a.k=='s')tl[a.i%10]++;tc['tsha'.indexOf(a.k)<0?3:'tsha'.indexOf(a.k)]++;return}const m=Math.max(...tl);q[0]++;q[1]+=tc[0]+tc[2];q[2]+=tc[1];q[3]+=tc[2];q[4]+=tc[3];q[5]+=G.en;q[6]+=tl.filter(n=>n).length;q[7]+=m>1?1:0;q[8]+=m>2?1:0;tl=[0,0,0,0,0];tc=[0,0,0,0]};
  const x=()=>CRS.ex,win=()=>{for(const id of ['ovUp','ovUn','ovUnK','ovRm','ovSel','ovOwn']){const o=document.getElementById(id);if(o){const b=[...o.querySelectorAll('button')];if(b.length){(b[1]||b[0]).click();return 1}}}return 0},wins=()=>{for(let i=0;i<6&&win();i++);},
@@ -35,7 +36,7 @@ const play=async([seed,LV,PT,WD,HL])=>{const t0=performance.now();RNG.seed(seed*
    if(G.rew2){const i=rand()*G.rew2.length|0,r=G.rew2[i];if(r.t=='nr')D.nrGet.push(r.id);pickRew2(i);wins();continue}
    if(G.scv){if(G.scv.t=='go'){if(HL)CRS.hp=Math.min(maxHp(),Math.round(CRS.hp+(maxHp()-CRS.hp)*HL/100));exNext();fl0();continue}const bs=G.boss,last=bs&&e.L>=EXP.layers;scDone();if(last){why='クリア';break}continue}
    why='終わり方が分からない';break}
-  if(e.scr=='map'){if(e.gate){exGate();evDo(1);if(CRS.ev&&!e.gate)evOut();continue}exGo(way());continue}
+  if(e.scr=='map'){if(e.gate){exGate();if(e.gift)giftGo();evDo(1);if(CRS.ev&&!e.gate)evOut();continue}exGo(way());continue}
   if(e.t=='b'||e.t=='sw'||e.t=='boss'||e.t=='ev'&&G&&!G.over){if(G.meIdle)A('i');while(busy)await new Promise(r=>setTimeout(r,0));const h0=P.hp,m0=maxHp(),c0=CRS.coin,T0=SWN(),u0=Object.values(STAT).reduce((a,b)=>a+b,0),es=G.es.map(q=>q.id).join('+'),k=G.kind,eh=G.es.reduce((a,q)=>a+q.hp,0),mb=G.es.flatMap(q=>(q.members||[]).map(m=>m.id)).sort().join('+'),dk=[...CRS.deck.map(c=>c.id+'/'+c.o)].sort().concat(CRS.nr||[]).join().split('').reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))|0,7);window.CNT={d:0,b:0,h:0};CRS.deck.forEach(c=>D.cb[c.id]=(D.cb[c.id]||0)+1);(CRS.nr||[]).forEach(i=>D.nrB[i]=(D.nrB[i]||0)+1);
    if(WD)await AI.fight2(45,WD);else await AI.fight(45);if(tc.some(n=>n))ALOG();const dm=G.dum,tm=!dm&&P.hp>0&&(foes().length||G.conv);if(tm)P.hp=0;const tn=G.turn,h1=P.hp,dmN=dm?G.es[0].mhp-G.es[0].hp:0;A('z');for(let i=0;i<4000&&busy;i++)await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});if(busy)throw Error('戦闘が止まった '+es);if(dm){D.dum=(D.dum||[]).concat([[e.L,Math.round(dmN)]]);continue}   // 案山子: 与えた合計だけ記録する
    const u=Object.values(STAT).reduce((a,b)=>a+b,0)-u0;D.b.push([e.L,e.f+1,k,es,pc(h0/m0),pc(Math.max(0,h1)/maxHp()),tn,u,h1>0?1:0,CRS.coin-c0,G.rt==null?1:Math.round(G.rt*100)/100,tm?1:0,eh,Math.round(CNT.d),Math.round(CNT.b),Math.round(CNT.h),mb||'',dk]);got+=CRS.coin-c0;continue}
