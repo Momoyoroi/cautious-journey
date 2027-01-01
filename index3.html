@@ -820,9 +820,9 @@ const NR=[
  {id:'papiyo',n:'蝶霊パピヨ',rei:1,d:'戦闘開始時、バリア60を得る',v:V(60),on:[{tr:'battleStart',fx:[['bar','v']]}]},
  {id:'rei',n:'冷霊レイ',rei:1,d:'戦闘開始時、敵全体に40ダメージを与える',v:V(40),on:[{tr:'battleStart',fx:[['dmg','v']]}]},
  {id:'lucif',n:'蛍霊ルシフ',rei:1,d:'戦闘開始時、フィールドのランダムなカード1枚に維持を付与する',v:V(1),on:[{tr:'battleStart',fx:[['ench','keep','v']]}]},
- {id:'disk',n:'瞑想ディスク',d:'戦闘で初めてパッシブスキルカードをプレイしたとき、パーティ防御力でバリア出力200のバリアを得る',v:V(200),on:[{tr:'played',cat:'パッシブスキル',first:1,fx:[['pbar','v']]}]},
- {id:'hbomb',n:'ホルダーボム',d:'戦闘で初めてカードをストックしたとき、敵全体にパーティ攻撃力で技威力75のダメージを与える',v:V(75),on:[{tr:'stocked',first:1,fx:[['pdmg','v']]}]},
- {id:'pendant',n:'硬質ペンダント',d:'ディフェンスカードをプレイしなかったターンの終了時、パーティ防御力でバリア出力50のバリアを得る',v:V(50),on:[{tr:'turnEnd',if:['noCat','ディフェンス'],fx:[['pbar','v']]}]},
+ {id:'disk',n:'瞑想ディスク',d:'戦闘で初めてパッシブスキルカードをプレイしたとき、{バ200}を得る',v:V(200),on:[{tr:'played',cat:'パッシブスキル',first:1,fx:[['pbar','v']]}]},
+ {id:'hbomb',n:'ホルダーボム',d:'戦闘で初めてカードをストックしたとき、敵全体に{ダ75}を与える',v:V(75),on:[{tr:'stocked',first:1,fx:[['pdmg','v']]}]},
+ {id:'pendant',n:'硬質ペンダント',d:'ディフェンスカードをプレイしなかったターンの終了時、{バ50}を得る',v:V(50),on:[{tr:'turnEnd',if:['noCat','ディフェンス'],fx:[['pbar','v']]}]},
  {id:'straw',n:'吸血ストロー',d:'戦闘で初めて敵を倒したとき、HPを4%回復する',v:V(4),on:[{tr:'killed',first:1,fx:[['healP','v']]}]},
  {id:'stamp',n:'スタンプラリー',d:'デッキに新しい種類のカードを4種追加するたび、養貨30を得る',v:V(30),on:[{tr:'deckAdd',if:['newKind'],per:4,unit:'種',fx:[['coin','v']]}]},
  {id:'bottle',n:'大容量水筒',d:'安全区域の回復量を1.25倍にする',v:V(1.25),mod:{rest:'v'}},
@@ -838,12 +838,12 @@ const NR=[
  {id:'cleaver',n:'肉切り包丁',d:'層ボスとの戦闘終了時、HPを25%回復する',v:V(25),on:[{tr:'battleWon',fight:'boss',fx:[['healP','v']]}]},
  {id:'wanted',n:'手配書集',d:'層ボスから得る養貨を1.5倍にする',v:V(1.5),mod:{bossCoin:'v'}},
  {id:'pile',n:'バネ式パイルバンカー',d:'オフェンスカードを25枚プレイするごとに、増強30%を1ターン分得る',v:V(25),on:[{tr:'played',cat:'オフェンス',per:'v',fx:[['plv','up',3,1]]}]},
- {id:'mantle',n:'ブラックマント',d:'アビリティカードを12枚プレイするごとに、パーティ防御力でバリア出力300のバリアを得る',v:V(12),on:[{tr:'played',cat:'アビリティ',per:'v',fx:[['pbar',300]]}]},
+ {id:'mantle',n:'ブラックマント',d:'アビリティカードを12枚プレイするごとに、{バ300}を得る',v:V(12),on:[{tr:'played',cat:'アビリティ',per:'v',fx:[['pbar',300]]}]},
  {id:'dial',n:'壊れたダイヤル',d:'ディフェンスカードを50枚プレイするごとに、スタミナ4を得る',v:V(50),on:[{tr:'played',cat:'ディフェンス',per:'v',fx:[['en',4]]}]},
  {id:'shredder',n:'業務用シュレッダー',d:'ボタマーチャに出会うたび、カード除去が1回無料になる',v:V(1),on:[{tr:'meetShop',fx:[['freeRm','v']]}]},   // 無料はそのボタマーチャの中だけ。無料の除去は、除去の値段が上がる回数に数えない
  {id:'pon',n:'“ポン”',d:'1ターン目の開始時、スタミナ5を得る\n7ターン目は行動不能になる',v:V(5),on:[{tr:'turnStart',turn:1,fx:[['en','v']]},{tr:'turnStart',turn:7,fx:[['idleMe']]}]},
- {id:'cushion',n:'遅刻クッション',d:'敵の攻撃でHPが減った次のターンの開始時、パーティ防御力でバリア出力60のバリアを得る',v:V(60),on:[{tr:'turnStart',if:['hitLast'],fx:[['pbar','v']]}]},
- {id:'shuriken',n:'精錬手裏剣',d:'カードの効果でカードを捨てたとき、敵全体にパーティ攻撃力で技威力40のダメージを与える',v:V(40),on:[{tr:'effDisc',fx:[['pdmg','v']]}]},
+ {id:'cushion',n:'遅刻クッション',d:'敵の攻撃でHPが減った次のターンの開始時、{バ60}を得る',v:V(60),on:[{tr:'turnStart',if:['hitLast'],fx:[['pbar','v']]}]},
+ {id:'shuriken',n:'精錬手裏剣',d:'カードの効果でカードを捨てたとき、敵全体に{ダ40}を与える',v:V(40),on:[{tr:'effDisc',fx:[['pdmg','v']]}]},
  {id:'thand',n:'トレジャーハンド',d:'中ボスか層ボスとの戦闘終了時、ランダムなナチュリファクト1つを追加で得る',v:V(1),on:[{tr:'battleWon',fight:['elite','boss'],fx:[['nrRew']]}]},
  {id:'baibai',n:'倍々ファイター',d:'戦闘で初めてカードの効果でスタミナを得たとき、さらにスタミナ2を得る',v:V(2),on:[{tr:'cardEn',first:1,fx:[['en','v']]}]},
  {id:'needle',n:'仕込み針',d:'戦闘で初めて敵に弱化を付与したとき、その持続を2ターン延ばす',v:V(2),on:[{tr:'lvGive',if:['lv','card','down','E'],first:1,fx:[['lvExt','v']]}]},
@@ -851,42 +851,42 @@ const NR=[
  /* 理術のナチュリファクト(2026-12-28)。cond.ri=理術のキャラが編成にいる時だけ出る */
  {id:'hoshi',n:'星砂の小びん',d:'戦闘開始時、理力1を得る',v:V(1),cond:{ri:1},on:[{tr:'battleStart',fx:[['ri','v']]}]},
  {id:'dango',n:'月見だんご',d:'戦闘で初めて敵を倒したとき、理力1を得る',v:V(1),cond:{ri:1},on:[{tr:'killed',first:1,fx:[['ri','v']]}]},
- {id:'tenkyu',n:'天球儀',d:'理力を3使うごとに、パーティ防御力でバリア出力200のバリアを得る',v:V(3),cond:{ri:1},on:[{tr:'riOne',per:'v',fx:[['pbar',200]]}]},
- {id:'prism',n:'分光プリズム',d:'ターンごとに、初めて理力を使ったとき、敵全体にパーティ攻撃力で技威力100のダメージを与える',v:V(100),cond:{ri:1},on:[{tr:'riUsed',tOnce:1,fx:[['pdmg','v']]}]},
+ {id:'tenkyu',n:'天球儀',d:'理力を3使うごとに、{バ200}を得る',v:V(3),cond:{ri:1},on:[{tr:'riOne',per:'v',fx:[['pbar',200]]}]},
+ {id:'prism',n:'分光プリズム',d:'ターンごとに、初めて理力を使ったとき、敵全体に{ダ100}を与える',v:V(100),cond:{ri:1},on:[{tr:'riUsed',tOnce:1,fx:[['pdmg','v']]}]},
  {id:'madosho',n:'青チャ理学IA',d:'理術カードの威力を20%上げる',v:V(1.2),cond:{ri:1},pwMul:{to:['理術']}},
  /* 2026-12-28 新案44種(名前は仮。多すぎる物は後で消す)。
    足した書き方: from=nターン目から / max=1つの戦闘で動く回数の上限 / get=手に入れた時に1回だけ動く部品 / pwMul.when=威力が上がる条件(表 NRWN。to を書かなければ全カード) / noGa:1=ガチャに出さない / cond.sho=瘴気のキャラが編成にいる時だけ
    足したできごと: preHurt 敵の攻撃でHPが減る直前 / gone カードがこの戦闘から取り除かれた / slid スライドが済んだ / broke 攻撃で敵のバリアが0になった / over 攻撃で敵を倒して余りが出た / blocked 敵の攻撃をHPを減らさずに防いだ / meetEv イベントに入った */
  {id:'umb',n:'折りたたみ傘',d:'戦闘で初めて敵の攻撃でHPが減る時、その1回のダメージを半分にする',v:V(50),on:[{tr:'preHurt',first:1,fx:[['cutHurt','v']]}]},
- {id:'omikuji',n:'おみくじ',d:'戦闘開始時、「増強10%を3ターン分」「パーティ防御力でバリア出力135のバリア」「スタミナ1」のどれか1つを得る',v:V(1),on:[{tr:'battleStart',fx:[['lot']]}]},
+ {id:'omikuji',n:'おみくじ',d:'戦闘開始時、「増強10%を3ターン分」「{バ135}」「スタミナ1」のどれか1つを得る',v:V(1),on:[{tr:'battleStart',fx:[['lot']]}]},
  {id:'nidone',n:'二度寝まくら',d:'1ターン目にカードを1枚も使わずにターンを終えると、2ターン目のスタミナが4増える',v:V(4),on:[{tr:'turnEnd',turn:1,if:['fewUse',0],fx:[['enNx','v']]}]},
  {id:'mezadokei',n:'目覚まし時計',d:'3ターン目の開始時、敵全体に弱化20%を2ターン分付与する',v:V(2),on:[{tr:'turnStart',turn:3,fx:[['elv','down','v',2]]}]},
  {id:'sunadokei',n:'砂時計',d:'10ターン目から、ターン開始時にスタミナ2を得る',v:V(2),on:[{tr:'turnStart',from:10,fx:[['en','v']]}]},
- {id:'yosegaki',n:'旅の寄せ書き',d:'戦闘開始時、この遠征で勝った戦闘1回につきパーティ防御力でバリア出力20のバリアを得る',v:V(20),on:[{tr:'battleStart',fx:[['barWin','v']]}]},
+ {id:'yosegaki',n:'旅の寄せ書き',d:'戦闘開始時、この遠征で勝った戦闘1回につき{バ20}を得る',v:V(20),on:[{tr:'battleStart',fx:[['barWin','v']]}]},
  {id:'houi',n:'方位磁針',d:'1ターン目、カードを使う前に1回だけ、フィールド1段目を全部引き直せる(左上のボタン)',v:V(1),on:[{tr:'battleStart',fx:[['rdr']]}]},
  {id:'hyoushigi',n:'拍子木',d:'毎ターン、3枚目に使うカードの威力を30%上げる',v:V(1.3),pwMul:{when:'third'}},
  {id:'kushi',n:'三色だんごの串',d:'1ターンにオフェンス・ディフェンス・アビリティを全部使うと、次のターンのスタミナが1増える',v:V(1),on:[{tr:'turnEnd',if:['all3'],fx:[['enNx','v']]}]},
  {id:'manpo',n:'万歩計',d:'カードを20枚プレイするごとに、スタミナ2を得る',v:V(20),on:[{tr:'played',per:'v',unit:'枚',fx:[['en',2]]}]},
- {id:'yubinuki',n:'指ぬき',d:'コスト0のカードをプレイするたび、パーティ防御力でバリア出力20のバリアを得る',v:V(20),on:[{tr:'played',if:['coMax',0],fx:[['pbar','v']]}]},
- {id:'tsukemono',n:'漬物石',d:'コスト3以上のカードをプレイするたび、パーティ防御力でバリア出力65のバリアを得る',v:V(65),on:[{tr:'played',if:['coMin',3],fx:[['pbar','v']]}]},
- {id:'shouene',n:'省エネ家電',d:'1ターンにプレイしたカードが2枚以下なら、ターン終了時にパーティ防御力でバリア出力165のバリアを得る',v:V(165),on:[{tr:'turnEnd',if:['fewUse',2],fx:[['pbar','v']]}]},
+ {id:'yubinuki',n:'指ぬき',d:'コスト0のカードをプレイするたび、{バ20}を得る',v:V(20),on:[{tr:'played',if:['coMax',0],fx:[['pbar','v']]}]},
+ {id:'tsukemono',n:'漬物石',d:'コスト3以上のカードをプレイするたび、{バ65}を得る',v:V(65),on:[{tr:'played',if:['coMin',3],fx:[['pbar','v']]}]},
+ {id:'shouene',n:'省エネ家電',d:'1ターンにプレイしたカードが2枚以下なら、ターン終了時に{バ165}を得る',v:V(165),on:[{tr:'turnEnd',if:['fewUse',2],fx:[['pbar','v']]}]},
  {id:'zabuton',n:'真ん中の座布団',d:'毎ターン、真ん中のレーン(4レーンなら真ん中の2つ)から最初に取るカードのコストを1下げる',v:V(1),mod:{mid:'v'}},
  {id:'hondate',n:'両はじの本立て',d:'両はじのレーンにあるカードの威力を15%上げる',v:V(1.15),pwMul:{when:'edge'}},
- {id:'seiri',n:'整理ケース',d:'ストックがいっぱいのままターンを終えると、パーティ防御力でバリア出力100のバリアを得る',v:V(100),on:[{tr:'turnEnd',if:['handFull'],fx:[['pbar','v']]}]},
+ {id:'seiri',n:'整理ケース',d:'ストックがいっぱいのままターンを終えると、{バ100}を得る',v:V(100),on:[{tr:'turnEnd',if:['handFull'],fx:[['pbar','v']]}]},
  {id:'horei',n:'保冷バッグ',d:'ストックに入れて次のターン以降に使うカードの威力を20%上げる',v:V(1.2),pwMul:{when:'aged'}},
  {id:'nozoki',n:'のぞき穴',d:'山札の上から3枚が、いつでも見える',v:V(3),mod:{peek:'v'}},
  {id:'oshibana',n:'押し花',d:'戦闘開始時、フィールドのランダムなカード1枚のコストを、この戦闘の間1下げる',v:V(1),on:[{tr:'battleStart',fx:[['ench','costDown1','v','コスト1以上']]}]},
- {id:'recycle',n:'リサイクルマーク',d:'カードの効果でカードを捨てるたび、パーティ防御力でバリア出力20のバリアを得る',v:V(20),on:[{tr:'effDisc',fx:[['pbar','v']]}]},
+ {id:'recycle',n:'リサイクルマーク',d:'カードの効果でカードを捨てるたび、{バ20}を得る',v:V(20),on:[{tr:'effDisc',fx:[['pbar','v']]}]},
  {id:'senpuki',n:'扇風機',d:'スライドで捨てられたカードが3枚以上のターンは、次のターンのスタミナが1増える',v:V(3),on:[{tr:'slid',if:['cntMin','v'],fx:[['enNx',1]]}]},
  {id:'mazebo',n:'混ぜ棒',d:'シャッフルするたび、敵全体に被ダメージ増加10%を2ターン分付与する',v:V(1),on:[{tr:'shufAct',fx:[['elv','ddown','v',2]]}]},
- {id:'kingyo',n:'灰皿の金魚鉢',d:'カードがこの戦闘から取り除かれるたび、ランダムな敵にパーティ攻撃力で技威力80のダメージを与える',v:V(80),on:[{tr:'gone',fx:[['rdmg','v']]}]},
+ {id:'kingyo',n:'灰皿の金魚鉢',d:'カードがこの戦闘から取り除かれるたび、ランダムな敵に{ダ80}を与える',v:V(80),on:[{tr:'gone',fx:[['rdmg','v']]}]},
  {id:'shigen',n:'資源ごみの日',d:'妨害カードを使うか消すたび、スタミナ1を得る(1ターンに1回)',v:V(1),on:[{tr:'gone',cat:'妨害',tOnce:1,fx:[['en','v']]}]},
- {id:'kuuki',n:'空気入れ',d:'敵のバリアを0にした攻撃のあと、その敵にもう1回、パーティ攻撃力で技威力100のダメージを与える',v:V(100),on:[{tr:'broke',fx:[['edmg','v']]}]},
+ {id:'kuuki',n:'空気入れ',d:'敵のバリアを0にした攻撃のあと、その敵にもう1回、{ダ100}を与える',v:V(100),on:[{tr:'broke',fx:[['edmg','v']]}]},
  {id:'megane',n:'虫めがね',d:'敵が1体だけの時、敵1体を狙うオフェンスカードの威力を15%上げる',v:V(1.15),pwMul:{when:'solo'}},
- {id:'onabe',n:'大なべ',d:'全体攻撃が敵3体以上に当たると、パーティ防御力でバリア出力80のバリアを得る',v:V(80),on:[{tr:'played',if:['aoe',3],fx:[['pbar','v']]}]},
+ {id:'onabe',n:'大なべ',d:'全体攻撃が敵3体以上に当たると、{バ80}を得る',v:V(80),on:[{tr:'played',if:['aoe',3],fx:[['pbar','v']]}]},
  {id:'dorodango',n:'泥だんご',d:'自ターン開始時、残っているバリアの30%が消えずに残る',v:V(30),mod:{keepBar:'v'}},
- {id:'hanekaeshi',n:'はね返り定規',d:'敵の攻撃をバリアで完全に防ぐたび、その敵にパーティ攻撃力で技威力55のダメージを与える',v:V(55),on:[{tr:'blocked',fx:[['edmg','v']]}]},
- {id:'manin',n:'満員札',d:'敵が3体以上いる戦闘の開始時、パーティ防御力でバリア出力265のバリアを得る',v:V(265),on:[{tr:'battleStart',if:['foes',3],fx:[['pbar','v']]}]},
+ {id:'hanekaeshi',n:'はね返り定規',d:'敵の攻撃をバリアで完全に防ぐたび、その敵に{ダ55}を与える',v:V(55),on:[{tr:'blocked',fx:[['edmg','v']]}]},
+ {id:'manin',n:'満員札',d:'敵が3体以上いる戦闘の開始時、{バ265}を得る',v:V(265),on:[{tr:'battleStart',if:['foes',3],fx:[['pbar','v']]}]},
  {id:'tomehane',n:'止め跳ねの筆',d:'攻撃で敵を倒した時、余ったダメージの半分がランダムな別の敵に当たる',v:V(50),on:[{tr:'over',fx:[['overDmg','v']]}]},
  {id:'enchou',n:'延長コード',d:'自パーティが得るバフの持続が1ターン延びる(戦闘ごとに、最初の2回)',v:V(1),on:[{tr:'lvGive',if:['buffT'],max:2,fx:[['lvExt','v']]}]},
  {id:'genetsu',n:'解熱シート',d:'3・6・9…ターン目の開始時、自パーティのデバフをランダムに1種類消す',v:V(3),on:[{tr:'turnStart',every:'v',fx:[['cure1']]}]},
@@ -899,7 +899,7 @@ const NR=[
  {id:'yorimichi',n:'寄り道地図',d:'イベントに入るたび、養貨5を得る',v:V(5),on:[{tr:'meetEv',fx:[['coin','v']]}]},
  {id:'fukubukuro',n:'福袋',d:`手に入れた時、ランダムな${RKN.レア}のカード1枚と、ランダムな${RKN.コモン}のカード2種を1枚ずつ得る`,v:V(1),noGa:1,get:[['fuku','v',2]]},
  {id:'trophy',n:'重たいトロフィー',d:'中ボスとの戦闘に勝つたび、最大HPが7%増える\n中ボスのHPが10%増える',v:V(7),on:[{tr:'battleWon',fight:'elite',fx:[['mhUp','v']]}],mod:{eliteHp:10}},
- {id:'saifu',n:'気前のいい財布',d:'戦闘開始時、今持っている養貨20につきパーティ防御力でバリア出力35のバリアを得る(200養貨分まで)',v:V(35),on:[{tr:'battleStart',fx:[['barCoin','v',20,10]]}]},
+ {id:'saifu',n:'気前のいい財布',d:'戦闘開始時、今持っている養貨20につき{バ35}を得る(200養貨分まで)',v:V(35),on:[{tr:'battleStart',fx:[['barCoin','v',20,10]]}]},
  /* オートゲネスの限定ナチュリファクト(2026-12-29 ユーザー案)。lim:1=オートゲネスでだけ手に入る(報酬・ボタマーチャ・ガチャに出ない)。
    足した書き方: addEn=カードに付与を足す / coCat=分類ごとのコストの増減 / re=手に入れた時にデッキのカードを作り直す / mod の atkX・defX=味方全員の攻撃力・防御力の倍率 */
  {id:'peTsume',n:'ペルシュの爪',lim:1,d:'最初の3回の戦闘の報酬を、それぞれ1回引き直せる',v:V(3),get:[['cnt','v']]},
@@ -2676,7 +2676,8 @@ const trD=(t,atk,mul=1)=>tf(t.d,{v:val(t.v),数:pow(V(atk),t.v,mul)});   // 特�
 const trTx=o=>trD(chTr(o),statv(o,'atk'),inB()?mulBox(P,null):1),spSrc=id=>SPECIES.findIndex(s=>s.src==id);   // キャラoの特性の文(今の攻撃力と、戦闘中の増強・弱化を入れる) / 敵IDの味方版の行(無ければ-1)
 const keepBar=()=>G&&G.fortOn?1:1-[...trHeld(),...nrHeld()].reduce((a,r)=>r.mod&&r.mod.keepBar!=null?a*(1-nrArg(r,r.mod.keepBar)/100):a,1)*(1-(P&&P.st.kpB||0)/100)*(P&&G&&G.pas||[]).reduce((a,p)=>p.id=='shiodamari'?a*(1-p.pw/100):a,1);   // 残ったバリアが次のターンに残る割合(2体いれば、残りの分にもう一度かかる)
 const nrArg=(r,a)=>a=='v'?val(r.v):nv(a);
-const nrD=r=>(r.d||'').split('\n').join('<br>');   // 説明文(\nは改行)
+/* 説明文(\nは改行)。{バ200}=パーティ防御力でバリア出力200 {ダ75}=パーティ攻撃力で技威力75。今のパーティで実際に出る数にして「バリア◯」「◯ダメージ」と出す(計算は NRFX の pbar・pdmg と同じ) */
+const nrD=r=>(r.d||'').replace(/\{(バ|ダ)(\d+)\}/g,(m,k,n)=>k=='バ'?'バリア'+pow(V(pst('def')),V(+n),val(CFG.bmul)):rd(pow(V(pst('atk')),V(+n))*(nh()?nrD2():1))+'ダメージ').split('\n').join('<br>');
 const pst=k=>PARTY.length?PARTY.reduce((a,o)=>a+statv(o,k),0)/PARTY.length:0;   // パーティ攻撃力・パーティ防御力
 const cardBase=n=>(n||'').replace(/＋+$/,'');   // 強化版の名前「〜＋」を元の名前として扱う
 const cardIs=(c,to)=>{const t=T[c.id]||c;return (to||[]).some(k=>k==c.id||k==t.n||k==cardBase(t.n)||(t.lab||[]).includes(k))};   // カード名・ID・ラベルのどれかが当てはまるか

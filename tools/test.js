@@ -52,6 +52,7 @@ const SECS=[
  bt(['B'],['lucif']);ok('蛍霊ルシフ: フィールドの1枚に維持',LVL().flat().filter(c=>c.en.includes('keep')).length==1);
  // 瞑想ディスク
  bt(['B'],['disk']);{const b0=P.bl,c=mk('chain',0);await useCard(c);const d1=P.bl-b0,exp=pow(V(pst('def')),V(T.otaki?200:100),1);await useCard(mk('chain',0));ok('瞑想ディスク: 初めてのパッシブでバリア(パーティ防御力×200。おまかせ版は100)',d1==exp&&P.bl-b0==exp,[d1,exp,P.bl-b0])}
+ {const r=gNr('disk'),b='バリア'+pow(V(pst('def')),V(200)),bad=NR.filter(x=>/[{}]|パーティ(攻撃力|防御力)で/.test(nrD(x)));ok('ナチュリファクトの文は、実際にもらえる数で「バリア◯」「◯ダメージ」と出る',(!/\{/.test(r.d)||nrD(r).includes(b+'を得る')&&nrD(gNr('hbomb')).includes('敵全体に'+pow(V(pst('atk')),V(75))+'ダメージを与える'))&&!bad.length,[nrD(r),bad.map(x=>x.id)])}
  // ホルダーボム
  bt(['B','B'],['hbomb']);[0,1].forEach(l=>{const c=mk('poke',0);c.z='lane';c.col=l;Z.lane[l][0]=c});{const h0=G.es.map(e=>e.hp);G.en=9;await take(0,'h');const h1=G.es.map(e=>e.hp);await take(1,'h');const h2=G.es.map(e=>e.hp),d=pow(V(pst('atk')),V(75));ok('ホルダーボム: 初めてのストックで全体ダメージ、2回目は無し',h0[0]-h1[0]==d&&h0[1]-h1[1]==d&&h1[0]==h2[0],[h0,h1,h2,d])}
  // 硬質ペンダント
