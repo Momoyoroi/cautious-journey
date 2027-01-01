@@ -3788,7 +3788,10 @@ let BG=null,HV=null,HVR=null;   // BG=大きくしているカードの {o,u=uid
 const bgAt=(l,t,k=1)=>{if(!BG)return;BG.l=l;BG.t=t;BG.o.style.transform='translate('+(l-BG.x).toFixed(1)+'px,'+(t-BG.y).toFixed(1)+'px) scale('+k+')'};   // 大きいカードを、画面のこの場所(左上)・この倍率で置く
 const bigOff=o=>{o.classList.remove('big');o.querySelector('.fl')?.remove();['--cx','--cy','left','top','bottom','margin-left','transform'].forEach(k=>o.style.removeProperty(k));o.style.transition='none';o.offsetWidth;getComputedStyle(o).transform;o.style.removeProperty('transition')};
 const bigBk=(o,m,b)=>{const w=o.offsetWidth,h=o.offsetHeight,g=getComputedStyle(o).transformOrigin.split(' ').map(parseFloat),k=m.width/w;
- o.animate([{offset:0,transform:'translate('+(m.left+m.width/2-b.sx-b.x-g[0]-k*(w/2-g[0])).toFixed(1)+'px,'+(m.top+m.height/2-b.sy-b.y-g[1]-k*(h/2-g[1])).toFixed(1)+'px) scale('+k.toFixed(3)+')'}],{duration:STM,easing:STE})};   // 見えていた所 m から元の場所へ戻す。重なりの順は先に戻すので、次に触ったカードの上に残らない
+ o.animate([{offset:0,transform:'translate('+(m.left+m.width/2-b.sx-b.x-g[0]-k*(w/2-g[0])).toFixed(1)+'px,'+(m.top+m.height/2-b.sy-b.y-g[1]-k*(h/2-g[1])).toFixed(1)+'px) scale('+k.toFixed(3)+')'}],{duration:STM,easing:STE});
+ const f=o.closest('.fld,.hand'),l=o.style.getPropertyValue('--l'),r=+o.style.getPropertyValue('--r'),z=(x,v)=>BKZ.push(x.animate([{zIndex:v},{zIndex:v}],BKT));if(!f)return;z(o,20);z(f,13);
+ if(l)f.querySelectorAll('.cF').forEach(x=>{if(x!=o&&x.style.getPropertyValue('--l')==l&&+x.style.getPropertyValue('--r')>r)BKZ.push(x.animate([{opacity:0},{opacity:1}],{duration:180,delay:BKT}))})};   // 見えていた所 m から元の場所へ戻す。ほぼ戻りきる(BKT)までは、敵や隣のカードより手前。そのあと、同じ列の下の段がふわっと手前に出る
+const BKT=450;let BKZ=[];   // BKZ=戻る間の重なりの順。次のカードを大きくする時に、すぐ取り消す(そのカードより手前に残さない)
 /* 大きいカード o(左の端 x0・右の端 x1)の両隣が、重ならない所までよける。その先の列は、ぶつかる分だけ。o が無ければ全部元の場所へ */
 const bigRm=(o,x0,x1)=>{const h=!!o&&!!o.closest('.hand'),k=x=>+x.style.getPropertyValue(h?'--j':'--l'),A=[...document.querySelectorAll('#fld .cF,.hand .cF')],C=new Map(),S=new Map(),me=o?k(o):0,F=$i('fld');
  if(o)A.forEach(x=>{const q=k(x);if(!!x.closest('.hand')==h&&q!=me&&!C.has(q))C.set(q,h?[BG.W/2+parseFloat(x.style.getPropertyValue('--dO')),x.offsetWidth*.56]:[F.offsetLeft+x.offsetLeft+x.offsetWidth/2,x.offsetWidth/2])});
@@ -3799,7 +3802,7 @@ const bgNt=c=>{const W=UTZ.戦闘;if(!SEL2&&PEEK&&c.z=='lane'&&!sealed(c.col))re
  if(SEL2.t=='f'&&(c.allE?G.en<1:G.en<cost('take',c)))return '!'+W.足りない+'('+(c.allE?1:cost('take',c))+')';if(!canUse(c))return '!'+(noUse(c)||W.使えない);return TAPU||!TUT?'':needsTgt(c)?W.敵へ:W.上へ};
 function bigUp(c){const F=$i('fld'),S=F&&F.closest('.btl');if(!S)return;const hd=c&&Z.hand.includes(c),o=c&&!TP?document.querySelector('#app [data-uid="'+c.uid+'"].cF'):null,pb=BG;S.querySelectorAll('#lgB,#bgN').forEach(x=>x.remove());
  if(!o||!pb||pb.o!=o||!o.classList.contains('big')){   // もう大きいカードなら、そのまま(つまみ始めた時に、作り直して引っかからないように)
-  BG=null;S.querySelectorAll('.big').forEach(x=>{const m=x!=o&&mo()&&pb&&pb.o==x?rc(x):null;bigOff(x);if(m)bigBk(x,m,pb)});if(!o)return bigRm();o.getAnimations().forEach(a=>{if(a.constructor===Animation)a.cancel()});   // 補充で飛んでくる途中や、戻る途中のカードも、触ったらすぐ指に従う
+  if(o){BKZ.forEach(a=>a.cancel());BKZ=[]}BG=null;S.querySelectorAll('.big').forEach(x=>{const m=x!=o&&mo()&&pb&&pb.o==x?rc(x):null;bigOff(x);if(m)bigBk(x,m,pb)});if(!o)return bigRm();o.getAnimations().forEach(a=>{if(a.constructor===Animation)a.cancel()});   // 補充で飛んでくる途中や、戻る途中のカードも、触ったらすぐ指に従う
   const x1=o.offsetLeft,y1=o.offsetTop;let x=x1,y=y1;for(let p=o.offsetParent;p&&p!=S;p=p.offsetParent){x+=p.offsetLeft+p.clientLeft;y+=p.offsetTop+p.clientTop}
   const W=S.clientWidth,H=S.clientHeight,bh=Math.min(BGW*W*BGR,H-S.querySelector('.hd').offsetHeight-6),bw=bh/BGR,cx=lim(hd&&STO?W/2+parseFloat(o.style.getPropertyValue('--dO')):x+o.offsetWidth/2,bw/2+6,W-bw/2-6),st=o.style,q=rc(S);BG={o,u:c.uid,x,y,bw,bh,cx,sx:q.left,sy:q.top,W,H};bigRm(DG?null:o,cx-bw/2,cx+bw/2);
   st.setProperty('--cx',bw.toFixed(1)+'px');st.setProperty('--cy',bh.toFixed(1)+'px');st.left=x1+'px';st.top=y1+'px';st.bottom='auto';st.marginLeft='0';bgAt(cx-bw/2,H-bh);o.classList.add('big')}
@@ -3867,10 +3870,10 @@ const hov=en=>{setHover(en);if(en)document.querySelectorAll('[data-en="'+en.data
 let DNB=1,UPA=0;const CLK='button,summary,a,input,label,select,[onclick]';
 const ghost=e=>{if(!e.detail||!e.target.closest)return;if((UPA&&Date.now()-UPA<700)||!DNB){e.stopPropagation();e.preventDefault()}DNB=1;UPA=0};
 /* --- つまんで動かす(ドラッグ) --- カードは大きいまま、真ん中が指へ、毎コマ「残りの19%」ずつ近づく(スレスパと同じ)。動く範囲の制限は無し。敵に被ってよい(2027-01-01 ユーザー「普通を求めてるだけ」。よける動き・縮む動きを足さない)。
-   敵1体を狙うカードだけは、「使う」の間、画面の下の真ん中で待ち、そこから矢印が指へ伸びる。行き先の切り替えは0.3秒かけてつなぐ(ユーザー「カクッと動くことは絶対ないように」)。
+   敵1体を狙うカードだけは、指が敵に近づいたら(DG.nw)、画面の下の真ん中で待ち、そこから矢印が指へ伸びる。それまでは指に付いてくる。場に戻すまで待ったまま(敵から敵へ動かす間に、上下しないように)。行き先の切り替えは0.3秒かけてつなぐ(ユーザー「カクッと動くことは絶対ないように」)。
    照準(DG.kd): one=敵1体(細い矢印。近くの敵に吸い付く。DGN) / all=敵全体 rnd=ランダムな敵(点線) me=味方(幅広の矢印)。離した場所(body の data-dz): use=使う stk=ストック ng=今は使えない no=やめる */
 let DG=null;
-const DGU=14,DGN=.085;   // 場の上の端から、これだけ上へ出すと「使う」になる / 敵に吸い付く近さ(画面の横の割合)
+const DGU=14,DGM=44,DGW=24,DGN=.085;   // DGM=つかんだ所からこれだけ動かすまでは「使う」にならない / DGW=指が敵にこれだけ近づいたら、カードは下で待って矢印を出す / 場の上の端から、これだけ上へ出すと「使う」になる / 敵に吸い付く近さ(画面の横の割合)
 const dgLay=()=>$i('dgl')||document.querySelector('.btl').appendChild(eId('div','dgl')),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smo=t=>{t=lim(t,0,1);return t*t*(3-2*t)};
 const dgBox=q=>{let b=null;document.querySelectorAll(q).forEach(o=>{const r=rc(o);if(!r.width)return;b=b?{left:Math.min(b.left,r.left),top:Math.min(b.top,r.top),right:Math.max(b.right,r.right),bottom:Math.max(b.bottom,r.bottom)}:{left:r.left,top:r.top,right:r.right,bottom:r.bottom}});return b};
 const dgKd=c=>{const J=JSON.stringify(c.ops||[]);return /"敵全体"|"lvDn"/.test(J)?'all':/"敵ランダム"|"rowHit"|"shoRnd"/.test(J)?'rnd':'me'};
@@ -3878,15 +3881,15 @@ function dgStart(o,e){const [k,i]=o.dataset.sel.split(':');SEL2={t:k,i:+i};const
  const nt=dryN(c)?'':bgNt(c),tg=needsTgt(c);
  DG={k,c,tg,one:!tg&&hasOp(c,'tgt')&&!dryN(c)?lkOf(c)||(alive().length==1?alive()[0]:null):null,z:'no',ng:nt[0]=='!'?nt.slice(1):'',al:0,am:0,n:1,ox:0,oy:0,t:0};DG.kd=tg||DG.one?'one':dryN(c)?'':dgKd(c);
  const q=sp(e.clientX,e.clientY),p0=PR?sp(PR.x,PR.y):q,f=$i('fld'),h0=document.querySelector('.btl .hand'),R=rc(f),H=k=='f'&&h0?rc(h0):null,FO=[...document.querySelectorAll('.foe[data-en]:not(.dead)')].map(o=>({o,r:rc(o.querySelector('.fa')||o)})),AL=dgBox('.pty .al'),EA=dgBox('.foe:not(.dead) .fa');
- if(p0[1]<R.top){DG.sx=p0[0];DG.sy=p0[1];DG.bg=1}applySel();   // bg=場より上(大きいカードの上のほう)からつまみ始めた時。少し動かすまでは「やめる」のまま
+ if(p0[1]<R.top)DG.bg=1;applySel();   // bg=場より上(大きいカードの上のほう)からつまみ始めた時。少し動かすまでは「やめる」のまま
  const B=BG,D=DG;if(!B||!D)return;dgLay().innerHTML='<svg><path class="ar0"/><path class="ar"/><path class="hd0"/></svg>';document.querySelector('.btl .grd').insertAdjacentHTML('afterend','<svg id="dgw"><path class="wd"/></svg>');document.body.classList.add('drg');B.o.insertAdjacentHTML('beforeend','<i class="fl"></i>');
  Object.assign(D,{R,H,FO,AL,EA,x:q[0],y:q[1],X:B.l+B.bw/2,Y:B.t+B.bh/2,w:0,gx:p0[0],gy:p0[1],ax:B.sx+B.l+B.bw/2-p0[0],ay:B.sy+B.t+B.bh/2-p0[1]});dgTick(0)}
 /* 毎コマ: カードと照準を置く。w=0なら指の所、1なら画面の下の真ん中(カードの下の約2割は画面の外) / gx・gy=つかんだ所、ax・ay=そこからカードの真ん中までのずれ。160px動く間に、少しずつ真ん中を指に合わせる */
 function dgTick(t){const D=DG,B=BG;if(!D)return;const n=t&&D.t?lim((t-D.t)/16.7,.2,3):1,ez=f=>1-Math.pow(1-f,n);if(t)D.t=t;D.n=n;requestAnimationFrame(z=>{if(DG===D)dgTick(z)});if(!B||!B.o.isConnected||D.X==null)return;
- D.w=lim(D.w+(D.z=='use'&&D.kd=='one'?1:-1)*n/18,0,1);const w=smo(D.w),r=1-smo(Math.hypot(D.x-D.gx,D.y-D.gy)/160),fx=D.x+D.ax*r-B.sx,fy=D.y+D.ay*r-B.sy;
+ D.w=lim(D.w+(D.nw?1:-1)*n/18,0,1);const w=smo(D.w),r=1-smo(Math.hypot(D.x-D.gx,D.y-D.gy)/160),fx=D.x+D.ax*r-B.sx,fy=D.y+D.ay*r-B.sy;
  D.X+=(mix(fx,B.W/2,w)-D.X)*ez(.19);D.Y+=(mix(fy,B.H-B.bh*.27,w)-D.Y)*ez(.19);bgAt(D.X-B.bw/2,D.Y-B.bh/2);dgAim(D,B,ez)}
 /* 照準: カードの真ん中から伸びる(カードの後ろに描くので、見えるのはカードの外だけ)。D.am=伸び具合(0〜1。「使う」の間だけ伸びて、やめると縮む) */
-function dgAim(D,B,ez){const L=$i('dgl');if(!L)return;const [s,p,g]=L.querySelectorAll('path'),V=$i('dgw'),wd=V&&V.firstChild,on=D.z=='use'&&D.kd,cx=D.X,cy=D.Y,w=B.bw/2,h=B.bh/2,q=n=>n.toFixed(1);D.al=lim(D.al+(on?.06:-.1)*D.n,0,1);D.am=smo(D.al);
+function dgAim(D,B,ez){const L=$i('dgl');if(!L)return;const [s,p,g]=L.querySelectorAll('path'),V=$i('dgw'),wd=V&&V.firstChild,on=D.z=='use'&&D.kd&&(D.kd!='one'||D.nw),cx=D.X,cy=D.Y,w=B.bw/2,h=B.bh/2,q=n=>n.toFixed(1);D.al=lim(D.al+(on?.06:-.1)*D.n,0,1);D.am=smo(D.al);
  const off=()=>[wd,s,p,g].forEach(o=>o.setAttribute('d',''));if(!wd)return;if(D.am<.02)return off();L.style.opacity=V.style.opacity=lim(D.am*1.6,0,1).toFixed(2);
  if(D.kd=='one'){const f=D.one?foeEl(D.one.uid):D.en,r=(D.FO.find(v=>v.o==f)||{}).r,tx=on&&r?r.left+r.width/2-D.x:0,ty=on&&r?r.top+r.height*.5-D.y:0;
   {const z=D.am<.08?1:ez(.18);if(on||D.am<.08){D.ox+=(tx-D.ox)*z;D.oy+=(ty-D.oy)*z}}   // 先は指の所。敵に吸い付く分(ox・oy)だけ、少しずつ寄せる
@@ -3901,8 +3904,8 @@ const hull=P=>{P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const f=L=>{const o=[];for(co
 const dgNear=(x,y,W,cur)=>{let b=null,m=W*DGN;DG.FO.forEach(({o,r})=>{const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom))+Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y)*.02-(cur&&cur.dataset.en==o.dataset.en?10:0);if(d<m){m=d;b=o}});return b};
 /* 指が動いた時: 離したらどうなるか(z)と、狙う敵(en)だけを決める。カードを置くのは dgTick */
 function dgMove(e){const [x,y]=sp(e.clientX,e.clientY),D=DG,{H,R}=D;if(!R||!$i('fld'))return dgEnd();const nr=D.tg?dgNear(x,y,VW.W,D.en):null,up=y<R.top+(D.z=='use'||D.z=='ng'?8:-DGU)||(!!nr&&x>R.right&&y<R.top+50);   // 場の右は、下の段の敵の足元まで「使う」
- const z=D.bg&&Math.hypot(x-D.sx,y-D.sy)<60?'no':H&&x<H.right+24&&y>H.top-10?'stk':up?D.ng?'ng':'use':'no',en=z=='use'?D.one?foeEl(D.one.uid):nr:null;D.x=x;D.y=y;
- if(z=='ng'&&D.z!='ng')msgNow(D.ng);if(z=='use'&&D.z!='use'&&BG&&mo())BG.o.querySelector('.fl')?.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'});D.z=z;D.en=en;const C=document.body.dataset;C.dz=z;C.kd=z=='use'?D.kd:'';hov(en);$i('dgl').className=en?'hit':'';pvShow(z!='use'||(D.tg&&!en)?null:pvDmg(D.c,en&&G.es.find(q=>String(q.uid)==en.dataset.en)))}
+ const st=Math.hypot(x-D.gx,y-D.gy)<(D.z=='use'||D.z=='ng'?DGM-8:DGM),z=D.bg&&st?'no':H&&x<H.right+24&&y>H.top-10?'stk':up&&!st?D.ng?'ng':'use':'no',en=z=='use'?D.one?foeEl(D.one.uid):nr:null;D.x=x;D.y=y;
+ if(z=='ng'&&D.z!='ng')msgNow(D.ng);if(z=='use'&&D.z!='use'&&BG&&mo())BG.o.querySelector('.fl')?.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'});D.z=z;D.en=en;D.nw=z=='use'&&D.kd=='one'&&(D.nw||D.FO.some(({r})=>Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom))<DGW));const C=document.body.dataset;C.dz=z;C.kd=z=='use'?D.kd:'';hov(en);$i('dgl').className=en?'hit':'';pvShow(z!='use'||(D.tg&&!en)?null:pvDmg(D.c,en&&G.es.find(q=>String(q.uid)==en.dataset.en)))}
 /* --- 離す前のダメージの予告 --- このカードを今使った時に、敵のHPがいくつ減るか(何も変えない)。返すもの: [{e:敵,d:減るHP}] / null=先に決まらない(ランダム・使う途中で量が変わるもの)。
    PVOK=ダメージの前にあっても、その量を変えない部品。ここに無い部品がダメージの前にあるカードは、予告を出さない */
 const PVOK=new Set(['tgt','pwBy','staPw','staMul','split','exhaust','onSlide','onDisc','pty','dry','lockTg','coBy','coLeft','anyRow','ripe','tell','restOpen','spill','hit','hitD','fix','dot']);
