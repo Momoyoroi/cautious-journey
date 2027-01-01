@@ -2906,6 +2906,7 @@ function tpMulti(msg,cards,n,cancel,any){render();const no=PLAYING?PKN[PLAYING.n
 function tpMultiShow(){tpShow(tf(TP.msg,{数:TP.n,今:TP.pk.length}))}
 function tpEnd(v){const r=TP.res;TP=null;tpHide();tpMark();applySel();r(v)}
 function tpCancel(){TCX=1;tpEnd(null)}
+const tpDrop=()=>{if(!TP)return;TP=PRE=PLAYING=SEL2=null;TCX=0;busy=false;tpHide();tpMark();applySel()};   // 選んでいる途中でホームへ戻る時: 選びかけを捨てる。答えを返さないので、使いかけのカードの続きは動かない(返すと、次の戦闘でスタミナや敵のHPが変わる)
 function tpTap(t){
  if(t.closest('#tpPeek')&&PLAYING){bigShow(PLAYING,TP.mode=='enemy'||TP.cancel);return}
  if(TP.mode=='card'){const o=t.closest('[data-uid]');const k=o?TP.cards.findIndex(c=>String(c.uid)==o.dataset.uid):-1;if(k<0)return;if(!TP.pk){tpEnd(k);return}
@@ -3449,7 +3450,7 @@ function titleStart(){mdOff();G=null;CRS=null;STG=null;$i('ch').innerHTML='';
  put('title','<button class="tl" onclick="home()">'+art('bg','title',{c:'tlA',i:'pic'})+'<span class="tlF">'+fan+'</span><span class="lo"><span class="l1 dl"><i aria-hidden="true">'+UTZ.題[0]+'</i><b>'+UTZ.題[0]+'</b></span><span class="l2 dl">'+UTZ.題[1]+'</span></span><span class="tlS">'+UTZ.題下+'</span><span class="tlG"><b class="dl">'+UTX.タイトル+'</b><small>'+UTZ.始める+'</small></span></button>')}
 /* ホーム(横画面)。右の広い空きは、背景の絵を見せるために空けてある。上の左は、名前や進み具合を出すための空き */
 const hmNav=(i,t,f,o={})=>'<button class="nv'+(o.gd?' gd':'')+'"'+(o.d?' disabled':'')+' onclick="'+f+'"><span>'+ico(i)+'</span>'+t+'</button>';
-function home(){tutOff();mdOff();G=null;CRS=null;STG=null;$i('ch').innerHTML='';
+function home(){tpDrop();tutOff();mdOff();G=null;CRS=null;STG=null;$i('ch').innerHTML='';
  const H=UTX.ホーム,N=UTZ.ホーム,ph=tutPh(),d=!!ph;   // ph=チュートリアルの途中(出撃とパーティだけ押せる)
  put('home','<div class="hm"><div class="hmT"></div>'+
   '<button class="b y hmG'+(ph=='exp'?' gd':'')+'"'+(ph=='team'?' disabled':'')+' onclick="sortie()">'+ico('b')+'<span>'+H.出撃+'</span></button>'+

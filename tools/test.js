@@ -185,6 +185,7 @@ const SECS=[
  const o=JSON.parse(t);delete o.eq;o.own={dmN1:3,cat:1};ok('古いセーブ: 装備は空・昔のダミーは消える',loadAll(o)&&!eqAll().length&&Object.keys(OWN).join()=='cat',OWN);
  CRS.ex.t='b';CRS.nr=[];CRS=null;OWN.papiyo=1;natuTap('papiyo');natuSlot('norm',1);expStart();CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');ok('装備の効果が戦闘で出る(蝶霊パピヨ バリア60)',P.bl==60,P.bl);G=null;
  courseStart();ok('コースでも装備が効く',hasNR('papiyo')&&P.bl==60,P.bl);G=null;
+ {home();init('B');let r=0;busy=true;PLAYING=Z.lane[0][0];tpEnemy().then(()=>r=1);home();await 0;ok('対象を選ぶ途中でホームに戻ると、選びかけが残らない',!TP&&!PLAYING&&!busy&&!r&&!document.getElementById('tpBar')&&!document.body.classList.contains('tgm'),[!!TP,r])}
  home();init('B');ok('ステージでも装備が効く(蝶霊パピヨ バリア60)',!CRS&&hasNR('papiyo')&&P.bl==60,P.bl);
  const setEq=(...a)=>{home();EQ=newEq();a.forEach((id,i)=>{OWN[id]=1;EQ.norm[i]=id})};
  setEq();init('B');const n0=amt(mk('poke',0)),o0=mk('thunderUp',1).ops.length;ok('ステージ: 装備なしならバリア0',P.bl==0&&!STG.nr.length);

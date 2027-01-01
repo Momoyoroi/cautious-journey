@@ -17,7 +17,7 @@ const run=(name,args,{t=150,ok=(c)=>c==0,pick=o=>o.trim().split('\n').slice(-1)[
  await run('テスト(本体)',['tools/test.js']);
  if(!quick){
   await run('画面の点検',['tools/ui3.js'],{t:170});
-  await Promise.all([run('でたらめに遊ぶ(1)',['tools/sim/soak.js','index3.html','50',String(T0%9000)],{pick:o=>(o.match(/エラー \d+/)||['?'])[0],ok:(c,o)=>/エラー 0/.test(o)}),run('でたらめに遊ぶ(2)',['tools/sim/soak.js','index3.html','50',String(T0%9000+1)],{pick:o=>(o.match(/エラー \d+/)||['?'])[0],ok:(c,o)=>/エラー 0/.test(o)}),run('前のセーブを読む',['tools/oldsave.js',BASE],{same:1})]);}
+  await Promise.all([run('でたらめに遊ぶ(1)',['tools/sim/soak.js','index3.html','50',String(T0%9000)],{pick:o=>(o.match(/エラー \d+[\s\S]*/)||["?"])[0].trim(),ok:(c,o)=>/エラー 0/.test(o)}),run('でたらめに遊ぶ(2)',['tools/sim/soak.js','index3.html','50',String(T0%9000+1)],{pick:o=>(o.match(/エラー \d+[\s\S]*/)||["?"])[0].trim(),ok:(c,o)=>/エラー 0/.test(o)}),run('前のセーブを読む',['tools/oldsave.js',BASE],{same:1})]);}
  if(all){await run('テスト(おまかせ版)',['tools/test.js','index4.html']);
   await run('動きが '+BASE+' と同じ',['tools/parity.js',BASE],{same:1,t:200});await run('画面の絵が '+BASE+' と同じ',['tools/shot.js','-b',BASE],{same:1,t:240,ok:(c,o)=>c==0&&!/変わった \d|エラー/.test(o)})}
  const ng=R.filter(r=>!r[0]);console.log((ng.length?'■ 直すか確かめる物 '+ng.length+'件: '+ng.map(r=>r[1]).join(' / '):'■ 全部OK')+'  合計 '+sec(T0));process.exitCode=ng.length?1:0})();
