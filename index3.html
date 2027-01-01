@@ -399,7 +399,7 @@ body.tgm .foe:not(.dead) .fa::after,.foe.lkE .fa::after{content:"";position:abso
 .fld{transition:transform .24s cubic-bezier(.2,.9,.3,1)}.fld .cF{--k:calc(var(--l) - (var(--cols) - 1)/2);transition:transform .24s cubic-bezier(.2,.9,.3,1);transform:translate(calc(var(--sx,0px) - var(--k)*var(--dy,0px)*.026),calc(var(--sy,0px) + var(--k)*var(--k)*(var(--cx) + var(--g))*.0131)) rotate(calc(var(--k)*1.5deg))}.fld .rn1{--dy:calc(var(--r1) + (var(--r) - 1)*var(--r2))}   /* --k=真ん中の列からの遠さ。外の列ほど、少し下がって傾く */
 
 .cF.sel:not(.big){z-index:9!important;--sy:-22px}.c.cL.cF.big{z-index:21!important;transform-origin:0 0;transition:none;filter:none!important}.hand:has(.big){z-index:15}.fld:has(.big){z-index:16}body.stO .fld:has(.big){z-index:3}
-body.drg .cF{transition:none}body.drg .c.cL.cF.big{pointer-events:none}body.drg .c.cL.cF.big.pk{transition:transform .12s ease-out}
+body.drg[data-dz="ng"] .btl .c.cL.cF.big.big{filter:saturate(.3) brightness(.7)!important}body.drg[data-dz="ng"] .btl .tip{z-index:20}.pvN{position:absolute;left:50%;top:-10px;z-index:3;transform:translateX(-50%);pointer-events:none;font:700 27px/1 var(--fb);color:#ffe27a;-webkit-text-stroke:.2em #0b0d11;paint-order:stroke fill;white-space:nowrap}.pvB{position:absolute;bottom:3px;height:var(--bh);background:#fff;animation:blink .7s ease-in-out infinite;pointer-events:none}body.drg .cF{transition:none}body.drg .c.cL.cF.big{pointer-events:none}body.drg .c.cL.cF.big.pk{transition:transform .12s ease-out}
 .tut .fld .bt:not(.sel){animation:sw 1.2s ease-in-out infinite}
 /* 場とストックのカード: 見本の枠をそのまま小さくした形(省略しない) */
 /* 枠は、つなぎ目の無い1枚の絵 --qw(余白つき)。カード全体を1枚の板として傾けるので、ふちも字もなめらか(will-change)。大きくした時は、くっきり描き直すために外す */
@@ -2235,7 +2235,7 @@ const A=(t,i,m,back)=>{if(busy||G.over)return;busy=true;PKN={};(async()=>{try{G.
   if(G.conv&&P.hp>0){await beat('conv',null,tf(UTX.転換.倒れた,{敵:G.conv.n}));await endTurn()}}   // z=何もしない(勝敗の判定だけ)。転換方式のボスが倒れたら、自分のターンは自動で終わる
  finally{PRE=null;if(TCX&&back)SEL2=back;TCX=0;if(!G){busy=false;return}qRun();if(P.hp<=0)G.over='敗北…';else if(!foes().length||(G.dum&&G.turn>3))G.over='勝利!';
   if(G.over&&!G.endShown){G.endShown=1;emit('fightEnd');G.hold=1;await beat('end',null,G.over)}   // 戦闘終了の演出: この間は報酬画面を出さず、操作もできない
-  G.hold=0;busy=false;if(CRS)courseEnd();else if(G.over)runEnd();if(G)render()}})()};
+  G.hold=0;busy=false;if(CRS)courseEnd();else if(G.over)runEnd();if(G)render();dnLate()}})()};
 /* ===== 【ルール 15】カードの文・味方と敵の一覧の部品(画面とルールの両方が使う) ===== */
 /* カードの効果表記(戦闘・報酬・パネルなど共通): 今の実数で「ダメージ・バリア・回復・状態異常」の順に並べ、最後に追加効果の文(ef)を付ける */
 const lvLine=(k,L,t,tg)=>LVN[k]+lvV(k,L)+'('+t+'T'+(tg&&tg!='敵'?'・'+tg:'')+')';
@@ -3361,6 +3361,7 @@ const NX={},nxI=(u,w)=>{const q=NX[u],t=performance.now(),i=q&&t-q.t<800?q.i+1:0
 const fxSlash=(x,y,s,col,dl,n=0)=>{const o=fxAdd('sla',x,y);o.style.setProperty('--k',col);o.style.width=s+'px';const a=-38+n%3*62+(Math.random()*16-8);gone(o,an(o,[{opacity:0,transform:'translate(-50%,-50%) rotate('+a+'deg) scaleX(.1)'},{opacity:1,transform:'translate(-50%,-50%) rotate('+a+'deg) scaleX(1)',offset:.35},{opacity:0,transform:'translate(-42%,-50%) rotate('+a+'deg) scale(1.15,.2)'}],210,dl,'cubic-bezier(.1,.8,.3,1)',{fill:'both'}))};
 const fxBurst=(x,y,n,col,dl,R=54)=>{for(let i=0;i<n;i++){const o=fxAdd('shd0',x,y),a=Math.PI*2*(i+Math.random()*.7)/n,r=R*(.6+Math.random()*.6);o.style.background=i%3?col:'#fff';gone(o,an(o,[{opacity:1,transform:'translate(-50%,-50%) scale(1)'},{opacity:1,transform:'translate(calc(-50% + '+Math.cos(a)*r*.8+'px),calc(-50% + '+Math.sin(a)*r*.8+'px)) scale(1) rotate(160deg)',offset:.55},{opacity:0,transform:'translate(calc(-50% + '+Math.cos(a)*r+'px),calc(-50% + '+(Math.sin(a)*r+16)+'px)) scale(.2) rotate(300deg)'}],380,dl,'cubic-bezier(.1,.7,.4,1)',{fill:'forwards'}))}};
 const fxRing=(x,y,col,dl,s=90)=>{const o=fxAdd('rng',x,y);o.style.setProperty('--k',col);o.style.width=o.style.height=s+'px';gone(o,an(o,[{opacity:1,transform:'translate(-50%,-50%) scale(.3)'},{opacity:0,transform:'translate(-50%,-50%) scale(1.25)'}],300,dl,'ease-out',{fill:'forwards'}))};
+const fxStop=dl=>setTimeout(()=>{const a=document.getAnimations().filter(x=>x.constructor===Animation&&x.playState=='running');a.forEach(x=>x.pause());setTimeout(()=>a.forEach(x=>{if(x.playState=='paused')x.play()}),40)},ms(dl));   // 大技が当たった瞬間に、動きを0.04秒だけ止める
 const fxShake=(p,dl)=>{if(!OPT.shake)return;const o=document.querySelector('.btl'),a=Math.min(11,3+p*26);an(o,[0,1,-1,.7,-.5,.3,0].map((q,i)=>({transform:'translate('+q*a+'px,'+(i%2?-q:q)*a*.45+'px)'})),260,dl)};
 const mid=o=>{const r=rc(o);return [r.left+r.width/2,r.top+r.height/2,r.width]};
 const foeEl=u=>document.querySelector('.foe[data-uid="'+u+'"]'),fxPt=u=>{const o=u=='me'?document.querySelector('.pty'):foeEl(u)&&(foeEl(u).querySelector('.fa')||foeEl(u));return o?mid(o):null};
@@ -3389,7 +3390,7 @@ function fxPost(pre){if(!mo()){FXQ.length=0;return}const q=FXQ.splice(0),box=fxB
    if(!me)fxBurst(p[0],p[1],x.d>=40?9:6,col=='#fff'?'#ffd23a':col,dl+30,x.d>=40?70:48);big=Math.max(big,x.d/(me?maxHp():260))}
   if(x.bk>0){fxNum(px+(x.d>0?34:0),py-(x.d>0?22:0),ico('bar')+x.bk,'nb',dl+40);const s=(me?document.querySelector('.hd'):foeEl(x.u));an(s&&s.querySelector('.shd'),[{transform:'scale(1)'},{transform:'scale(1.4)',filter:'brightness(2)',offset:.3},{transform:'scale(1)'}],220,dl+20);if(!x.d)fxRing(p[0],p[1],'#4dbbff',dl,me?90:110)}
   else if(!x.d&&!x.bk)fxNum(px,py,'0','z',dl+40)});
- if(big>0)fxShake(big,t+30);
+ if(big>0)fxShake(big,t+30);if(big>=.15&&OPT.shake)fxStop(t+70);
  if(sum.me>0){const v=eId('div','','vig');box.append(v);gone(v,an(v,[{opacity:0},{opacity:Math.min(.9,.28+sum.me/maxHp()*2),offset:.2},{opacity:0}],420,t+20,'ease-out',{fill:'both'}))}
  /* 倒した */
  q.filter(x=>x.k=='kill'&&x.r&&x.c).forEach(x=>{const o=eId('div','','fly fk');o.append(x.c);o.style.cssText='left:'+x.r.x+'px;top:'+x.r.y+'px;width:'+x.r.w+'px;height:'+x.r.h+'px;display:flex';box.append(o);const dl=t+(hit[x.u]||1)*gap-gap+110,hb=x.c.querySelector('.hpb i'),ht=x.c.querySelector('.hpb span'),cx=x.r.x+x.r.w/2,cy=x.r.y+x.r.h*.45;
@@ -3768,12 +3769,12 @@ const tipDef=()=>{if(!TUT)return '';const g=UTZ.案内;return G.en<1?g.終:val(C
 document.body.classList.toggle('noNu',!NUON);
 const BGW=.178,BGO=.28,BGR=1212/861;   // 大きくしたカードの幅(画面の幅に対する割合)・場のカードにかぶる量(大きいカードの幅に対する割合)・縦横の比率
 let BG=null,HV=null,HVR=null;   // BG=大きくしているカードの {o,元の場所x,y,大きさbw,bh,画面の左上sx,sy} / HV=マウスをのせているカード(uid)と、その元の場所 HVR
-const bgAt=(l,t,k=1)=>{if(BG)BG.o.style.transform='translate('+(l-BG.x).toFixed(1)+'px,'+(t-BG.y).toFixed(1)+'px) scale('+k+')'};   // 大きいカードを、画面のこの場所(左上)・この倍率で置く
+const bgAt=(l,t,k=1,a=0)=>{if(!BG)return;const w=BG.bw/2,h=BG.bh*.9;BG.l=l;BG.t=t;BG.o.style.transform='translate('+(l-BG.x).toFixed(1)+'px,'+(t-BG.y).toFixed(1)+'px) scale('+k+')'+(a?' translate('+w+'px,'+h+'px) rotate('+a.toFixed(2)+'deg) translate('+-w+'px,'+-h+'px)':'')};   // 大きいカードを、画面のこの場所(左上)・この倍率・この傾き(下のほうが軸)で置く
 const bigOff=o=>{o.classList.remove('big','pk');['--cx','--cy','left','top','bottom','margin-left','transform'].forEach(k=>o.style.removeProperty(k));o.style.transition='none';o.offsetWidth;getComputedStyle(o).transform;o.style.removeProperty('transition')};   // すぐ元の場所へ戻す(戻る途中のカードが、次に触るカードの上に残らないように)
 const bgNt=c=>{const W=UTZ.戦闘;if(!SEL2&&PEEK&&c.z=='lane'&&!sealed(c.col))return '!'+W.まだ;if(!SEL2||SEL2.t=='p'||TP)return '';if(dryN(c))return '!'+UTX.理力.捨てる文+'(使うと捨てる)';   // 大きくしたカードの下に出す、短い一言
  if(SEL2.t=='f'&&(c.allE?G.en<1:G.en<cost('take',c)))return '!'+W.足りない+'('+(c.allE?1:cost('take',c))+')';if(!canUse(c))return '!'+(noUse(c)||W.使えない);return TAPU?'':needsTgt(c)?W.敵へ:W.上へ};
 function bigUp(c){const F=$i('fld'),S=F&&F.closest('.btl');if(!S)return;const hd=c&&Z.hand.includes(c),o=c&&!TP?document.querySelector('#app [data-uid="'+c.uid+'"].cF'):null;
- BG=null;S.querySelectorAll('#lgB,#bgN').forEach(x=>x.remove());document.querySelectorAll('.big').forEach(x=>{const m=x!=o&&!DG&&mo()&&x.isConnected&&x.style.transform,w0=x.offsetWidth;bigOff(x);if(m)x.animate([{transform:m+' scale('+(w0/Math.max(1,x.offsetWidth)).toFixed(3)+')',transformOrigin:'0 0',offset:0}],{duration:ms(120),easing:'ease-out'})});if(!o)return;
+ BG=null;S.querySelectorAll('#lgB,#bgN').forEach(x=>x.remove());document.querySelectorAll('.big').forEach(x=>{const m=x!=o&&!DG&&mo()&&x.isConnected&&x.style.transform,w0=x.offsetWidth;bigOff(x);if(m)x.animate([{transform:m+' scale('+(w0/Math.max(1,x.offsetWidth)).toFixed(3)+')',transformOrigin:'0 0',offset:0}],{duration:ms(120),easing:'ease-out'})});if(!o)return;o.getAnimations().forEach(a=>{if(a.constructor===Animation)a.cancel()});   // 補充で飛んでくる途中のカードも、触ったらすぐ指に従う
  const x1=o.offsetLeft,y1=o.offsetTop;let x=x1,y=y1;for(let p=o.offsetParent;p&&p!=S;p=p.offsetParent){x+=p.offsetLeft+p.clientLeft;y+=p.offsetTop+p.clientTop}
  const w=o.offsetWidth,W=S.clientWidth,top=S.querySelector('.hd').offsetHeight+6,ft=S.clientHeight-F.offsetHeight,bot=ft+BGO*BGW*W,   // bot=大きくしたカードの下の端。指で文が隠れないように、場のカードの頭に少しかぶる高さ
   bh=Math.min(BGW*W*BGR,bot-top),bw=bh/BGR,mx=hd&&STO?W/2+(parseFloat(o.style.getPropertyValue('--dO'))||0):x+w/2,cx=Math.min(Math.max(mx,bw/2+6),W-bw/2-6),st=o.style,q=rc(S),at=(l,t)=>'style="left:'+l.toFixed(1)+'px;top:'+t.toFixed(1)+'px"';
@@ -3840,44 +3841,73 @@ const hov=en=>{setHover(en);if(en)document.querySelectorAll('[data-en="'+en.data
 /* 指を離した時に何かが動くと画面が変わり、同じ指の「クリック」が、下に新しく出たボタンまで押してしまう。それを止めるための控え: DNB=指を置いた場所のボタン(ボタンの外ならnull) / UPA=離した時に動作を済ませた時刻 */
 let DNB=1,UPA=0;const CLK='button,summary,a,input,label,select,[onclick]';
 const ghost=e=>{if(!e.detail||!e.target.closest)return;if((UPA&&Date.now()-UPA<700)||!DNB){e.stopPropagation();e.preventDefault()}DNB=1;UPA=0};
-/* --- つまんで動かす(ドラッグ) --- カードが指に付いてくる。敵を狙うカードは、場より上へ出すと下の真ん中で止まり、そこから矢印が伸びる。DG=つまんでいるカード。離した場所(body の data-dz): use=使う stk=ストック no=やめる */
+/* --- つまんで動かす(ドラッグ) --- カードは、指で持った所がずれないまま付いてくる。敵を狙うカードは、場より上へ出すと下の真ん中で止まり、そこから矢印が伸びる。矢印は近くの敵に吸い付く(DGN)。DG=つまんでいるカード。離した場所(body の data-dz): use=使う stk=ストック ng=今は使えない no=やめる */
 let DG=null;
-const DGK=.85,DGA=.7,DGX=.44,DGU=14;   // 動かしている間の大きさ / 矢印で狙う間の大きさと、置く所(画面の横の割合。左の敵にかぶらないように、少し左) / 場の上の端から、これだけ上へ出すと「使う」になる
-const dgLay=()=>$i('dgl')||document.body.appendChild(eId('div','dgl'));
+const DGK=.85,DGM=.72,DGA=.7,DGX=.44,DGU=14,DGN=.085,DGS=9;   // 動かしている間の大きさ / 場より上で持っている間の大きさ(敵と予告が見えるように小さめ) / 矢印で狙う間の大きさと、置く所(画面の横の割合。左の敵にかぶらないように、少し左) / 場の上の端から、これだけ上へ出すと「使う」になる / 敵に吸い付く近さ(画面の横の割合) / 傾きの最大(度)
+const dgLay=()=>$i('dgl')||document.body.appendChild(eId('div','dgl')),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 function dgStart(o){const [k,i]=o.dataset.sel.split(':');SEL2={t:k,i:+i};const c=selC();if(!c){SEL2=null;return}
- DG={k,c,tg:needsTgt(c),z:'no'};dgLay().innerHTML='<svg><path class="ar"/><path class="hd0"/></svg>';document.body.classList.add('drg');
- if(PR){const [x,y]=sp(PR.x,PR.y);if(y<rc($i('fld')).top){DG.sx=x;DG.sy=y;DG.bg=1}}applySel()}   // bg=場より上(大きいカードの上のほう)からつまみ始めた時。少し動かすまでは「やめる」のまま
-function dgMove(e){const [x,y]=sp(e.clientX,e.clientY),o=document.elementFromPoint(e.clientX,e.clientY),f=$i('fld');if(!f)return dgEnd();const D=DG,z=D.bg&&Math.hypot(x-D.sx,y-D.sy)<60?'no':D.k=='f'&&o&&o.closest('.hand')?'stk':y<rc(f).top-DGU?'use':'no',en=D.tg&&z=='use'?enAt(e.clientX,e.clientY):null,am=D.tg&&z=='use';D.z=z;D.en=en;document.body.dataset.dz=z;hov(en);
- const L=$i('dgl'),[p,g]=L.querySelectorAll('path'),B=BG;L.className=en?'hit':'';if(!B||!B.o.isConnected)return;
- const k=z=='stk'?.5:am?DGA:DGK,w=B.bw*k,h=B.bh*k,S=rc(B.o.closest('.btl'));B.o.classList.toggle('pk',am);
- if(!am){p.setAttribute('d','');g.setAttribute('d','');bgAt(x-B.sx-w/2,y-B.sy-h*.7,k);return}
- const l=S.width*DGX-w/2,t=S.height-h-4;bgAt(l,t,k);   // 狙う: カードは下のほう。矢印は、カードの上の端から指まで
- const x0=B.sx+S.width*DGX,y0=B.sy+t+10,cy=Math.min(y,y0)-34,a=Math.hypot(x-x0,y-cy)||1,u=(x-x0)/a,v=(y-cy)/a,q=n=>n.toFixed(1);
- p.setAttribute('d','M'+q(x0)+' '+q(y0)+'Q'+q(x0)+' '+q(cy)+' '+q(x-u*22)+' '+q(y-v*22));g.setAttribute('d','M'+q(x)+' '+q(y)+'L'+q(x-u*30-v*18)+' '+q(y-v*30+u*18)+'L'+q(x-u*30+v*18)+' '+q(y-v*30-u*18)+'Z')}
+ const nt=dryN(c)?'':bgNt(c),b0=BG&&BG.o==o?{...BG}:null;
+ DG={k,c,tg:needsTgt(c),one:!needsTgt(c)&&hasOp(c,'tgt')&&!dryN(c)?lkOf(c)||(alive().length==1?alive()[0]:null):null,z:'no',ng:nt[0]=='!'?nt.slice(1):'',gx:.5,gy:.9,v:0,a:0};dgLay().innerHTML='<svg><path class="ar"/><path class="hd0"/></svg>';document.body.classList.add('drg');
+ const q=PR?sp(PR.x,PR.y):null;if(q&&q[1]<rc($i('fld')).top){DG.sx=q[0];DG.sy=q[1];DG.bg=1}applySel();   // bg=場より上(大きいカードの上のほう)からつまみ始めた時。少し動かすまでは「やめる」のまま
+ const B=b0||BG;if(q&&B&&B.l!=null){DG.gx=lim((q[0]-B.sx-B.l)/B.bw,.12,.88);DG.gy=lim((q[1]-B.sy-B.t)/B.bh,.2,1.1)}   // gx・gy=カードのどこを持ったか / one=当たる敵が1体に決まっている時の、その敵(矢印はいつもその敵へ。場より上のどこで離しても当たる)
+ if(mo())dgSway()}
+/* 速く動かすと、持った所を軸に少し傾き、止めると戻る */
+function dgSway(){const D=DG;if(!D)return;requestAnimationFrame(dgSway);D.v*=.86;const a=D.k0?lim(-D.v,-DGS,DGS):0,n=D.a+(a-D.a)*.35;if(Math.abs(n-D.a)<.02&&Math.abs(n)<.05){if(D.a&&D.k0){D.a=0;bgAt(D.l,D.t,D.k0)}return}D.a=n;if(D.k0)bgAt(D.l,D.t,D.k0,n)}
+/* 指に一番近い敵(近くなければ無し)。今狙っている敵は、少し離れても外れない */
+const dgNear=(x,y,W,cur)=>{let b=null,m=W*DGN;document.querySelectorAll('.foe[data-en]:not(.dead)').forEach(o=>{const r=rc(o.querySelector('.fa')||o),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom))+Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y)*.02-(cur&&cur.dataset.en==o.dataset.en?10:0);if(d<m){m=d;b=o}});return b};
+function dgMove(e){const [x,y]=sp(e.clientX,e.clientY),f=$i('fld');if(!f)return dgEnd();const D=DG,h0=document.querySelector('.btl .hand'),H=D.k=='f'&&h0?rc(h0):null,R=rc(f),B=BG,W=B&&B.o.isConnected?rc(B.o.closest('.btl')):null,nr=D.tg?dgNear(x,y,W?W.width:VW.W,D.en):null,up=y<R.top+(D.z=='use'||D.z=='ng'?8:-DGU)||(!!nr&&x>R.right&&y<R.top+50);   // 場の右は、下の段の敵の足元まで「使う」
+ const z=D.bg&&Math.hypot(x-D.sx,y-D.sy)<60?'no':H&&x<H.right+24&&y>H.top-10?'stk':up?D.ng?'ng':'use':'no',am=(D.tg||!!D.one)&&z=='use',en=am?D.one?foeEl(D.one.uid):nr:null;
+ if(z=='ng'&&D.z!='ng')msgNow(D.ng);D.z=z;D.en=en;document.body.dataset.dz=z;hov(en);pvShow(z!='use'||(D.tg&&!en)?null:pvDmg(D.c,en&&G.es.find(q=>String(q.uid)==en.dataset.en)));
+ const L=$i('dgl'),[p,g]=L.querySelectorAll('path');L.className=en?'hit':'';D.v+=(x-(D.px==null?x:D.px))*.2;D.px=x;if(!W)return;
+ const k=z=='stk'?.5:am?DGA:z=='no'?DGK:DGM,w=B.bw*k,h=B.bh*k;B.o.classList.toggle('pk',am);
+ if(!am){p.setAttribute('d','');g.setAttribute('d','');D.k0=k;D.l=x-B.sx-w*D.gx;D.t=Math.max(3,y-B.sy-h*D.gy);bgAt(D.l,D.t,k,D.a);return}
+ const l=W.width*DGX-w/2,t=W.height-h-4,r=en&&rc(en.querySelector('.fa')||en),X=r?r.left+r.width/2:x,Y=r?r.top+r.height*.5:y;D.k0=0;D.a=0;bgAt(l,t,k);   // 狙う: カードは下のほう。矢印は、カードの上の端から、指(敵に吸い付いた時は、その敵の真ん中)まで
+ const x0=B.sx+W.width*DGX,y0=B.sy+t+10,cy=Math.min(Y,y0)-34,a=Math.hypot(X-x0,Y-cy)||1,u=(X-x0)/a,v=(Y-cy)/a,q=n=>n.toFixed(1);
+ p.setAttribute('d','M'+q(x0)+' '+q(y0)+'Q'+q(x0)+' '+q(cy)+' '+q(X-u*22)+' '+q(Y-v*22));g.setAttribute('d','M'+q(X)+' '+q(Y)+'L'+q(X-u*30-v*18)+' '+q(Y-v*30+u*18)+'L'+q(X-u*30+v*18)+' '+q(Y-v*30-u*18)+'Z')}
+/* --- 離す前のダメージの予告 --- このカードを今使った時に、敵のHPがいくつ減るか(何も変えない)。返すもの: [{e:敵,d:減るHP}] / null=先に決まらない(ランダム・使う途中で量が変わるもの)。
+   PVOK=ダメージの前にあっても、その量を変えない部品。ここに無い部品がダメージの前にあるカードは、予告を出さない */
+const PVOK=new Set(['tgt','pwBy','staPw','staMul','split','exhaust','onSlide','onDisc','pty','dry','lockTg','coBy','coLeft','anyRow','ripe','tell','restOpen','spill','hit','hitD','fix','dot']);
+function pvDmg(c,en){if(!c||!c.ops||!canUse(c)||dryN(c))return null;const isH=q=>/^(hit|hitD|fix|dot)$/.test(q[0]),n0=c.ops.map(isH).lastIndexOf(true);if(n0<0)return null;
+ const A=alive(),F=foes(),k={...c},M=new Map();en=lkOf(c)||en||(A.length==1?A[0]:null);staSync(k);
+ return withCond(k,()=>{for(const q of c.ops.slice(0,n0+1)){if(!PVOK.has(q[0])&&!((q[0]=='ifSolo'||q[0]=='ifTurn')&&(!condOn(q)||/^pwRate1?$/.test(q[q.length-1][0]))))return null;
+   if(q[0]=='pwBy')k.pw=[V(q[2]+q[3]*PWN[q[1]](k,en))];if(!isH(q))continue;
+   const fix=q[0]=='fix',t=fix||q[0]=='dot'?'敵':effTg({c:k},q[1])||'敵',L=t=='敵全体'?noAoe(t,A):t=='敵'?(en?[en]:[]):t=='敵ランダム'&&F.length==1?F:[];if(!L.length)return null;
+   const tag=q[0]=='hit'?q[4]:1,dm=fix?nv(q[1])*royC(k):amt(k,false);
+   for(let i=q[0]=='hit'?nv(q[2]??1):1;i>0;i--)L.forEach(o=>{if(!M.has(o))M.set(o,{hp:o.hp,bl:bOf(o)});const s=M.get(o);if(s.hp<=0||o.gim)return;
+    let d=fix?rd(dm):rd(dm*takenBox(o));if(tag==null)d=Math.max(0,d-wallOf(o));if(shielded(o))d=0;if(q[0]!='hitD'){const b=Math.min(s.bl,d);s.bl-=b;d-=b}s.hp=Math.max(0,s.hp-d)})}
+  return [...M].filter(([o])=>!o.gim).map(([e,s])=>({e,d:e.hp-s.hp}))})}
+let PVK='';   // 今出している予告(同じなら作り直さない)
+function pvShow(a){const k=a?a.map(q=>q.e.uid+':'+q.d).join():'';if(k==PVK&&(!k||document.querySelector('.pvN')))return;PVK=k;document.querySelectorAll('.pvN,.pvB').forEach(o=>o.remove());
+ (a||[]).forEach(({e,d})=>{const o=foeEl(e.uid),b=o&&o.querySelector('.hpb'),f=o&&o.querySelector('.fa');if(f)f.insertAdjacentHTML('beforeend','<b class="pvN">'+(d?'−'+d:0)+'</b>');if(b&&d)b.insertAdjacentHTML('beforeend','<em class="pvB" style="left:'+lim((e.hp-d)/e.mhp*100,0,100)+'%;width:'+lim(d/e.mhp*100,0,100)+'%"></em>')})}
 /* マウスだけ: のせたカードが大きくなり、横へ動かすと隣に移る。大きいカードが隣にかぶるので、元の場所で見分ける(重なっている所は手前の段) */
 function hvMove(e){if(e.pointerType!='mouse'||e.buttons||SEL2||PEEK||!G||SCR!='battle'||busy||G.over||TP||OV)return;
  const x=e.clientX,y=e.clientY,t=document.elementsFromPoint(x,y).find(o=>!o.closest('.big,#bgN')),ky=o=>+(o.style.getPropertyValue('--r')||o.style.getPropertyValue('--j')||0);let o=t&&t.closest('.cF[data-uid]');
  if(o){const h=o.closest('.hand');if(h?!STO&&Z.hand.length>1:STO)o=null}
  if(HV&&BG&&BG.o.isConnected&&x>=HVR.left&&x<=HVR.right&&y>=HVR.top&&y<=HVR.bottom&&(!o||ky(BG.o)>=ky(o)))return;
  const u=o?o.dataset.uid:null;if(u==HV)return;HV=u;HVR=o&&o.getBoundingClientRect();tipUp()}
-function dgEnd(){DG=null;const L=$i('dgl');if(L)L.innerHTML='';document.body.classList.remove('drg');delete document.body.dataset.dz}
+function dgEnd(){DG=null;pvShow(null);const L=$i('dgl');if(L)L.innerHTML='';document.body.classList.remove('drg');delete document.body.dataset.dz}
 function dgDrop(e){dgMove(e);const D=DG;if(!D)return;const o=document.elementFromPoint(e.clientX,e.clientY),en=D.en&&G.es.find(x=>String(x.uid)==D.en.dataset.en);dgEnd();setHover(null);UPA=Date.now();
  if(D.z=='stk'){const s=o&&o.closest('[data-slot]'),n=hdN(),q=Array.from({length:n},(_,i)=>i).find(i=>!Z.hand[i]);doStock(q!=null?q:s?+s.dataset.slot:n-1);return}   // 空きがあればそこへ。満杯なら、重ねたカードと入れ替えるかを聞く
  if(D.z=='use'){if(!D.tg||en){playSel(en||null);return}SEL2=null;applySel();msgNow(UTZ.戦闘.敵の上);return}
- SEL2=null;applySel()}
+ SEL2=null;applySel();if(D.z=='ng')msgNow(D.ng)}
 function onDown(e){DNB=e.target.closest?e.target.closest(CLK):1;UPA=0;if(cdOn()||(e.pointerType=='mouse'&&e.button))return;tapFx(e);
  const lp=e.target.closest&&e.target.closest('[data-lp],[data-cdk]');PR={x:e.clientX,y:e.clientY,lp:0,mv:0,hv:0,tm:0,dg:G&&SCR=='battle'&&!busy&&!G.over&&!TP&&!OV&&e.target.closest?e.target.closest('#fld [data-sel],.hand [data-sel]'):null};
- const cE=dnCard(e.target);if(lp&&!cE&&!e.target.closest('.btl .big'))PR.tm=setTimeout(()=>{if(!PR)return;PR.lp=1;LPAT=Date.now();setHover(null);const c=lp.dataset.cdk?CDK.get(+lp.dataset.cdk):byUid(lp.dataset.lp);if(c)cdOpen(c)},LPMS);   // 長押し0.5秒で詳細。戦闘で大きくするカードには付けない(指を置いたまま読むため。詳細は、大きいカードをもう一度押す)
+ const cE=dnCard(e.target);if(busy&&G&&SCR=='battle'&&!G.over&&!TP&&!OV){const u=e.target.closest&&e.target.closest('#fld [data-uid],.hand [data-uid]');if(u){PR.wu=u.dataset.uid;return}}
+ if(lp&&!cE&&!e.target.closest('.btl .big'))PR.tm=setTimeout(()=>{if(!PR)return;PR.lp=1;LPAT=Date.now();setHover(null);const c=lp.dataset.cdk?CDK.get(+lp.dataset.cdk):byUid(lp.dataset.lp);if(c)cdOpen(c)},LPMS);   // 長押し0.5秒で詳細。戦闘で大きくするカードには付けない(指を置いたまま読むため。詳細は、大きいカードをもう一度押す)
  if(!lp&&enemyMode()){const en=enAt(e.clientX,e.clientY);if(en){PR.hv=1;hov(en)}}
  if(cE){PR.pd=1;tap(e.target)}}
+/* 前のカードの動きが終わる前に触ったカード(PR.wu・もう離していれば LTU)は、終わった瞬間に、触った時と同じ動きをする */
+let LTU=null;
+const dnLate=()=>{const p=PR,u=p?p.wu:LTU;LTU=null;if(p)p.wu=null;if(!u||busy||!G||SCR!='battle'||G.over||TP||OV)return;const o=document.querySelector('#fld [data-uid="'+u+'"],.hand [data-uid="'+u+'"]');if(!o||!dnCard(o))return;
+ tap(o);if(!p)return;p.pd=1;p.dg=o.closest('[data-sel]');if(p.cx!=null)onMove({clientX:p.cx,clientY:p.cy})};
 /* 戦闘のカードは、指を置いた瞬間に大きくする(ストックなら広げる)。閉じる動きは、今まで通り離した時。PR.pd=この指で、もう開いた印 */
 const dnCard=t=>{if(!G||SCR!='battle'||busy||G.over||TP||OV||!t.closest)return null;const h=t.closest('.hand'),o=t.closest('#fld [data-uid],.hand [data-uid]');
  return !o||o.classList.contains('big')||o.classList.contains('sel')||(STO&&!h&&!SEL2)||(!o.dataset.sel&&SEL2)?null:o};
 const dnUndo=()=>{SEL2=null;PEEK=null;STO=0;applySel()};   // 途中で切れた時は、押して開いた分を元に戻す
-function onMove(e){if(!PR){hvMove(e);return}if(DG){dgMove(e);return}
+function onMove(e){if(!PR){hvMove(e);return}PR.cx=e.clientX;PR.cy=e.clientY;if(DG){dgMove(e);return}
  if(Math.hypot(e.clientX-PR.x,e.clientY-PR.y)>12){PR.mv=1;clearTimeout(PR.tm);if(PR.dg&&!PR.lp&&!busy&&PR.dg.isConnected){dgStart(PR.dg);PR.dg=null;if(DG)dgMove(e);return}}
  if(PR.hv)hov(enAt(e.clientX,e.clientY))}
-function onUp(e){const p=PR;PR=null;if(!p){if(DG)dgEnd();return}clearTimeout(p.tm);if(DG){dgDrop(e);return}if(p.lp||p.pd){UPA=Date.now();return}if(cdOn())return;
+function onUp(e){const p=PR;PR=null;if(!p){if(DG)dgEnd();return}clearTimeout(p.tm);if(DG){dgDrop(e);return}if(p.wu){LTU=p.mv?null:p.wu;UPA=Date.now();return}if(p.lp||p.pd){UPA=Date.now();return}if(cdOn())return;
  if(p.hv){const en=enAt(e.clientX,e.clientY);setHover(null);   // 離した位置の敵で決定(敵の外で離したら何も起きない)
   if(en){UPA=Date.now();const t=G.es.find(x=>String(x.uid)==en.dataset.en);if(TP&&TP.mode=='enemy')tpEnd(t);else playSel(t)}return}
  if(p.mv)return;tap(e.target)}

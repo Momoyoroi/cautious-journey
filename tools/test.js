@@ -16,6 +16,17 @@ const SECS=[
  {let bad=[];const ids=Object.keys(T).filter(k=>!T[k].noRew);for(const id of ids){try{bt([],'B','B');const c=put(1,0,id);render();if(/undefined|NaN/.test(cdHtml(c,true)))bad.push(id)}catch(e){bad.push(id+e.message)}}ok('全部のカードを4レーンの場に置いて、詳細まで出せる',!bad.length,bad.slice(0,5))}
  {let bad=[];for(const id of Object.keys(ENEMY)){try{bt([],id);const e=G.es[0];for(const a of e.acts||[]){e.act=a;aimSet();render();if(/undefined|NaN/.test(document.getElementById('app').innerHTML))bad.push(id+a.n)}}catch(x){bad.push(id+x.message)}}ok('全部の敵の行動の予告が、4レーンで出る',!bad.length,bad.slice(0,5))}
  dev();ok('開発者モードでレーンを変えると、シャッフルの枚数も一緒に変わる',/CFG\.cols\.b=5;CFG\.shufN\.b=6/.test(document.getElementById('app').innerHTML));return out}],
+/* 離す前のダメージの予告(pvDmg)が、実際に減るHPと同じか。全部の攻撃カードを、いろいろな状態(増強・弱化・バリア・敵の数と種類)で使って比べる */
+['ダメージの予告',async()=>{const out=[],ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof pvDmg=='undefined')return ['OK  (この版には無い)'];
+ FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;window.tpCard=async(m,a)=>a.length?0:null;window.choose=async(m,o)=>o[0]&&o[0].v;window.tpMulti=async(m,a,n)=>Array.from({length:Math.min(n,a.length)},(_,i)=>i);window.upCf=async()=>1;
+ const R=Math.random,bad=[],cov=new Set(),ids=Object.keys(T).filter(k=>(T[k].ops||[]).some(q=>/^(hit|hitD|fix|dot)$/.test(q[0]))),EN=Object.keys(ENEMY).filter(k=>k!='party');let n=0,H=null,chg=0;on('hurt',q=>{if(H&&q.o!==P)H.got.set(q.o,H.hp.get(q.o)-q.o.hp)});on('used',()=>{if(H){H.end=1;H.fin=new Map(H.got);}});
+ for(let it=0;it<3;it++)for(const id of ids){expStart();CRS.nr=[];CRS.ex.t='b';const m=1+(R()*3|0);fight(it?Array(m).fill('B'):Array.from({length:m},()=>EN[R()*EN.length|0]));G.en=1+(R()*9|0);G.ri=R()*6|0;G.turn=1+(R()*6|0);P.hp=Math.ceil(maxHp()*(.2+.8*R()));P.bl=R()<.5?R()*60|0:0;
+  if(R()<.4)lvAdd(P,'up',2,2);if(R()<.3)lvAdd(P,'down',2,2);if(R()<.3)P.st.xd=3;if(R()<.15)P.st.wide=1;G.es.forEach(e=>{if(R()<.3)lvAdd(e,'ddown',2,3);if(R()<.3)lvAdd(e,'dred',1,3);if(R()<.5)e.bl=R()*50|0;if(R()<.5)e.hp=Math.ceil(e.hp*R())});
+  const l=R()*Z.lane.length|0,c=mk(id,0);if(Z.lane[l][0])Z.lane[l][0].z='gone';c.z='lane';c.col=l;Z.lane[l][0]=c;if(!canUse(c)||dryN(c)||(c.allE?G.en<1:G.en<cost('take',c)))continue;
+  const A=alive(),e=needsTgt(c)?A[R()*A.length|0]:null,s0=JSON.stringify([P,c,G.es.map(e=>[e.hp,e.bl,e.pb,e.st])]),pv=pvDmg(c,e);if(JSON.stringify([P,c,G.es.map(e=>[e.hp,e.bl,e.pb,e.st])])!=s0)chg++;if(!pv)continue;
+  H={hp:new Map(G.es.map(e=>[e,e.hp])),got:new Map()};PRE=e;await take(l,'u');PRE=null;const h=H;H=null;if(!h.end)continue;n++;cov.add(id);const w=new Map(pv.map(q=>[q.e,q.d])),sp=hasOp(c,'spill');for(const o of new Set([...w.keys(),...(sp?[]:h.fin.keys())]))if((w.get(o)||0)!=(h.fin.get(o)||0)&&!(sp&&w.size>1))bad.push([id,w.get(o),h.fin.get(o)])}
+ ok('予告した数と、実際に減ったHPが同じ('+n+'回・'+cov.size+'種)',!bad.length&&n>150&&cov.size>90,[n,cov.size,bad.slice(0,5)]);ok('予告を出しても、何も変わらない',!chg,chg);
+ expStart();CRS.ex.t='b';fight(['B','B']);ok('先に決まらないカードは、予告を出さない',pvDmg(mk('midare',0),null)==null&&pvDmg(mk('yatsu',0),alive()[0])==null&&pvDmg(mk('dfS',0),null)==null);return out}],
 ['説明文',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));
  FX.speed=Object.keys(FX.sc).find(k=>!FX.sc[k])||FX.speed;
 
