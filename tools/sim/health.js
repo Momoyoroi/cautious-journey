@@ -8,7 +8,7 @@ fs.mkdirSync(D,{recursive:true});
 if(A[0]!='-r')for(const l of LV){fs.rmSync(F(l),{force:true});const r=spawnSync('node',[__dirname+'/exp.js',sec,l*100+1,'lv='+l,'pt='+(kv.pt||'mix'),'o='+F(l),...(kv.js?['js='+kv.js]:[]),...(kv.file?['file='+kv.file]:[])],{encoding:'utf8',maxBuffer:1e8});console.error('Lv'+l+' '+(r.stdout.split('\n').find(x=>/^遠征/.test(x))||'')+(/^エラー/m.test(r.stdout)?'\n'+r.stdout.slice(0,600):''))}
 const has=LV.filter(l=>fs.existsSync(F(l))),G=Object.fromEntries(has.map(l=>[l,fs.readFileSync(F(l),'utf8').trim().split('\n').map(x=>JSON.parse(x))]));if(!has.length){console.log('記録がありません: '+D);process.exit(1)}
 const nm=JSON.parse(fs.readFileSync(F(has[0])+'.nm','utf8')),av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,P=(a,b)=>b?Math.round(a/b*100)+'%':'-',f=(x,n=0)=>x.toFixed(n),all=Object.values(G).flat(),out=(...a)=>console.log(...a),clr=r=>r.end=='クリア',to=(r,L)=>r.fl.some(q=>q.L==L);
-const BS={1:'ノースリーバー',2:'オオヨイヤミガエリ',3:'オーバーグロウ'},K={b:'敵',sw:'中ボス',boss:'層ボス',ev:'試練'};
+const BS={1:'オオヨイヤミガエリ(弱め)',2:'オオヨイヤミガエリ',3:'オーバーグロウ'},K={b:'敵',sw:'中ボス',boss:'層ボス',ev:'試練'};
 out('### クリア率と、負けた所\n| 味方のレベル | 回数 | 1層を抜けた | 2層(着いた分のうち) | 3層(同) | **クリア** | 負けた所(多い順) |\n|---|---|---|---|---|---|---|');
 for(const l of has){const R=G[l],d={};R.filter(r=>!clr(r)).forEach(r=>{const k=r.at[0]+'層の'+(K[r.at[2]]||r.at[2]);d[k]=(d[k]||0)+1});out('| '+l+' | '+R.length+' | '+[1,2,3].map(L=>{const a=R.filter(r=>to(r,L));return P(a.filter(r=>to(r,L+1)||L==3&&clr(r)).length,a.length)}).join(' | ')+' | **'+P(R.filter(clr).length,R.length)+'** | '+Object.entries(d).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>k+' '+P(n,R.length)).join('・')+' |')}
 out('\n### 層ボス(ターン・手・減るHP・勝率)\n| 味方のレベル | '+[1,2,3].map(L=>L+'層 '+BS[L]).join(' | ')+' |\n|---|---|---|---|');

@@ -1382,7 +1382,7 @@ const ENEMY={
  suM:{n:'SUの召喚体(仮)',noScout:1,hp:80,atk:320,def:0,pt:1,acts:[{n:'攻撃',pw:100,ops:HIT}]},
  party:{n:'敵パーティ',noScout:1,hp:1,atk:0,def:0,pt:0,acts:[]},   // 中ボススポット(2層)。中身は mkParty(23_traits)で作る
  kakashi:{n:'腕試しの案山子',dum:1,noScout:1,hp:9999,atk:0,def:0,pt:0,acts:[{n:'立っている',ops:[]}]},   // イベント「腕試しの案山子」だけの的。dum=3ターンで終わる(負けない・報酬なし。賞品は dumEnd)
- boss:{n:'ノースリーバー',boss:1,hp:400,atk:960,def:0,pt:20,acts:[{n:'攻撃',pw:100,ops:HIT}],turnBlock:22},
+ boss:{n:'ノースリーバー',elite:1,hp:400,atk:768,def:0,pt:13,acts:[{n:'攻撃',pw:100,ops:HIT}],turnBlock:22},
  /* 3層の敵(2026-12-19。ユーザーが「適当でいい」で任せた。名前・数値はClaudeが決めた仮) */
  mole:{n:'ヨロイモグラ',hp:375,atk:890,def:900,pt:7,startBl:300,acts:[{n:'潜る',ops:[['block','自身',400]]},{n:'突進',pw:150,ops:HIT},{n:'攻撃',pw:100,ops:HIT}]},   // 硬い。開幕にバリア
  moth:{n:'ドクガヨウ',hp:235,atk:590,def:180,pt:6,acts:[{n:'鱗粉',ops:[['lv','down',2,2,'パーティ']]},{n:'連撃',pw:60,cnt:2,ops:[['hit','パーティ',2]]},{n:'攻撃',pw:100,ops:HIT}]},   // プレイヤーに弱化Lv2を2ターン
@@ -1435,9 +1435,11 @@ const EXP={enc:{
  pick:{2:{n:2,areas:[['volta','spider','QS','neko','blinker','EV','rokuro'],['merry','BR','rokuro','B']]},3:{n:2,areas:[['mole','moth','WA'],['jelly','PL','RV'],['mole','LK','DS']]}},   // areas=エリアごとの候補(前→後の順)。エリアの段数は等分で、割り切れない分は後ろのエリアに1段ずつ足す(8段÷3=2・3・3)
    // 3層: 3層の敵から、違う種類を2枠   // 枠方式の層: pool(候補の種類)から、違う種類をn枠ぶん抽選(前半・後半とも同じ)。2層は雑魚の2枠
  cnt:{volta:3,B:3},
- elite:{1:['sw','ferea','houto'],2:['party','SU'],3:['party','SU']},   // 中ボススポットの候補(マップを作る時に、同じ確率で1つ選ぶ。セットID可)
- boss:{2:'TR',3:'boss3'},   // 層ごとのボス(書いていない層は ENEMY.boss=ノースリーバー)   // 1枠で出る体数(書いていない敵は1体)。ボルタは3体で1枠
- layers:3,floors:9,weak:{1:3},add:{1:5,2:4,3:4},fix:{1:{b:[4,11],ev:[6],rest:[8]},2:{b:[3,10],ev:[6],rest:[8]},3:{b:[3,10],ev:[6],rest:[8]}},sheet:[[1,2],[3]],width:7,paths:7,rest:2,shop:3,early:{shop:1,rest:1},coin:50,sw:3,swFrom:5,evRate:.24,evFrom:2,show:{all:true,hideTypes:[],showTypes:[],hideSpots:[],showSpots:[]}};   // 1層の前半=サイボート・ケチャラガー・ブタルカン(2体で1枠)・エクストリー(単独)。2層は pick(枠方式)
+ elite:{1:['sw','ferea','houto','boss'],2:['party','SU'],3:['party','SU']},   // 中ボススポットの候補(マップを作る時に、同じ確率で1つ選ぶ。セットID可)
+ boss:{1:'TR',2:'TR',3:'boss3'},   // 層ごとのボス
+ bst:{1:{hp:800,atk:980,cv:.8}},   // この層の層ボスの強さ(敵の表の数字の代わりに使う。ほかの層のボスを置く時に)。hp・atk=ボス / cv=倒れた後に出る敵のHPと攻撃力の倍率
+ // 1枠で出る体数(書いていない敵は1体)。ボルタは3体で1枠
+ layers:3,floors:9,weak:{1:2},add:{1:5,2:4,3:4},fix:{1:{b:[4,11],ev:[6],rest:[8]},2:{b:[3,10],ev:[6],rest:[8]},3:{b:[3,10],ev:[6],rest:[8]}},sheet:[[1,2],[3]],width:7,paths:7,rest:2,shop:3,early:{shop:1,rest:1},coin:50,sw:3,swFrom:5,evRate:.24,evFrom:2,show:{all:true,hideTypes:[],showTypes:[],hideSpots:[],showSpots:[]}};   // 1層の前半=サイボート・ケチャラガー・ブタルカン(2体で1枠)・エクストリー(単独)。2層は pick(枠方式)
 /* fix=段の全部が同じ種類になる階(1始まり)。b=敵 / ev=イベント / rest=休憩。sheet=1枚の地図に続けて描く層の組 */
 /* EXP.show=マップ詳細で敵を見せるか。優先順: ①hideSpots/showSpots(個別。[層,階,左から何番目]=すべて1始まり。例 [1,3,2]=1層の3階の左から2番目。同じスポットが両方にあれば隠す) → ②hideTypes/showTypes(種類 'b'通常 'sw'中ボス 'boss'ボス) → ③all(遠征全体。true=見せる) */
 /* ===== 【表 18・敵】コース・スポットの設定 SPT/POOL/COURSE_N =====
@@ -2024,7 +2026,7 @@ function init(fid){
  Z={deck:[],lane:Array.from({length:colsN()},()=>[]),up:Array.from({length:colsN()},()=>[]),hand:[],disc:[],gone:[]};
  (CRS?CRS.deck.map(c=>mk(c.id,c.o,c.rmE,c.adE)):buildDeck()).forEach(c=>move(c,'deck'));dkShuf();
  for(let r=0;r<val(CFG.rows);r++)Z.lane.forEach((_,l)=>{if(dkTop(l))move(dkTop(l),'lane',l)});
- G.vr=fid=='c'&&CRS&&!TUT&&!FIGHT[fid].es.some(id=>id=='party'||ENEMY[id].dum||ENEMY[id].elite||ENEMY[id].boss)?1:0;FIGHT[fid].es.forEach(id=>G.es.push(mkE(id)));G.kind=G.es.some(e=>e.boss)?'boss':G.es.some(e=>e.elite)?'elite':'normal';G.nrF={};G.tc={};if(G.kind=='elite'&&nrAdd('eliteHp'))G.es.filter(e=>e.elite).forEach(e=>{e.hp=e.mhp=rd(e.mhp*(1+nrAdd('eliteHp')/100))});{const x=CRS&&CRS.ex,b=x&&x.bs&&ENEMY[x.bs];if(b&&G.kind=='boss')G.es.filter(e=>e.boss).slice(0,1).forEach(e=>{e.hp=e.mhp=rd(b.hp*hdX());e.atk=V(rd(b.atk*hdX()))});if(x&&x.hpM&&G.kind!='normal')G.es.filter(e=>e.elite||e.boss).forEach(e=>hpMul(e,x.hpM[e.boss?'boss':'elite']))}   // kind=戦闘の種類(ボス戦・中ボス戦・雑魚戦)。nrF=戦闘ごとの「初めて」の印。tc=このターンにプレイした枚数(分類ごと)
+ G.vr=fid=='c'&&CRS&&!TUT&&!FIGHT[fid].es.some(id=>id=='party'||ENEMY[id].dum||ENEMY[id].elite||ENEMY[id].boss)?1:0;FIGHT[fid].es.forEach(id=>G.es.push(mkE(id)));G.kind=G.es.some(e=>e.boss)?'boss':G.es.some(e=>e.elite)?'elite':'normal';G.nrF={};G.tc={};if(G.kind=='elite'&&nrAdd('eliteHp'))G.es.filter(e=>e.elite).forEach(e=>{e.hp=e.mhp=rd(e.mhp*(1+nrAdd('eliteHp')/100))});{const x=CRS&&CRS.ex,b=x&&bsSt(x);if(b&&G.kind=='boss')G.es.filter(e=>e.boss).slice(0,1).forEach(e=>{e.hp=e.mhp=rd(b.hp*hdX());e.atk=V(rd(b.atk*hdX()))});if(x&&x.hpM&&G.kind!='normal')G.es.filter(e=>e.elite||e.boss).forEach(e=>hpMul(e,x.hpM[e.boss?'boss':'elite']))}   // kind=戦闘の種類(ボス戦・中ボス戦・雑魚戦)。nrF=戦闘ごとの「初めて」の印。tc=このターンにプレイした枚数(分類ごと)
 if(CRS&&!TUT)prBat();
 G.pts=G.es.reduce((a,e)=>a+(e.ptv!=null?e.ptv:val(ENEMY[e.id].pt)),0);{const sl=CRS?SPT[stT()].lab:[];G.es.forEach(e=>e.lab=sl);G.noRw=sl.length?1:0}   // 中ボス・ボスは報酬減少なし
  G.es.forEach(e=>[e,...(e.members||[])].forEach(m=>dexAdd('enemy',m.id,CRS?(SPT[stT()]||{}).n||'戦闘':'戦闘','seen')));if(nrAdd('inv')&&!G.dum){G.inv=1;G.meIdle=1}emit('battleStart');roll();if(G.slp){G.slp=0;foes().forEach(e=>eviews(e).forEach(v=>{v.sk=1}))}start();render();if(!foes().length)setTimeout(()=>A('z'));else if(G.meIdle)setTimeout(()=>{if(G&&G.meIdle&&!busy)A('i')},(FX.sc[FX.speed]||0)*600)}
@@ -2356,7 +2358,7 @@ on('turnStart',()=>mdCheck('turn'),'敵の付与');
 OPS.wall=(x,n,t,tg)=>TG(x,tg,x.en?'敵':'パーティ').forEach(o=>{if(!o.gim)(o.st.wall=o.st.wall||[]).push({n:nv(n),t:t==null?Infinity:nv(t),f:G.eph})});   // 障壁を付与(減らす量,ターン数(省略=ずっと),対象)
 /* ===== 【ルール 19】転換方式: ENEMY の conv。倒れた時に G.conv に控え、次の敵ターンの最初に出現させる(convGo) ===== */
 on('killed',e=>{const c=ENEMY[e.id].conv;if(c)G.conv={n:e.n,es:[...((G.conv||{}).es||[]),...c]}});
-async function convGo(){if(!G.conv)return;const es=G.conv.es;G.conv=null;es.forEach(id=>{const e=mkE(id);addSt(e,'idle');G.es.push(e);dexAdd('enemy',id,CRS?(SPT[stT()]||{}).n||'戦闘':'戦闘','seen');emit('summoned',e)});await beat('conv',null,tf(UTX.転換.出現,{敵:ENEMY[es[0]].n}))}
+async function convGo(){if(!G.conv)return;const es=G.conv.es;G.conv=null;const cv=CRS&&CRS.ex&&stT()=='boss'&&(bsSt(CRS.ex)||{}).cv;es.forEach(id=>{const e=mkE(id);if(cv){e.hp=e.mhp=rd(e.mhp*cv);e.atk.b=rd(e.atk.b*cv)}addSt(e,'idle');G.es.push(e);dexAdd('enemy',id,CRS?(SPT[stT()]||{}).n||'戦闘':'戦闘','seen');emit('summoned',e)});await beat('conv',null,tf(UTX.転換.出現,{敵:ENEMY[es[0]].n}))}
 const cdnTick=()=>alive().forEach(e=>{if(!e.st.idle)cdnOf(e).forEach(d=>d.end&&d.end(e))});
 OPS.slow=x=>{if(G.inv)return;(P.st.slow=P.st.slow||[]).push(x.e)};   // ウスノロを付与する(付与した敵が倒れるまで続く)
 /* 鎖つなぎ: 自分の攻撃が、バリアだけで全部防がれた(HPが減らなかった)ら、次のターン行動不能。hurt の bk=バリアで防いだ量 */
@@ -2444,7 +2446,7 @@ const exEnc=(r,L,h,use=()=>0,f=0)=>{const l=L||CRS.ex.L,pk=EXP.pick&&EXP.pick[l]
 const stT=()=>CRS.ex?CRS.ex.t:(CRS.map?CRS.map[CRS.st]:'b');   // 今のスポットの種類(CRS.map=チュートリアルの最後の短い3戦。チュートリアルの戦闘そのものは、いつも b)
 const adv=()=>{if(CRS.ex)mapUI();else{CRS.st++;nextStage()}};   // スポットを終えたあと: 遠征はマップへ、コースは次へ
 const rnd=(a,b)=>a+Math.floor(rand()*(b-a+1));
-const exRows=l=>EXP.floors-1+((EXP.add||{})[l]||0),exWeak=l=>(EXP.weak||{})[l]||0;   // 層ごとの、道を引く段の数と、弱い敵のエリアの段数
+const exRows=l=>EXP.floors-1+((EXP.add||{})[l]||0),exWeak=l=>(EXP.weak||{})[l]||0,exEa=l=>exWeak(l)+1;   // 層ごとの、道を引く段の数と、弱い敵のエリアの段数
 const exHalf=(f,l=CRS&&CRS.ex&&CRS.ex.L)=>{const w=exWeak(l);return f<w?'w':f<w+Math.floor((exRows(l)-w)/2)?'f':'b'};   // f段目(0始まり)が、弱い敵のエリア'w'・前半'f'・後半'b'のどれか(奇数なら後半が1段多い)
 const MPB={meet:1,same:2.5,fix:.5};   // 道の引き方の好み(点の少ない方へ進む。同点なら運)。meet=分かれた道とすぐ合流する時(近いほど1〜3倍) / same=もう引いた道をそのままなぞる時(大きいほど分岐が増える) / fix=敵だけ・イベントだけの段へ枝分かれする時(先が同じ種類なので、分けても選ぶ意味がうすい)
 /* マップ生成(スレスパ式): 横width列×floors階の格子に、paths本の道をスタートから引く。道は真上か斜め上の隣へ進み、交差しない。道が通った所だけがスポットになる(合流・分岐するので、階ごとのスポット数はばらつく)。道は1つに集まらず、道ごとに ボス前の休憩→層ボス を通って、そのまま先へ抜ける。from=前の層のボスの横の位置(同じ地図で続く層は、そこから道を引く)。種類は数を固定して置き、休憩・商人・中ボスが「つながった同じ種類」にならないようにする */
@@ -2464,13 +2466,13 @@ function genMapTry(l,from){const W=EXP.width,R=exRows(l),FX=(EXP.fix||{})[l]||{}
  const sp=['sw','rest','shop'],edges=[];M.forEach((row,r)=>row.forEach(a=>a.nx.forEach(j=>edges.push([a,M[r+1][j]]))));
  for(let k=0;k<60;k++){M.slice(0,R).flat().forEach(n=>n.t='b');fx.forEach(([f,t])=>M[f].forEach(n=>n.t=t));
   const put=(t,n,a,b)=>{const c=sh(M.slice(a,b+1).filter((_,i)=>!fr.has(a+i)).flat().filter(x=>x.t=='b'));if(c.length<n)return false;c.slice(0,n).forEach(x=>x.t=t);return true};
-  const H=R-Math.floor(R/2);if(!(put('sw',EXP.sw,Math.max(EXP.swFrom-1,H),R-1)&&put('rest',EXP.rest-1,H,R-2)&&put('shop',EXP.shop,H,R-1)&&Object.entries(EXP.early||{}).every(([t,n])=>put(t,n,Math.max(1,exWeak(l)),H-1))))continue;   // 最初のH段は敵と early の分だけ(層の1段目と、弱い敵のエリアには置かない)。休憩は、ボス直前の休憩の1つ前の階には置かない
+  const H=R-Math.floor(R/2);if(!(put('sw',EXP.sw,Math.max(EXP.swFrom-1,H),R-1)&&put('rest',EXP.rest-1,H,R-2)&&put('shop',EXP.shop,H,R-1)&&Object.entries(EXP.early||{}).every(([t,n])=>put(t,n,exEa(l),H-1))))continue;   // 最初のH段は敵と early の分だけ(層の1段目と、弱い敵のエリアには置かない)。休憩は、ボス直前の休憩の1つ前の階には置かない
   if(edges.every(([a,b])=>!(sp.includes(a.t)&&a.t==b.t))){const c=sh(M.slice(0,R).filter((_,f)=>f>=EXP.evFrom-1&&!fr.has(f)).flat().filter(x=>x.t=='b'));c.slice(0,Math.round(EXP.evRate*M.slice(0,R).filter((_,f)=>!fr.has(f)).flat().length)).forEach(x=>x.t='ev');mpMix(M,R,H,l,fr);return M}}   // 同じ種類(中ボス・休憩・商人)が道でつながらない配置だけ採用。最後に、戦闘スポットの一部をイベントに置き換える(数=ボス前の休憩・ボス・決まった階を除く全スポット×evRate、四捨五入。evFrom階より上だけ)
  return null}
 /* 分かれ道の先が同じ種類にならないように、スポットの種類を入れ替える(種類ごとの数と、置ける段の決まりは変えない)。R=道を引く段の数 / H=前半の段の数 / fr=種類が決まっている段 */
 function mpMix(M,R,H,l,fr){const sp=['sw','rest','shop'],L=M.slice(0,R).flatMap((r,f)=>fr.has(f)?[]:r.map(n=>({n,f}))),K=[],up=new Map(),dn=new Map();   // K=同じ所から分かれる2つの組
  M.slice(0,R-1).forEach((r,f)=>r.forEach(n=>{const q=n.nx.map(j=>M[f+1][j]);dn.set(n,q);q.forEach((a,i)=>{up.set(a,[...(up.get(a)||[]),n]);if(!fr.has(f+1))q.slice(i+1).forEach(b=>K.push([a,b]))})}));if(M.from)M.from.forEach(a=>a.forEach((i,k)=>a.slice(k+1).forEach(j=>K.push([M[0][i],M[0][j]]))));
- const w=Math.max(1,exWeak(l)),can=(t,f,g)=>t=='b'||(t=='ev'?f>=EXP.evFrom-1:(f<H)==(g<H)&&f>=w&&(t!='rest'||f<=R-2)),bad=()=>K.reduce((s,[a,b])=>s+(a.t==b.t),0),link=n=>sp.includes(n.t)&&[...(up.get(n)||[]),...(dn.get(n)||[])].some(m=>m.t==n.t);   // can=種類tを段gから段fへ移せるか
+ const w=exEa(l),can=(t,f,g)=>t=='b'||(t=='ev'?f>=EXP.evFrom-1:(f<H)==(g<H)&&f>=w&&(t!='rest'||f<=R-2)),bad=()=>K.reduce((s,[a,b])=>s+(a.t==b.t),0),link=n=>sp.includes(n.t)&&[...(up.get(n)||[]),...(dn.get(n)||[])].some(m=>m.t==n.t);   // can=種類tを段gから段fへ移せるか
  let v=bad();for(let k=0;k<700&&v;k++){const a=L[rand()*L.length|0],b=L[rand()*L.length|0];if(a.n.t==b.n.t||!can(a.n.t,b.f,a.f)||!can(b.n.t,a.f,b.f))continue;
   const sw=()=>[a.n.t,b.n.t]=[b.n.t,a.n.t];sw();const z=bad();if(z>v||link(a.n)||link(b.n))sw();else v=z}}
 function genMap(l,from){for(let t=0;t<400;t++){const M=genMapTry(l,from);if(M)return M}return genMapTry(l,from)||genMapTry(l,from)}
@@ -2480,6 +2482,7 @@ function mpCnt(M,f,i){const mm={},K=['b','sw','ev','shop','rest'],go=(f,i,s)=>{c
 const gOk=k=>{const o=GATE.op[k],f=EVFX[o.fx];return !f||!f.can||f.can({},o)};
 function gateNew(e,who){const W=GATE.who,a=Object.keys(W).filter(k=>e.L==1?W[k].L==1:!W[k].L&&k!=e.gw);e.gw=who||a[rand()*a.length|0];e.gate=W[e.gw].sets.flatMap(([n,L])=>{const c=L.filter(gOk);return n>=L.length?c:sh(c).slice(0,n).sort((x,y)=>L.indexOf(x)-L.indexOf(y))});e.g0=1}
 /* 敵の決まり方: 中ボス・ボスはマップを作る時に決める(n.es)。通常戦闘スポットは、そこへ進めるようになった時(今いるスポットを終えてマップに戻った時。1階は層の最初)に exDraw が決める。戦闘はn.esの敵で始まる */
+const bsSt=x=>(EXP.bst||{})[x.L]||x.bs&&ENEMY[x.bs];   // この層の層ボスに使う HPと攻撃力(無ければ、敵の表のまま)
 const spotEs=(t,L)=>t=='sw'?(a=>setEs([a[rand()*a.length|0]]))(EXP.elite[L||CRS.ex.L]||['party']):t=='boss'?[(EXP.boss||{})[L||CRS.ex.L]||'boss']:null;
 const genMapEs=(L,from)=>{const M=genMap(L,from);M.forEach(row=>row.forEach(n=>{n.es=n.t=='boss'?null:spotEs(n.t,L)}));const b=spotEs('boss',L);M[M.length-1].forEach(n=>n.es=[...b]);return M};
 /* 1枚の地図: 層 L から、同じ地図に続けて描く層(EXP.sheet)までを、1つの段の並びにする。前の層のボスの nx が、次の層の1段目につながる。
@@ -4121,7 +4124,7 @@ const SMZ=.54,smOk=()=>!!(CRS&&CRS.ex&&CRS.ex.M&&!TUT&&SCR!='map');let SMS=null;
 const uiMap=()=>{const e=CRS.ex,g=mpGeo(e),p=70,w=(g.x1-g.x0+p*2)*SMZ,h=(g.y1-g.y0+p*2)*SMZ;return '<div class="smp"><div class="smV"><div class="smC" style="width:'+w.toFixed(0)+'px;height:'+h.toFixed(0)+'px"><div class="mpW" style="transform:scale('+SMZ+') translate('+(p-g.x0).toFixed(0)+'px,'+(p-g.y0).toFixed(0)+'px)">'+mpWorld(e,'smSel')+'</div></div></div><div id="smI">'+smInf()+'</div></div>'};
 const smInf=()=>{const e=CRS.ex,Z2=UTZ.地図;if(!SMS)return '<b>'+tf(Z2.見出し,{層:e.L,全層:EXP.layers})+'</b> <span>'+tf(Z2.あと文,{数:mpEnd(e)-e.f})+'　'+Z2.押す+'</span>';const [f,i]=SMS,n=mpSp(e,f,i),q=spotInfo(e,f,i),[wl,wf]=f<0?[e.L,0]:mpWh(e,f),es=n.es&&spotVis(wl,wf,i,n.t)?n.es:null;
  return '<b>'+q.name+'</b> <span>'+tf(f<0?UTX.遠征.層の始め:UTX.遠征.階,{層:wl,階:wf+1})+(f==e.f&&i==e.i?'・'+UTX.遠征.いまいる:'')+'</span><div>'+q.lines.join(' ')+'</div>'+(es?'<div class="smE">'+es.map(id=>enArt(id,'')).join('')+'</div>':'')};
-const smSel=(f,i)=>{SMS=[f,i];$i('smI').innerHTML=smInf();mpLit('.smC',SMS)};
+const smSel=(f,i)=>{if(!mpSp(CRS.ex,f,i))return;SMS=[f,i];$i('smI').innerHTML=smInf();mpLit('.smC',SMS)};
 const smTo=()=>{const v=document.querySelector('.smV');if(!v)return;const e=CRS.ex,g=mpGeo(e),q=mpCu(e,g)||g.pt[0][0];v.scrollLeft=(q.x-g.x0+70)*SMZ-v.clientWidth/2;v.scrollTop=(q.y-g.y0+70)*SMZ-(v.clientHeight-58)/2};   // 今いる所をまん中に
 /* 状況の地図を、指やマウスでなぞって動かす(縦持ちで画面を回している時も、見た目の向きに動く) */
 {let D=null,mv=0;const T1=e=>e.target.closest&&e.target.closest('.smV');
@@ -4203,7 +4206,7 @@ const zkTx=h=>String(h).replace(/<br>/g,'／').replace(/<[^>]*>/g,'').replace(/�
 const zkWhere=()=>{const w={},add=(ids,t)=>setEs([].concat(ids)).forEach(id=>{const a=w[id]=w[id]||[];if(!a.includes(t))a.push(t)}),HN={w:'最初',f:'前半',b:'後半'};
  Object.entries(EXP.enc).forEach(([L,o])=>Object.keys(HN).forEach(h=>(o[h]||[]).forEach(g=>add(g,L+'層 '+HN[h]))));
  Object.entries(EXP.pick).forEach(([L,o])=>(o.areas||[o.pool]).forEach((a,i)=>add(a,L+'層'+(o.areas?' '+(o.areas.length==2?['前半','後半']:['前半','中盤','後半'])[i]:''))));
- Object.entries(EXP.elite||{}).forEach(([L,a])=>add(a,L+'層 中ボス'));Object.entries(EXP.boss||{}).forEach(([L,a])=>add(a,L+'層 層ボス'));add('boss','1層 層ボス');add('kakashi','イベント「腕試しの案山子」');
+ Object.entries(EXP.elite||{}).forEach(([L,a])=>add(a,L+'層 中ボス'));Object.entries(EXP.boss||{}).forEach(([L,a])=>add(a,L+'層 層ボス'));add('kakashi','イベント「腕試しの案山子」');
  Object.values(ENEMY).forEach(e=>(e.conv||[]).forEach(id=>add(id,e.n+'が倒れた後')));Object.values(ENEMY).forEach(e=>{const t=JSON.stringify([e.acts,e.die,e.start,e.modes]).match(/"summon(?:Own)?","(\w+)"/g)||[];t.forEach(m=>add(/"(\w+)"$/.exec(m)[1],e.n+'が召喚'))});return w};
 const zkO=q=>q[0]=='summon'?ENEMY[q[1]].n+'を'+(q[2]||1)+'体召喚'+(q[3]=='idle'?'(出たターンは動かない)':''):EOT[q[0]]?EOT[q[0]][1](q):q[0]=='slow'?'ウスノロを付与':q[0]=='wall'?'障壁 '+q[1]:q[0];
 const zkAct=(e,a)=>{const v={...e,atk:V(e.atk),def:V(e.def||0),st:{}},p=(a.ops||[]).filter(q=>q[0]!='tgt').map(q=>{const t=q[0]=='drain'?'ドレイン(HPに入った分を吸収)':q[0]=='st'&&q[1]=='acUp'?'オートカウンターを強くする('+q[2]+'ターン)':q[0]=='eheal'&&/^id:/.test(q[1])?EOT.eheal[0](q):q[0]=='eheal'?'回復 '+q[2]+'%':zkO(q);if(q[0]=='hit'||q[0]=='drain')return t+((q[0]=='hit'||q[0]=='drain')&&(q[3]!=null||a.pw)?' '+eatk(v,{pw:V(q[3]!=null?q[3]:a.pw)})+'ダメージ(技威力'+(q[3]!=null?q[3]:a.pw)+'%)':'');return t+(q[0]=='block'&&(q[2]!=null||a.pw)?' '+pow(v.def,V(q[2]!=null?q[2]:a.pw)):'')});
