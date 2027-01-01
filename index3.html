@@ -3866,31 +3866,27 @@ const hov=en=>{setHover(en);if(en)document.querySelectorAll('[data-en="'+en.data
 /* 指を離した時に何かが動くと画面が変わり、同じ指の「クリック」が、下に新しく出たボタンまで押してしまう。それを止めるための控え: DNB=指を置いた場所のボタン(ボタンの外ならnull) / UPA=離した時に動作を済ませた時刻 */
 let DNB=1,UPA=0;const CLK='button,summary,a,input,label,select,[onclick]';
 const ghost=e=>{if(!e.detail||!e.target.closest)return;if((UPA&&Date.now()-UPA<700)||!DNB){e.stopPropagation();e.preventDefault()}DNB=1;UPA=0};
-/* --- つまんで動かす(ドラッグ) --- カードの真ん中が指(カードの高さの DGG の所)へ、毎コマ「残りの19%」ずつ近づき、大きさは DGK 倍へ「残りの12.5%」ずつ変わる(スレスパと同じ)。
-   傾く・距離で縮む・端で伸び縮みする動きは入れない。行き先が急に変わる時も、0.3秒かけてつなぐ(ユーザー「カクッと動くことは絶対ないように」)。
-   動ける範囲: 敵を囲む四角の中だけは入れない(敵をかくさないため)。左から来たカードは敵の左で、下から来たカードは敵の下で止まり、そこから回りこめる。ほかは画面のどこへでも動く。指だけがその先へ進むと、カードから照準が伸びる。
+/* --- つまんで動かす(ドラッグ) --- カードは大きいまま、真ん中が指へ、毎コマ「残りの19%」ずつ近づく(スレスパと同じ)。動く範囲の制限は無し。敵に被ってよい(2027-01-01 ユーザー「普通を求めてるだけ」。よける動き・縮む動きを足さない)。
+   敵1体を狙うカードだけは、「使う」の間、画面の下の真ん中で待ち、そこから矢印が指へ伸びる。行き先の切り替えは0.3秒かけてつなぐ(ユーザー「カクッと動くことは絶対ないように」)。
    照準(DG.kd): one=敵1体(細い矢印。近くの敵に吸い付く。DGN) / all=敵全体 rnd=ランダムな敵(点線) me=味方(幅広の矢印)。離した場所(body の data-dz): use=使う stk=ストック ng=今は使えない no=やめる */
 let DG=null;
-const DGK=.72,DGG=.62,DGO=90,DGU=14,DGN=.085;   // 動かす時の大きさ(画面の高さの約4割) / 指が来る所(カードの上の端から) / 指がこれだけ敵のほうへ入ると、カードは敵の左下まで下がる / 場の上の端から、これだけ上へ出すと「使う」になる / 敵に吸い付く近さ(画面の横の割合)
+const DGU=14,DGN=.085;   // 場の上の端から、これだけ上へ出すと「使う」になる / 敵に吸い付く近さ(画面の横の割合)
 const dgLay=()=>$i('dgl')||document.querySelector('.btl').appendChild(eId('div','dgl')),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smo=t=>{t=lim(t,0,1);return t*t*(3-2*t)};
 const dgBox=q=>{let b=null;document.querySelectorAll(q).forEach(o=>{const r=rc(o);if(!r.width)return;b=b?{left:Math.min(b.left,r.left),top:Math.min(b.top,r.top),right:Math.max(b.right,r.right),bottom:Math.max(b.bottom,r.bottom)}:{left:r.left,top:r.top,right:r.right,bottom:r.bottom}});return b};
 const dgKd=c=>{const J=JSON.stringify(c.ops||[]);return /"敵全体"|"lvDn"/.test(J)?'all':/"敵ランダム"|"rowHit"|"shoRnd"/.test(J)?'rnd':'me'};
 function dgStart(o,e){const [k,i]=o.dataset.sel.split(':');SEL2={t:k,i:+i};const c=selC();if(!c){SEL2=null;return}
  const nt=dryN(c)?'':bgNt(c),tg=needsTgt(c);
  DG={k,c,tg,one:!tg&&hasOp(c,'tgt')&&!dryN(c)?lkOf(c)||(alive().length==1?alive()[0]:null):null,z:'no',ng:nt[0]=='!'?nt.slice(1):'',al:0,am:0,n:1,ox:0,oy:0,t:0};DG.kd=tg||DG.one?'one':dryN(c)?'':dgKd(c);
- const q=sp(e.clientX,e.clientY),p0=PR?sp(PR.x,PR.y):q,f=$i('fld'),h0=document.querySelector('.btl .hand'),R=rc(f),H=k=='f'&&h0?rc(h0):null,FO=[...document.querySelectorAll('.foe[data-en]:not(.dead)')].map(o=>({o,r:rc(o.querySelector('.fa')||o)})),E=dgBox('.foe:not(.dead) .fa,.foe:not(.dead) .hpb'),AL=dgBox('.pty .al'),EA=dgBox('.foe:not(.dead) .fa'),tp=document.querySelector('.btl .hd').offsetHeight+6;
+ const q=sp(e.clientX,e.clientY),p0=PR?sp(PR.x,PR.y):q,f=$i('fld'),h0=document.querySelector('.btl .hand'),R=rc(f),H=k=='f'&&h0?rc(h0):null,FO=[...document.querySelectorAll('.foe[data-en]:not(.dead)')].map(o=>({o,r:rc(o.querySelector('.fa')||o)})),AL=dgBox('.pty .al'),EA=dgBox('.foe:not(.dead) .fa');
  if(p0[1]<R.top){DG.sx=p0[0];DG.sy=p0[1];DG.bg=1}applySel();   // bg=場より上(大きいカードの上のほう)からつまみ始めた時。少し動かすまでは「やめる」のまま
  const B=BG,D=DG;if(!B||!D)return;dgLay().innerHTML='<svg><path class="ar0"/><path class="ar"/><path class="hd0"/></svg>';document.querySelector('.btl .grd').insertAdjacentHTML('afterend','<svg id="dgw"><path class="wd"/></svg>');document.body.classList.add('drg');B.o.insertAdjacentHTML('beforeend','<i class="fl"></i>');
- Object.assign(D,{R,H,FO,AL,EA,tp,x:q[0],y:q[1],K:1,X:B.l+B.bw/2,Y:B.t+B.bh/2,el:E?E.left-B.sx-10:B.W,eb:E?Math.min(E.bottom-B.sy+15,B.H-54):0,lw:null,ex:0,ey:0,et:1});dgTick(0)}
-/* 毎コマ: 指の場所から、カードの場所と照準を決めて置く。el=敵の左の端 eb=敵の下の端(少し離した所) / lw=1なら敵の下・0なら敵の左にいる / ex・ey・et=行き先が変わった時の、つなぎ */
+ Object.assign(D,{R,H,FO,AL,EA,x:q[0],y:q[1],X:B.l+B.bw/2,Y:B.t+B.bh/2,w:0,gx:p0[0],gy:p0[1],ax:B.sx+B.l+B.bw/2-p0[0],ay:B.sy+B.t+B.bh/2-p0[1]});dgTick(0)}
+/* 毎コマ: カードと照準を置く。w=0なら指の所、1なら画面の下の真ん中(カードの下の約2割は画面の外) / gx・gy=つかんだ所、ax・ay=そこからカードの真ん中までのずれ。160px動く間に、少しずつ真ん中を指に合わせる */
 function dgTick(t){const D=DG,B=BG;if(!D)return;const n=t&&D.t?lim((t-D.t)/16.7,.2,3):1,ez=f=>1-Math.pow(1-f,n);if(t)D.t=t;D.n=n;requestAnimationFrame(z=>{if(DG===D)dgTick(z)});if(!B||!B.o.isConnected||D.X==null)return;
- const H=D.H,nr=H?1-lim(Math.hypot(Math.max(0,D.x-H.right-20),Math.max(0,H.top-6-D.y))/70,0,1):0;   // nr=ストックに近いほど1(入れる場所が見えるように、小さくする)
- D.K+=(mix(DGK,.5,smo(nr))-D.K)*ez(.125);const w=B.bw*D.K,h=B.bh*D.K,fx=lim(D.x-B.sx,w/2+4,B.W-w/2-4),fy=D.y-B.sy-h*(DGG-.5),wx=D.el-w/2,wy=D.eb+h/2,
-  gy=Math.max(fy,D.tp+h/2),go=z=>z?[fx,Math.max(fy,wy)]:[Math.min(fx,wx),mix(gy,Math.max(gy,B.H-h/2),smo((fx-wx)/DGO))],a=D.X<=wx+1,b=D.Y>=wy-1.5,z=D.lw==null?+(fx-D.el+B.bw*DGK/2>20):a&&b?+(Math.max(0,fx-wx)>Math.max(0,wy-fy)):a?0:b?1:D.lw,g=go(z);   // はじめは、敵の下の列のカードかどうか。敵の左にも下にも行ける所では、指に近くなるほうへ
- if(D.lw==null&&z){D.ey=D.Y-g[1];D.et=0}else if(D.lw!=null&&z!=D.lw){const p=go(D.lw),r=1-smo(D.et);D.ex=p[0]+D.ex*r-g[0];D.ey=p[1]+D.ey*r-g[1];D.et=0}D.lw=z;D.et=Math.min(1,D.et+n/20);const r=1-smo(D.et);
- D.X+=(g[0]+D.ex*r-D.X)*ez(.19);D.Y+=(g[1]+D.ey*r-D.Y)*ez(.19);D.L=D.X-w/2;D.T=D.Y-h/2;bgAt(D.L,D.T,D.K);dgAim(D,B,ez)}
+ D.w=lim(D.w+(D.z=='use'&&D.kd=='one'?1:-1)*n/18,0,1);const w=smo(D.w),r=1-smo(Math.hypot(D.x-D.gx,D.y-D.gy)/160),fx=D.x+D.ax*r-B.sx,fy=D.y+D.ay*r-B.sy;
+ D.X+=(mix(fx,B.W/2,w)-D.X)*ez(.19);D.Y+=(mix(fy,B.H-B.bh*.27,w)-D.Y)*ez(.19);bgAt(D.X-B.bw/2,D.Y-B.bh/2);dgAim(D,B,ez)}
 /* 照準: カードの真ん中から伸びる(カードの後ろに描くので、見えるのはカードの外だけ)。D.am=伸び具合(0〜1。「使う」の間だけ伸びて、やめると縮む) */
-function dgAim(D,B,ez){const L=$i('dgl');if(!L)return;const [s,p,g]=L.querySelectorAll('path'),V=$i('dgw'),wd=V&&V.firstChild,on=D.z=='use'&&D.kd,cx=D.X,cy=D.Y,w=B.bw*D.K/2,h=B.bh*D.K/2,q=n=>n.toFixed(1);D.al=lim(D.al+(on?.06:-.1)*D.n,0,1);D.am=smo(D.al);
+function dgAim(D,B,ez){const L=$i('dgl');if(!L)return;const [s,p,g]=L.querySelectorAll('path'),V=$i('dgw'),wd=V&&V.firstChild,on=D.z=='use'&&D.kd,cx=D.X,cy=D.Y,w=B.bw/2,h=B.bh/2,q=n=>n.toFixed(1);D.al=lim(D.al+(on?.06:-.1)*D.n,0,1);D.am=smo(D.al);
  const off=()=>[wd,s,p,g].forEach(o=>o.setAttribute('d',''));if(!wd)return;if(D.am<.02)return off();L.style.opacity=V.style.opacity=lim(D.am*1.6,0,1).toFixed(2);
  if(D.kd=='one'){const f=D.one?foeEl(D.one.uid):D.en,r=(D.FO.find(v=>v.o==f)||{}).r,tx=on&&r?r.left+r.width/2-D.x:0,ty=on&&r?r.top+r.height*.5-D.y:0;
   {const z=D.am<.08?1:ez(.18);if(on||D.am<.08){D.ox+=(tx-D.ox)*z;D.oy+=(ty-D.oy)*z}}   // 先は指の所。敵に吸い付く分(ox・oy)だけ、少しずつ寄せる
