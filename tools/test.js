@@ -425,6 +425,9 @@ const SECS=[
  {const e=go('KR'),c=put('poke',0),d=put('dfS',1),nm=q=>{render();return document.querySelector('#fld [data-uid="'+q.uid+'"] .cn')},rd1=q=>nm(q).classList.contains('db')&&/class="cn db"/.test(cdBig(q))&&/class="db"/.test(cdHtml(q)),wh=getComputedStyle(nm(c)).color,n0=rd1(c),L=['costUp1','costUp2','dmgDn1','dmgDn3','recoil20'].map(k=>{c.en=[k];return rd1(c)}),col=getComputedStyle(nm(c)).color;c.en=['keep','exhaust','noStock','costDown1'];
   ok('コスト増加・ダメージ減少・反動が付いたカードは、名前の字が赤い(ほかの付与では変わらない)',!n0&&L.every(x=>x)&&col!=wh&&!rd1(c)&&!rd1(d),[n0,L,col,wh]);P.st.slow=[G.es[0]];ok('ウスノロでコストが上がっているディフェンスも赤い',rd1(d)&&!rd1(c));P.st.slow=null}
  {go('KR');const c=put('poke',0);c.en.push('costUp1','dmgDn2');render();const h=clF(c);ok('付与は短く赤い文字',/<b class="bad">2E<\/b>/.test(h)&&/<b class="bad">コスト\+1<\/b>/.test(h)&&/<b class="bad">ダメージ−20%<\/b>/.test(h),h);ok('長押しの説明も出る',/コストが1増える/.test(cdHtml(c,true))&&/20%減る/.test(cdHtml(c,true)))}
+ // 上の帯は、どの画面も同じ部品(.mph) / 次に選べる所だけが揺れる
+ {const bad=[];for(const f of [menuHub,material,news,sortie,expeditionList,exReady,itemsUI,menu,settings,howTo,()=>team(),dexUI,dev,devCards,()=>zukan()]){f();const q=document.querySelector('#app .top');if(!q||!q.matches('.mph')||q.offsetHeight!=32)bad.push(SCR)}ok('上の帯は全画面で同じ形',!bad.length,bad);
+  expStart();const an=e=>getComputedStyle(e.querySelector('.w')).animationName;ok('次に選べるスポットだけが揺れる',[...document.querySelectorAll('.mpV .nd')].every(e=>(an(e)=='ndw')==e.matches('.go')));home()}
  // ホーム画面に追加して開くと全画面
  ok('ホーム画面に置くと全画面になる指定',!!document.querySelector('meta[name="apple-mobile-web-app-capable"][content="yes"]')&&!!document.querySelector('link[rel="apple-touch-icon"][href="icon.png"]'));
  // 固定表示
