@@ -49,7 +49,7 @@ def silver(cv,m,out,ext,bev,lo='#8f949c'):   # 銀の字: 黒い縁・右下へ�
     n=normal(gf(np.minimum(di,bev),.5)*.8);dl=(n@L.astype(np.float32))-L[2];edge=(1-ss(bev*.6,bev*1.15,di))
     col=base+np.where(dl>0,dl*.5,dl*.75)[...,None]*edge[...,None];cv.put(np.clip(col,0,1),m)
 # ---- 印(コスト・攻撃力・バリア): しずく形。桁が増えると横に伸びる
-EN={'green':[(0,'#042a10'),(.3,'#0f6a35'),(.6,'#22a24c'),(.85,'#5fd884'),(1,'#d0ffdc')],'gray':[(0,'#14191c'),(.3,'#46525a'),(.6,'#76858e'),(.85,'#a9b7be'),(1,'#e6eef2')],'orange':[(0,'#4a1c00'),(.3,'#a85c08'),(.6,'#f08c06'),(.85,'#ffb02e'),(1,'#ffe39a')],'red':[(0,'#3c0004'),(.3,'#8e0a10'),(.6,'#dd1c1c'),(.85,'#ff5a3c'),(1,'#ffc4a0')],'blue':[(0,'#02123e'),(.3,'#0c3f94'),(.6,'#1d7be6'),(.85,'#55b4ff'),(1,'#c8ecff')]}
+EN={'green':[(0,'#042a10'),(.3,'#0f6a35'),(.6,'#22a24c'),(.85,'#5fd884'),(1,'#d0ffdc')],'gray':[(0,'#14191c'),(.3,'#46525a'),(.6,'#76858e'),(.85,'#a9b7be'),(1,'#e6eef2')],'orange':[(0,'#4a1200'),(.3,'#ac4204'),(.6,'#f46c04'),(.85,'#ff9020'),(1,'#ffcf86')],'red':[(0,'#3c0004'),(.3,'#8e0a10'),(.6,'#dd1c1c'),(.85,'#ff5a3c'),(1,'#ffc4a0')],'blue':[(0,'#02123e'),(.3,'#0c3f94'),(.6,'#1d7be6'),(.85,'#55b4ff'),(1,'#c8ecff')]}
 def badge(txt,kind,R=98,tip='l',maxz=None):
     dg=len(txt);r=R;f=ImageFont.truetype('f/%s.ttf'%os.environ.get('NUM','robslab'),1000);z=R*[0,2.24,1.72,1.58,1.52,1.46][dg]
     tw=f.getlength(txt)/1000*z;ex=max(0,tw-R*(1.5 if dg<3 else 1.34));pw,ph=int(2*r+ex+40),int(2*r+44);ox=oy=14
