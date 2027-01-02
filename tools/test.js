@@ -1654,6 +1654,13 @@ const SECS=[
   ok('詳細: どのカードにも、技威力などの分かりにくい言葉が無い',!bad.length,bad);
   const b2=[];Object.keys(T).forEach(i=>{const c=mk(i,0),q=withP(()=>cdBuild(c)).basic[0],m=q&&/^(攻撃力|防御力)(\d+)の([\d.]+)%$/.exec(q.c),n=q&&/(\d+)(?=ダメージ|$)/.exec(q.m);if(m&&n&&Math.abs(m[2]*m[3]/100-n[1])>1)b2.push([i,q])});ok('詳細: 全カードで、計算と出ている数が合う',!b2.length,b2)}
  FX.speed=F0;return out}],
+['瘴気の予告・キャラの持つカード(1-3その2)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));const F0=FX.speed;FX.speed='off';PARTY=[0,1,2,3];
+ expStart();CRS.ex.t='b';fight(['B','koro']);G.es[0].st.sho=20;render();{const f=getComputedStyle(document.querySelector('.foe .hpb u')),p=document.querySelector('.hd .hpb u');ok('瘴気で減る分は、赤黒い血管の模様(乗算)',f.animationName=='hpS'&&/multiply/.test(f.backgroundBlendMode)&&/svg/.test(f.backgroundImage),[f.animationName,f.backgroundBlendMode]);ok('自分のHPの減る予告は、今まで通りの黄色',!p||getComputedStyle(p).animationName=='hpU')}
+ const A=JSON.stringify(ADJ),n=()=>document.querySelectorAll('.dvP>div').length,f0=JSON.stringify(DVP.f);DVP.q='';DVT='card';devChar(0);const all=n(),c0=dcnt(0,'crash'),t0=ctot(0);
+ {const B=document.querySelectorAll('#t_crash .ct button');B[1].click();B[1].click();ok('キャラの持つカード: +で足せる。合計も変わる',dcnt(0,'crash')==c0+2&&$i('dvk').textContent==t0+2+'枚'&&$i('t_crash').hasAttribute('data-on')&&cids(0).includes('crash'));B[0].click();ok('−で減らせる',dcnt(0,'crash')==c0+1);const q=$i('t_poke').querySelectorAll('.ct button')[0];for(let i=0;i<9;i++)q.click();ok('0枚より下にはならない',dcnt(0,'poke')==0)}
+ dvTg('on','1');ok('「入れている」で、持っているカードだけになる',n()>0&&[...document.querySelectorAll('.dvP input')].every(o=>+o.value>0),n());dvTg('on','1');dvSea('瘴気');{const k=n();ok('名前と効果で検索できる',k>3&&k<all,[k,all]);dvTg('cat','ディフェンス');ok('検索と絞り込みを重ねられる',n()<k)}
+ devCards();ok('カード一覧の絞り込みとは別々',!document.querySelector('.dvP')&&document.querySelector('.dvH').textContent=='種類'&&$i('dvq').value==DVQ.q);devChar(0,'st');ok('ステータスの画面に、3つの入力とリセット',document.querySelectorAll('.dvR input').length==3);
+ Object.keys(ADJ).forEach(k=>delete ADJ[k]);Object.assign(ADJ,JSON.parse(A));DVP.q='';DVP.f=JSON.parse(f0);DVT='card';FX.speed=F0;return out}],
 ];
 (async()=>{const b=await chromium.launch();let ng=0;const only=ARGS.find(a=>a!=FILE&&a!='-v');
  // 各セクションは別のページなので同時に動かす(長いものは、3つ目の数だけ分けて同時に動かす)。120秒で終わらなければNG(選択待ちで止まった時など。ほかの確認と同時に走らせると遅くなるので、長めに取る)
