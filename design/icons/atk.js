@@ -1,21 +1,31 @@
 /* 敵の攻撃の印8種(剣・牙・爪・くちばし・体当たり・電撃・炎・ビーム) → index3.html の svg.i.iP-名前。使い方: node design/icons/atk.js
-   剣・爪・体当たりは1色の赤(外=黒、内=明るい線)。牙・くちばし・電撃・炎・ビームは Q に、色ごと1枚の絵で書く(2027-01-02、ユーザーの手描きと参考画像から)。敵は右にいるので、向きのある物は左を向く */
-const fs=require('fs'),F=__dirname+'/../../index3.html';
-const R='%23e8362e',L='%23ffc2b8',K='%2305070b';
-const P={   // それぞれ 0〜100 の中に描く
- aSw:['M90 10L86 34L49 71L29 51L66 14ZM24 48L52 76L44 82L36 74L22 88L12 78L26 64L18 56Z'],
- aCl:['M34 10Q32 52 8 86Q48 62 48 14ZM62 12Q62 56 36 92Q78 66 76 16ZM88 22Q90 62 68 92Q98 70 96 30Z'],
- aRm:['M55 0L61 30L79 26L72 43L100 55L70 61L74 79L57 72L45 100L39 70L21 74L28 57L0 45L30 39L26 21L43 28Z']};
-const Q={   // 中身をそのまま書く絵
- aFg:"<g stroke-linejoin='round' stroke-linecap='round'><path d='M2 22Q12 4 25 16Q29 44 19 88Q4 56 2 22Z' fill='#05070b' stroke='#05070b' stroke-width='14'/><path d='M27.500 17Q34 9 41 14L40.500 49Q33 53 28.500 46Z' fill='#05070b' stroke='#05070b' stroke-width='14'/><path d='M43.500 13.500Q50 8 56.500 13.500L56 50Q50 54 44 50Z' fill='#05070b' stroke='#05070b' stroke-width='14'/><path d='M59 14Q66 9 72.500 17L71.500 46Q67 53 59.500 49Z' fill='#05070b' stroke='#05070b' stroke-width='14'/><path d='M75 16Q88 4 98 22Q96 56 81 88Q71 44 75 16Z' fill='#05070b' stroke='#05070b' stroke-width='14'/><path d='M2 22Q12 4 25 16Q29 44 19 88Q4 56 2 22Z' fill='#fff' stroke='#05070b' stroke-width='4.500'/><path d='M27.500 17Q34 9 41 14L40.500 49Q33 53 28.500 46Z' fill='#fff' stroke='#05070b' stroke-width='4.500'/><path d='M43.500 13.500Q50 8 56.500 13.500L56 50Q50 54 44 50Z' fill='#fff' stroke='#05070b' stroke-width='4.500'/><path d='M59 14Q66 9 72.500 17L71.500 46Q67 53 59.500 49Z' fill='#fff' stroke='#05070b' stroke-width='4.500'/><path d='M75 16Q88 4 98 22Q96 56 81 88Q71 44 75 16Z' fill='#fff' stroke='#05070b' stroke-width='4.500'/></g>",
- aBk:"<g stroke-linejoin='round' stroke-linecap='round'><path d='M2 78Q18 36 66 8Q92 22 97 62Q60 58 2 78Z' fill='#05070b' stroke='#05070b' stroke-width='15'/><path d='M28 80Q62 64 97 68Q94 82 72 86Q48 88 28 80Z' fill='#05070b' stroke='#05070b' stroke-width='15'/><path d='M2 78Q18 36 66 8Q92 22 97 62Q60 58 2 78Z' fill='#f5a81c'/><path d='M28 80Q62 64 97 68Q94 82 72 86Q48 88 28 80Z' fill='#c96f10'/><path d='M22 62Q40 34 66 19Q80 27 86 42Q58 34 22 62Z' fill='#ffd257'/><path d='M2 78Q18 36 66 8Q92 22 97 62Q60 58 2 78Z' fill='none' stroke='#05070b' stroke-width='3.500'/></g>",
- aEl:"<g stroke-linejoin='round' stroke-linecap='round'><path d='M96 2L46 4L20 52L46 50L2 98L84 42L56 42Z' fill='#05070b' stroke='#05070b' stroke-width='15'/><path d='M96 2L46 4L20 52L46 50L2 98L84 42L56 42Z' fill='#ffe227'/><path d='M84 8L51 10L31 45L46 44L50 20Z' fill='#fff8b0'/></g>",
- aFr:"<g stroke-linejoin='round' stroke-linecap='round'><path d='M50 100C20 100 8 80 10 60C12 44 24 38 26 20C38 26 42 36 42 44C50 34 52 18 46 0C72 10 82 30 80 44C86 42 88 36 87 30C96 44 94 54 92 66C88 88 74 100 50 100Z' fill='#05070b' stroke='#05070b' stroke-width='15'/><path d='M50 100C20 100 8 80 10 60C12 44 24 38 26 20C38 26 42 36 42 44C50 34 52 18 46 0C72 10 82 30 80 44C86 42 88 36 87 30C96 44 94 54 92 66C88 88 74 100 50 100Z' fill='#f0321e'/><path d='M50 100C30 100 22 86 24 72C26 60 36 56 38 44C46 50 48 58 48 64C56 56 60 46 58 32C74 44 80 60 77 74C74 92 64 100 50 100Z' fill='#ff9a1f'/><path d='M50 100C39 100 34 92 36 82C38 74 46 70 48 62C60 68 66 78 64 88C62 96 57 100 50 100Z' fill='#ffe98a'/></g>",
- aBm:"<g stroke-linejoin='round' stroke-linecap='round'><path d='M49.7 18.7A23 8 45 0 1 82.3 51.3' fill='none' stroke='#05070b' stroke-width='17'/><path d='M49.7 18.7A23 8 45 0 1 82.3 51.3' fill='none' stroke='#fff' stroke-width='6'/><path d='M16.7 37.7A33 11 45 0 1 63.3 84.3' fill='none' stroke='#05070b' stroke-width='17'/><path d='M16.7 37.7A33 11 45 0 1 63.3 84.3' fill='none' stroke='#fff' stroke-width='6'/><path d='M80 13L89 22L28 100L-1 71Z' fill='#05070b' stroke='#05070b' stroke-width='13'/><path d='M80 13L89 22L28 100L-1 71Z' fill='#2fb4ff'/><path d='M81 17L86 22L19 91L9 81Z' fill='#d6f6ff'/><circle cx='84' cy='18' r='16' fill='#05070b'/><circle cx='84' cy='18' r='10.500' fill='#fff'/><path d='M49.7 18.7A23 8 45 0 0 82.3 51.3' fill='none' stroke='#05070b' stroke-width='17'/><path d='M49.7 18.7A23 8 45 0 0 82.3 51.3' fill='none' stroke='#fff' stroke-width='6'/><path d='M16.7 37.7A33 11 45 0 0 63.3 84.3' fill='none' stroke='#05070b' stroke-width='17'/><path d='M16.7 37.7A33 11 45 0 0 63.3 84.3' fill='none' stroke='#fff' stroke-width='6'/></g>"};
-const enc=b=>'url("data:image/svg+xml,'+('<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'-8 -8 116 116\'>'+b+'</svg>').replace(/#/g,'%23').replace(/</g,'%3C').replace(/>/g,'%3E')+'")';
-const svg=(d,e)=>'url("data:image/svg+xml,'+('<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'-8 -8 116 116\'><g stroke-linejoin=\'round\'><path d=\''+d+'\' fill=\''+K+'\' stroke=\''+K+'\' stroke-width=\'19\'/><path d=\''+d+'\' fill=\''+L+'\' stroke=\''+L+'\' stroke-width=\'8\'/><path d=\''+d+'\' fill=\''+R+'\'/>'+(e?'<path d=\''+e+'\' fill=\''+K+'\'/>':'')+'</g></svg>').replace(/</g,'%3C').replace(/>/g,'%3E')+'")';
+   全部おなじ赤1色(外=黒、ふち=うすい赤、中=赤)でそろえる(2027-01-03、ユーザー「攻撃なら全部同じ赤色で同じ色味で統一」)。
+   牙・炎・ビームは左右対称、電撃の1本ずつは点対称。形は計算で作る(手で描いた線をそのまま使わない)。電撃とビームはユーザーの下絵から。敵は右にいるので、向きのある物は左を向く */
+const fs=require('fs'),F=process.argv[2]||__dirname+'/../../index3.html';
+const R='#e8362e',L='#ffc2b8',K='#05070b';
+const P={   // 1つの形。0〜100 の中に描く
+ aSw:'M90 10L86 34L49 71L29 51L66 14ZM24 48L52 76L44 82L36 74L22 88L12 78L26 64L18 56Z',
+ aCl:'M34 10Q32 52 8 86Q48 62 48 14ZM62 12Q62 56 36 92Q78 66 76 16ZM88 22Q90 62 68 92Q98 70 96 30Z',
+ aRm:'M55 0L61 30L79 26L72 43L100 55L70 61L74 79L57 72L45 100L39 70L21 74L28 57L0 45L30 39L26 21L43 28Z'};
+const n=v=>+v.toFixed(1),mir=a=>a.map(([c,...p])=>c+p.map((v,i)=>n(i%2?v:100-v)).join(' ')).join('')+'Z',raw=a=>a.map(([c,...p])=>c+p.join(' ')).join('')+'Z',both=a=>raw(a)+mir(a);   // both=左右対称に、2つ描く
+/* 牙: 両はしの大きい牙と、まん中の前歯2本 */
+P.aFg=both([['M',0,16],['Q',13,2,26,14],['Q',28,56,13,96],['Q',-3,54,0,16]])+both([['M',35,16],['Q',40,10,46,13],['L',46,40],['Q',40,48,35,38]]);
+/* くちばし: 上と下 */
+P.aBk='M98 10Q54 2 26 28Q2 52 4 88Q18 62 46 57Q72 53 98 56ZM36 72Q64 64 98 69L98 88Q60 94 36 72Z';
+/* 電撃: 点対称のいなずまを、右上から左下へ。まん中に大きく1本、両わきに小さく1本ずつ(対角線で対称) */
+const bolt=(x,y,s,w=1)=>{const a=Math.PI/4,c=Math.cos(a),d=Math.sin(a);return 'M'+[[-7,-60],[-20*w,10],[-1,6],[7,60],[20*w,-10],[1,-6]].map(([u,v])=>n(x+(u*c-v*d)*s)+' '+n(y+(u*d+v*c)*s)).join('L')+'Z'};
+P.aEl=bolt(50,50,1,.95)+bolt(20,20,.46,1.1)+bolt(80,80,.46,1.1);
+const lay=(d,k=19,l=8)=>"<path d='"+d+"' fill='"+K+"' stroke='"+K+"' stroke-width='"+k+"'/><path d='"+d+"' fill='"+L+"' stroke='"+L+"' stroke-width='"+l+"'/><path d='"+d+"' fill='"+R+"'/>";
+const Q={   // 重ねて描く絵
+ /* 炎: 左右対称。中に小さい炎 */
+ aFr:()=>{const h=[['M',50,-2],['C',52,22,80,30,76,52],['C',84,48,86,40,85,33],['C',98,50,100,98,50,100]],f=h.map(([c,...p])=>c+p.join(' ')).join('')+'C0 98 2 50 15 33C14 40 16 48 24 52C20 30 48 22 50 -2Z';
+  return lay(f)+"<path d='M50 44C52 60 72 66 68 82C66 92 58 95 50 95C42 95 34 92 32 82C28 66 48 60 50 44Z' fill='"+L+"'/>"},
+ /* ビーム: 玉・しずくの形の光・2つの輪。軸に対して左右対称に描いてから、35度たおす */
+ aBm:()=>{const ring=(y,a,b,s)=>[[K,18],[R,7.5]].map(([c,w])=>"<path d='M"+(50-a)+' '+y+'A'+a+' '+b+' 0 0 '+s+' '+(50+a)+' '+y+"' fill='none' stroke='"+c+"' stroke-width='"+w+"'/>").join(''),body='M46 12L54 12L70 88A20 20 0 1 1 30 88Z',core='M50 44L59 89A9 9 0 1 1 41 89Z',ball="<circle cx='50' cy='-3' r='12' ";
+  return "<g transform='rotate(38 50 50) translate(5.5 3) scale(.89)'>"+ring(22,40,14,0)+ring(55,31,12,0)+"<path d='"+body+"' fill='"+K+"' stroke='"+K+"' stroke-width='20'/>"+ball+"fill='"+K+"' stroke='"+K+"' stroke-width='20'/>"+"<path d='"+body+"' fill='"+L+"' stroke='"+R+"' stroke-width='8'/>"+ball+"fill='"+L+"' stroke='"+R+"' stroke-width='8'/><path d='"+core+"' fill='"+R+"'/>"+ring(22,40,14,1)+ring(55,31,12,1)+'</g>'}};
+const url=b=>'url("data:image/svg+xml,'+("<svg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 116 116'><g stroke-linejoin='round' stroke-linecap='round'>"+b+'</g></svg>').replace(/#/g,'%23').replace(/</g,'%3C').replace(/>/g,'%3E')+'")';
 const A='/* 敵の印(作り方: design/icons/atk.js・foe.py) */',Z='/* 敵の印ここまで */';
-const css=A+'\nsvg.i.iP-ebar{background-image:url(data:image/webp;base64,'+fs.readFileSync(__dirname+'/ebar.webp').toString('base64')+')}\n'+Object.entries(P).map(([k,[d,e]])=>'svg.i.iP-'+k+'{background-image:'+svg(d,e)+'}').concat(Object.entries(Q).map(([k,b])=>'svg.i.iP-'+k+'{background-image:'+enc(b)+'}')).join('\n')+'\n'+Z+'\n';
+const css=A+'\nsvg.i.iP-ebar{background-image:url(data:image/webp;base64,'+fs.readFileSync(__dirname+'/ebar.webp').toString('base64')+')}\n'+Object.entries(P).map(([k,d])=>[k,lay(d)]).concat(Object.entries(Q).map(([k,f])=>[k,f()])).map(([k,b])=>'svg.i.iP-'+k+'{background-image:'+url(b)+'}').join('\n')+'\n'+Z+'\n';
 let s=fs.readFileSync(F,'utf8');const a=s.indexOf(A),z=s.indexOf(Z);
 if(a>=0)s=s.slice(0,a)+css+s.slice(z+Z.length+1);else{const i=s.indexOf('svg.i.iP-bar{'),j=s.indexOf('\n',i)+1;s=s.slice(0,j)+css+s.slice(j)}
 fs.writeFileSync(F,s);console.log('OK',css.length);
