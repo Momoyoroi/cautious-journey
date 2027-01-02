@@ -426,7 +426,7 @@ const SECS=[
   ok('コスト増加・ダメージ減少・反動が付いたカードは、名前の字が赤い(ほかの付与では変わらない)',!n0&&L.every(x=>x)&&col!=wh&&!rd1(c)&&!rd1(d),[n0,L,col,wh]);P.st.slow=[G.es[0]];ok('ウスノロでコストが上がっているディフェンスも赤い',rd1(d)&&!rd1(c));P.st.slow=null}
  {go('KR');const c=put('poke',0);c.en.push('costUp1','dmgDn2');render();const h=clF(c);ok('付与は短く赤い文字',/<b class="bad">2E<\/b>/.test(h)&&/<b class="bad">コスト\+1<\/b>/.test(h)&&/<b class="bad">ダメージ−20%<\/b>/.test(h),h);ok('長押しの説明も出る',/コストが1増える/.test(cdHtml(c,true))&&/20%減る/.test(cdHtml(c,true)))}
  // 上の帯は、どの画面も同じ部品(.mph) / 次に選べる所だけが揺れる
- {const bad=[];for(const f of [menuHub,material,news,sortie,expeditionList,exReady,itemsUI,menu,settings,howTo,()=>team(),dexUI,dev,devCards,()=>zukan()]){f();const q=document.querySelector('#app .top');if(!q||!q.matches('.mph')||q.offsetHeight!=32)bad.push(SCR)}ok('上の帯は全画面で同じ形',!bad.length,bad);
+ {const bad=[];for(const f of [menuHub,material,news,sortie,expeditionList,exReady,itemsUI,menu,settings,howTo,()=>team(),dexUI,dev,devCards,()=>zukan()]){f();const q=document.querySelector('#app .top');if(!q||!q.matches('.mph')||q.offsetHeight!=(q.querySelector('.bkB')?54:32))bad.push(SCR)}ok('上の帯は全画面で同じ形',!bad.length,bad);
   expStart();const an=e=>getComputedStyle(e.querySelector('.w')).animationName;ok('次に選べるスポットだけが揺れる',[...document.querySelectorAll('.mpV .nd')].every(e=>(an(e)=='ndw')==e.matches('.go')));home()}
  // ホーム画面に追加して開くと全画面
  ok('ホーム画面に置くと全画面になる指定',!!document.querySelector('meta[name="apple-mobile-web-app-capable"][content="yes"]')&&!!document.querySelector('link[rel="apple-touch-icon"][href="icon.png"]'));
@@ -1331,14 +1331,17 @@ const SECS=[
   const t=saveText();ok('途中で保存して読むと、決まった編成のまま続く',loadText(t)&&PARTY.join()=='0'&&cfN('cols')==3);exEnter(0);CRS.ex.t='b';fight(['B']);ok('3レーン・スタミナ5・シャッフルは3枚以下',Z.lane.length==3&&G.en==5&&cfN('shufN')==3,[Z.lane.length,G.en]);
   {const e=G.es[0],h=e.hp;const c=mk('hinoko',0),q=Z.lane[0][0];q.z='gone';c.z='lane';c.col=0;Z.lane[0][0]=c;PRE=e;await take(0);PRE=null;ok('火の粉: 0コスト・攻撃して弱化30%',G.en==5&&e.hp<h&&lvTop(e,'down')==3,[G.en,h-e.hp,lvTop(e,'down')])}
   home();ok('ホームに戻ると、元の編成とレーンに戻る',PARTY.join()=='0,1,2,3'&&cfN('cols')==val(CFG.cols)&&cfN('en')==val(CFG.en));expStart(1);ok('ふつうの遠征は今まで通り',!CRS.md&&!CRS.ex.gift&&CRS.deck.length>10);home();PARTY=P0;EXI=0}
- /* 1層と2層は1枚の地図: ボスを倒した所から、そのまま続く道だけに進める。3層は別の地図 */
- {const bad=[];for(let k=0;k<60;k++){expStart(1);const e=CRS.ex,M=e.M,go=()=>{delete e.gate;while(e.f<mpEnd(e)||mpAt0(e)){const x=mpNext(e);if(!x.length){bad.push('行き止まり'+e.f);return}exEnter(x[rand()*x.length|0]);exDraw()}};go();
-   if(e.f!=14||mpNext(e).length||mpEnd(e)!=14)bad.push('1層の終わり');const nx=[...M[14][e.i].nx];if(!nx.length)bad.push('続きが無い');if(new Set(M[14].flatMap(n=>n.nx)).size!=M[15].length)bad.push('入れない入口');
-   {const E=M[14].flatMap(n=>n.nx.map(j=>[n.x,M[15][j].x]));if(E.some(a=>E.some(b=>a[0]<b[0]&&a[1]>b[1])))bad.push('交差')}
-   G={};exNext();if(e.L!=2||e.M!==M||e.f!=14||!mpAt0(e)||mpNext(e).length)bad.push('2層');exSel(-1,0);if(!document.querySelector('.nd.t-gate.go')||!/第2層の始め/.test(document.getElementById('app').innerHTML))bad.push('オートゲネス');
-   if(k%2){CRS.ev={id:'gate',gt:e.gate};EVFX.gMeet.go({},{v:V(3)});if(e.M[15].length>1||mpEnd(e)!=31||e.f0!=18)bad.push('足した段')}else{delete e.gate;if(mpNext(e).join()!=nx.join())bad.push('続く道だけ')}
-   go();const q=e.M[mpEnd(e)][0].es[0];if(q!=EXP.boss[2]||e.f!=e.M.length-1)bad.push('2層のボス');if(mpWh(e,e.f)[0]!=2||mpWh(e,0)[0]!=1||mpWh(e,15).join()!='2,0')bad.push('段の数え方');G={};exNext();if(e.L!=3||e.f!=-1||e.b0||e.M===M||e.M.length!=14)bad.push('3層');mapUI();if(/NaN|undefined/.test(document.getElementById('app').innerHTML))bad.push('絵')}
-  ok('1・2層は1枚の地図で続き、3層は別の地図',!bad.length,[...new Set(bad)])}
+ /* 層ごとに別の地図。ボスを倒したら、次の層の新しい地図の始め(オートゲネス)に立つ。HP・養貨・山札はそのまま */
+ {const bad=[];for(let k=0;k<60;k++){expStart(1);const e=CRS.ex,go=()=>{delete e.gate;while(e.f<mpEnd(e)||mpAt0(e)){const x=mpNext(e);if(!x.length){bad.push('行き止まり'+e.f);return}exEnter(x[rand()*x.length|0]);exDraw()}};
+   for(const L of [1,2,3]){const M=e.M,n=L<2?15:14;if(e.L!=L||e.f!=-1||e.b0||M.length!=n||mpEnd(e)!=n-1||M.filter(r=>r[0].t=='boss').length!=1)bad.push(L+'層の地図');
+    exSel(-1,0);if(!document.querySelector('.nd.t-gate.go')||!document.getElementById('app').innerHTML.includes('第'+L+'層の始め'))bad.push(L+'層のオートゲネス');
+    if(k%2&&L>1){CRS.ev={id:'gate',gt:e.gate};EVFX.gMeet.go({},{v:V(3)});if(e.M[0].length>1||mpEnd(e)!=n+2)bad.push(L+'層の足した段')}
+    go();if(e.M[mpEnd(e)][0].es[0]!=EXP.boss[L]||e.f!=e.M.length-1||mpNext(e).length||mpWh(e,e.f)[0]!=L||mpWh(e,0).join()!=L+',0')bad.push(L+'層のボスと段');
+    mapUI();if(/NaN|undefined/.test(document.getElementById('app').innerHTML))bad.push('絵');
+    if(L<3){const v=()=>[CRS.hp,CRS.coin,CRS.deck.length].join(),a=v();G={};exNext();if(e.M===M||v()!=a)bad.push(L+1+'層へ')}}}
+  ok('1層・2層・3層は、それぞれ別の地図',!bad.length,[...new Set(bad)])}
+ {const W=f=>{f();const Q=s=>document.querySelector(s),b=Q('#app>.top>.mhL>.bkB'),h=Q('#app>.top');return [(b.offsetWidth/34).toFixed(1),(b.offsetHeight/26).toFixed(1),b.offsetHeight<h.offsetHeight,h.offsetHeight==Q('#hud').offsetHeight].join()};const l=[()=>teamHub(),()=>sortie(),()=>growUnit(0,'home'),()=>exReady()].map(W);ok('ホームから入るページの戻るボタンは1.8倍で、上の帯に収まり、左右の帯の太さが同じ',l.every(x=>x=='1.8,1.8,true,true'),l)}
+ {expStart();CRS.coin=99;mapUI();const s=document.querySelector('.mhN svg.iP-coin');ok('養貨のマークは、送られた黄色の絵',s&&/ffe700/.test(getComputedStyle(s).backgroundImage)&&!IC.coin)}
  {expStart();const M=CRS.ex.M;M.flat().forEach(n=>n.x=Math.min(4,n.x));MPC=null;const t=saveText();ok('5列だった頃の地図も開ける',loadText(t)&&SCR=='map')}
  return out}],
 ['オートゲネス5体と限定付与(12-29)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof GATE=='undefined'||!GATE.who)return ['OK  (本体だけの確認)'];
