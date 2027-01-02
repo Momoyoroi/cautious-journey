@@ -4,6 +4,8 @@
 <title>Exdustry</title>
 <meta name="claude:search" content="スマホ横画面向けのカードバトル風ローグライク「Exdustry」(仮の名前。旧「大技デッキ」)の横画面の版。カードをつまんで動かして敵と戦い、マップを進み、報酬・ボタマーチャ・安全区域・イベントで強くなる。デッキ構築ローグライク、スレイ・ザ・スパイア風。ルールと数値はタップ選択版と同じ。">
 <meta name="theme-color" content="#071c26">
+<!-- iPhoneの「ホーム画面に追加」で開くと、全画面になる -->
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Exdustry"><link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&display=swap">
 <style>
@@ -36,7 +38,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{height:100%;overflow:hidden;background:#030d12;overscroll-behavior:none}
 /* 横画面の舞台: body が1枚の横長の画面(W×H)。どんな窓でも、丸ごと拡大・縮小(縦に持った時は回転)して合わせる。大きさは「舞台」の fit() が決める */
-body{--W:844px;--H:390px;--cw:min(860px,calc(var(--W) - 40px));--px:calc((var(--W) - var(--cw))/2 + 12px);--sal:calc(env(safe-area-inset-left,0px)/var(--zs,1));--sar:calc(env(safe-area-inset-right,0px)/var(--zs,1));position:fixed;left:0;top:0;width:var(--W);height:var(--H);margin:0;overflow:hidden;transform:translate(0,0);transform-origin:0 0;background:none;color:var(--tx);font:500 14px/1.5 var(--ft);text-shadow:var(--ts);-webkit-text-size-adjust:100%;line-break:strict;text-wrap:pretty;font-feature-settings:"palt" 0}
+body{--W:844px;--H:390px;--cw:min(860px,calc(var(--W) - 40px));--px:max(calc((var(--W) - var(--cw))/2 + 12px),calc(var(--sal) - 8px),calc(var(--sar) - 8px));--sal:calc(env(safe-area-inset-left,0px)/var(--zs,1));--sar:calc(env(safe-area-inset-right,0px)/var(--zs,1));position:fixed;left:0;top:0;width:var(--W);height:var(--H);margin:0;overflow:hidden;transform:translate(0,0);transform-origin:0 0;background:none;color:var(--tx);font:500 14px/1.5 var(--ft);text-shadow:var(--ts);-webkit-text-size-adjust:100%;line-break:strict;text-wrap:pretty;font-feature-settings:"palt" 0}
 body.rot{--sat:calc(env(safe-area-inset-right,0px)/var(--zs,1));--sab:calc(env(safe-area-inset-left,0px)/var(--zs,1));--sal:calc(env(safe-area-inset-top,0px)/var(--zs,1));--sar:calc(env(safe-area-inset-bottom,0px)/var(--zs,1))}   body.rot,body.rot *{touch-action:none}   /* 90度回している時は、上下左右の余白も入れ替わる */
 button,input{font:inherit;color:inherit;text-shadow:inherit}b,strong,h1,h2,h3,th{font-weight:600}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
 button:disabled{cursor:default}
