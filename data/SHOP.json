@@ -11,15 +11,20 @@
  "bulkP": 0.15,
  "bulkN": 4,
  "price": {
-  "common": 15,
-  "bulk": 24,
-  "uncommon": 30,
-  "plus": 35,
-  "rare": 60,
+  "common": 23,
+  "bulk": 36,
+  "uncommon": 45,
+  "plus": 53,
+  "rare": 90,
   "up": 25,
   "nr": 80,
   "fr": 50
  },
+ "back": [
+  15,
+  30,
+  60
+ ],
  "rm": {
   "base": 10,
   "add": 5,
