@@ -494,8 +494,8 @@ body{--ar0:max(6px,calc(var(--sar)*.7));--ew:min(150px,calc(var(--W) - var(--fl)
 .fxe{position:fixed;inset:0;z-index:19;display:grid;place-items:center;background:radial-gradient(#04131b66,#04131bd9);animation:fd .25s}.fxe b{font-size:78px;animation:big .5s var(--pop)}.win0 b{color:var(--mn);text-shadow:var(--ts)}.los0 b{color:#9fb8c2;text-shadow:var(--ts)}@keyframes fd{from{opacity:0}}@keyframes big{from{transform:scale(2.4);opacity:0}}
 .num{font-weight:600;font-size:33px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:7px #8c1a14;paint-order:stroke fill;stroke-linejoin:round;text-shadow:var(--ts)}.num svg{width:.72em;height:.72em;margin-right:2px;vertical-align:-.04em}.num.d{color:#ffe14a}.num.bg1{font-size:43px;color:#ffb02e}.num.hg{font-size:54px;color:#ff6b3d}.num.me{color:#ff6a5a}.num.nb{color:#8ed4ff;font-size:25px;-webkit-text-stroke-color:#0e4a86}.num.h{color:#7df08b;font-size:29px;-webkit-text-stroke-color:#0f6a35}.num.e{color:#ffc04a;font-size:25px;-webkit-text-stroke-color:#8a4304}.num.r{color:#f3b8ff;font-size:25px;-webkit-text-stroke-color:#6a2290}.num.trt{color:#dffcf4;font-size:17px;-webkit-text-stroke:5px #0f5f68}.num.z{color:#e6eff1;font-size:25px;-webkit-text-stroke-color:#46606a}
 .sla{height:13px;border-radius:50%;background:linear-gradient(90deg,#0000,#fff 38%,#fff 62%,#0000);box-shadow:0 0 14px 5px var(--k)}.shd0,.rng{opacity:0}.shd0{width:11px;height:11px;border-radius:3px}.rng{border-radius:50%;border:7px solid var(--k);box-shadow:0 0 16px var(--k),inset 0 0 16px var(--k)}.num{z-index:5}.sla,.shd0,.rng{z-index:4}.fly{z-index:3}.fly.fk{z-index:2}.fly>*{position:static!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important}.vig{inset:0;box-shadow:inset 0 0 90px 26px #e0281a}.tpf{width:62px;height:62px;border-radius:50%;border:4px solid #fff;opacity:0}
-/* ターンの帯: 「戦闘開始」と同じ色・同じ字の、横に長い帯 */
-.trn{inset:0;z-index:6}.trn i{position:absolute;left:-20%;right:-20%;top:calc(44% - 41px);height:82px;background:#222b34;border:solid #b3a078;border-width:2px 3px}.trn i:nth-child(1){background:#12181e}.trn i:nth-child(2){background:#1a222a}.trn b{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:44px;white-space:nowrap;color:#fff;text-shadow:var(--ts)}
+/* ターンの文字: 帯は無し。「戦闘開始」と同じ字の半分の大きさで、中央の上寄り */
+.trn{inset:0;z-index:2}.trn b{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);font-size:22px;white-space:nowrap;color:#fff;text-shadow:var(--ts),0 0 6px #000c,0 0 14px #000a}
 /* 使ったカードの光(色=カードの分類の色 --c)・倒れた敵の丸と輪・HPバーの砂・シャッフルの光 */
 .fly .c.cL::after{display:none}.flW{position:absolute;visibility:visible;z-index:9;inset:-3px;border-radius:9px;background:#fff;box-shadow:0 0 12px 4px #fff,0 0 26px 11px var(--c);opacity:0}.flS{border-radius:8px;background:#fff;box-shadow:0 0 14px 5px #fff9}.orb,.mot,.kor,.kod,.mtF{opacity:0;border-radius:50%;z-index:4}.mtF{width:120px;height:120px;background:radial-gradient(closest-side,#fff,var(--c) 42%,#0000)}.orb{z-index:2;width:26px;height:26px;background:radial-gradient(#fff 34%,var(--c) 72%);box-shadow:0 0 12px 5px var(--c)}.mot{width:var(--s);height:var(--s);background:color-mix(in srgb,var(--c) 70%,#fff);box-shadow:0 0 7px 2px var(--c)}.mot.w{background:#fff}
 .fk .fa::before{display:none!important}.koB{position:absolute;z-index:3;left:-2px;right:-2px;bottom:1px;height:calc(var(--bh) + 4px);background:#000;opacity:0}.koC{z-index:3}
@@ -1739,7 +1739,7 @@ on('killed',e=>{G.msg=e.n+'を倒した';e.die.forEach(d=>G.q.push(d))});   // �
 on('used',c=>{if(c.once){c.once.forEach(({v,m})=>{const i=v.m.indexOf(m);if(i>=0)v.m.splice(i,1)});c.once=null}});   // 一回限りの威力変更を戻す
 /* ===== 【ルール 03】カードの居場所(1か所で管理。動くたびに通知) ===== */
 let G,P,Z,busy=false,UID=0;   // UID=カード・敵の固定ID(画面を作り直しても同じものと分かる。演出で動かす対象を特定するのに使う)
-/* ===== 【ルール 04】演出の「間」(FX): 演出を入れる点は beat(名前,データ,表示テキスト)。今は、画面を描き直して、FX.durのミリ秒だけ待つ(待っている間は操作できない)。本物の演出(アニメ・音)は FX.on(名前,async fn) で足せる。foe=「敵のターン」の帯が見えるまで / tick=瘴気などのダメージ / last=最後の動きが終わるまで は、時間を FX.dur に書かず、画面の側(FX.on)が動きの長さに合わせて待つ。FX.speed: normal=通常 / fast=速い / off=待たない(テストや自動プレイ用) ===== */
+/* ===== 【ルール 04】演出の「間」(FX): 演出を入れる点は beat(名前,データ,表示テキスト)。今は、画面を描き直して、FX.durのミリ秒だけ待つ(待っている間は操作できない)。本物の演出(アニメ・音)は FX.on(名前,async fn) で足せる。foe=残ったカードが捨て札へ流れるまで / tick=瘴気などのダメージ / last=最後の動きが終わるまで は、時間を FX.dur に書かず、画面の側(FX.on)が動きの長さに合わせて待つ。FX.speed: normal=通常 / fast=速い / off=待たない(テストや自動プレイ用) ===== */
 const FX={speed:'normal',sc:{normal:1,fast:.4,off:0},dur:{card:150,enemy:850,end:900,conv:900},h:{},on(n,f){(this.h[n]=this.h[n]||[]).push(f)}},FXN={normal:'通常',fast:'速い',off:'なし(即時)'};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function beat(n,d,txt){const k=FX.sc[FX.speed];if(!k||!(FX.dur[n]||(FX.h[n]||[]).length))return;if(txt)G.fx=txt;render();for(const f of FX.h[n]||[])await f(d);await sleep((FX.dur[n]||0)*k);G.fx=''}
@@ -3441,24 +3441,26 @@ const fxStop=dl=>setTimeout(()=>{const a=document.getAnimations().filter(x=>x.co
 const fxShake=(p,dl)=>{if(!OPT.shake)return;const o=document.querySelector('.btl'),a=Math.min(11,3+p*26);an(o,[0,1,-1,.7,-.5,.3,0].map((q,i)=>({transform:'translate('+q*a+'px,'+(i%2?-q:q)*a*.45+'px)'})),260,dl)};
 const mid=o=>{const r=rc(o);return [r.left+r.width/2,r.top+r.height/2,r.width]};
 const foeEl=u=>document.querySelector('.foe[data-uid="'+u+'"]'),fxPt=u=>{const o=u=='me'?document.querySelector('.pty'):foeEl(u)&&(foeEl(u).querySelector('.fa')||foeEl(u));return o?mid(o):null};
-/* --- 使ったカード --- 離した場所で、大きくした時より少し小さくなって留まる → すぐ白飛び → 光の玉になって捨て札へ。捨て札に行かないカード(使い捨て・パッシブなど)は、光の粒になって広がって消える。
-   相手や味方へは飛ばさない(2027-01-02、ユーザー。あとでカードごとのエフェクトを付ける時に、じゃまになるため)。US=[小さくなる, 留まる, 白くなる, 縮む, 飛ぶ](ミリ秒) / USK=大きくした時に対する大きさ */
-const US=[90,120,110,100,360],USK=.82;
+/* --- 使ったカード --- 上の空いている所(味方と敵の間)へ、小さくなりながら移る → 少し止まる → 一瞬だけ白飛び → 光の玉になって捨て札へ。捨て札に行かないカード(使い捨て・パッシブなど)は、その場で光の粒になって散る(2027-01-02、ユーザー)。
+   相手や味方へは飛ばさない(あとでカードごとのエフェクトを付ける時に、じゃまになるため)。US=[移る, 止まる, 白くなる, 縮む, 飛ぶ](ミリ秒) / USK=フィールドのカードに対する大きさ */
+const US=[150,200,100,80,320],USK=.65;
+/* 止まる所 [横,縦,カードの幅]: 敵が6体いても隠れない、味方のすぐ右の上 */
+const usAt=r=>{const c=document.querySelector('#fld .cF'),w=(c?c.offsetWidth:r.w)*USK,p=document.querySelector('.pty'),b=p&&rc(p);return [b?b.left+b.width+w/2+14:VW.W*.45,VW.H*.29,w]};
 /* 光の玉が (x,y) から to(捨て札など)へ、弧を描いて飛ぶ。後ろの小さい玉が尾になる */
 function fxOrb(x,y,to,cls,dl,d){const dx=to[0]-x,dy=to[1]-y,L=Math.hypot(dx,dy)||1,b=Math.min(84,L*.22)*(dx>0?-1:1),qx=dx*.42-dy/L*b,qy=dy*.42+dx/L*b,N=10;
  for(let g=6;g>=0;g--){const o=fxAdd('orb '+cls,x,y),z=1-g*.115;gone(o,an(o,Array.from({length:N+1},(_,i)=>{const u=i/N,p=2*u*(1-u);return {opacity:g?.5-g*.055:1,transform:'translate(calc(-50% + '+(p*qx+u*u*dx).toFixed(1)+'px),calc(-50% + '+(p*qy+u*u*dy).toFixed(1)+'px)) scale('+(z*(1.1-.4*u)).toFixed(3)+')'}}),d,dl+g*15,'cubic-bezier(.5,.1,.75,.65)',{fill:'forwards'}))}}
 /* 光の玉が、その場ではじける: 丸い光がふくらんで消え、粒が外へ広がって消える */
 function fxMote(x,y,cls,n,dl){const b=fxAdd('mtF '+cls,x,y);gone(b,an(b,[{opacity:1,transform:'translate(-50%,-50%) scale(.4)'},{opacity:0,transform:'translate(-50%,-50%) scale(1.3)'}],280,dl,'cubic-bezier(.1,.7,.4,1)',{fill:'forwards'}));
- for(let i=0;i<n;i++){const a=6.2832*(i+Math.random()*.8)/n,d=38+Math.random()*72,c=Math.cos(a)*d,s=Math.sin(a)*d*.9,o=fxAdd('mot '+cls+(i%3?'':' w'),x,y),t=(k,u,z)=>'translate(calc(-50% + '+(c*k).toFixed(1)+'px),calc(-50% + '+(s*k-u).toFixed(1)+'px)) scale('+z+')';o.style.setProperty('--s',(6+Math.random()*8).toFixed(1)+'px');
+ for(let i=0;i<n;i++){const a=6.2832*(i+Math.random()*.8)/n,d=26+Math.random()*50,c=Math.cos(a)*d,s=Math.sin(a)*d*.9,o=fxAdd('mot '+cls+(i%3?'':' w'),x,y),t=(k,u,z)=>'translate(calc(-50% + '+(c*k).toFixed(1)+'px),calc(-50% + '+(s*k-u).toFixed(1)+'px)) scale('+z+')';o.style.setProperty('--s',(6+Math.random()*8).toFixed(1)+'px');
  gone(o,an(o,[{opacity:1,transform:t(.1,0,.8)},{opacity:1,transform:t(.78,2,1),offset:.45},{opacity:0,transform:t(1,12,.2)}],420+Math.random()*180,dl,'cubic-bezier(.1,.75,.4,1)',{fill:'forwards'}))}}
 const cdNew=c=>{const d=eId('div','');d.innerHTML=cdF(c,'','');return cln(d.firstElementChild)};   // 画面にまだ無いカードの絵
 function fxUse(x,k){const r={...((k&&k.r)||x.r)},v=(k&&k.c)||x.c||(isSp(x.card)?null:cdNew(x.card)),box=fxBox(),[a,b,w,s,f]=US,T1=a+b,T2=T1+w,D=T2+s,cls=x.card.cc||x.card.k||'';
  if(isSp(x.card)){const o=fxAdd('flS',r.x,r.y);o.style.width=r.w+'px';o.style.height=r.h+'px';gone(o,an(o,[{opacity:.95,transform:'none'},{opacity:0,transform:'scale(1.16,1.3)'}],300,0,'ease-out',{fill:'both'}));return}   // アクティブスキル: カードが無いので、押したボタンだけが白く光って消える
  if(!v||!r.w)return;if(r.h<r.w)r.h=r.w*BGR;   // ストックの小さいカードは、カード全体の形にして出す
- const W=VW.W,H=VW.H,z=Math.min(BGW*W,(H-34)/BGR)*USK/r.w,X=r.x+r.w/2,Y=r.y+r.h/2,cx=lim(X,r.w*z/2+6,W-r.w*z/2-6),cy=lim(Y,r.h*z/2+6,H-r.h*z/2-6),o=eId('div','','fly'),at=(q,p=q)=>'translate('+(cx-X).toFixed(1)+'px,'+(cy-Y).toFixed(1)+'px) scale('+q.toFixed(3)+','+p.toFixed(3)+')';
+ const [cx,cy,cw]=usAt(r),z=cw/r.w,X=r.x+r.w/2,Y=r.y+r.h/2,o=eId('div','','fly'),at=(q,p=q)=>'translate('+(cx-X).toFixed(1)+'px,'+(cy-Y).toFixed(1)+'px) scale('+q.toFixed(3)+','+p.toFixed(3)+')';
  v.style.setProperty('--cx',r.w+'px');v.style.setProperty('--cy',r.h+'px');v.insertAdjacentHTML('beforeend','<i class="flW"></i>');o.append(v);o.style.cssText='left:'+r.x+'px;top:'+r.y+'px;width:'+r.w+'px;height:'+r.h+'px';box.append(o);
  {const g=v.querySelector('.flW');an(v,[{filter:'brightness(1)'},{filter:'brightness(2)',offset:.5},{filter:'brightness(4.5)'}],w,T1,'linear',{fill:'both'});an(g,[{opacity:0},{opacity:.12,offset:.45},{opacity:1}],w,T1,'linear',{fill:'both'});an(v,[{visibility:'hidden'},{visibility:'hidden'}],s,T2,'linear',{fill:'forwards'});an(g,[{borderRadius:'9px'},{borderRadius:'50%',offset:.65},{borderRadius:'50%'}],s,T2,'linear',{fill:'forwards'})}
- gone(o,an(o,[{transform:'none',easing:'cubic-bezier(.2,.8,.3,1)'},{transform:at(z),offset:a/D},{transform:at(z),offset:T2/D,easing:'cubic-bezier(.5,0,.7,.6)'},{transform:at(24/r.w,24/r.h)}],D,0,'linear',{fill:'both'}));
+ gone(o,an(o,[{transform:'none',easing:'cubic-bezier(.2,.8,.3,1)'},{transform:at(z),offset:a/D},{transform:at(z),offset:T2/D,easing:'cubic-bezier(.5,0,.7,.6)'},{transform:at(18/r.w,18/r.h)}],D,0,'linear',{fill:'both'}));
  if(!x.to){fxMote(cx,cy,cls,26,D-8);return}
  const q=x.to=='lane'?cdEl(x.u):document.querySelector('.pil.'+x.to),p=q&&mid(q);if(!p)return;fxOrb(cx,cy,p,cls,D-8,f);setTimeout(()=>{const q=document.querySelector('.pil.'+x.to);if(q)an(q,[{transform:'none',filter:'none'},{transform:'scale(1.13)',filter:'brightness(1.7)',offset:.35},{transform:'none',filter:'none'}],240)},ms(D+f-38))}
 /* --- 倒れる動き --- 敵ごとの動き(KOM)のあと、色の付いた丸と輪が小さくはじけて消える(イメージはカービィの敵。ユーザー)。KOM に無い敵は、ふつう=fall・中ボスとボス=slow。割り当ては仮(絵ができたら決め直す)
@@ -3500,11 +3502,10 @@ function fxShuf(F){const r=rc(F),x0=r.left-9,x1=r.left+r.width+9,y0=r.top-10,y1=
  h.innerHTML='<svg viewBox="0 0 24 24">'+[0,1].map(i=>'<g>'+['s0','s1','s2'].map(c=>'<path class="'+c+' shL" d="'+A[i]+'"/>').join('')+'<g class="shA">'+['s0','s1','s2'].map(c=>'<path class="'+c+'" d="'+Y[i]+'"/>').join('')+'</g></g>').join('')+'</svg>';
  h.querySelectorAll('.shL').forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l+' '+(l+30);an(p,[{strokeDashoffset:l,opacity:0},{strokeDashoffset:l*.97,opacity:1,offset:.04,easing:'cubic-bezier(.4,.2,.4,1)'},{strokeDashoffset:0,opacity:1,offset:.34},{strokeDashoffset:0,opacity:1,offset:.64,easing:'cubic-bezier(.5,0,.8,.6)'},{strokeDashoffset:-l,opacity:1,offset:.97},{strokeDashoffset:-l,opacity:0}],840,50,'linear',{fill:'both'})});
  h.querySelectorAll('.shA').forEach(p=>an(p,[{opacity:0,transform:'translateX(-3px)'},{opacity:0,transform:'translateX(-3px)',offset:.28},{opacity:1,transform:'none',offset:.37},{opacity:1,transform:'none',offset:.84},{opacity:0,transform:'translateX(5px)'}],840,50,'linear',{fill:'both'}));gone(h,fxT(h,900))}
-/* --- ターンの帯 --- 「戦闘開始」と同じ色・同じ字。TRT=[入る, 止まって読める, 出る](ミリ秒) / trK=速さの設定(速い時も、読める長さは残す)。敵が動き出すのは、帯が出ていく時 */
-const TRT=[230,850,230],trK=()=>Math.max(.5,FX.sc[FX.speed]);
-function fxTurn(me,dl){const o=eId('div','','trn'),k=trK(),[a,b,c]=TRT,D=a+b+c,p=a/D,q=(a+b)/D,X=x=>'translateX('+x+'%) skewX(-18deg)',Y=(x,z)=>'translate('+x+'%,-50%) scale('+z+')',go=(e,f,d)=>e.animate(f,{duration:D*k,delay:dl+d*k,fill:'both'});o.innerHTML='<i></i><i></i><i></i><b class="dl">'+(me?UTZ.戦闘.自分:UTZ.戦闘.敵)+'</b>';fxBox().append(o);
- [...o.children].forEach((e,i)=>e.tagName=='I'?go(e,[{transform:X(-130),easing:'cubic-bezier(.4,0,.3,1)'},{transform:X(0),offset:p},{transform:X(0),offset:q,easing:'cubic-bezier(.7,0,.7,.6)'},{transform:X(130)}],i*40):go(e,[{opacity:0,transform:Y(-50,1.5)},{opacity:0,transform:Y(-50,1.5),offset:p*.5,easing:'cubic-bezier(.2,.8,.3,1)'},{opacity:1,transform:Y(-50,1),offset:p*1.5},{opacity:1,transform:Y(-50,1),offset:q,easing:'ease-in'},{opacity:0,transform:Y(-36,1),offset:q+(1-q)*.7},{opacity:0,transform:Y(-36,1)}],20));
- gone(o,o.animate([{visibility:'visible'},{visibility:'visible'}],{duration:dl+(D+120)*k}))}
+/* --- ターンの文字 --- 「戦闘開始」と同じ字の半分の大きさ。TRT=[出る, 止まって読める, 消える](ミリ秒) / trK=速さの設定(速い時も、読める長さは残す)。ゲームは待たない(ユーザー) */
+const TRT=[120,700,180],trK=()=>Math.max(.5,FX.sc[FX.speed]);
+function fxTurn(me,dl){const o=eId('div','','trn'),[a,b,c]=TRT,D=a+b+c,T='translate(-50%,-50%)';o.innerHTML='<b class="dl">'+(me?UTZ.戦闘.自分:UTZ.戦闘.敵)+'</b>';fxBox().querySelectorAll('.trn').forEach(x=>x.remove());fxBox().append(o);
+ gone(o,o.firstChild.animate([{opacity:0,transform:T+' translateY(5px)',easing:'ease-out'},{opacity:1,transform:T,offset:a/D},{opacity:1,transform:T,offset:(a+b)/D},{opacity:0,transform:T}],{duration:D*trK(),delay:dl,fill:'both'}))}
 /* 描き直した後: 控えたできごとを順に動かす */
 /* --- 表彰ゾーン: 働いた物の絵が、総攻撃の右にひょこっと出て消える。同時に AWN 個まで。多い分は、一番右の絵の右下に +数 --- */
 const AWN=4,AWT=1500,AWL=[];   // AWN=並べる数 / AWT=出ている時間(ミリ秒) / AWL=今出ている物 [{k,o}]
@@ -3515,7 +3516,7 @@ const awClr=()=>{AWL.splice(0).forEach(x=>{clearTimeout(x.h)});const b=$i('awd')
 function awShow(L,t=0){const S=new Map();L.forEach(a=>S.set(a.t+a.id+(a.t=='nr'?'':'_'+a.o),a));[...S].forEach(([k,a],i)=>{let x=AWL.find(y=>y.k==k);if(!x){const o=eId('div','','aw');o.dataset.aw=a.t+':'+a.id;o.innerHTML=awArt(a);awBox().append(o);AWL.push(x={k,o})}else clearTimeout(x.h);
   an(x.o,[{opacity:0,transform:'translateY(12px) scale(.3)'},{opacity:1,transform:'translateY(-4px) scale(1.18)',offset:.6},{opacity:1,transform:'none'}],280,t+i*70,'cubic-bezier(.2,.9,.4,1)');x.h=setTimeout(()=>awDel(x),ms(t+i*70+AWT))});if(S.size)awFit()}
 function fxPost(pre){if(!mo()){FXQ.length=0;return}const q=FXQ.splice(0),box=fxBox();if(!box||!G)return;const tn=q.filter(x=>x.k=='turn').pop();let t=pre?0:300,end=t;const T=q.length,T0=t,use=q.filter(x=>x.k=='use').pop(),col=use?use.col:'#fff',hit={},seen=new Set();
- /* 使ったカード: その場で白く光って、捨て札へ行くか、広がって消える。効果は、留まっている間に始まる */
+ /* 使ったカード: 上へ移って白く光り、捨て札へ行くか、散って消える。効果は、上に着いた頃に始まる */
  const f0=q.find(x=>x.k=='hurt'&&x.u!='me');
  q.filter(x=>x.k=='took'&&!(use&&use.u==x.u)&&(x.h||x.card._u||!/^(hand|lane)$/.test(x.card.z))).forEach(x=>{if(use){TKD.add(x.u);fxUse({...x,to:useTo(x.card)})}else TKW.set(x.u,x)});
  if(use)TKW.forEach((x,u)=>{if(u!=use.u&&(x.card._u||x.card===USH)){TKW.delete(u);TKD.add(u);fxUse({...x,to:useTo(x.card)})}});   // 選び終わって、続けて使う別のカードが先に来た時も、まず自分が光る
@@ -3567,8 +3568,8 @@ function fxPost(pre){if(!mo()){FXQ.length=0;return}const q=FXQ.splice(0),box=fxB
   else if(o.closest('#fld'))an(o,[{opacity:0,transform:'translateY('+(VW.H-r.top+10)+'px)'},{opacity:1,offset:.35},{opacity:1}],shuf||!pre?330:270,T2+c*(shuf||!pre?34:12)+(shuf||!pre?(r.top-ft)*-.16+40:30),'cubic-bezier(.3,1.15,.5,1)')});
  if(shuf&&F)fxShuf(F);
  q.filter(x=>x.k=='mode').forEach(x=>{const p=fxPt(x.u);if(p)fxRing(p[0],p[1],'#c09aff',t+80,150)});
- /* ターンの帯 */
- if(tn&&!G.over){fxTurn(tn.me,tn.me?ms(t+60):0);if(!tn.me)end=Math.max(end,(TRT[0]+TRT[1]+60)*trK()/FX.sc[FX.speed])}
+ /* ターンの文字(消えるのは待たない。敵は、残ったカードが捨て札へ流れたら動き出す) */
+ if(tn&&!G.over){fxTurn(tn.me,tn.me?ms(t+60):0);if(!tn.me)end=Math.max(end,250)}
  FXEND=performance.now()+ms(T?end:0)}
 const fxWait=async n=>{const w=FXEND-performance.now()-ms(FX.dur[n]||0)*.6;if(w>0)await sleep(Math.min(w,1600))};
 ['card','enemy','foe','tick'].forEach(k=>FX.on(k,()=>fxWait(k)));FX.on('last',async()=>{const w=KOEND-performance.now();if(w>0)await sleep(Math.min(w,2200))});
@@ -4084,10 +4085,10 @@ function onDown(e){DNB=e.target.closest?e.target.closest(CLK):1;UPA=0;if(cdOn()|
  if(lp&&!cE&&!e.target.closest('.btl .big'))PR.tm=setTimeout(()=>{if(!PR)return;PR.lp=1;LPAT=Date.now();setHover(null);const c=lp.dataset.cdk?CDK.get(+lp.dataset.cdk):byUid(lp.dataset.lp);if(c)cdOpen(c)},LPMS);   // 長押し0.5秒で詳細。戦闘で大きくするカードには付けない(指を置いたまま読むため。詳細は、大きいカードをもう一度押す)
  if(!lp&&enemyMode()){const en=enAt(e.clientX,e.clientY);if(en){PR.hv=1;hov(en)}}
  if(cE){PR.pd=1;tap(e.target)}}
-/* 前のカードの動きが終わる前に触ったカード(PR.wu・もう離していれば LTU)は、終わった瞬間に、触った時と同じ動きをする */
-let LTU=null;
-const dnLate=()=>{const p=PR,u=p?p.wu:LTU;LTU=null;if(p)p.wu=null;if(!u||busy||!G||SCR!='battle'||G.over||TP||OV)return;const o=document.querySelector('#fld [data-uid="'+u+'"],.hand [data-uid="'+u+'"]');if(!o||!dnCard(o))return;
- tap(o);if(!p)return;p.pd=1;p.dg=o.closest('[data-sel]');if(p.cx!=null)onMove({clientX:p.cx,clientY:p.cy})};
+/* 前のカードの動きが終わる前に触ったカード(PR.wu・もう離していれば LTU)は、終わった瞬間に、触った時と同じ動きをする。もう離していても、動かして離したカード(LTD)は、離した所で離したのと同じにする(素早く続けて使っても、無視されない。0.6秒より前に離した物は、忘れた頃に使われないように捨てる) */
+let LTU=null,LTD=null;
+const dnLate=()=>{const p=PR,d=!p&&LTD&&performance.now()-LTD.at<600?LTD:null,u=p?p.wu:d?d.u:LTU;LTU=LTD=null;if(p)p.wu=null;if(!u||busy||!G||SCR!='battle'||G.over||TP||OV)return;const o=document.querySelector('#fld [data-uid="'+u+'"],.hand [data-uid="'+u+'"]');if(!o||!dnCard(o))return;
+ tap(o);if(d){const g=o.closest('[data-sel]'),e={clientX:d.x1,clientY:d.y1};if(g){PR={x:d.x,y:d.y};dgStart(g,e);PR=null;if(DG)dgDrop(e)}return}if(!p)return;p.pd=1;p.dg=o.closest('[data-sel]');if(p.cx!=null)onMove({clientX:p.cx,clientY:p.cy})};
 /* 戦闘のカードは、指を置いた瞬間に大きくする(ストックなら広げる)。閉じる動きは、今まで通り離した時。PR.pd=この指で、もう開いた印 */
 const dnCard=t=>{if(!G||SCR!='battle'||busy||G.over||TP||OV||!t.closest)return null;const h=t.closest('.hand'),o=t.closest('#fld [data-uid],.hand [data-uid]');
  return !o||o.classList.contains('big')||o.classList.contains('sel')||(STO&&!h&&!SEL2)||(!o.dataset.sel&&SEL2)?null:o};
@@ -4095,7 +4096,7 @@ const dnUndo=()=>{SEL2=null;PEEK=null;STO=0;applySel()};   // 途中で切れた
 function onMove(e){if(!PR){hvMove(e);return}PR.cx=e.clientX;PR.cy=e.clientY;if(DG){dgMove(e);return}
  if(Math.hypot(e.clientX-PR.x,e.clientY-PR.y)>12){PR.mv=1;clearTimeout(PR.tm);if(PR.dg&&!PR.lp&&!busy&&PR.dg.isConnected){dgStart(PR.dg,e);PR.dg=null;if(DG)dgMove(e);return}}
  if(PR.hv)hov(enAt(e.clientX,e.clientY))}
-function onUp(e){const p=PR;PR=null;if(!p){if(DG)dgEnd();return}clearTimeout(p.tm);if(DG){dgDrop(e);return}if(p.wu){LTU=p.mv?null:p.wu;UPA=Date.now();return}if(p.lp||p.pd){UPA=Date.now();return}if(cdOn())return;
+function onUp(e){const p=PR;PR=null;if(!p){if(DG)dgEnd();return}clearTimeout(p.tm);if(DG){dgDrop(e);return}if(p.wu){LTU=p.mv?null:p.wu;LTD=p.mv?{u:p.wu,x:p.x,y:p.y,x1:e.clientX,y1:e.clientY,at:performance.now()}:null;UPA=Date.now();return}if(p.lp||p.pd){UPA=Date.now();return}if(cdOn())return;
  if(p.hv){const en=enAt(e.clientX,e.clientY);setHover(null);   // 離した位置の敵で決定(敵の外で離したら何も起きない)
   if(en){UPA=Date.now();const t=G.es.find(x=>String(x.uid)==en.dataset.en);if(TP&&TP.mode=='enemy')tpEnd(t);else playSel(t)}return}
  if(p.mv)return;tap(e.target)}
