@@ -457,11 +457,11 @@ const SECS=[
  {let bad=0;for(let i=0;i<60;i++)if(mkBossRew(3).some(r=>T[r.id].upOf&&r.n>2))bad++;ok('ボス報酬の強化済みセットは2枚まで',!bad)}
  // 戦闘画面
  {const e=go('BR','KR');G.es[1].act=G.es[1].acts[0];e.act=e.acts[2];P.bl=20;(P.pb=P.pb||[]).push({n:5,t:9});G.en=4;e.bl=30;e.hp=100;render();const q=s=>document.querySelector(s),en=[...document.querySelectorAll('[data-en]')];
-  ok('スタミナの六角形: 6つに分かれ、4つ光る',document.querySelectorAll('.pie g path').length==6&&document.querySelectorAll('.pie path.on').length==4&&q('.pie b').textContent=='4');
+  ok('スタミナの六角形: 6つに分かれ、4つ光る',document.querySelectorAll('.pie>svg g path').length==6&&document.querySelectorAll('.pie path.on').length==4&&q('.pie b').textContent=='4');
   {const c=(n,m)=>{const d=document.createElement('div');d.innerHTML=pieSvg(n,m);return ['on','bl','of'].map(k=>d.querySelectorAll('path.'+k).length).join()};ok('スタミナの形: 7以上で角が増え、13以上は青',c(6,6)=='6,0,0'&&c(8,6)=='8,0,0'&&c(15,6)=='9,3,0'&&c(0,6)=='0,0,6',[c(8,6),c(15,6)])}
   ok('HPバーの縦線は、今のHPの所',Math.abs(parseFloat(q('.hd .hpb s').style.left)-P.hp/maxHp()*100)<.1);
   ok('自分の盾とHPのバー',q('.hd .shd b').textContent=='25'&&q('.hd .hpb span').textContent=='HP '+P.hp+'/'+maxHp());const w=[...document.querySelectorAll('.hd .hpb u,.hd .hpb i')].map(x=>parseFloat(x.style.width));ok('このターンに減る見込みが別の色で出る',w.length==2&&Math.abs(w[0]-w[1]-(eTotal()-25)/maxHp()*100)<.1,[w,eTotal()]);
-  ok('敵の攻撃は大きい数字・盾・HPのバー',en[0].querySelector('.it .ia').textContent=='42×2'&&en[0].querySelector('.shd b').textContent=='30'&&/^3[89]/.test(en[0].querySelector('.hpb i').style.width),en[0].innerHTML.slice(0,200));ok('攻撃しない行動は種類の印',!en[1].querySelector('.ia')&&!!en[1].querySelector('.id'));G.en=8;render();ok('最大を超えたスタミナは分割が増える',document.querySelectorAll('.pie g path').length==8);G.en=0;render();ok('0でも表示が崩れない',q('.pie b').textContent=='0'&&!/undefined|NaN/.test(app()))}
+  ok('敵の攻撃は大きい数字・盾・HPのバー',en[0].querySelector('.it .ia').textContent=='42×2'&&en[0].querySelector('.shd b').textContent=='30'&&/^3[89]/.test(en[0].querySelector('.hpb i').style.width),en[0].innerHTML.slice(0,200));ok('攻撃しない行動は種類の印',!en[1].querySelector('.ia')&&!!en[1].querySelector('.id'));G.en=8;render();ok('最大を超えたスタミナは分割が増える',document.querySelectorAll('.pie>svg g path').length==8);G.en=0;render();ok('0でも表示が崩れない',q('.pie b').textContent=='0'&&!/undefined|NaN/.test(app()))}
  {const bad=[];for(const id of Object.keys(ENEMY).filter(k=>!ENEMY[k].tut&&k!='A')){const e=go(id);for(const v of eviews(e))for(const a of v.acts||[]){v.act=a;render();if(/undefined|NaN/.test(app()))bad.push(id+':'+a.n)}}ok('全部の敵の全部の行動で、印がちゃんと出る',!bad.length,bad)}
  // 除去
  {expStart();CRS.ex.t='shop';CRS.coin=100;shopUI();CRS.shop.rmv=1;shopUI();const n=CRS.deck.length;rmPick(0);const o=()=>document.getElementById('ovRm');const ra=T.obsid?10:20,rb=T.obsid?15:30;ok('除去の確認に値段',RegExp('養貨 '+ra).test(o().innerHTML));o().querySelectorAll('button')[0].click();ok('やめると減らない',CRS.deck.length==n&&CRS.coin==100);rmPick(0);o().querySelectorAll('button')[1].click();ok('1枚除去・ページに残る・値段が上がる',CRS.deck.length==n-1&&CRS.coin==100-ra&&!!CRS.shop.rmv&&app().includes('養貨 '+rb)&&!!document.querySelector('.dg'));rmPick(0);o().querySelectorAll('button')[1].click();ok('続けて除去できる',CRS.deck.length==n-2&&CRS.coin==100-ra-rb);/* 本体は2枚で上限なので、自動で商品欄に戻る */[...document.querySelectorAll('#app button')].filter(b=>/戻る/.test(b.textContent)).slice(-1).forEach(b=>b.click());shopOn('rm');ok('戻ると商品欄',!CRS.shop.rmv&&/カード除去/.test(app()));ok('店の強化は1枠',CRS.shop.filter(x=>x.t=='up').length==1);CRS.coin=5;CRS.shop.rmv=1;shopUI();ok('養貨が足りないと選べない',[...document.querySelectorAll('.dg .c')].every(b=>b.disabled))}
@@ -825,7 +825,7 @@ const SECS=[
  ok('ガチャには出ない',!GACHA.pool.norm.some(x=>NRI.includes(x.id)));ok('強化版が全部ある',RI.every(id=>T[id].up&&T[T[id].up].ri===T[id].ri));
  // 理力
  bt(['B']);ok('戦闘開始時は0',G.ri===0);await use('zoufuku');ok('理力増幅: スタミナ2で理力1',G.ri==1&&G.en==28,[G.ri,G.en]);await end();ok('ターンをまたいで残る',G.ri==1);render();ok('スタミナの上に数が出る',app().querySelector('.rib').textContent=='1');
- {const r=app().querySelector('.rib').getBoundingClientRect(),q=app().querySelector('.pie').getBoundingClientRect();ok('理力の表示は、スタミナのすぐ上',r.bottom<=q.top+2&&q.top-r.bottom<14&&Math.abs(r.left+r.width/2-q.left-q.width/2)<3,[r.bottom,q.top])}
+ {const g=s=>app().querySelector(s).getBoundingClientRect(),r=g('.rib'),q=g('.pie'),h=g('.hand');ok('理力の表示は、スタミナのすぐ左で、ストックの上',r.right<=q.left+2&&q.left-r.right<40&&r.bottom<=h.top+2&&r.bottom>q.top,[r.left,r.right,r.bottom,q.left,h.top])}
  {const D=[['zoufuku',2,0,2],['hallo',0,1,3,260],['mienai',0,1,3,260],['misairu',0,1,3,180],['arukana',1,0,2,40],['riron',0,0,1],['jigen',1,3,2,294],['muri',0,0,2],['koushi',0,2,2,310],['radio',1,1,2,400],['eichi',0,0,2,30],['oyahole',4,0,1],['akuu',0,1,2],['erutorio',2,0,1],['shouaku',0,1,1],['kyushu',0,0,2],['reipi',0,1,3],['javel',0,0,3,80]];
   D.forEach(([id,co,ri,n,pw])=>ok(T[id].n+': コスト・理力・技威力・枚数',val(mk(id,9).co)==co&&(T[id].ri||0)==ri&&(pw==null||val(mk(id,9).pw[0])==pw)&&(T[id].noRew||val((RPOOL.find(q=>q.id==id)||{}).n||rsetN(id)||RW.set)==n||T[id].pas),[id]));
   ok('理術のレア',D.filter(d=>isRa(T[d[0]])).map(d=>d[0]).join()==(T.taiki?'riron,oyahole,shouaku':'riron'),D.filter(d=>isRa(T[d[0]])).map(d=>d[0]));ok('理力増幅は強化できない・報酬に出ない',!T.zoufuku.up&&T.zoufuku.noRew==1)}
@@ -1568,6 +1568,19 @@ const SECS=[
  q('button.fd')[0].click();nwBack();home();team();ok('編成へ移ると、一覧が出る',document.querySelectorAll('.ptS').length==4);charaOpen(0);ok('編成から開いた詳細は、編成へ戻る',!!document.querySelector('#app button[onclick="chBack()"]'));chBack();ok('編成に戻る',document.querySelectorAll('.ptS').length==4);
  ok('編成は変わっていない',PARTY.join()=='0,1,2,3',PARTY);return out}],
 /* ===== おまかせ版の確認 ここまで ===== */
+['敵の印・戦闘の見た目',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof AKI=='undefined')return ['OK  (本体だけの確認)'];
+ const K=['aSw','aFg','aCl','aBk','aRm','aMg'],V=Object.values(AKI).flatMap(k=>typeof k=='string'?[k]:Object.values(k));ok('攻撃の印は6種のどれか。敵の名前も正しい',V.every(k=>K.includes(k)&&ICP[k])&&K.every(k=>V.includes(k))&&Object.keys(AKI).every(k=>ENEMY[k]),[V,Object.keys(AKI).filter(k=>!ENEMY[k])]);
+ ok('行動の名前で変える敵は、その行動を持っている',Object.entries(AKI).every(([id,k])=>typeof k=='string'||Object.keys(k).every(n=>n=='_'||ENEMY[id].acts.some(a=>a.n==n))));
+ const bg=k=>{document.body.insertAdjacentHTML('beforeend',ico(k));const e=document.body.lastElementChild,b=getComputedStyle(e).backgroundImage;e.remove();return b};ok('6種と敵の盾に、それぞれ違う絵がある',new Set([...K,'ebar','bar'].map(bg)).size==8&&[...K,'ebar'].every(k=>/url/.test(bg(k))));
+ FX.speed='off';PARTY=[0,1,2,3];expStart();CRS.ex.t='b';fight(['niwa','mole','B']);const [a,b,c]=G.es,F=e=>foeEl(e.uid);b.act=b.acts.find(q=>q.n=='突進')||b.act;b.bl=30;c.act=c.acts[0];render();
+ ok('敵ごとに攻撃の印が変わる(鳥=くちばし・突進=体当たり・ほか=剣)',!!F(a).querySelector('.it .iP-aBk')&&akOf(b,{n:'突進'})=='aRm'&&akOf(b,{n:'攻撃'})=='aCl'&&!!F(c).querySelector('.it .iP-aSw'),[akOf(a,a.act),akOf(b,b.act),akOf(c,c.act)]);
+ ok('敵のHPの横の盾は灰色の盾、味方は前の盾のまま',!!F(b).querySelector('.hpr .iP-ebar')&&!document.querySelector('.hd .iP-ebar')&&/s_shd|url/.test(getComputedStyle(document.querySelector('.hd .mkS')).backgroundImage));
+ const q=itKinds(b,{n:'x',ops:[['block','自身',100]]});ok('敵のバリアの予告も灰色の盾',q[0][1]=='ebar',q);
+ while(Z.disc.length<99)Z.disc.push(mk('poke',0));render();{const o=document.querySelector('.pil.ds'),r=rc(o),s=rc(o.querySelector('span'));ok('捨て札の数が2けたでも、枠の中に収まる',s.right<=r.right-4,[s.right,r.right])}
+ {const p=rc(document.querySelector('.pie')),h=rc(document.querySelector('.btl .hand')),f=rc(document.querySelector('#fld .r0'));ok('スタミナは、ストックと1レーンの間の上。ストックに重ならない',p.left+p.width/2>h.right&&p.left+p.width/2<f.left&&p.bottom<=f.top+p.height*.5,[p.left,p.right,h.right,f.left])}
+ ok('スタミナの光の筋は乗算で、動くのはSVGの中だけ',getComputedStyle(document.querySelector('.pOn .pFx')).mixBlendMode=='multiply'&&!!document.querySelector('.pFx g .pFg'));
+ FX.speed='normal';fight(['B']);{const o=[...document.querySelectorAll('#fld .r0')][0],m=getComputedStyle(o),A=o.getAnimations().filter(x=>x.constructor===Animation);A.forEach(x=>{x.pause();x.currentTime=x.effect.getComputedTiming().endTime-.01});const t=new DOMMatrix(getComputedStyle(o).transform);ok('最初のカードは、着いた時にはもう扇形に傾いている',A.length&&Math.abs(t.b)>.02&&Math.abs(t.f)<12,[A.length,t.b,t.f])}FX.speed='off';
+ return out}],
 ];
 (async()=>{const b=await chromium.launch();let ng=0;const only=ARGS.find(a=>a!=FILE&&a!='-v');
  // 各セクションは別のページなので同時に動かす(長いものは、3つ目の数だけ分けて同時に動かす)。120秒で終わらなければNG(選択待ちで止まった時など。ほかの確認と同時に走らせると遅くなるので、長めに取る)
