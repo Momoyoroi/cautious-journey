@@ -677,7 +677,7 @@ const SECS=[
  GTB=2;growUnit(0,'home');ok('育成: カードから詳細が開ける',(document.querySelector('#app button.c').click(),cdOn()));cdClose();
  charaUI(0);ok('キャラ詳細: 持ちカード',/持ちカード/.test(document.getElementById('app').innerHTML));
  expStart();CRS.ex.t='b';FIGHT.t={n:'t',es:['B']};init('t');G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();render();pkOp(0);ok('報酬: 長押し詳細の印',document.querySelectorAll('[data-cdk]').length>0);
- CRS.ex.t='shop';CRS.shop=null;nextStage();ok('ボタマーチャ: 長押し詳細の印',document.querySelectorAll('[data-cdk]').length>0);
+ CRS.ex.t='shop';CRS.shop=null;nextStage();shopUI();ok('ボタマーチャ: 長押し詳細の印',document.querySelectorAll('[data-cdk]').length>0);
 
  return out}],
 ['初期デッキとバフの重複(12-27)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(!NB)return ['OK  (本体だけの確認)'];
@@ -1568,6 +1568,15 @@ const SECS=[
  q('button.fd')[0].click();nwBack();home();team();ok('編成へ移ると、一覧が出る',document.querySelectorAll('.ptS').length==4);charaOpen(0);ok('編成から開いた詳細は、編成へ戻る',!!document.querySelector('#app button[onclick="chBack()"]'));chBack();ok('編成に戻る',document.querySelectorAll('.ptS').length==4);
  ok('編成は変わっていない',PARTY.join()=='0,1,2,3',PARTY);return out}],
 /* ===== おまかせ版の確認 ここまで ===== */
+['場所の画面(ボタマーチャの場面・報酬・安全区域)',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof shopIn=='undefined')return ['OK  (本体だけの確認)'];
+ const q=s=>document.querySelector(s),B=()=>[...document.querySelectorAll('.scB button')],im=()=>q('#bg img');FX.speed='off';PARTY=[0,1,2,3];expStart();CRS.ex.t='shop';CRS.shop=null;nextStage();
+ ok('ボタマーチャに着くと、絵と「買う・次へ進む」だけが出る',SCR=='shopIn'&&B().map(b=>b.textContent).join()=='買う,次へ進む'&&!!im()&&!q('.ivG'),[SCR,B().map(b=>b.textContent)]);
+ ok('選択肢は画面の右で、文字が1行',B().every(b=>{const r=rc(b);return r.left>VW.W*.5&&Math.abs(r.right-VW.W)<2&&b.scrollWidth<=b.clientWidth+1&&r.height<50}));
+ const i0=im(),L=JSON.stringify(CRS.shop.map(x=>[x.t,x.id,x.price]));B()[0].click();ok('買うで商品の画面へ。後ろの絵はそのまま',SCR=='shop'&&!!q('.ivG')&&im()===i0);const b=[...document.querySelectorAll('.ivT .b')].pop();ok('商品の画面は「戻る」',b.textContent=='戻る',b.textContent);b.click();ok('戻ると場面に戻り、商品は変わらない',SCR=='shopIn'&&im()===i0&&JSON.stringify(CRS.shop.map(x=>[x.t,x.id,x.price]))==L);
+ const f=CRS.ex.f;B()[1].click();ok('次へ進むでマップへ',SCR=='map'&&!CRS.shop,[SCR,f]);ok('マップでは店の絵が消える',!im()||im()!==i0);
+ expStart();CRS.ex.t='b';fight(['B','buta']);G.es.forEach(e=>e.dead=1);G.over='勝利!';courseEnd();render();pkPg(1);const V=s=>{const e=q(s);return !!e&&getComputedStyle(e).visibility=='visible'};ok('報酬は戦った場所の上に出る(味方と背景は残り、場・スタミナ・ボタンは隠れる)',!!im()&&V('.pty')&&!V('#fld')&&!V('.pie')&&!V('.end.tE')&&/rgba/.test(getComputedStyle(q('.ov')).backgroundColor),[V('.pty'),V('#fld'),V('.pie')]);
+ expStart();CRS.ex.t='rest';CRS.hp=100;restUI();const R=[...document.querySelectorAll('.bn.sp1')];ok('安全区域のボタンは、ほかと同じ板',R.length==3&&R.every(b=>/url/.test(getComputedStyle(b).borderImageSource)&&getComputedStyle(b).borderRadius=='0px'&&b.querySelector('.bnI svg')));
+ return out}],
 ['敵の印・戦闘の見た目',async()=>{const out=[];const ok=(n,c,x)=>out.push((c?'OK  ':'NG  ')+n+(x!==undefined&&!c?' → '+JSON.stringify(x):''));if(typeof AKI=='undefined')return ['OK  (本体だけの確認)'];
  const K=['aSw','aFg','aCl','aBk','aRm','aMg'],V=Object.values(AKI).flatMap(k=>typeof k=='string'?[k]:Object.values(k));ok('攻撃の印は6種のどれか。敵の名前も正しい',V.every(k=>K.includes(k)&&ICP[k])&&K.every(k=>V.includes(k))&&Object.keys(AKI).every(k=>ENEMY[k]),[V,Object.keys(AKI).filter(k=>!ENEMY[k])]);
  ok('行動の名前で変える敵は、その行動を持っている',Object.entries(AKI).every(([id,k])=>typeof k=='string'||Object.keys(k).every(n=>n=='_'||ENEMY[id].acts.some(a=>a.n==n))));
